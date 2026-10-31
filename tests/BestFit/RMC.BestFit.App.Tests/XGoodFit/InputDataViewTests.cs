@@ -341,8 +341,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                 Assert.AreEqual(3, control.ExactDataOrdinates.Count);
                 Assert.AreEqual(undo + 1, element.UndoManager.UndoStack.Count, "one undoable action for the rows");
 
-                // The first row: upstream's row items find their ordinate by value (IndexOf), so editing another of
-                // several identical new rows edits the first one in the series (an upstream bug, kept).
                 ((ExactDataRowItem)control.ExactDataOrdinates[0]).Value = 1234.5;
                 ViewTesting.Settle();
                 Assert.AreEqual(1, element.DataFrame.ExactSeries.Count(d => d.Value == 1234.5), "the series has the value");
@@ -356,6 +354,59 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                 ViewTesting.Settle();
                 Assert.AreEqual(0, element.DataFrame.ExactSeries.Count);
                 Assert.AreEqual(0, control.ExactDataOrdinates.Count, "the grid follows the undo");
+            }
+            finally
+            {
+                window.Close();
+            }
+        }
+
+        /// <summary>
+        /// XGoodFit fix: an edit changes the row it's made in, also among identical rows, such as new ones. Upstream's
+        /// row items found their ordinate by value (IndexOf), so filling new rows from the bottom up changed the first
+        /// row instead, and the series lost the values typed
+        /// (IssuesToRaise/RMC-BestFit-grid-row-edits-change-the-wrong-model-row.md).
+        /// </summary>
+        /// <param name="kind">The grid: Exact, Interval, Threshold or Uncertain.</param>
+        [STATestMethod]
+        [DataRow("Exact")]
+        [DataRow("Interval")]
+        [DataRow("Threshold")]
+        [DataRow("Uncertain")]
+        public void ManualEntry_EditsTheRowEdited_AmongIdenticalRows(string kind)
+        {
+            using var opened = ViewTesting.Open(BlockMaximum);
+            var collection = opened.Project.ElementCollections.OfType<InputDataCollection>().Single();
+            var element = new InputData("Manual entry", collection);
+            collection.Add(element);
+            var control = new InputDataControl { Element = element };
+            Window window = ViewTesting.Show(control);
+            try
+            {
+                // The grid's tab, as a user opens it.
+                Avalonia.LogicalTree.LogicalExtensions.GetLogicalDescendants(control).OfType<TabItem>().First(t => Equals(t.Header, kind + " Data")).IsSelected = true;
+                ViewTesting.Settle();
+                var grid = control.FindControl<GenericControls.ValidationDataGrid>(kind + "DataGrid");
+                var rows = (System.Collections.ObjectModel.ObservableCollection<object>)typeof(InputDataControl).GetProperty(kind + "DataOrdinates").GetValue(control);
+                var series = (RMC.BestFit.Models.DataSeries)typeof(RMC.BestFit.Models.DataFrame).GetProperty(kind + "Series").GetValue(element.DataFrame);
+                grid.AddRows(3);
+                ViewTesting.Settle();
+                Assert.AreEqual(3, series.Count, kind);
+                Assert.AreEqual(1, series.Distinct().Count(), "the new rows are equal");
+
+                // As a user fills them in: 5 in the last row, then 7 in the second and 9 in the first.
+                foreach (var (row, value) in new[] { (2, 5d), (1, 7d), (0, 9d) })
+                {
+                    if (kind == "Uncertain")
+                        ((UncertainDataRowItem)rows[row]).Distribution = new Numerics.Distributions.Normal(value, 1);
+                    else
+                        rows[row].GetType().GetProperty("Value").SetValue(rows[row], value);
+                    ViewTesting.Settle();
+                }
+
+                double[] expected = { 9, 7, 5 };
+                CollectionAssert.AreEqual(expected, series.Select(d => d.Value).ToArray(), kind + ": the series");
+                CollectionAssert.AreEqual(expected, rows.Select(r => kind == "Uncertain" ? ((UncertainDataRowItem)r).Distribution.Mean : (double)r.GetType().GetProperty("Value").GetValue(r)).ToArray(), kind + ": the grid");
             }
             finally
             {
