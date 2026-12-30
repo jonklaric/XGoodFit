@@ -177,7 +177,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             var dialogs = new List<string>();
             using (BestFitShell.WhenOpened<Window>(dialog => { dialogs.Add(dialog.Title); dialog.Close(); }))
             {
-                Click(estimate);
+                BestFitShell.StartClick(estimate);
                 Assert.IsTrue(ShellPublicVariables.SimulationInProgress);
                 Assert.AreEqual(Visibility.Visible, cancel.Visibility, "the Cancel button replaces Estimate while it runs");
                 Assert.IsFalse(busy.IsEnabled, "the analysis's settings can't change while it runs");

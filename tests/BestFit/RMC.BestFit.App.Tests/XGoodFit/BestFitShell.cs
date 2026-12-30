@@ -410,6 +410,13 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             Dispatcher.UIThread.RunJobs();
         }
 
+        /// <summary>
+        /// Clicks a button and returns before the dispatcher runs, to check what a button that starts work shows
+        /// meanwhile: the work's end comes through the dispatcher, so it can't overtake those checks. After a frame,
+        /// quick work may be over already.
+        /// </summary>
+        public static void StartClick(Button button) => button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+
         /// <summary>Clicks a menu item, as a user does once its menu is open.</summary>
         public static void Click(MenuItem item)
         {
