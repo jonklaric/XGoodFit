@@ -407,6 +407,8 @@ Watch for others when porting:
   leaves the project out with `-p:XGoodFitAppTestsInScript=true`. While you work on an area, run its class
   alone: `bash scripts/run-app-tests.sh Release <Class>`. So a class shares its process with others in CI:
   it must close what it opens, and leave the application's state as it found it.
+  The captures (category Capture, which render views to `artifacts/screenshots`) run on Windows in CI,
+  with a class you name, and with `XGF_TEST_CAPTURES=1`.
 - **View tests** merge Themes' `Defaults.axaml` and `Controls/Merged.axaml` as ThemeService does, and
   use the examples' en-US culture.
 - **MSTest runs `[TestCleanup]` on its own thread** for `[TestMethod]` tests (which use
