@@ -162,7 +162,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                         Assert.IsFalse(properties.PropertiesExpander.IsEnabled);
                         Assert.IsFalse(properties.CompositeOptionsExpander.IsEnabled);
                         Assert.IsTrue(ShellPublicVariables.SimulationInProgress);
-                        BestFitShell.WaitUntil(() => properties.EstimateButton.Visibility == Visibility.Visible, TimeSpan.FromMinutes(3), "the analysis to finish");
+                        BestFitShell.WaitUntil(() => properties.EstimateButton.Visibility == Visibility.Visible, BestFitShell.RunLimit, "the analysis to finish");
                     }
                     CollectionAssert.AreEqual(Array.Empty<string>(), dialogs, "no message");
                     Console.WriteLine("Estimate took " + watch.Elapsed);
