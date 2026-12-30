@@ -161,7 +161,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                     // An error message would wait for an answer: close it and fail.
                     using (BestFitShell.WhenOpened<Window>(dialog => { dialogs.Add(dialog.Title); dialog.Close(); }))
                     {
-                        Click(properties.EstimateButton);
+                        BestFitShell.StartClick(properties.EstimateButton);
                         Assert.AreEqual(Visibility.Visible, properties.CancelButton.Visibility, "the Cancel button replaces Estimate while it runs");
                         Assert.AreEqual(Visibility.Hidden, properties.EstimateButton.Visibility);
                         Assert.IsFalse(properties.PropertiesExpander.IsEnabled);
