@@ -31,4 +31,26 @@
              Link="upstream/$([MSBuild]::MakeRelative('$(UpstreamProjectDir)', '%(FullPath)'))" />
   </ItemGroup>
 
+  <!--
+    A build's output gets the native libraries for this machine only. SkiaSharp, HarfBuzz, ANGLE and SQLite
+    ship them for about 30 platforms, and a project that names no runtime copies them all: about 570 MB in
+    each of 16 output folders, 11 GB of a worktree's 13. Publishing isn't changed: it takes its files from
+    the packages, for the runtime it names (scripts/package.sh) or for all of them. Set
+    XGoodFitHostNativesOnly to false for a build output to run on another platform.
+  -->
+  <Target Name="KeepHostNativeLibraries" AfterTargets="ResolveLockFileCopyLocalFiles"
+          Condition="'$(XGoodFitHostNativesOnly)' != 'false' and '$(RuntimeIdentifier)' == '' and '$(NETCoreSdkPortableRuntimeIdentifier)' != ''">
+    <PropertyGroup>
+      <_HostRid>$(NETCoreSdkPortableRuntimeIdentifier)</_HostRid>
+      <!-- The host's own folder, the ones any of its architectures use, and on macOS both architectures (Rosetta 2). -->
+      <_HostRids>;$(_HostRid);$(_HostRid.Split('-')[0]);unix;any;</_HostRids>
+      <_HostRids Condition="$(_HostRid.StartsWith('osx'))">$(_HostRids)osx-arm64;osx-x64;</_HostRids>
+    </PropertyGroup>
+    <ItemGroup>
+      <_NativeLibrary Include="@(ReferenceCopyLocalPaths)" Condition="'%(ReferenceCopyLocalPaths.AssetType)' == 'native' and '%(ReferenceCopyLocalPaths.RuntimeIdentifier)' != ''" />
+      <_OtherPlatformsLibrary Include="@(_NativeLibrary)" Condition="!$(_HostRids.Contains(';%(_NativeLibrary.RuntimeIdentifier);'))" />
+      <ReferenceCopyLocalPaths Remove="@(_OtherPlatformsLibrary)" />
+    </ItemGroup>
+  </Target>
+
 </Project>
