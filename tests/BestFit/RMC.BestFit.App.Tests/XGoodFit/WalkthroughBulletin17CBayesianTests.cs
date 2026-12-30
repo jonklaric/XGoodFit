@@ -184,7 +184,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                     var element = Example.Element<UnivariateAnalysis>("Bayes Example #1");
                     var (view, properties) = Example.Open<UnivariateAnalysisControl, UnivariateAnalysisPropertiesControl>(element);
                     var saved = element.AnalysisResults;
-                    Example.Estimate(view, view.FrequencyCurveTable, properties.EstimateButton, System.TimeSpan.FromMinutes(3));
+                    Example.Estimate(view, view.FrequencyCurveTable, properties.EstimateButton, BestFitShell.RunLimit);
                     Assert.AreNotSame(saved, element.AnalysisResults, "a new run");
                     AssertResult(Parts(view), Parts(properties), Results[0]);
                 }

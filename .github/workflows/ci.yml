@@ -51,8 +51,17 @@ jobs:
         run: bash native/build-hecdss.sh --test ${{ matrix.rids }}
 
       # Everything needed to build is in the repository: no downloads besides NuGet packages.
+      # All of it in Release: a Debug build of upstream's maths libraries takes 20 to 30 % more CPU time in
+      # the tests that estimate (Directory.Build.rsp keeps the solution build from making one).
       - name: Build from a fresh checkout
-        run: dotnet build XGoodFit.slnx -c Release
+        shell: bash
+        run: |
+          dotnet build XGoodFit.slnx -c Release
+          debug="$(find src tests tools upstream -type d -path '*/bin/Debug')"
+          if [ -n "$debug" ]; then
+            echo "::error::The Release build compiled these projects in Debug:" $debug
+            exit 1
+          fi
 
       # The ported UI's own tests, run headlessly, and the HEC-DSS wrapper's tests, which must find
       # the natives and the sample data here. The application's view tests run in the next step.
