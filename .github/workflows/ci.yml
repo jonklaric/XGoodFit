@@ -5,9 +5,9 @@ on:
   # tests do read some of upstream's.)
   push:
     branches: [main]
-    paths-ignore: ['docs/**', 'IssuesToRaise/**', 'README.md', 'native/README.md', 'packaging/README.md', 'branding/README.md']
+    paths-ignore: ['docs/**', 'IssuesToRaise/**', 'README.md', 'AGENTS.md', 'CLAUDE.md', 'native/README.md', 'packaging/README.md', 'branding/README.md']
   pull_request:
-    paths-ignore: ['docs/**', 'IssuesToRaise/**', 'README.md', 'native/README.md', 'packaging/README.md', 'branding/README.md']
+    paths-ignore: ['docs/**', 'IssuesToRaise/**', 'README.md', 'AGENTS.md', 'CLAUDE.md', 'native/README.md', 'packaging/README.md', 'branding/README.md']
   workflow_dispatch:
 
 permissions:
