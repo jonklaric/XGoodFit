@@ -60,7 +60,7 @@ scripts/run-upstream-tests.sh
 # Check that every example project opens and reads correctly.
 dotnet run --project tools/ProjectProbe/ProjectProbe.csproj -- sample-data/RMC-BestFit/examples
 
-# Run the application's tests, each test class in its own process (after dotnet build -c Release),
+# Run the application's tests, in several processes at once (after dotnet build -c Release),
 # then the end-to-end tests: every element of every example, and the walkthroughs.
 scripts/run-app-tests.sh Release
 scripts/run-app-tests.sh Release Tour Walkthroughs
