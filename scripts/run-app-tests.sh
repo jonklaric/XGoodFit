@@ -27,6 +27,9 @@ project="tests/BestFit/RMC.BestFit.App.Tests"
 logs="$root/artifacts/logs/app-tests"
 mkdir -p "$logs"
 export DOTNET_NOLOGO=1 DOTNET_CLI_TELEMETRY_OPTOUT=1
+# These processes live for seconds to minutes, too short for the runtime to earn back what it spends on
+# instrumenting code for profile-guided optimization: without it they take about 15 % less CPU time.
+export DOTNET_TieredPGO=0
 
 # Runs one process and prints its result in one piece, as others run beside it:
 #   run-app-tests.sh --process <executable> <name> <attempts> <class>... (or --others and the classes to leave out)
