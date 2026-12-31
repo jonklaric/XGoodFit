@@ -14,7 +14,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
     /// </summary>
     [TestClass]
     [DoNotParallelize]
-    public sealed class WalkthroughAbomDownloadTests
+    public sealed class WalkthroughAbomDownloadTests : WalkthroughDownloadTestBase
     {
         private const string Folder = "1-time-series-data/4-abom-download/";
         private const string Precipitation = "ABOM - 410730 - Daily Precipitation";
@@ -31,39 +31,13 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             new("ABOM - 409202 - Instantaneous Stage", "Stage (m)", "1974-12-10", "2026-07-15", 669279, 46),
         };
 
+        public WalkthroughAbomDownloadTests()
+            : base(Session, Folder + "screenshots/abom-", Records, new("Cotter Rainfall", "ABOM", "410730", "Daily Precipitation", e => e.ABOMSiteNumber, Records[0], "Millimeters"))
+        {
+        }
+
         [ClassCleanup(ClassCleanupBehavior.EndOfClass)]
         public static void CloseExample() => Session.Close();
-
-        /// <summary>
-        /// "Find the controls": the explorer and the properties panel, as the walkthrough's captures show them.
-        /// </summary>
-        [TestMethod]
-        public void FindTheControls_TheExplorerPropertiesAndTabsAreTheWalkthroughs()
-        {
-            HeadlessSession.Run(() =>
-            {
-                WalkthroughSession session = Session.Open();
-                AssertExplorer(session, Folder + "screenshots/abom-project-explorer-current.json.gz");
-                Assert.AreEqual(6, session.Project.ElementCollections.OfType<TimeSeriesCollection>().Single().Count, "the six records, and no manual test element");
-                var view = session.OpenDocument<TimeSeriesControl>(Precipitation);
-                AssertPanel(session.Properties, Folder + "screenshots/abom-properties-panel-current.json.gz");
-                AssertTabs(view);
-                session.AssertUnchanged(Precipitation);
-            });
-        }
-
-        /// <summary>The inventory's daily records: units, first and last dates, ordinates and missing values.</summary>
-        [TestMethod]
-        public void SavedRecords_AreTheInventorys()
-        {
-            HeadlessSession.Run(() =>
-            {
-                WalkthroughSession session = Session.Open();
-                foreach (Record record in Records.Where(r => r.Ordinates <= LargeRecord))
-                    AssertRecord(session, record);
-                session.AssertUnchanged(Records.Where(r => r.Ordinates <= LargeRecord).Select(r => r.Element).ToArray());
-            });
-        }
 
         /// <summary>
         /// The inventory's instantaneous records (222,246 and 669,279 ordinates), whose views take most of a gigabyte; step 5:
@@ -129,35 +103,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                     "abom-download-example-cotter-daily-flow.plotspec.json.gz", "abom-download-example-cotter-seasonality.plotspec.json.gz",
                     "abom-download-example-murray-stage.plotspec.json.gz", "abom-download-example-precipitation.plotspec.json.gz",
                 }, AssertFigures(session, Folder));
-            });
-        }
-
-        /// <summary>Step 6: a new ABOM source with the station identifier and a variable; its Download button is then ready.</summary>
-        [TestMethod]
-        public void NewSource_IsSetUpForADownload()
-        {
-            HeadlessSession.Run(() =>
-            {
-                WalkthroughSession session = Session.Open();
-                var (element, _) = NewDownload(session, "Cotter Rainfall", "ABOM", "410730", "Daily Precipitation", "Millimeters");
-                Assert.AreEqual("410730", element.ABOMSiteNumber);
-                session.Remove(element);
-                session.AssertUnchanged();
-            });
-        }
-
-        /// <summary>Step 6's Download, from the Bureau of Meteorology's live service: the record arrives.</summary>
-        [TestMethod]
-        [TestCategory("External")]
-        public void NewSource_Downloads()
-        {
-            HeadlessSession.Run(() =>
-            {
-                WalkthroughSession session = Session.Open();
-                var (element, properties) = NewDownload(session, "Cotter Rainfall", "ABOM", "410730", "Daily Precipitation", "Millimeters");
-                Download(session, properties);
-                Assert.IsTrue(element.TimeSeries.Count >= 8567, "at least the saved days, " + element.TimeSeries.Count);
-                session.Remove(element);
             });
         }
     }

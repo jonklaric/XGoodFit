@@ -16,7 +16,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
     /// </summary>
     [TestClass]
     [DoNotParallelize]
-    public sealed class WalkthroughChmnDownloadTests
+    public sealed class WalkthroughChmnDownloadTests : WalkthroughDownloadTestBase
     {
         private const string Folder = "1-time-series-data/3-chmn-download/";
         private const string Daily = "CHMN - 08MG005 - Daily Discharge";
@@ -32,38 +32,14 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             new("CHMN - 08MG005 - Peak Stage", "Stage (m)", "2012-07-17", "2024-01-30", 13, 0),
         };
 
+        public WalkthroughChmnDownloadTests()
+            : base(Session, Folder + "screenshots/chmn-", Records, new("Lillooet Peaks", "CHMN", "08MG005", "Peak Discharge", e => e.CHMNSiteNumber,
+                Records.Single(r => r.Element == "CHMN - 08MG005 - Peak Discharge")))
+        {
+        }
+
         [ClassCleanup(ClassCleanupBehavior.EndOfClass)]
         public static void CloseExample() => Session.Close();
-
-        /// <summary>
-        /// "Find the controls": the explorer and the properties panel, as the walkthrough's captures show them.
-        /// </summary>
-        [TestMethod]
-        public void FindTheControls_TheExplorerPropertiesAndTabsAreTheWalkthroughs()
-        {
-            HeadlessSession.Run(() =>
-            {
-                WalkthroughSession session = Session.Open();
-                AssertExplorer(session, Folder + "screenshots/chmn-project-explorer-current.json.gz");
-                var view = session.OpenDocument<TimeSeriesControl>(Daily);
-                AssertPanel(session.Properties, Folder + "screenshots/chmn-properties-panel-current.json.gz");
-                AssertTabs(view);
-                session.AssertUnchanged(Daily);
-            });
-        }
-
-        /// <summary>The inventory: units, first and last dates, ordinates and missing values of the six records.</summary>
-        [TestMethod]
-        public void SavedRecords_AreTheInventorys()
-        {
-            HeadlessSession.Run(() =>
-            {
-                WalkthroughSession session = Session.Open();
-                foreach (Record record in Records)
-                    AssertRecord(session, record);
-                session.AssertUnchanged(Records.Select(r => r.Element).ToArray());
-            });
-        }
 
         /// <summary>
         /// Steps 3-5: the instantaneous records' five-minute interval and its gaps, the peak counts, and the daily
@@ -101,35 +77,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                 AssertSeasonality(daily);
                 session.CloseDocuments();
                 session.AssertUnchanged(Records.Select(r => r.Element).ToArray());
-            });
-        }
-
-        /// <summary>Step 6: a new CHMN source for station 08MG005 and a series type; its Download button is then ready.</summary>
-        [TestMethod]
-        public void NewSource_IsSetUpForADownload()
-        {
-            HeadlessSession.Run(() =>
-            {
-                WalkthroughSession session = Session.Open();
-                var (element, _) = NewDownload(session, "Lillooet Peaks", "CHMN", "08MG005", "Peak Discharge");
-                Assert.AreEqual("08MG005", element.CHMNSiteNumber);
-                session.Remove(element);
-                session.AssertUnchanged();
-            });
-        }
-
-        /// <summary>Step 6's Download, from the Water Survey of Canada's live service: the peaks arrive.</summary>
-        [TestMethod]
-        [TestCategory("External")]
-        public void NewSource_Downloads()
-        {
-            HeadlessSession.Run(() =>
-            {
-                WalkthroughSession session = Session.Open();
-                var (element, properties) = NewDownload(session, "Lillooet Peaks", "CHMN", "08MG005", "Peak Discharge");
-                Download(session, properties);
-                Assert.IsTrue(element.TimeSeries.Count >= 64, "at least the saved peaks, " + element.TimeSeries.Count);
-                session.Remove(element);
             });
         }
     }

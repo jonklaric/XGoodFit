@@ -15,7 +15,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
     /// </summary>
     [TestClass]
     [DoNotParallelize]
-    public sealed class WalkthroughUsgsDownloadTests
+    public sealed class WalkthroughUsgsDownloadTests : WalkthroughDownloadTestBase
     {
         private const string Folder = "1-time-series-data/1-usgs-download/";
         private const string Daily = "USGS - 01134500 - Daily Discharge";
@@ -34,39 +34,14 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             new("USGS - 01614000 - Peak Stage", "Stage (ft)", "1929-04-17", "2025-05-14", 69, 0),
         };
 
+        public WalkthroughUsgsDownloadTests()
+            : base(Session, Folder + "screenshots/usgs-", Records, new("Back Creek Peaks", "USGS", "01614000", "Peak Discharge", e => e.USGSSiteNumber,
+                Records.Single(r => r.Element == "USGS - 01614000 - Peak Discharge")))
+        {
+        }
+
         [ClassCleanup(ClassCleanupBehavior.EndOfClass)]
         public static void CloseExample() => Session.Close();
-
-        /// <summary>
-        /// "Find the controls": the explorer and the properties panel, as the walkthrough's captures show them.
-        /// </summary>
-        [TestMethod]
-        public void FindTheControls_TheExplorerPropertiesAndTabsAreTheWalkthroughs()
-        {
-            HeadlessSession.Run(() =>
-            {
-                WalkthroughSession session = Session.Open();
-                AssertExplorer(session, Folder + "screenshots/usgs-project-explorer-current.json.gz");
-                var view = session.OpenDocument<TimeSeriesControl>(Daily);
-                Control properties = session.Properties;
-                Assert.IsInstanceOfType<TimeSeriesPropertiesControl>(properties);
-                AssertPanel(properties, Folder + "screenshots/usgs-properties-panel-current.json.gz");
-                AssertTabs(view);
-                session.AssertUnchanged(Daily);
-            });
-        }
-
-        /// <summary>The inventory's records of up to 200,000 ordinates: units, first and last dates, ordinates and missing values.</summary>
-        [TestMethod]
-        public void SavedRecords_AreTheInventorys()
-        {
-            HeadlessSession.Run(() =>
-            {
-                WalkthroughSession session = Session.Open();
-                foreach (Record record in Records.Where(r => r.Ordinates <= LargeRecord))
-                    AssertRecord(session, record);
-            });
-        }
 
         /// <summary>The inventory's instantaneous records (723,856 and 1,272,826 ordinates), whose views take over a gigabyte.</summary>
         [TestMethod]
@@ -93,7 +68,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
 
         /// <summary>
         /// "Work through the example", steps 1-3, and the limits: the St. Louis stage's generic Value label (its saved height
-        /// unit is feet, a setting the properties don't show). The dates and counts are <see cref="SavedRecords_AreTheInventorys"/>'s.
+        /// unit is feet, a setting the properties don't show). The dates and counts are <see cref="WalkthroughDownloadTestBase.SavedRecords_AreTheInventorys"/>'s.
         /// </summary>
         [TestMethod]
         public void WorkThroughTheExample_TheRecordsAreWhatTheStepsSay()
@@ -131,40 +106,10 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             });
         }
 
-        /// <summary>
-        /// Step 6 and "Find the controls": a new source in a working copy is a new time series (Time Series Data's New Time
-        /// Series...) with Data Entry Method = USGS, its site number and series type; its Download button is then ready.
-        /// </summary>
-        [TestMethod]
-        public void NewSource_IsSetUpForADownload()
+        private protected override void AssertDownloaded(WalkthroughSession session, TimeSeriesElement element)
         {
-            HeadlessSession.Run(() =>
-            {
-                WalkthroughSession session = Session.Open();
-                var (element, _) = NewDownload(session, "Back Creek Peaks", "USGS", "01614000", "Peak Discharge");
-                Assert.AreEqual(TimeSeriesElement.TimeSeriesEntryMethod.USGS, element.EntryMethod);
-                Assert.AreEqual("01614000", element.USGSSiteNumber);
-                session.Remove(element);
-                session.AssertUnchanged();
-            });
+            var view = session.OpenDocument<TimeSeriesControl>(element);
+            Assert.AreEqual(element.TimeSeries.Count.ToString("N0", Us), SummaryStatistics(view)["Record Length"]);
         }
-
-        /// <summary>Step 6's Download, from USGS's live service: the record arrives, at least the saved 69 peaks.</summary>
-        [TestMethod]
-        [TestCategory("External")]
-        public void NewSource_Downloads()
-        {
-            HeadlessSession.Run(() =>
-            {
-                WalkthroughSession session = Session.Open();
-                var (element, properties) = NewDownload(session, "Back Creek Peaks", "USGS", "01614000", "Peak Discharge");
-                Download(session, properties);
-                Assert.IsTrue(element.TimeSeries.Count >= 69, "at least the saved peaks, " + element.TimeSeries.Count);
-                var view = session.OpenDocument<TimeSeriesControl>(element);
-                Assert.AreEqual(element.TimeSeries.Count.ToString("N0", Us), SummaryStatistics(view)["Record Length"]);
-                session.Remove(element);
-            });
-        }
-
     }
 }

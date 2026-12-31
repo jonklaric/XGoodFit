@@ -15,7 +15,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
     /// </summary>
     [TestClass]
     [DoNotParallelize]
-    public sealed class WalkthroughGhcnDownloadTests
+    public sealed class WalkthroughGhcnDownloadTests : WalkthroughDownloadTestBase
     {
         private const string Folder = "1-time-series-data/2-ghcn-download/";
         private const string Precipitation = "GHCN - USC00040741 - Daily Precipitation";
@@ -28,39 +28,13 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             new(Snow, "Snow (in)", "1957-05-01", "2022-05-31", 23772, 2197),
         };
 
+        public WalkthroughGhcnDownloadTests()
+            : base(Session, Folder + "screenshots/ghcn-", Records, new("Big Bear Lake Precipitation", "GHCN", "USC00040741", "Daily Precipitation", e => e.GHCNSiteNumber, Records[0], "Inches"))
+        {
+        }
+
         [ClassCleanup(ClassCleanupBehavior.EndOfClass)]
         public static void CloseExample() => Session.Close();
-
-        /// <summary>
-        /// "Find the controls" and step 1: the explorer and the properties panel, as the walkthrough's captures show
-        /// them.
-        /// </summary>
-        [TestMethod]
-        public void FindTheControls_TheExplorerPropertiesAndTabsAreTheWalkthroughs()
-        {
-            HeadlessSession.Run(() =>
-            {
-                WalkthroughSession session = Session.Open();
-                AssertExplorer(session, Folder + "screenshots/ghcn-project-explorer-current.json.gz");
-                var view = session.OpenDocument<TimeSeriesControl>(Precipitation);
-                AssertPanel(session.Properties, Folder + "screenshots/ghcn-properties-panel-current.json.gz");
-                AssertTabs(view);
-                session.AssertUnchanged(Precipitation);
-            });
-        }
-
-        /// <summary>The inventory: units, first and last dates, ordinates and missing values (482 and 2,197).</summary>
-        [TestMethod]
-        public void SavedRecords_AreTheInventorys()
-        {
-            HeadlessSession.Run(() =>
-            {
-                WalkthroughSession session = Session.Open();
-                foreach (Record record in Records)
-                    AssertRecord(session, record);
-                session.AssertUnchanged(Precipitation, Snow);
-            });
-        }
 
         /// <summary>
         /// Steps 2-3 and the source-unit finding: the snowfall's nonzero values are NOAA's millimetres divided by 254,
@@ -99,37 +73,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             });
         }
 
-        /// <summary>
-        /// Step 4: a new download is a new time series with the 11-character station identifier, the variable and the depth
-        /// unit; its Download button is then ready.
-        /// </summary>
-        [TestMethod]
-        public void NewSource_IsSetUpForADownload()
-        {
-            HeadlessSession.Run(() =>
-            {
-                WalkthroughSession session = Session.Open();
-                var (element, _) = NewDownload(session, "Big Bear Lake Precipitation", "GHCN", "USC00040741", "Daily Precipitation", "Inches");
-                Assert.AreEqual("USC00040741", element.GHCNSiteNumber);
-                session.Remove(element);
-                session.AssertUnchanged();
-            });
-        }
-
-        /// <summary>Step 4's Download, from NOAA's live service: the record arrives, from 1960 on.</summary>
-        [TestMethod]
-        [TestCategory("External")]
-        public void NewSource_Downloads()
-        {
-            HeadlessSession.Run(() =>
-            {
-                WalkthroughSession session = Session.Open();
-                var (element, properties) = NewDownload(session, "Big Bear Lake Precipitation", "GHCN", "USC00040741", "Daily Precipitation", "Inches");
-                Download(session, properties);
-                Assert.IsTrue(element.TimeSeries.Count >= 24106, "at least the saved days, " + element.TimeSeries.Count);
-                Assert.AreEqual(new DateTime(1960, 7, 1), element.TimeSeries[0].Index.Date, "the record starts as the saved one");
-                session.Remove(element);
-            });
-        }
+        private protected override void AssertDownloaded(WalkthroughSession session, TimeSeriesElement element) =>
+            Assert.AreEqual(new DateTime(1960, 7, 1), element.TimeSeries[0].Index.Date, "the record starts as the saved one");
     }
 }
