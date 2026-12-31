@@ -905,7 +905,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         private static string CellText(DataGridCell cell) => cell.GetVisualDescendants().OfType<TextBlock>().FirstOrDefault()?.Text ?? "";
 
         // Edits a cell as a user does: F2, the text, Enter.
-        private static void EditCell(Window window, CopyPasteDataGrid grid, int row, int column, string text)
+        internal static void EditCell(Window window, CopyPasteDataGrid grid, int row, int column, string text)
         {
             grid.Focus();
             grid.CurrentCell = new DataGridCellInfo(grid.Items[row], grid.Columns[column], row, column);

@@ -106,4 +106,4 @@ Changing `SeriesOrdinate.Equals` to reference equality would also fix it, but ot
 
 ## How XGoodFit handles it
 
-XGoodFit's port of the Input Data view (to Avalonia) compiles upstream's four row items unchanged ([`src/BestFit/RMC.BestFit.App/RMC.BestFit.App.csproj` lines 115-120](https://github.com/jonklaric/XGoodFit/blob/a7aced180aba4493b1f8f7b676db89543ae9a0a7/src/BestFit/RMC.BestFit.App/RMC.BestFit.App.csproj#L115-L120)), so it has the same bug for now.
+Fixed in XGoodFit on 2026-12-31. Its own copies of the four row items find the ordinate by reference, as suggested above ([`ExactDataRowItem.cs`](https://github.com/jonklaric/XGoodFit/blob/main/src/BestFit/RMC.BestFit.App/GUI/Support/DataGrids/ExactDataRowItem.cs), `ReplaceOrdinate`). Before that it compiled upstream's unchanged and had the same bug. `InputDataViewTests` fills three identical new rows from the bottom up in each of the four grids, undoes the last edit and makes another: without the fix it fails for all four.

@@ -110,12 +110,8 @@
     <UpstreamCompileInclude Include="GUI/Support/ComboBoxItems/TrendTypeItem.cs" />
     <UpstreamCompileInclude Include="GUI/Support/ComboBoxItems/UnivariateDistributionItem.cs" />
     <UpstreamCompileInclude Include="GUI/Support/DataGrids/DSSPathnameItem.cs" />
-    <UpstreamCompileInclude Include="GUI/Support/DataGrids/ExactDataRowItem.cs" />
-    <UpstreamCompileInclude Include="GUI/Support/DataGrids/IntervalDataRowItem.cs" />
     <UpstreamCompileInclude Include="GUI/Support/DataGrids/OrdinateRowItem.cs" />
-    <UpstreamCompileInclude Include="GUI/Support/DataGrids/ThresholdDataRowItem.cs" />
     <UpstreamCompileInclude Include="GUI/Support/DataGrids/TrendModelRowItem.cs" />
-    <UpstreamCompileInclude Include="GUI/Support/DataGrids/UncertainDataRowItem.cs" />
     <UpstreamCompileInclude Include="GUI/Support/DataGrids/XOrdinateRowItem.cs" />
     <UpstreamCompileInclude Include="GUI/Support/DataGrids/YOrdinateRowItem.cs" />
     <UpstreamCompileInclude Include="GUI/Support/DateValuePoint.cs" />

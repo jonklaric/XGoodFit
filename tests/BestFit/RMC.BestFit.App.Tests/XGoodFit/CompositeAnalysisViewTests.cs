@@ -303,19 +303,63 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             Assert.AreSame(data, ((InputDataSelectionItem)inputData.SelectedItem).Value);
             Assert.IsTrue(element.FrequencyPlot.Series.Any(s => s.Name == "ExactData"));
 
-            // A component chosen in its row's combo box clears the composite's results. As upstream's element, the
-            // choice isn't recorded for undo (only the rows and a mixture's weights are): choose the first again.
+            // A component chosen in its row's combo box clears the composite's results, and is a step of its own for
+            // undo (an XGoodFit fix, see ChoosingAComponent_IsUndoable_AndALaterUndoKeepsIt).
             IUnivariate first = element.Analyses[0].UnivariateAnalysis;
             IUnivariate replacement = eligible.First(u => u != first && element.Analyses.All(a => a.UnivariateAnalysis != u));
             undos = element.UndoManager.UndoStack.Count;
             Component(grid, 0).SelectedItem = replacement;
             Assert.AreSame(replacement, element.Analyses[0].UnivariateAnalysis);
             Assert.IsFalse(element.IsEstimated);
-            Assert.AreEqual(undos, element.UndoManager.UndoStack.Count, "upstream records no undo for a component");
+            Assert.AreEqual(undos + 1, element.UndoManager.UndoStack.Count, "the choice is recorded for undo");
             Assert.IsTrue(element.IsDirty, "the composite has a change to save");
             Component(grid, 0).SelectedItem = first;
             Assert.AreSame(first, element.Analyses[0].UnivariateAnalysis);
             Assert.AreSame(first, Component(grid, 0).SelectedItem);
+        }
+
+        /// <summary>
+        /// XGoodFit fix: choosing a row's component is a step of its own for undo, which a later undo leaves alone.
+        /// Upstream's element recorded nothing for it, so its snapshot of the rows went stale: on Mixture of Flood
+        /// Types, switching a row's analysis, editing a weight and undoing the weight brought the original analysis
+        /// back, and the switch couldn't be undone
+        /// (IssuesToRaise/RMC-BestFit-composite-component-change-not-undoable.md).
+        /// </summary>
+        [STATestMethod]
+        public void ChoosingAComponent_IsUndoable_AndALaterUndoKeepsIt()
+        {
+            UseAppResources(ThemeColor.Light);
+            var project = OpenProject(Example);
+            var element = Element<CompositeAnalysis>(project, Mixture);
+            var properties = Host(new CompositeAnalysisPropertiesControl { Element = element }, 420, 1100);
+            var grid = properties.CompositeFunctionDataGrid;
+            Assert.AreEqual(ModelAnalyses.CompositeType.Mixture, element.CompositeDistributionType);
+            var eligible = Elements(project).OfType<IUnivariate>().Where(u => u is not CompositeAnalysis).ToList();
+            IUnivariate first = element.Analyses[0].UnivariateAnalysis;
+            IUnivariate replacement = eligible.First(u => u != first && element.Analyses.All(a => a.UnivariateAnalysis != u));
+            double weight = element.Analyses[1].Weight;
+            int undos = element.UndoManager.UndoStack.Count;
+
+            Component(grid, 0).SelectedItem = replacement;
+            Settle();
+            Assert.AreSame(replacement, element.Analyses[0].UnivariateAnalysis);
+            CoincidentFrequencyViewTests.Edit(grid, 1, 1, "0.4");
+            Settle();
+            Assert.AreEqual(0.4, element.Analyses[1].Weight);
+
+            element.UndoManager.Undo();
+            Settle();
+            Assert.AreEqual(weight, element.Analyses[1].Weight, "the weight edit is undone");
+            Assert.AreSame(replacement, element.Analyses[0].UnivariateAnalysis, "undoing the weight keeps the component chosen");
+            Assert.AreSame(replacement, Component(grid, 0).SelectedItem);
+            element.UndoManager.Undo();
+            Settle();
+            Assert.AreSame(first, element.Analyses[0].UnivariateAnalysis, "undo brings the first component back");
+            Assert.AreSame(first, Component(grid, 0).SelectedItem);
+            Assert.AreEqual(undos, element.UndoManager.UndoStack.Count);
+            element.UndoManager.Redo();
+            Settle();
+            Assert.AreSame(replacement, element.Analyses[0].UnivariateAnalysis, "redo chooses it again");
         }
 
         [STATestMethod]
