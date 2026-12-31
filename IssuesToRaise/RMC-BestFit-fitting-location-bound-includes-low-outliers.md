@@ -47,4 +47,4 @@ Compute the default constraints from the values the likelihood treats as exact: 
 
 ## How XGoodFit handles it
 
-XGoodFit compiles RMC.BestFit and Numerics unchanged, so its fit is RMC-BestFit 2.0.1's, bit for bit. Its reproducibility check ([`docs/reproducibility.md`](https://github.com/jonklaric/XGoodFit/blob/main/docs/reproducibility.md)) reports this fit as differing from the saved one "since saved": RMC-BestFit 2.0.1's own rerun differs from the example the same way.
+XGoodFit compiles RMC.BestFit and Numerics unchanged, so its fit is RMC-BestFit 2.0.1's. (Since 2026-12-31 it builds Numerics 2.3.0, with which the fit agrees with 2.2.0's to 12 digits.) Its reproducibility check ([`docs/reproducibility.md`](https://github.com/jonklaric/XGoodFit/blob/main/docs/reproducibility.md)) reports this fit as differing from the saved one "since saved": RMC-BestFit 2.0.1's own rerun differs from the example the same way.

@@ -333,8 +333,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             UnivariateAnalysisViewTests.PumpUntil(() => Upper(element) is double upper && upper != saved && Mouse.OverrideCursor == null
                 && Interval(element) == "99% Credible Intervals" && table.Items.Cast<FrequencyCurvePoint>().First().Upper == upper, "the reprocessed curves");
             element.UndoManager.Undo();
-            UnivariateAnalysisViewTests.PumpUntil(() => Upper(element) == saved && Mouse.OverrideCursor == null
-                && Interval(element) == "90% Credible Intervals" && table.Items.Cast<FrequencyCurvePoint>().First().Upper == saved, "the curves back");
+            UnivariateAnalysisViewTests.PumpUntil(() => UnivariateAnalysisViewTests.IsBackAt(Upper(element), saved) && Mouse.OverrideCursor == null
+                && Interval(element) == "90% Credible Intervals" && UnivariateAnalysisViewTests.IsBackAt(table.Items.Cast<FrequencyCurvePoint>().First().Upper, saved), "the curves back");
             UnivariateAnalysisViewTests.AssertIntervalHeaders(table, 0.9);
 
             // The components: a cell's combo box changes its row's distribution, the toolbar adds a row (up to three)

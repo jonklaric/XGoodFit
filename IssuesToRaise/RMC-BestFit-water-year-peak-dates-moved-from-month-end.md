@@ -60,4 +60,4 @@ Projects already saved keep the dates they have until the block series is made a
 
 ## How XGoodFit handles it
 
-XGoodFit builds Numerics 2.2.0 from source, unchanged, because RMC-BestFit 2.0.1 uses that version, so its water-year block maxima have the same dates for now.
+Fixed in XGoodFit on 2026-12-31, by building Numerics 2.3.0 from source, unchanged ([`docs/differences-from-rmc-bestfit.md`](https://github.com/jonklaric/XGoodFit/blob/main/docs/differences-from-rmc-bestfit.md#numerics-230)). Before that it built 2.2.0, as RMC-BestFit 2.0.1 does, and had the same dates.

@@ -46,4 +46,4 @@ Polish the global search's best point with a local optimizer, as Bulletin 17C's 
 
 ## How XGoodFit handles it
 
-XGoodFit compiles RMC.BestFit unchanged, so its fits are RMC-BestFit 2.0.1's, bit for bit. Its reproducibility check ([`docs/reproducibility.md`](https://github.com/jonklaric/XGoodFit/blob/main/docs/reproducibility.md), `tools/Reproducibility`) classes a fitting analysis's parameters, quantiles and RMSE as the output of a random search, and requires its AIC and BIC to agree within 1e-6.
+XGoodFit compiles RMC.BestFit and Numerics unchanged, so its fits are RMC-BestFit 2.0.1's. (Since 2026-12-31 it builds Numerics 2.3.0, with which the examples' fits agree with 2.2.0's to 12 digits.) Its reproducibility check ([`docs/reproducibility.md`](https://github.com/jonklaric/XGoodFit/blob/main/docs/reproducibility.md), `tools/Reproducibility`) classes a fitting analysis's parameters, quantiles and RMSE as the output of a random search, and requires its AIC and BIC to agree within 1e-6.

@@ -127,10 +127,12 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         /// 8,735.409-17,720.516; 33 fallbacks, 3 evaluation-limit statuses and 5 clips), has none in the project: its row
         /// says IsEstimated False, with empty results and no GMM report, so RMC-BestFit 2.0.1 shows it unestimated, as
         /// XGoodFit does. Its Estimate button (the saved settings: seed 12345, 1,000 replicates) gives the parent's computed
-        /// 13,823.815 cfs but limits of 8,582.358-17,706.822, with 39 fallbacks, 3 evaluation-limit statuses and 10 clips,
-        /// while Example #1 - BCB's gives its saved fit exactly: the bootstrap reproduces a saved run, so the walkthrough's
-        /// values come from a run the project doesn't hold. These are Windows' values: on macOS and Linux the computed
-        /// curves agree, but the limits can move a little and the counters differ (see Rerun and AssertBootstrapReport).
+        /// 13,823.815 cfs but limits of 8,780.047-17,720.518, with 1 fallback and no evaluation-limit statuses or clips. The
+        /// walkthrough's numbers are Numerics 2.2.0's, with which more replicates' optimizers fail and where they end depends
+        /// on the machine (docs/differences-from-rmc-bestfit.md): XGoodFit with 2.2.0 gave 8,582.358-17,706.822, with 39
+        /// fallbacks, 3 statuses and 10 clips, but Example #1 - BCB's saved fit exactly, where 2.3.0 differs from it in the
+        /// last digit of a limit. These are Windows' values: on macOS and Linux the computed curves agree, but the limits can
+        /// move a little and the counters differ (see Rerun and AssertBootstrapReport).
         /// While the analysis runs its document stays shown, disabled, and it shows the new fit when the run ends
         /// (FrameworkUI's OpenWindows.DisableAllWindows keeps the selection, as WPF's AvalonDock does). About 15 seconds.
         /// </summary>
@@ -141,9 +143,10 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             {
                 try
                 {
-                    Rerun(Results.Single(r => r.Name == "Example #1 - BCB"), Bootstraps.Single(b => b.Number == 1), saved: true);
+                    // The saved fit's lower limit is 4,189.959, with 77 fallbacks (Results and Bootstraps, below).
+                    Rerun(new GmmResult("Example #1 - BCB", "BiasCorrectedBootstrap", "1000", "Success", "4,994.651", "4,189.958", "6,331.611"), (1, "69", "0", null), saved: true);
                     // The walkthrough's row and counters (see above) aren't what the saved settings give.
-                    Rerun(new GmmResult("Example #2 - BCB", "BiasCorrectedBootstrap", "1000", "Success", "13,823.815", "8,582.358", "17,706.822"), (2, "39", "3", "10"), saved: false);
+                    Rerun(new GmmResult("Example #2 - BCB", "BiasCorrectedBootstrap", "1000", "Success", "13,823.815", "8,780.047", "17,720.518"), (2, "1", "0", null), saved: false);
                 }
                 finally
                 {

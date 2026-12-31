@@ -195,12 +195,13 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         private static double Number(JsonElement value) => value.ValueKind == JsonValueKind.Number ? value.GetDouble() : double.NaN;
 
         /// <summary>
-        /// Doubles the desktop wrote with the same .NET code: equal but for the last bits of another OS's maths.
+        /// Doubles the desktop wrote with the same .NET code: equal but for the last bits of another OS's maths, or within
+        /// <paramref name="tolerance"/> if that is wider.
         /// </summary>
-        internal static void AssertClose(double expected, double actual, string label)
+        internal static void AssertClose(double expected, double actual, string label, double tolerance = 0)
         {
             if (double.IsNaN(expected) && double.IsNaN(actual)) return;
-            Assert.IsTrue(Math.Abs(expected - actual) <= Math.Max(1E-12, Math.Abs(expected) * 1E-9), $"{label}: expected {expected:R}, got {actual:R}");
+            Assert.IsTrue(Math.Abs(expected - actual) <= Math.Max(tolerance, Math.Max(1E-12, Math.Abs(expected) * 1E-9)), $"{label}: expected {expected:R}, got {actual:R}");
         }
 
         /// <summary>Selects a tab, as a click on its header does, and lets the view update.</summary>
