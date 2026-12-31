@@ -1964,12 +1964,28 @@ namespace GenericControls
                     break;
                 case Key.Tab:
                     _navigationExtends = false;
-                    // ProDataGrid moves between cells with Tab only while a cell is edited; WPF moves to the
-                    // next cell (the previous with Shift) either way, and out of the grid from the last.
-                    if (!e.Handled && (e.KeyModifiers & ~KeyModifiers.Shift) == 0 && !IsEditingCell()
-                        && TabTarget((e.KeyModifiers & KeyModifiers.Shift) != 0) is { } target)
+                    // WPF moves to the next cell (the previous with Shift), and out of the grid from the last. It commits
+                    // an edit first, and goes on editing in a cell of the same row. Avalonia's own Tab would move the
+                    // focus out of the editor before ProDataGrid sees the key.
+                    if (!e.Handled && (e.KeyModifiers & ~KeyModifiers.Shift) == 0)
                     {
-                        e.Handled = TrySetCurrentCell(target);
+                        bool previous = e.KeyModifiers == KeyModifiers.Shift;
+                        DataGridCellInfo? target = TabTarget(previous);
+                        bool editing = IsEditingCell();
+                        bool sameRow = target?.RowIndex == Items.IndexOf(CurrentCell.Item);
+                        if (editing)
+                        {
+                            e.Handled = true;
+                            if (!CommitEdit(sameRow ? DataGridEditingUnit.Cell : DataGridEditingUnit.Row, exitEditingMode: true))
+                                break;
+                            Focus();
+                        }
+                        if (target is { } next)
+                            e.Handled |= TrySetCurrentCell(next);
+                        else
+                            e.Handled |= this.MoveFocus(new TraversalRequest(previous ? FocusNavigationDirection.Previous : FocusNavigationDirection.Next));
+                        if (editing && sameRow)
+                            BeginEdit(e);
                     }
                     break;
             }
@@ -2080,6 +2096,9 @@ namespace GenericControls
         {
             base.OnPreparingCellForEdit(e);
             _cellTextEdited = false;
+            // WPF selects the text of an editor that a key opened (F2, or Tab from the cell beside it).
+            if (e.EditingEventArgs is KeyEventArgs && e.EditingElement is TextBox editor)
+                editor.SelectAll();
         }
 
         // WPF's bindings write a cell's text back only once it's been edited. ProDataGrid's commit always writes it,

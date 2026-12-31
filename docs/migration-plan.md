@@ -409,7 +409,7 @@ USACE is actively developing BestFit (2.0.1 shipped recently).
 - **The rest of WPF-Framework (D10)**, reusing the BestFit lessons, for RMC-RFA, TotalRisk and LifeSim.
 - **Avalonia's native Wayland backend**, once it's no longer experimental.
 - **Gradual MVVM extraction and compiled bindings**, where they don't make re-porting upstream changes harder.
-- **Small gaps in the ported controls:** an auto-hide flyout's caption stays inactive (the docking adapter doesn't activate its pane); Shift+click after keyboard navigation extends a grid's selection from the last clicked cell (ProDataGrid keeps its click anchor private); Tab while editing a cell goes to the next writable one; a combo box's drop-down is at most 360 pixels high, where WPF's is a third of the screen.
+- **Small gaps in the ported controls:** an auto-hide flyout's caption stays inactive (the docking adapter doesn't activate its pane); Shift+click after keyboard navigation extends a grid's selection from the last clicked cell (ProDataGrid keeps its click anchor private); a combo box's drop-down is at most 360 pixels high, where WPF's is a third of the screen.
 - **OxyPlot's own tests on macOS and Linux:** the test assembly requires an STA thread, so `scripts/run-upstream-tests.sh` runs them only on Windows.
 
 ---

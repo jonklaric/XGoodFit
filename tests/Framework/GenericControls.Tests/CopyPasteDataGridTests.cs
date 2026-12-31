@@ -582,6 +582,64 @@ public sealed class CopyPasteDataGridTests
     }
 
     [TestMethod]
+    [DataRow(true)]
+    [DataRow(false, DisplayName = "the grid is the window's only control")]
+    public void Tab_InAnEditor_EditsTheNextCellOfTheRow_AsInWpf(bool followed)
+    {
+        HeadlessSession.Run(() =>
+        {
+            var rows = Rows(3);
+            var (window, grid) = ShowGrid(rows);
+            var next = new TextBox();
+            if (followed)
+            {
+                window.Content = null;
+                window.Content = new StackPanel { Children = { grid, next } };
+                Settle();
+            }
+            void Edit(int row, int column)
+            {
+                grid.Focus();
+                grid.CurrentCell = new DataGridCellInfo(rows[row], grid.Columns[column], row, column);
+                Settle();
+                window.KeyPressQwerty(PhysicalKey.F2, RawInputModifiers.None);
+                Settle();
+                (window.FocusManager!.GetFocusedElement() as TextBox)?.SelectAll();
+            }
+            // Types text, presses Tab, and returns the current cell, whether it's edited and the text selected in it.
+            string TypeAndTab(string text, RawInputModifiers modifiers = RawInputModifiers.None)
+            {
+                window.Type(text);
+                window.KeyPressQwerty(PhysicalKey.Tab, modifiers);
+                window.KeyReleaseQwerty(PhysicalKey.Tab, modifiers);
+                Settle();
+                string cell = $"{grid.CurrentCell.RowIndex},{grid.CurrentCell.Column.DisplayIndex}";
+                return Cell(grid, grid.CurrentCell.RowIndex, grid.CurrentCell.Column.DisplayIndex).Content is TextBox { IsFocused: true } editor
+                    ? $"{cell} edits '{editor.SelectedText}'"
+                    : grid.IsFocused ? cell : "outside";
+            }
+
+            Edit(0, 0);
+            Assert.AreEqual("0,1 edits '10.5'", TypeAndTab("First"));
+            Assert.AreEqual("0,2 edits '1'", TypeAndTab("8"));
+            Assert.AreEqual("1,0", TypeAndTab("9"), "another row's cell is only selected");
+            Assert.AreEqual("1,0", string.Join(" ", grid.SelectedCells.Select(c => $"{c.RowIndex},{c.Column.DisplayIndex}")));
+            Assert.AreEqual(("First", 8d, 9), (rows[0].Name, rows[0].Value, rows[0].Count));
+
+            Edit(1, 1);
+            Assert.AreEqual("1,0 edits 'Item 2'", TypeAndTab("7", RawInputModifiers.Shift));
+            Assert.AreEqual("0,2", TypeAndTab("Second", RawInputModifiers.Shift));
+            Assert.AreEqual(("Second", 7d), (rows[1].Name, rows[1].Value));
+
+            Edit(2, 2);
+            Assert.AreEqual(followed ? "outside" : "2,2", TypeAndTab("6"), "the last cell's Tab leaves the grid");
+            Assert.AreEqual(6, rows[2].Count);
+            Assert.AreEqual(followed, next.IsFocused);
+            window.Close();
+        });
+    }
+
+    [TestMethod]
     [DataRow(PhysicalKey.Tab, RawInputModifiers.None, "1,0")]
     [DataRow(PhysicalKey.Enter, RawInputModifiers.Shift, "0,1")]
     public void AGridInACellsPopup_IsEditedWithTheMouse_AndTakesItsKeys(PhysicalKey key, RawInputModifiers modifiers, string innerCell)

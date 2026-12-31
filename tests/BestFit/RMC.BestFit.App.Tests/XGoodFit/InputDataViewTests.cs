@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Avalonia.Controls;
+using Avalonia.Headless;
+using Avalonia.Input;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using OxyPlotControls;
 using RMC.BestFit.App.Tests.GUI.Support;
@@ -399,6 +401,35 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                 var row = (UncertainDataRowItem)control.UncertainDataOrdinates[0];
                 Assert.IsInstanceOfType(row.Distribution, typeof(Numerics.Distributions.Uniform));
                 Assert.AreEqual(105, element.DataFrame.UncertainSeries[0].Value, 1E-9, "the series takes the new distribution's mean");
+            }
+            finally
+            {
+                window.Close();
+            }
+        }
+
+        /// <summary>Tab in a table's last cell moves on to the next control, though the table is on a tab page.</summary>
+        [STATestMethod]
+        public void Tab_InTheLastCell_LeavesTheTable()
+        {
+            using var opened = ViewTesting.Open(BlockMaximum);
+            var collection = opened.Project.ElementCollections.OfType<InputDataCollection>().Single();
+            var element = new InputData("Threshold data", collection);
+            collection.Add(element);
+            element.DataFrame.ThresholdSeries.Add(new RMC.BestFit.Models.ThresholdData(1900, 1950, 100));
+            var control = new InputDataControl { Element = element };
+            Window window = ViewTesting.Show(control);
+            try
+            {
+                control.FindControl<TabControl>("DataTabControl").SelectedIndex = 3;
+                ViewTesting.Settle();
+                var grid = control.FindControl<GenericControls.ValidationDataGrid>("ThresholdDataGrid");
+                grid.Focus();
+                grid.CurrentCell = new DataGridCellInfo(grid.Items[0], grid.Columns[^1], 0, grid.Columns.Count - 1);
+                ViewTesting.Settle();
+                window.KeyPressQwerty(PhysicalKey.Tab, RawInputModifiers.None);
+                ViewTesting.Settle();
+                Assert.IsInstanceOfType<GridSplitter>(window.FocusManager.GetFocusedElement());
             }
             finally
             {
