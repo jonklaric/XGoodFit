@@ -58,6 +58,28 @@ public sealed class PlotAxisTitleDefaultsTests
     }
 
     [STATestMethod]
+    public void AnEditedTitle_DoesNotKeepTheDataItFollowed()
+    {
+        var axis = new LinearAxis();
+        WeakReference source = BindAndEdit(axis);
+        GC.Collect();
+        GC.WaitForPendingFinalizers();
+        GC.Collect();
+        Assert.IsFalse(source.IsAlive);
+        GC.KeepAlive(axis);
+
+        // Its own method, so that no local keeps the data.
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+        static WeakReference BindAndEdit(Axis axis)
+        {
+            var source = new LabelSource();
+            PlotAxisTitleDefaults.BindTitleIfDefault(axis, source, nameof(LabelSource.UnitLabel), source.UnitLabel);
+            axis.Title = "Peak flow";
+            return new WeakReference(source);
+        }
+    }
+
+    [STATestMethod]
     public void FormattedBoundTitle_FollowsTheLabel_UntilTheUserEditsIt()
     {
         var axis = new LinearAxis();

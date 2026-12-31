@@ -62,11 +62,11 @@ public static class WpfBindingOperations
     // property, which tells its changes from others.
     private sealed class Expression(AvaloniaObject target, AvaloniaProperty property, Binding binding) : IValueConverter
     {
-        private bool _released;
         private bool _expectingValue;
         private object? _expectedValue;
 
-        public Binding Binding => binding;
+        /// <summary>Null once released: Avalonia's binding keeps this converter, which mustn't keep the source.</summary>
+        public Binding? Binding { get; private set; } = binding;
 
         public void Attach()
         {
@@ -76,7 +76,7 @@ public static class WpfBindingOperations
 
         public void Release()
         {
-            _released = true;
+            Binding = null;
             Expressions.GetOrCreateValue(target).Remove(property);
             target.PropertyChanged -= Target_PropertyChanged;
         }
@@ -94,8 +94,8 @@ public static class WpfBindingOperations
 
         public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
         {
-            if (_released) return BindingOperations.DoNothing;
-            _expectedValue = string.IsNullOrEmpty(binding.StringFormat) ? value : string.Format(culture, binding.StringFormat, value);
+            if (Binding == null) return BindingOperations.DoNothing;
+            _expectedValue = string.IsNullOrEmpty(Binding.StringFormat) ? value : string.Format(culture, Binding.StringFormat, value);
             _expectingValue = true;
             return _expectedValue;
         }
