@@ -15,26 +15,8 @@ namespace BestFitFileCompat;
 /// own saves to, and save them as it saves its own.
 /// </summary>
 /// <remarks>
-/// The port's file-compatibility suite keeps each file it saves beside its description, under
-/// artifacts/filecompat/&lt;rid&gt;/ (tests/BestFit/RMC.BestFit.FileCompat.Tests): the examples it opened
-/// and saved, and under <c>changed/</c> a few it changed first (re-estimated, edited, added to), with the
-/// port's own description of each and its in-memory state. For each file this command:
-/// <list type="number">
-/// <item>describes the file as the port saved it, and compares it with RMC-BestFit's save of the same
-/// example (the golden data), or for a changed file with the port's own description;</item>
-/// <item>opens it with RMC-BestFit as File &gt; Open does, and compares the in-memory state with the state
-/// RMC-BestFit's own save opens to (the golden data's state after reopening), or for a changed file with
-/// the state the port opened it to, value by value;</item>
-/// <item>saves it again with RMC-BestFit, every element and then the project, and compares that save with
-/// RMC-BestFit's own (or the port's, for a changed file): a platform difference still there survived
-/// RMC-BestFit's open and save;</item>
-/// <item>opens that save again, which should change nothing.</item>
-/// </list>
-/// Files the port saved on Windows must match exactly. Files saved on macOS and Linux may differ in the
-/// accepted platform differences (<see cref="IsAccepted"/>): line ends in XML that RMC-BestFit stores
-/// (XElement.ToString() writes Environment.NewLine), ICU's narrow no-break space before AM and PM in dates,
-/// the path separator in FullFileName, compressed bytes, and in-memory statistics that differ only in
-/// their numbers. Anything else is unexpected, and the command fails.
+/// Golden/README.md in the file-compatibility tests says what each step is compared with, and which
+/// differences are accepted in files saved on macOS and Linux (<see cref="IsAccepted"/>).
 /// </remarks>
 internal static class OpenSaved
 {

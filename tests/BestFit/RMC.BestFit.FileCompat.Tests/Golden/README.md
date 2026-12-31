@@ -19,19 +19,13 @@ One file per example, at the example's path plus `.txt`:
   RMC-BestFit rewrite all its cells, plots included. The culture is en-US, the one the examples were
   saved in: upstream writes dates in the current culture.
 - **`pragma`, `object`, `table`, `column`**: the database settings, the schema, and each table's columns.
-- **`row`**: one line per row, in rowid order, with a token per cell (see `FileDescription`): `n` (NULL),
-  `i:` (integer), `r:` (a REAL as round-trip text, so equal text means equal bits), `t:` (short text in
-  full), `t#bytes:sha` (longer text, such as plot XML, as its UTF-8 length and SHA-256), `p:` (text naming
-  the save folder, shown as `{dir}`), `b#bytes:sha>z#bytes:sha` (a blob, and what it inflates to).
-  Text with Windows line ends also has `/sha:r`, the hash of its form with "\n" line ends.
-- **`reopen`**: what differed in memory after the saved file was opened again, property by property
-  (`StateSnapshot`). Upstream itself has three differences, all in one example (below).
-- **`reopened`**: the hashes (as in `state`) of the elements that differed then, so that the state RMC-BestFit's
-  own save opens to is known for every element: the `state` hashes, with these instead. One line, for that
-  example.
-- **`state`**: a hash of each element's in-memory state after the example was opened: its public
-  properties, plots as their saved XML, models as their XML, MCMC results as their bytes, with text
-  and XML in "\n" line ends. A second hash leaves numbers out, also those in lists.
+- **`row`**: one line per row, in rowid order, with a token per cell, such as `i:42`, or `t#bytes:sha` for a long
+  text (`FileDescription` defines them).
+- **`state`**: a hash of each element's in-memory state after the example was opened, and a second one that
+  leaves numbers out (`StateSnapshot`).
+- **`reopen`**: what differed in memory after the saved file was opened again, property by property.
+  Upstream itself has three differences, all in one example (below).
+- **`reopened`**: the `state` hashes of the elements that differed then.
 - A cell or state that changed between two saves of the same file would start with `~` (volatile). There
   are none: upstream saved every example identically twice.
 
@@ -77,11 +71,9 @@ every OS" runs it for each OS's files:
 dotnet run -c Release --project tools/BestFitFileCompat.Wpf -- open-saved artifacts/filecompat/win-x64 tests/BestFit/RMC.BestFit.FileCompat.Tests/Golden artifacts/filecompat-matrix/win-x64
 ```
 
-Found (2026-10-31): RMC-BestFit opens every example the port saves to the state its own save opens to,
-and saves it exactly as it saves the example, whichever OS saved it. The Windows files are identical to
-RMC-BestFit's. From macOS and Linux, RMC-BestFit reads the "\n" line ends, the dates' narrow no-break
-spaces and the Unix paths, and writes none of them back. The four changed files from Windows open to
-the port's state and save unchanged.
+Found (2026-10-31): RMC-BestFit opens every example the port saves to the state its own save opens to, and
+saves it exactly as it saves the example, whichever OS saved it: it writes back none of the platform
+differences. The four changed files from Windows open to the port's state and save unchanged.
 
 To try macOS's or Linux's files on Windows, download that OS's `filecompat-saved-<os>` (kept for 7 days)
 and `filecompat-<os>` artifacts from a CI run into one folder, and run `open-saved` on its `<rid>` folder.
@@ -126,21 +118,11 @@ numbers with 17 significant digits and dates in ISO form, booleans stored as tex
 time series move into compressed columns. `tools/BestFitFileCompat.Wpf describe` and `compare` show it
 cell by cell.
 
-Two more upstream behaviours, found with the tool:
+Three more upstream behaviours shape the suite:
 
-- **Dates follow the current culture.** Upstream reads and writes the project's and elements' dates
-  with `DateTime.TryParse` and `ToString()` in the current culture (FrameworkInterfaces'
-  `Tools.DateFromString` and `DateToUniversalString`), so the suite pins en-US. Run under en-AU
-  (`--culture en-AU`), upstream misreads the examples' US dates: those it can't parse, such as
-  3/26/2026, it saves as `1/01/0001 12:00:00 AM`, and one like 3/1/2026 would become 3 January. The
-  port keeps this.
-- **The project's `LastModified` is written one save late.** Saving a collection stamps the project's
-  `LastModified` in memory after the project's row has been written, so one save of an opened project
-  keeps the stored time (which is why the suite's runs are identical), and a second save in the same
-  session writes the time of the first.
-
-One example loses data. In `bulletin-17c-bayesian-examples`, the Bulletin 17C analysis "B17C Example #3"
-opens with an empty distribution (no data, sample size 0, `IsValid` false), because its row, from a
-2.0 beta, has no `AnalysisXml` or `Bulletin17CDistribution`. Saving writes both, so the reopened analysis
-is valid with 84 observations, but it also clears the row's stored `AnalysisResults` and its 352 KB of
-`MCMCResults`, so the analysis has to be estimated again.
+- It pins en-US, because upstream reads and writes dates in the current culture
+  ([issue](../../../../IssuesToRaise/WPF-Framework-dates-depend-on-current-culture.md)).
+- One save of an opened project keeps its stored `LastModified`, which upstream writes one save late, so two runs
+  give the same file.
+- The three `reopen` differences are B17C Example #3's in `bulletin-17c-bayesian-examples`, which loses its results
+  when saved ([issue](../../../../IssuesToRaise/RMC-BestFit-b17c-example-3-loses-results-on-save.md)).

@@ -17,21 +17,9 @@ namespace BestFitFileCompat;
 /// <remarks>
 /// XGoodFit addition (docs/migration-plan.md, Phase 6), compiled both into the port's file-compatibility
 /// tests and into tools/BestFitFileCompat.Wpf, so upstream's WPF RMC.BestFit.UI and the port run exactly
-/// the same steps:
-/// <list type="number">
-/// <item>Copy the example into a new temporary folder, under its own file name: the project's name is its
-/// file name, and upstream renames the file on save when they differ.</item>
-/// <item>Open it as File &gt; Open does: <see cref="BestFitProject.Open"/> opens every element collection,
-/// which opens each element from the file.</item>
-/// <item>Save every element, then the project, as File &gt; Save does once the elements have changed
-/// (<see cref="BestFitProject.Save"/> saves the project row and then each collection). Saving each
-/// element makes upstream rewrite all of its cells, plots included, even when nothing changed.</item>
-/// <item>Close it, and release SQLite's pooled connections, which closes the write-ahead log.</item>
-/// </list>
-/// Upstream's own end-to-end test (PointProcessProjectCompatibilityTests) opens a project the same way, on
-/// an instance of its own rather than the application's singleton. Formatting follows the current
-/// culture, as upstream's dates do (FrameworkInterfaces' Tools.DateToUniversalString), so callers pin
-/// it with <see cref="UseCulture"/>.
+/// the same steps (Golden/README.md). The copy keeps the example's file name, because upstream renames a
+/// project's file on save when the two differ. Upstream's dates follow the current culture, so callers pin it
+/// with <see cref="UseCulture"/>.
 /// </remarks>
 public static class ProjectRoundTrip
 {

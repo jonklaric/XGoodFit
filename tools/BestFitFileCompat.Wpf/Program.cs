@@ -9,7 +9,7 @@ using RMC.BestFit.UI;
 namespace BestFitFileCompat;
 
 /// <summary>
-/// The file-compatibility suite's reference: what upstream's WPF RMC-BestFit saves (see the project file).
+/// The file-compatibility suite's reference: what upstream's WPF RMC-BestFit saves (Golden/README.md in the tests).
 /// </summary>
 public static class Program
 {
