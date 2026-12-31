@@ -19,33 +19,17 @@ namespace RMC.BestFit.App.Tests.XGoodFit
     /// </remarks>
     [TestClass]
     [DoNotParallelize]
-    public sealed class CoincidentFrequencyCaptures
+    public sealed class CoincidentFrequencyCaptures : AnalysisCaptureBase
     {
-        private static readonly ThemeColor[] Themes = { ThemeColor.Light, ThemeColor.Dark, ThemeColor.Blue };
-
-        /// <summary>Removes the application's resources and sets the Light theme back.</summary>
-        [TestCleanup]
-        public void Cleanup()
-        {
-            ThemeManager.SetTheme(ThemeColor.Light);
-            ReleaseAppResources();
-        }
-
         [STATestMethod]
         [TestCategory("Capture")]
         public void CaptureTheView_InEveryTheme()
         {
             var project = Open(CoincidentFrequencyViewTests.SumOfNormals);
-            // The application's default settings: values with two decimal places.
-            string valueFormat = UserSettings.ValueStringFormat;
-            UserSettings.DefaultValueDigits = 2;
             try
             {
-                foreach (ThemeColor theme in Themes)
+                foreach (string suffix in EveryTheme())
                 {
-                    UseAppResources(theme);
-                    OverlayPopups();
-                    string suffix = "-" + theme.ToString().ToLowerInvariant();
                     var element = Element<CoincidentFrequencyAnalysis>(project, CoincidentFrequencyViewTests.NearZero);
                     var view = new CoincidentFrequencyControl { Element = element };
                     Window window = Show(view, 1185, 760);
@@ -58,17 +42,12 @@ namespace RMC.BestFit.App.Tests.XGoodFit
 
                     // The properties panel, on each tab, as the shell's properties pane shows it.
                     var properties = new CoincidentFrequencyPropertiesControl { Element = element };
-                    window = Show(properties, 420, 1000);
-                    Capture(window, "coincident-properties-general" + suffix);
-                    UnivariateAnalysisTesting.Select(properties.Output_TabItem);
-                    Capture(window, "coincident-properties-output" + suffix);
-                    CloseDocument(window);
+                    CapturePanel(properties, "coincident-properties", suffix, output: properties.Output_TabItem);
                     properties.Element = null;
                 }
             }
             finally
             {
-                UserSettings.ValueStringFormat = valueFormat;
                 Close(project);
             }
         }

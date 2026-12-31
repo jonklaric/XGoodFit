@@ -25,38 +25,27 @@ namespace RMC.BestFit.App.Tests.XGoodFit
     /// </remarks>
     [TestClass]
     [DoNotParallelize]
-    public sealed class SharedAnalysisControlsCaptures
+    public sealed class SharedAnalysisControlsCaptures : AnalysisCaptureBase
     {
-        private static readonly ThemeColor[] Themes = { ThemeColor.Light, ThemeColor.Dark, ThemeColor.Blue };
-
-        /// <summary>Removes the application's resources and sets the Light theme back.</summary>
-        [TestCleanup]
-        public void Cleanup()
-        {
-            ThemeManager.SetTheme(ThemeColor.Light);
-            ReleaseAppResources();
-        }
-
         [STATestMethod]
         [TestCategory("Capture")]
         public void CaptureTheDiagnosticPlots_InEveryTheme()
         {
-            foreach (ThemeColor theme in Themes)
+            foreach (string suffix in EveryTheme())
             {
-                UseAppResources(theme);
                 var project = Open(SharedAnalysisControlsTests.Viglione);
                 try
                 {
                     var element = Element<UnivariateAnalysis>(project, SharedAnalysisControlsTests.ViglioneElement);
                     var plots = element.BayesianPlots;
                     var analysis = element.BayesianAnalysis;
-                    CapturePlot(element, theme, "kernel-density", new KernelDensityControl(), c => c.SetPlot(plots.KernelDensityPlot), c => c.Analysis = analysis);
-                    CapturePlot(element, theme, "histogram", new HistogramControl(), c => c.SetPlot(plots.HistogramPlot), c => c.Analysis = analysis);
-                    CapturePlot(element, theme, "trace", new MarkovChainTraceControl(), c => c.SetPlot(plots.MarkovChainTracePlot), c => c.Analysis = analysis);
-                    CapturePlot(element, theme, "autocorrelation", new AutocorrelationControl(), c => c.SetPlot(plots.AutocorrelationPlot), c => c.Analysis = analysis);
-                    CapturePlot(element, theme, "mean-likelihood", new MeanLikelihoodControl(), c => c.SetPlot(plots.MeanLikelihoodPlot), c => c.Analysis = analysis);
-                    CapturePlot(element, theme, "bivariate-heat-map", new BivariateHeatMapControl(), c => c.SetPlot(plots.BivariateHeatMapPlot), c => c.Analysis = analysis);
-                    CapturePlot(element, theme, "influence", new InfluenceDiagnosticsControl(), c => c.SetPlot(plots.InfluenceDiagnosticsPlot), c => c.Analysis = analysis);
+                    CapturePlot(element, suffix, "kernel-density", new KernelDensityControl(), c => c.SetPlot(plots.KernelDensityPlot), c => c.Analysis = analysis);
+                    CapturePlot(element, suffix, "histogram", new HistogramControl(), c => c.SetPlot(plots.HistogramPlot), c => c.Analysis = analysis);
+                    CapturePlot(element, suffix, "trace", new MarkovChainTraceControl(), c => c.SetPlot(plots.MarkovChainTracePlot), c => c.Analysis = analysis);
+                    CapturePlot(element, suffix, "autocorrelation", new AutocorrelationControl(), c => c.SetPlot(plots.AutocorrelationPlot), c => c.Analysis = analysis);
+                    CapturePlot(element, suffix, "mean-likelihood", new MeanLikelihoodControl(), c => c.SetPlot(plots.MeanLikelihoodPlot), c => c.Analysis = analysis);
+                    CapturePlot(element, suffix, "bivariate-heat-map", new BivariateHeatMapControl(), c => c.SetPlot(plots.BivariateHeatMapPlot), c => c.Analysis = analysis);
+                    CapturePlot(element, suffix, "influence", new InfluenceDiagnosticsControl(), c => c.SetPlot(plots.InfluenceDiagnosticsPlot), c => c.Analysis = analysis);
                 }
                 finally
                 {
@@ -69,20 +58,19 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         [TestCategory("Capture")]
         public void CaptureTheTablesAndReports_InEveryTheme()
         {
-            foreach (ThemeColor theme in Themes)
+            foreach (string suffix in EveryTheme())
             {
-                UseAppResources(theme);
                 var viglione = Open(SharedAnalysisControlsTests.Viglione);
                 var b17c = Open(SharedAnalysisControlsTests.B17C);
                 var waimea = Open(SharedAnalysisControlsTests.Waimea);
                 try
                 {
                     var element = Element<UnivariateAnalysis>(viglione, SharedAnalysisControlsTests.ViglioneElement);
-                    CaptureControl(theme, "parameter-sets", new ParameterSetsControl { Analysis = element.BayesianAnalysis }, 800, 500);
-                    CaptureControl(theme, "mcmc-report", new MCMCReportControl { Analysis = element.BayesianAnalysis }, 900, 600);
-                    CaptureControl(theme, "gmm-report", new GMMReportControl { Element = Element<B17CAnalysis>(b17c, "Example #1") }, 900, 600);
+                    CaptureControl(suffix, "parameter-sets", new ParameterSetsControl { Analysis = element.BayesianAnalysis }, 800, 500);
+                    CaptureControl(suffix, "mcmc-report", new MCMCReportControl { Analysis = element.BayesianAnalysis }, 900, 600);
+                    CaptureControl(suffix, "gmm-report", new GMMReportControl { Element = Element<B17CAnalysis>(b17c, "Example #1") }, 900, 600);
                     var cfa = Element<CoincidentFrequencyAnalysis>(waimea, "CFA - Normal - Conditional");
-                    CaptureControl(theme, "ordinates", PropertiesPanel(new OrdinatesControl { RowItemType = typeof(XOrdinateRowItem), Ordinates = cfa.XValues }), 320, 420);
+                    CaptureControl(suffix, "ordinates", PropertiesPanel(new OrdinatesControl { RowItemType = typeof(XOrdinateRowItem), Ordinates = cfa.XValues }), 320, 420);
                 }
                 finally
                 {
@@ -97,19 +85,17 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         [TestCategory("Capture")]
         public void CaptureThePropertiesControls_InEveryTheme()
         {
-            OverlayPopups();
-            foreach (ThemeColor theme in Themes)
+            foreach (string suffix in EveryTheme())
             {
-                UseAppResources(theme);
                 var project = Open(SharedAnalysisControlsTests.Viglione);
                 try
                 {
                     var element = Element<UnivariateAnalysis>(project, SharedAnalysisControlsTests.ViglioneElement);
                     var three = Element<UnivariateAnalysis>(project, SharedAnalysisControlsTests.ViglioneQuantilePriors);
-                    CaptureControl(theme, "bayesian-options", PropertiesPanel(Expanded(new BayesianOptionsControl { Analysis = element.BayesianAnalysis })), 320, 560);
-                    CaptureControl(theme, "bayesian-output", PropertiesPanel(new BayesianOutputControl { Analysis = element.BayesianAnalysis }), 320, 170);
-                    CaptureControl(theme, "parameter-priors", PropertiesPanel(new ParameterPriorsControl { Model = three.UnivariateDistribution }), 320, 170);
-                    CaptureControl(theme, "quantile-priors", PropertiesPanel(new QuantilePriorsControl { Model = three.UnivariateDistribution }), 320, 190);
+                    CaptureControl(suffix, "bayesian-options", PropertiesPanel(Expanded(new BayesianOptionsControl { Analysis = element.BayesianAnalysis })), 320, 560);
+                    CaptureControl(suffix, "bayesian-output", PropertiesPanel(new BayesianOutputControl { Analysis = element.BayesianAnalysis }), 320, 170);
+                    CaptureControl(suffix, "parameter-priors", PropertiesPanel(new ParameterPriorsControl { Model = three.UnivariateDistribution }), 320, 170);
+                    CaptureControl(suffix, "quantile-priors", PropertiesPanel(new QuantilePriorsControl { Model = three.UnivariateDistribution }), 320, 190);
 
                     // The prior's editor, open beside its parameter as a user's click opens it, once the default
                     // flat priors are off (they disable the editors).
@@ -124,7 +110,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                         Assert.IsTrue(toggle.IsEffectivelyEnabled);
                         toggle.IsChecked = true;
                         Settle();
-                        Capture(window, $"shared-parameter-priors-popup-{Name(theme)}");
+                        Capture(window, $"shared-parameter-priors-popup{suffix}");
                         toggle.IsChecked = false;
                         Settle();
                     }
@@ -140,19 +126,19 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             }
         }
 
-        private static void CapturePlot<T>(UnivariateAnalysis element, ThemeColor theme, string name, T control, Action<T> setPlot, Action<T> setAnalysis) where T : Control
+        private static void CapturePlot<T>(UnivariateAnalysis element, string suffix, string name, T control, Action<T> setPlot, Action<T> setAnalysis) where T : Control
         {
             using (element.SuspendPlotBridges()) setPlot(control);
             setAnalysis(control);
-            CaptureControl(theme, name, control, 1000, 650);
+            CaptureControl(suffix, name, control, 1000, 650);
         }
 
-        private static void CaptureControl(ThemeColor theme, string name, Control control, double width, double height)
+        private static void CaptureControl(string suffix, string name, Control control, double width, double height)
         {
             Window window = Show(control, width, height);
             try
             {
-                Capture(window, $"shared-{name}-{Name(theme)}");
+                Capture(window, $"shared-{name}{suffix}");
             }
             finally
             {
@@ -178,8 +164,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             };
             return options;
         }
-
-        private static string Name(ThemeColor theme) => theme.ToString().ToLowerInvariant();
     }
 
 }

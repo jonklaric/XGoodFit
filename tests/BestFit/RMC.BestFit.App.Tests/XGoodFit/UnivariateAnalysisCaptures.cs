@@ -23,26 +23,14 @@ namespace RMC.BestFit.App.Tests.XGoodFit
     /// </remarks>
     [TestClass]
     [DoNotParallelize]
-    public sealed class UnivariateAnalysisCaptures
+    public sealed class UnivariateAnalysisCaptures : AnalysisCaptureBase
     {
-        private static readonly ThemeColor[] Themes = { ThemeColor.Light, ThemeColor.Dark, ThemeColor.Blue };
-
-        [TestCleanup]
-        public void Cleanup()
-        {
-            ThemeManager.SetTheme(ThemeColor.Light);
-            ReleaseAppResources();
-        }
-
         [STATestMethod]
         [TestCategory("Capture")]
         public void CaptureTheUnivariateView_InEveryTheme()
         {
-            foreach (ThemeColor theme in Themes)
+            foreach (string suffix in EveryTheme())
             {
-                UseAppResources(theme);
-                OverlayPopups();
-                string suffix = "-" + theme.ToString().ToLowerInvariant();
                 var project = Open(UnivariateAnalysisViewTests.ArrFlike);
                 try
                 {
@@ -67,13 +55,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
 
                     // The properties panel, on each tab, as the shell's properties pane shows it.
                     var properties = new UnivariateAnalysisPropertiesControl { Element = element };
-                    window = Show(properties, 420, 1000);
-                    Capture(window, "univariate-properties-general" + suffix);
-                    Select(properties.Options_TabItem);
-                    Capture(window, "univariate-properties-options" + suffix);
-                    Select(properties.Output_TabItem);
-                    Capture(window, "univariate-properties-output" + suffix);
-                    CloseDocument(window);
+                    CapturePanel(properties, "univariate-properties", suffix, properties.Options_TabItem, properties.Output_TabItem);
                     properties.Element = null;
                     view.Element = null;
                 }
@@ -117,11 +99,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         [TestCategory("Capture")]
         public void CaptureTheB17CView_InEveryTheme()
         {
-            foreach (ThemeColor theme in Themes)
+            foreach (string suffix in EveryTheme())
             {
-                UseAppResources(theme);
-                OverlayPopups();
-                string suffix = "-" + theme.ToString().ToLowerInvariant();
                 var project = Open(B17CAnalysisViewTests.Blakely);
                 try
                 {
@@ -141,11 +120,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                     CloseDocument(window);
 
                     var properties = new B17CAnalysisPropertiesControl { Element = element };
-                    window = Show(properties, 420, 1000);
-                    Capture(window, "b17c-properties-general" + suffix);
-                    Select(properties.Options_TabItem);
-                    Capture(window, "b17c-properties-options" + suffix);
-                    CloseDocument(window);
+                    CapturePanel(properties, "b17c-properties", suffix, properties.Options_TabItem);
                     properties.Element = null;
                     view.Element = null;
                 }

@@ -21,32 +21,17 @@ namespace RMC.BestFit.App.Tests.XGoodFit
     /// </remarks>
     [TestClass]
     [DoNotParallelize]
-    public sealed class CompositeAnalysisCaptures
+    public sealed class CompositeAnalysisCaptures : AnalysisCaptureBase
     {
-        private static readonly ThemeColor[] Themes = { ThemeColor.Light, ThemeColor.Dark, ThemeColor.Blue };
-
-        [TestCleanup]
-        public void Cleanup()
-        {
-            ThemeManager.SetTheme(ThemeColor.Light);
-            ReleaseAppResources();
-        }
-
         [STATestMethod]
         [TestCategory("Capture")]
         public void CaptureTheView_InEveryTheme()
         {
             var project = Open(CompositeAnalysisViewTests.Example);
-            // The application's default settings: values with two decimal places.
-            string valueFormat = UserSettings.ValueStringFormat;
-            UserSettings.DefaultValueDigits = 2;
             try
             {
-                foreach (ThemeColor theme in Themes)
+                foreach (string suffix in EveryTheme())
                 {
-                    UseAppResources(theme);
-                    OverlayPopups();
-                    string suffix = "-" + theme.ToString().ToLowerInvariant();
                     var competing = Element<CompositeAnalysis>(project, CompositeAnalysisViewTests.Competing);
                     var view = new CompositeAnalysisControl { Element = competing };
                     Window window = Show(view, 1185, 760);
@@ -68,11 +53,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                     // The properties panel, on each tab, as the shell's properties pane shows it: the competing-risks
                     // composite's options, and the mixture's weights.
                     var properties = new CompositeAnalysisPropertiesControl { Element = competing };
-                    window = Show(properties, 420, 1000);
-                    Capture(window, "composite-properties-general" + suffix);
-                    Select(properties.Options_TabItem);
-                    Capture(window, "composite-properties-options" + suffix);
-                    CloseDocument(window);
+                    CapturePanel(properties, "composite-properties", suffix, properties.Options_TabItem);
                     properties.Element = null;
                     properties = new CompositeAnalysisPropertiesControl { Element = mixture };
                     window = Show(properties, 420, 1000);
@@ -83,10 +64,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             }
             finally
             {
-                UserSettings.ValueStringFormat = valueFormat;
                 Close(project);
             }
         }
-
     }
 }

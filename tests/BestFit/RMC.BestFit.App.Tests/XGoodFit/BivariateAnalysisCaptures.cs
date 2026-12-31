@@ -20,27 +20,14 @@ namespace RMC.BestFit.App.Tests.XGoodFit
     /// </remarks>
     [TestClass]
     [DoNotParallelize]
-    public sealed class BivariateAnalysisCaptures
+    public sealed class BivariateAnalysisCaptures : AnalysisCaptureBase
     {
-        private static readonly ThemeColor[] Themes = { ThemeColor.Light, ThemeColor.Dark, ThemeColor.Blue };
-
-        /// <summary>Removes the application's resources and sets the Light theme back.</summary>
-        [TestCleanup]
-        public void Cleanup()
-        {
-            ThemeManager.SetTheme(ThemeColor.Light);
-            ReleaseAppResources();
-        }
-
         [STATestMethod]
         [TestCategory("Capture")]
         public void CaptureTheView_InEveryTheme()
         {
-            foreach (ThemeColor theme in Themes)
+            foreach (string suffix in EveryTheme())
             {
-                UseAppResources(theme);
-                OverlayPopups();
-                string suffix = "-" + theme.ToString().ToLowerInvariant();
                 var project = Open(BivariateAnalysisViewTests.Examples);
                 try
                 {
@@ -77,13 +64,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
 
                     // The properties panel, on each tab, as the shell's properties pane shows it.
                     var properties = new BivariateAnalysisPropertiesControl { Element = amh };
-                    window = Show(properties, 420, 1000);
-                    Capture(window, "bivariate-properties-general" + suffix);
-                    Select(properties.Options_TabItem);
-                    Capture(window, "bivariate-properties-options" + suffix);
-                    Select(properties.Output_TabItem);
-                    Capture(window, "bivariate-properties-output" + suffix);
-                    window.Close();
+                    CapturePanel(properties, "bivariate-properties", suffix, properties.Options_TabItem, properties.Output_TabItem);
                     properties.Element = null;
                 }
                 finally

@@ -21,29 +21,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
     /// </remarks>
     [TestClass]
     [DoNotParallelize]
-    public sealed class PointProcessMixtureCaptures
+    public sealed class PointProcessMixtureCaptures : AnalysisCaptureBase
     {
-        private static readonly ThemeColor[] Themes = { ThemeColor.Light, ThemeColor.Dark, ThemeColor.Blue };
-
-        private string _valueFormat;
-
-        /// <summary>Shows values in the application's default format, two decimal places, as the main window does.</summary>
-        [TestInitialize]
-        public void UseDefaultValueFormat()
-        {
-            _valueFormat = UserSettings.ValueStringFormat;
-            UserSettings.DefaultValueDigits = 2;
-        }
-
-        /// <summary>Removes the application's resources, and sets the Light theme and the value format back.</summary>
-        [TestCleanup]
-        public void Cleanup()
-        {
-            ThemeManager.SetTheme(ThemeColor.Light);
-            ReleaseAppResources();
-            UserSettings.ValueStringFormat = _valueFormat;
-        }
-
         [STATestMethod]
         [TestCategory("Capture")]
         public void CaptureThePointProcessView_InEveryTheme()
@@ -51,11 +30,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             var project = Open(PointProcessExample);
             try
             {
-                foreach (ThemeColor theme in Themes)
+                foreach (string suffix in EveryTheme())
                 {
-                    UseAppResources(theme);
-                    OverlayPopups();
-                    string suffix = "-" + theme.ToString().ToLowerInvariant();
 
                     // Big Bear Lake: native exports of its frequency plot (POT and AMS data), kernel density, trace and
                     // autocorrelation of the location.
@@ -77,13 +53,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                     view.Element = null;
 
                     var properties = new PointProcessAnalysisPropertiesControl { Element = element };
-                    window = Show(properties, 420, 1000);
-                    Capture(window, "point-process-properties-general" + suffix);
-                    Select(properties.Options_TabItem);
-                    Capture(window, "point-process-properties-options" + suffix);
-                    Select(properties.Output_TabItem);
-                    Capture(window, "point-process-properties-output" + suffix);
-                    CloseDocument(window);
+                    CapturePanel(properties, "point-process-properties", suffix, properties.Options_TabItem, properties.Output_TabItem);
                     properties.Element = null;
 
                     // The two-season fit: its seasons' curves (the walkthrough's figure), and its block year.
@@ -113,11 +83,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             var project = Open(MixtureExample);
             try
             {
-                foreach (ThemeColor theme in Themes)
+                foreach (string suffix in EveryTheme())
                 {
-                    UseAppResources(theme);
-                    OverlayPopups();
-                    string suffix = "-" + theme.ToString().ToLowerInvariant();
 
                     // The two-Normal fit: native exports of its frequency plot, and the first weight's kernel density,
                     // trace and autocorrelation.
@@ -138,13 +105,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
 
                     // The panel with its component grid, on each tab.
                     var properties = new MixtureAnalysisPropertiesControl { Element = element };
-                    window = Show(properties, 420, 1000);
-                    Capture(window, "mixture-properties-general" + suffix);
-                    Select(properties.Options_TabItem);
-                    Capture(window, "mixture-properties-options" + suffix);
-                    Select(properties.Output_TabItem);
-                    Capture(window, "mixture-properties-output" + suffix);
-                    CloseDocument(window);
+                    CapturePanel(properties, "mixture-properties", suffix, properties.Options_TabItem, properties.Output_TabItem);
                     properties.Element = null;
 
                     // The zero-inflated fit (its zeros on the saved linear axis, and its zero weight), and the

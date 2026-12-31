@@ -21,29 +21,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
     /// </remarks>
     [TestClass]
     [DoNotParallelize]
-    public sealed class RatingCurveTimeSeriesAnalysisCaptures
+    public sealed class RatingCurveTimeSeriesAnalysisCaptures : AnalysisCaptureBase
     {
-        private static readonly ThemeColor[] Themes = { ThemeColor.Light, ThemeColor.Dark, ThemeColor.Blue };
-
-        private string _valueFormat;
-
-        /// <summary>Shows values in the application's default format, two decimal places, as the main window does.</summary>
-        [TestInitialize]
-        public void UseDefaultValueFormat()
-        {
-            _valueFormat = UserSettings.ValueStringFormat;
-            UserSettings.DefaultValueDigits = 2;
-        }
-
-        /// <summary>Removes the application's resources, and sets the Light theme and the value format back.</summary>
-        [TestCleanup]
-        public void Cleanup()
-        {
-            ThemeManager.SetTheme(ThemeColor.Light);
-            ReleaseAppResources();
-            UserSettings.ValueStringFormat = _valueFormat;
-        }
-
         [STATestMethod]
         [TestCategory("Capture")]
         public void CaptureTheRatingCurveView_InEveryTheme()
@@ -52,11 +31,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             var synthetic = Open(SyntheticRatings);
             try
             {
-                foreach (ThemeColor theme in Themes)
+                foreach (string suffix in EveryTheme())
                 {
-                    UseAppResources(theme);
-                    OverlayPopups();
-                    string suffix = "-" + theme.ToString().ToLowerInvariant();
 
                     // New Madrid: native exports of its rating curve, residuals and zero-flow stage trace.
                     var element = Element<RatingCurveAnalysis>(mississippi, NewMadrid);
@@ -80,13 +56,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                     view.Element = null;
 
                     var properties = new RatingCurveAnalysisPropertiesControl { Element = element };
-                    window = Show(properties, 420, 1000);
-                    Capture(window, "rating-curve-properties-general" + suffix);
-                    Select(properties.Options_TabItem);
-                    Capture(window, "rating-curve-properties-options" + suffix);
-                    Select(properties.Output_TabItem);
-                    Capture(window, "rating-curve-properties-output" + suffix);
-                    CloseDocument(window);
+                    CapturePanel(properties, "rating-curve-properties", suffix, properties.Options_TabItem, properties.Output_TabItem);
                     properties.Element = null;
 
                     // The three-control synthetic rating, with the one- and two-control ratings as alternatives.
@@ -117,11 +87,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             var regression = Open(Regression);
             try
             {
-                foreach (ThemeColor theme in Themes)
+                foreach (string suffix in EveryTheme())
                 {
-                    UseAppResources(theme);
-                    OverlayPopups();
-                    string suffix = "-" + theme.ToString().ToLowerInvariant();
 
                     // The airline passengers: native exports of its series plot and intercept chain ACF.
                     var element = Element<TimeSeriesAnalysis>(classic, Airline);
@@ -143,13 +110,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                     view.Element = null;
 
                     var properties = new TimeSeriesAnalysisPropertiesControl { Element = element };
-                    window = Show(properties, 420, 1000);
-                    Capture(window, "time-series-analysis-properties-general" + suffix);
-                    Select(properties.Options_TabItem);
-                    Capture(window, "time-series-analysis-properties-options" + suffix);
-                    Select(properties.Output_TabItem);
-                    Capture(window, "time-series-analysis-properties-output" + suffix);
-                    CloseDocument(window);
+                    CapturePanel(properties, "time-series-analysis-properties", suffix, properties.Options_TabItem, properties.Output_TabItem);
                     properties.Element = null;
 
                     // Mauna Loa's seasonal fit with its forecast-free validation window, and the multiple regression's
