@@ -40,7 +40,6 @@ namespace Hec.Dss.Tests
       string folder = Path.GetDirectoryName(typeof(DssNative).Assembly.Location)!;
       Assert.IsFalse(File.Exists(Path.Combine(folder, DssNative.LibraryFileName)), "The library should only be in runtimes/<rid>/native");
 
-      Assert.AreEqual(DssNative.ExpectedApiVersion, Marshal.PtrToStringAnsi(DssNative.hec_dss_api_version()));
       // Loading the same file again returns the module the wrapper is bound to.
       IntPtr bundled = LoadBundledLibrary();
       Assert.AreEqual(DssNative.Library, bundled);

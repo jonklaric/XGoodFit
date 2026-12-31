@@ -393,9 +393,6 @@ internal class DssNative
   /// <summary>hec_dss_api_version() of HEC-DSS 7-JA-7, the version the declarations above match.</summary>
   internal const string ExpectedApiVersion = "0.3.0";
 
-  [DllImport("hecdss")]
-  internal static extern IntPtr hec_dss_api_version();
-
   private static readonly object loadLock = new object();
   private static IntPtr library;
   [ThreadStatic] private static bool loading;

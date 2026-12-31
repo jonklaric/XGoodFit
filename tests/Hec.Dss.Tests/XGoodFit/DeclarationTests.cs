@@ -77,8 +77,8 @@ namespace Hec.Dss.Tests
       }
 
       Assert.AreEqual(0, problems.Count, Environment.NewLine + string.Join(Environment.NewLine, problems));
-      // Wrapper 2.0.3's 31 declarations, less the 3 7-JA-7 doesn't have, plus XGoodFit's hec_dss_api_version.
-      Assert.AreEqual(29, compared);
+      // Wrapper 2.0.3's 31 declarations, less the 3 7-JA-7 doesn't have.
+      Assert.AreEqual(28, compared);
     }
 
     /// <summary>The library exports everything declared, except the functions 7-JA-7 no longer has.</summary>

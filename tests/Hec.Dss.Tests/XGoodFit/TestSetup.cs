@@ -1,5 +1,4 @@
 using System;
-using System.Runtime.InteropServices;
 using DSSUnitTests;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
@@ -16,12 +15,9 @@ namespace Hec.Dss.Tests
   [TestClass]
   public class TestSetup
   {
-    /// <summary>The environment variable that turns missing natives or sample data into a failure.</summary>
-    internal const string RequireVariable = "XGOODFIT_REQUIRE_HECDSS";
-
     /// <summary>
     /// Reports every test as inconclusive (skipped) when the natives or the sample data are missing, or
-    /// fails them all when <see cref="RequireVariable"/> is 1.
+    /// fails them all when XGOODFIT_REQUIRE_HECDSS is 1.
     /// </summary>
     [AssemblyInitialize]
     public static void CheckPrerequisites(TestContext context)
@@ -29,7 +25,7 @@ namespace Hec.Dss.Tests
       string missing = null;
       try
       {
-        Marshal.PtrToStringAnsi(DssNative.hec_dss_api_version());
+        DssNative.hec_dss_CONSTANT_MAX_PATH_SIZE(); // loads and checks the library
       }
       catch (DllNotFoundException e)
       {
@@ -43,12 +39,11 @@ namespace Hec.Dss.Tests
         return;
 
       string message = "The HEC-DSS tests need " + missing;
-      if (Environment.GetEnvironmentVariable(RequireVariable) == "1")
+      if (Environment.GetEnvironmentVariable("XGOODFIT_REQUIRE_HECDSS") == "1")
         Assert.Fail(message);
       Assert.Inconclusive(message);
     }
 
-    /// <summary>Removes the temporary DSS files HEC's tests create.</summary>
     [AssemblyCleanup]
     public static void DeleteTemporaryFiles()
     {
