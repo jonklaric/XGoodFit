@@ -2,25 +2,22 @@
 
 XGoodFit ports USACE's RMC-BestFit from WPF to Avalonia. While porting it, and the WPF-Framework, Numerics and HEC-DSS code it depends on, we found problems in those upstream projects. Most affect upstream's own Windows application as well. Each file here is one issue, written for the upstream maintainers, who don't need to know XGoodFit. **Nothing has been posted anywhere.** Raising them is the project owner's decision.
 
-Each file has the same sections: target and version, type and severity, verification, summary, how to reproduce, why it's a bug rather than intended behaviour, where in the source (permalinks at the commits below), a suggested fix, and how XGoodFit handles it. Links to XGoodFit files are permalinks at [`fcb3902`](https://github.com/jonklaric/XGoodFit/tree/fcb3902c2937662ed5f1b3869e0ea019e88e3c63), or at [`a7aced1`](https://github.com/jonklaric/XGoodFit/tree/a7aced180aba4493b1f8f7b676db89543ae9a0a7) for the issues found while porting RMC.BestFit.App's Input Data and Fitting views, or at [`5f913ad`](https://github.com/jonklaric/XGoodFit/tree/5f913ad063782422048c7cf2109b081417f85faa) for those found while porting its Bivariate and Time Series Data views, or at [`149b96b`](https://github.com/jonklaric/XGoodFit/tree/149b96b320911b89c8b64cc786b3a4d1828896e6) for those found while porting its remaining views and testing the examples' walkthroughs, and for the third-party issue. The three found by the reproducibility check (2026-10-31) link to XGoodFit's `main`.
+Each file has the same sections: target and version, type and severity, verification, summary, how to reproduce, why it's a bug rather than intended behaviour, where in the source (permalinks at the commits below), a suggested fix, and how XGoodFit handles it. Links to XGoodFit files are permalinks too, at the commit each issue was written against.
 
 ## What was checked
 
-| Repository | Version | Commit checked | Still the latest on 2026-10-30? |
+| Repository | Version | Commit checked | Still the latest? |
 |---|---|---|---|
-| [USACE-RMC/RMC-BestFit](https://github.com/USACE-RMC/RMC-BestFit) | 2.0.1 | [`bfce2dd`](https://github.com/USACE-RMC/RMC-BestFit/tree/bfce2ddbebb8d75e6cf6e21c4fef8ecfb5058269) | yes (`main`) |
-| [USACE-RMC/WPF-Framework](https://github.com/USACE-RMC/WPF-Framework) | 1.0.5 | [`7f897e1`](https://github.com/USACE-RMC/WPF-Framework/tree/7f897e107db4a25cca29127ce9d564898c5fde93) | yes (`main`). The 1.0.5 NuGet packages were built from `05acb1e`, which differs only in documentation |
-| [USACE-RMC/Numerics](https://github.com/USACE-RMC/Numerics) | 2.2.0 | [`7e8e8d1`](https://github.com/USACE-RMC/Numerics/tree/v2.2.0) (tag `v2.2.0`) | yes (`main`) |
-| [HydrologicEngineeringCenter/hec-dss-dotnet](https://github.com/HydrologicEngineeringCenter/hec-dss-dotnet) | 2.0.3 | [`f8f576f`](https://github.com/HydrologicEngineeringCenter/hec-dss-dotnet/tree/f8f576ff98b524a4a6b5a2f17735adf5f144b9fd) | yes (`main`) |
-| [HydrologicEngineeringCenter/hec-dss](https://github.com/HydrologicEngineeringCenter/hec-dss) | 7-JA-7 | [`1da5976`](https://github.com/HydrologicEngineeringCenter/hec-dss/tree/7-JA-7) | no: `main` is 11 commits ahead ([`f14554d`](https://github.com/HydrologicEngineeringCenter/hec-dss/tree/f14554de39a0bfe9c5c0b150e5fd66cfb78d289c), 2026-08-07). Every hec-dss issue here was checked against `main` too; leads already fixed there are listed under "Considered and excluded" |
-
-RMC-BestFit, WPF-Framework and Numerics were checked again on 2026-10-31, for the RMC.BestFit.App issues and the Messenger issue, and again later that day for the issues written up from the Pending list: `main` was unchanged each time.
-
-The third-party issue was checked against [wieslawsoltes/Dock](https://github.com/wieslawsoltes/Dock) 12.1.0.13 (the `Dock.Avalonia.AvalonDock` NuGet package XGoodFit uses), built from [`78da173`](https://github.com/wieslawsoltes/Dock/tree/78da173545501e796f37bc8528e9e55d9cbfd991) (tag `v12.1.0.13`), which was still `master` on 2026-10-31.
+| [USACE-RMC/RMC-BestFit](https://github.com/USACE-RMC/RMC-BestFit) | 2.0.1 | [`bfce2dd`](https://github.com/USACE-RMC/RMC-BestFit/tree/bfce2ddbebb8d75e6cf6e21c4fef8ecfb5058269) | yes (`main`, 2026-10-31) |
+| [USACE-RMC/WPF-Framework](https://github.com/USACE-RMC/WPF-Framework) | 1.0.5 | [`7f897e1`](https://github.com/USACE-RMC/WPF-Framework/tree/7f897e107db4a25cca29127ce9d564898c5fde93) | yes (`main`, 2026-10-31). The 1.0.5 NuGet packages were built from `05acb1e`, which differs only in documentation |
+| [USACE-RMC/Numerics](https://github.com/USACE-RMC/Numerics) | 2.2.0 | [`7e8e8d1`](https://github.com/USACE-RMC/Numerics/tree/v2.2.0) (tag `v2.2.0`) | yes (`main`, 2026-10-31) |
+| [HydrologicEngineeringCenter/hec-dss-dotnet](https://github.com/HydrologicEngineeringCenter/hec-dss-dotnet) | 2.0.3 | [`f8f576f`](https://github.com/HydrologicEngineeringCenter/hec-dss-dotnet/tree/f8f576ff98b524a4a6b5a2f17735adf5f144b9fd) | yes (`main`, 2026-10-30) |
+| [HydrologicEngineeringCenter/hec-dss](https://github.com/HydrologicEngineeringCenter/hec-dss) | 7-JA-7 | [`1da5976`](https://github.com/HydrologicEngineeringCenter/hec-dss/tree/7-JA-7) | no (2026-10-30): `main` is 11 commits ahead ([`f14554d`](https://github.com/HydrologicEngineeringCenter/hec-dss/tree/f14554de39a0bfe9c5c0b150e5fd66cfb78d289c), 2026-08-07). Every hec-dss issue here was checked against `main` too; leads already fixed there are listed under "Considered and excluded" |
+| [wieslawsoltes/Dock](https://github.com/wieslawsoltes/Dock) (the `Dock.Avalonia.AvalonDock` package XGoodFit uses) | 12.1.0.13 | [`78da173`](https://github.com/wieslawsoltes/Dock/tree/78da173545501e796f37bc8528e9e55d9cbfd991) (tag `v12.1.0.13`) | yes (`master`, 2026-10-31) |
 
 **Severity:** *high* means it changes or loses users' data or results, or corrupts memory. *medium* means a visible malfunction, or a wrong result in a narrower case. *low* means cosmetic, latent, a test or build problem, or cleanup.
 
-**Verified:** *Reproduced* means it was run against upstream's own code: a throwaway program, the published WPF-Framework 1.0.5 packages, RMC-BestFit 2.0.0's shipped binaries, or upstream code built from these commits. *Read* means verified by reading the source; where it was also seen in CI or in XGoodFit's port, the issue says so.
+**Verified:** *Reproduced* means it was run against upstream's own code: a throwaway program, the published WPF-Framework 1.0.5 packages, RMC-BestFit 2.0.0's shipped binaries, or upstream code built from these commits. *Read* means verified by reading the source; where it was also seen in CI or in XGoodFit's port, the issue says so. The throwaway programs ran on Windows 11 x64 with .NET 10.0.14 and aren't committed; each issue shows the essential code and its output.
 
 ## Index
 
@@ -145,12 +142,6 @@ These are in libraries XGoodFit uses that RMC-BestFit doesn't, so they don't aff
 
 ## Pending
 
-The reports of every porting agent that finished by 2026-10-30 are covered, including FrameworkUI's and OxyPlotControls', which arrived while this was being written. The 16 leads from the RMC.BestFit.App port's Input Data and Fitting Analysis work were added on 2026-10-31, and the 15 from its Bivariate and Time Series Data work the same day.
-
-The 24 leads from the ports of the Univariate, Bulletin 17C, Point Process, Mixture, Composite, Coincident Frequency, Rating Curve and Time Series Analysis views, from the App tests' memory work and from the walkthrough tests were checked and written up on 2026-10-31: 16 new issues (one of them third party), additions to three existing ones and cross-links in two more, and no exclusions. How each was grouped is under "Considered and excluded".
-
-Findings from later work can be added in the same format.
-
 These leads are still to be checked and written up:
 
 | Lead | Where | Why it looks like a bug |
@@ -159,7 +150,7 @@ These leads are still to be checked and written up:
 
 ## Considered and excluded
 
-| Lead | Target | Why it's not an upstream issue (or not a separate one) |
+| Lead | Target | Why it's not an upstream issue |
 |---|---|---|
 | Project `LastModified` written one save late | RMC-BestFit | The cascade does stamp it after the row is written, but the app saves only dirty projects (`MainWindow.SaveProject`), and any element edit makes the project dirty, so it's stamped before writing. Only code calling `Project.Save()` on a clean project, as XGoodFit's reference tool did, writes the previous save's time. |
 | The default connection converts files to WAL and leaves `-wal`/`-shm` files | WPF-Framework (DatabaseManager) / RMC-BestFit | Deliberate ("Designed to optimize insertion time"). All 32 examples are already WAL, the side files are removed on close, and a read-only copy opens fine. What remains is SQLite's documented caveat for several machines on one network share, which wasn't observed. |
@@ -167,7 +158,7 @@ These leads are still to be checked and written up:
 | `FileReleaseProbe`/`ExclusiveFileProbe` rely on Windows file sharing | RMC-BestFit | The tests are in the WPF, Windows-only test project, where `FileShare.None` works. Port-only. |
 | `Documentation_LocalLinksResolve` | RMC-BestFit | Its links resolve in upstream's repository; it fails only in XGoodFit's vendored copy, which leaves out those folders. |
 | Tests in category `External` download from live services | RMC-BestFit | Already categorised so CI can leave them out. |
-| `ActualPropertyWidth` bindings point at a missing property (FrameworkUI's `ProjectPropertiesControl`, the demo's `HazardPropertiesControl`) | WPF-Framework | **False lead.** `TextPropertyControl` (line 207), `ContentPropertyControl` and `NumericPropertyControl` all define it and implement `INotifyPropertyChanged`; the agent's check was cut short by `head`. XGoodFit's port comments said the binding fails; they're corrected, and a FrameworkUI test checks the columns line up. |
+| `ActualPropertyWidth` bindings point at a missing property (FrameworkUI's `ProjectPropertiesControl`, the demo's `HazardPropertiesControl`) | WPF-Framework | **False lead.** `TextPropertyControl` (line 207), `ContentPropertyControl` and `NumericPropertyControl` all define it and implement `INotifyPropertyChanged`. |
 | The already-open check compares `Process.MainWindowTitle` | WPF-Framework | Empty only on macOS and Linux; upstream is Windows-only. Port-only. |
 | OxyPlotToolbar's theme-change confirmation is modal | WPF-Framework | Intended, and `OxyPlotThemeManager.SuppressThemeChangeWarning` exists for automated hosts. |
 | `CsvReader` types every column as text | WPF-Framework | CSV carries no types; a design limitation (used only by the demo), a feature request at most. |
@@ -178,10 +169,6 @@ These leads are still to be checked and written up:
 | TableViewer's "Failed to open database" uses WPF's MessageBox | WPF-Framework | A style inconsistency only. |
 | Demo apps bind formatting to the current culture | WPF-Framework | Intended (and cited as evidence in the culture issues). |
 | `WindowNonClientFrameThickness` margin | WPF-Framework | Not visible in WPF; a port detail. |
-| Time-series date column in the machine's culture; chart axes against bound fields | WPF-Framework / RMC-BestFit | Folded into the TimeSeriesTable and RMC-BestFit culture issues. |
-| OxyPlot tests need STA | WPF-Framework | Folded into the OxyPlot.Tests issue. |
-| Uncertain table's merged-header widths; StringList `// Exit Sub`; italic converter; dead code and unused images | WPF-Framework | Folded into the cleanup checklist (none has a visible effect in WPF). |
-| U+202F before AM/PM in saved dates on macOS/Linux | WPF-Framework | Folded into the dates issue as a note; .NET on Windows writes U+0020 (checked). |
 | `DssWriter.Write(TimeSeriesProfile)` throws before its body | hec-dss-dotnet | An intentional `NotImplementedException` stub; only a compiler warning. |
 | `deps/zlib` aliases `ZLIB::ZLIBSTATIC` to the shared zlib (unbundled `libz` on macOS) | hec-dss | Fixed on `main` by #361 (2026-06-17); waiting only for a release. |
 | zlib's CMake renames `zconf.h` in its source folder | hec-dss / zlib | zlib's documented behaviour; it only matters to a vendored copy. |
@@ -189,26 +176,4 @@ These leads are still to be checked and written up:
 | `hec_dss_tsRetrieve` copies quality without NULL or width checks | hec-dss | Fixed on `main` by #365 (the wrapper's own misuse is in the declarations issue). |
 | Numerics' `LiveServiceIntegration` tests | Numerics | Upstream's CI already excludes them. |
 | `BatchRunWindow`'s local `TextBlock` and `Image` styles have no `BasedOn` | RMC-BestFit | The Themes library defines no implicit style for those types, so nothing is lost. Only the progress bar's style drops a theme style; it's in the RMC.BestFit.App cleanup checklist. |
-| Trace control's unchecked `MarkovChains.Count()`; `QuantilePriorsControl`'s two-way `Visibility`; unguarded `Plot.Equals` in `GetPropertiesControl`; the batch window's unused converter; `DocumentClosed`'s summary | RMC-BestFit | Folded into the RMC.BestFit.App cleanup checklist: latent or trivial. |
-| `GetCurrentPlot` checks the inner X-Y tab before the diagnostic tabs (Bivariate, Univariate) | RMC-BestFit | Broader than reported: seven analysis views have the same order. One issue. |
-| The Time Series view's static black brush isn't frozen | RMC-BestFit | Harmless with one UI thread. Folded into the separators issue, since the same brush makes the Dark-theme separators invisible there too. |
 | The HEC-DSS example stores its author's absolute DSS path | RMC-BestFit | Partly excluded: the example's own instructions tell users to browse to the shipped file again. The silent "…" button and the absolute paths are filed. |
-| Time Series view's `_isLoaded` reset; the Bivariate panel's unused members, empty handler and copied progress name; the dead "Minimum" check | RMC-BestFit | Folded into the RMC.BestFit.App cleanup checklist: latent or trivial. The progress name is copied into six panels. |
-| The alternatives list's `IsEnabled` binding, its sort, and `HasData` | RMC-BestFit | Combined into one issue. |
-| The Y-axis `"N0"` format and the `"MMM-yyyy"` date format | RMC-BestFit | Combined into one issue. |
-| `ParameterSetsControl` never unsubscribes; closing Input Data or Fitting Analysis doesn't clear `Element` | RMC-BestFit | Combined into one issue. The second lead is broader than reported: 11 of the 12 document views aren't cleared. |
-| Prior grids' header styles and the summary statistics header styles | RMC-BestFit | Combined into one issue, with the three other places that use the same pattern. |
-| `BatchRunWindow` blocks only the close command, not Alt+F4 | RMC-BestFit | Broader than reported: the close command isn't blocked either, because `MetroWindow`'s own binding runs first. Written up in the batch run window issue. |
-| The inverted near-zero filter in the Univariate, B17C, Composite and Coincident Frequency views | RMC-BestFit | Broader than reported: the same two lines are in eight views (also Input Data, Fitting Analysis, Mixture and Point Process, whose AMS series has them too). One issue. |
-| Properties panels closed or replaced before they load stay subscribed (Input Data, Bivariate); the Rating Curve panel stops following the project's time series after it unloads | RMC-BestFit | Combined into one issue: both come from subscribing in `ElementCallback` and unsubscribing only in `Unloaded`, and have one fix. Both broader than reported: five panels keep their handlers (also Univariate, B17C, Rating Curve) and eight stop following after an unload. It's a file of its own rather than part of the document views' leak issue because the cause, the shell path and the fix differ; the two issues link to each other. |
-| B17C's "Log₁₀" header wraps | RMC-BestFit | Its own low issue rather than a clean-up item: it's visible, where the clean-up checklist has no visible effect. |
-| The classic time series airline fit, the Orestimba POT walkthrough, the five univariate walkthroughs, and Bayes Example #1's figure and table | RMC-BestFit | Combined into one documentation issue (seven walkthroughs), cross-linked with the example-figures issue. |
-| The exporter's blue section headers in the `*-current.png` panel captures | RMC-BestFit | Folded into the example-figures issue: the same merge order. |
-| Rating Curve and Time Series Analysis views' current plot, confirmed by running | RMC-BestFit | Folded into the current-plot issue, whose verification now says so. |
-| The Composite panel's dead width binding; Coincident Frequency's unused `BayesianOutputControl_ShowPropertyAttributes`; Rating Curve's unused `CredibleInterval_`/`OutputLength_PreviewMouseLeftButtonDown` | RMC-BestFit | Folded into the RMC.BestFit.App clean-up checklist (items 12-14): no visible effect beyond a default field width. |
-
-## Reproductions
-
-The throwaway programs used for the "Reproduced" entries aren't committed. Each issue shows the essential code and its output. They were run on Windows 11 x64, .NET 10.0.14, against: upstream source files compiled unchanged (dates); the `RMC.Wpf.Framework.Controls`/`Models` 1.0.5 NuGet packages (the WPF controls, the terms window and WAL); RMC-BestFit 2.0.0's shipped `Hec.Dss.dll` and 7-IU-6 `hecdss.dll`; hec-dss 7-JA-7 built from source; and RMC-BestFit's model built from `bfce2dd` (the race, and the grid row edits). WPF windows were created off-screen or laid out without being shown. For the element icons and the batch run window, small programs with the same type shapes as upstream's classes checked the C# rule for default interface members and WPF's command routing (.NET 10.0.14 and WindowsDesktop 10.0.14). The Messenger leak was reproduced against the published `RMC.Wpf.Framework.Core` 1.0.5 package, and the bivariate maximum race with a program of the same loop shape. The bivariate undo issue wasn't run: it needs the WPF element and its undo manager.
-
-The 2026-10-31 write-up of the Pending leads used throwaway MSTest tests in XGoodFit's test projects, on the same machine and runtime. In `RMC.BestFit.UI.Tests`: the water-year indexes and the bivariate point-estimator race, against upstream's `RMC.BestFit` and Numerics 2.2.0 compiled unchanged; the Nonstationary and composite undo, against XGoodFit's port of upstream's elements, whose only changes are the UI types, with upstream's undo manager logic. In `FrameworkUI.Tests`: the Dock issue, against the published `Dock.Avalonia.AvalonDock` 12.1.0.13 package under Avalonia.Headless 12.1.4. The Log₁₀ header was measured by a small WPF program (WindowsDesktop 10.0.14). The example projects were read with SQLite in read-only mode.

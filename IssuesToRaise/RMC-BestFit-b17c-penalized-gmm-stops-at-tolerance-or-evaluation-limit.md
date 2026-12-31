@@ -68,4 +68,4 @@ Give the penalized fits a convergence test on the parameters (or the gradient) a
 
 ## How XGoodFit handles it
 
-XGoodFit compiles RMC.BestFit unchanged, so on Windows its fits are RMC-BestFit 2.0.1's, bit for bit. Its reproducibility check ([`docs/reproducibility.md`](https://github.com/jonklaric/XGoodFit/blob/main/docs/reproducibility.md)) classes a Bulletin 17C fit's values as located by an optimizer, which may differ between machines up to 1e-3, and lists the largest such differences in each report.
+XGoodFit compiles RMC.BestFit unchanged, so on Windows its fits are RMC-BestFit 2.0.1's, bit for bit. Its reproducibility check ([`docs/reproducibility.md`](https://github.com/jonklaric/XGoodFit/blob/edb5765ac1bb79da2c1a313277e99caf8d28e8f2/docs/reproducibility.md)) classes a Bulletin 17C fit's values as located by an optimizer, which may differ between machines up to 1e-3, and lists the largest such differences in each report.
