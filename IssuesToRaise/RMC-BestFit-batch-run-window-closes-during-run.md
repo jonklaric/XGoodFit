@@ -72,4 +72,4 @@ Asking (2) is friendlier than refusing silently. No compatibility risk.
 
 ## How XGoodFit handles it
 
-XGoodFit's Avalonia port keeps upstream's code for now ([`src/BestFit/RMC.BestFit.App/GUI/Support/Controls/BatchRunWindow.axaml.cs` lines 81 and 134](https://github.com/jonklaric/XGoodFit/blob/a7aced180aba4493b1f8f7b676db89543ae9a0a7/src/BestFit/RMC.BestFit.App/GUI/Support/Controls/BatchRunWindow.axaml.cs#L81)). Whether its command routing behaves as WPF's does hasn't been checked.
+XGoodFit's Avalonia port keeps upstream's code for now ([`src/BestFit/RMC.BestFit.App/GUI/Support/Controls/BatchRunWindow.axaml.cs` lines 81 and 134](https://github.com/jonklaric/XGoodFit/blob/a7aced180aba4493b1f8f7b676db89543ae9a0a7/src/BestFit/RMC.BestFit.App/GUI/Support/Controls/BatchRunWindow.axaml.cs#L81)). Its command routing behaves as WPF's does: run headlessly, the close command closed the window during a batch run, and the run went on.
