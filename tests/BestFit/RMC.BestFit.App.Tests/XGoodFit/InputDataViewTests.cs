@@ -129,9 +129,9 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                 {
                     "input_data.chronology" => ("DataFrameTab", "ChronologyPlotRadioButton", element.ChronologyPlot, 1E-12),
                     "input_data.frequency" => ("DataFrameTab", "FrequencyPlotRadioButton", element.FrequencyPlot, 1E-12),
-                    "input_data.mean_residual_life" => ("ThresholdDiagnosticsTab", "MRLPlotRadioButton", element.MRLPlot, 1E-6),
+                    "input_data.mean_residual_life" => ("ThresholdDiagnosticsTab", "MRLPlotRadioButton", element.MRLPlot, 1E-9),
                     "input_data.modified_scale" => ("ThresholdDiagnosticsTab", "ModifiedScalePlotRadioButton", element.ModifiedScalePlot, 1E-6),
-                    "input_data.shape" => ("ThresholdDiagnosticsTab", "ShapePlotRadioButton", element.ShapePlot, 1E-6),
+                    "input_data.shape" => ("ThresholdDiagnosticsTab", "ShapePlotRadioButton", element.ShapePlot, 1E-9),
                     _ => throw new AssertFailedException("Unknown plot " + plotId),
                 };
                 control.FindControl<TabItem>(tab).IsSelected = true;
@@ -197,7 +197,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                 Assert.AreEqual(results.Count, tests.Items.Count);
                 Assert.AreEqual(results.ElementAt(0).Key, CellText(tests, 0, 0));
                 // Jarque-Bera's p on the logarithms of the 80 peaks in RMC-BestFit's export of the example's chronology.
-                Assert.AreEqual("0.9902", CellText(tests, 0, 1));
+                // (RMC-BestFit 2.0.1 shows 0.9902: docs/differences-from-rmc-bestfit.md.)
+                Assert.AreEqual("0.9678", CellText(tests, 0, 1));
                 Assert.AreEqual("The data is Normally distributed.", CellText(tests, 0, 3));
             }
             finally
