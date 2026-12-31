@@ -97,20 +97,14 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         internal static void AssertRecord(WalkthroughSession session, Record record)
         {
             var view = session.OpenDocument<TimeSeriesControl>(record.Element);
-            try
-            {
-                Assert.AreEqual(record.Units, Property(session.Properties, "Unit Label"), record.Element + ": the units");
-                (DateTime first, DateTime last) = Dates(view);
-                Assert.AreEqual(Day(record.First), first.Date, record.Element + ": the first saved date");
-                Assert.AreEqual(Day(record.Last), last.Date, record.Element + ": the last saved date");
-                Dictionary<string, string> statistics = SummaryStatistics(view);
-                Assert.AreEqual(record.Ordinates.ToString("N0", Us), statistics["Record Length"], record.Element + ": the ordinates");
-                Assert.AreEqual(record.Missing.ToString("N0", Us), statistics["Missing Values"], record.Element + ": the missing values");
-            }
-            finally
-            {
-                session.CloseDocuments();
-            }
+            Assert.AreEqual(record.Units, Property(session.Properties, "Unit Label"), record.Element + ": the units");
+            (DateTime first, DateTime last) = Dates(view);
+            Assert.AreEqual(Day(record.First), first.Date, record.Element + ": the first saved date");
+            Assert.AreEqual(Day(record.Last), last.Date, record.Element + ": the last saved date");
+            Dictionary<string, string> statistics = SummaryStatistics(view);
+            Assert.AreEqual(record.Ordinates.ToString("N0", Us), statistics["Record Length"], record.Element + ": the ordinates");
+            Assert.AreEqual(record.Missing.ToString("N0", Us), statistics["Missing Values"], record.Element + ": the missing values");
+            session.CloseDocuments();
         }
 
         /// <summary>A walkthrough's date (yyyy-MM-dd).</summary>
@@ -154,19 +148,13 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                     string other => throw new AssertFailedException(file + ": a figure of " + other),
                 };
                 var view = session.OpenDocument<TimeSeriesControl>(element);
-                try
-                {
-                    Show(view, tab);
-                    OxyPlot.Wpf.Plot plot = view.GetCurrentPlot();
-                    Assert.AreSame(tab == "Time Series" ? view.TimeSeriesPlot : view.SeasonalityPlot, plot, file);
-                    // The figures' titles are a factory-reset plot's; the application shows the plots the project saved.
-                    AssertFigureData(plot, figure, Path.GetFileName(file));
-                    compared.Add(Path.GetFileName(file));
-                }
-                finally
-                {
-                    session.CloseDocuments();
-                }
+                Show(view, tab);
+                OxyPlot.Wpf.Plot plot = view.GetCurrentPlot();
+                Assert.AreSame(tab == "Time Series" ? view.TimeSeriesPlot : view.SeasonalityPlot, plot, file);
+                // The figures' titles are a factory-reset plot's; the application shows the plots the project saved.
+                AssertFigureData(plot, figure, Path.GetFileName(file));
+                compared.Add(Path.GetFileName(file));
+                session.CloseDocuments();
             }
             return compared;
         }

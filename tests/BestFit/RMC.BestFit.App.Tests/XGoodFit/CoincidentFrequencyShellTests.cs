@@ -71,7 +71,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                 finally
                 {
                     BestFitShell.Close(window);
-                    Release();
                 }
             });
         }
@@ -91,9 +90,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                     {
                         // The explorer opens the document, with the element's properties beside it; a closed one opens
                         // again (upstream's MainProjectNode leaves the closed view holding its element).
-                        // Clicks on the same spot within the double-click time of the last continue its count (a third click
-                        // opens nothing): wait it out, as a user's pause does.
-                        System.Threading.Thread.Sleep(600);
                         window.DoubleClick(ElementNode.FindElementNode(analysis, node).NodeHeader);
                         var view = Shown<CoincidentFrequencyControl>(window);
                         Assert.AreSame(analysis, view.Element);
@@ -130,7 +126,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                 finally
                 {
                     BestFitShell.Close(window);
-                    Release();
                 }
             });
         }
@@ -227,18 +222,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                 {
                     Application.Current.MainWindow = null;
                     BestFitShell.Close(window);
-                    Release();
                 }
             });
-        }
-
-        // The closed project's messages and views go before the next test opens another: FrameworkInterfaces'
-        // Messenger keeps every element that had a message until it's cleared, as the application does on Open.
-        private static void Release()
-        {
-            FrameworkInterfaces.Messaging.Messenger.GetInstance().Clear();
-            GC.Collect();
-            GC.WaitForPendingFinalizers();
         }
 
         // Raises the button's Click, as a click on it does, and lets the shell respond.

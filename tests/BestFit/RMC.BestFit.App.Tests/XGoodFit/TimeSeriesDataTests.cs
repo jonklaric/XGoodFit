@@ -55,7 +55,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         {
             foreach (var window in _windows) window.Close();
             _windows.Clear();
-            foreach (var project in _projects) TimeSeriesDataTesting.CloseProject(project);
+            foreach (var project in _projects) Close(project);
             _projects.Clear();
             foreach (string folder in _folders) DeleteFolder(folder);
             _folders.Clear();
@@ -242,7 +242,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             UseAppResources(ThemeColor.Light);
             var project = OpenProject(Usgs);
             var peaks = Element<TimeSeriesElement>(project, "USGS - 01614000 - Peak Discharge");
-            var (view, window) = Host(peaks);
+            var (view, _) = Host(peaks);
             Assert.AreEqual(Visibility.Visible, view.USGSTextFileTab.Visibility);
             SelectTab(view, "USGS Text File");
             string[] lines = peaks.USGSRawText.Split(new[] { "\r\n", "\n", "\r" }, StringSplitOptions.None);
@@ -255,7 +255,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             Assert.AreEqual(Visibility.Collapsed, daily.USGSTextFileTab.Visibility);
             Assert.AreEqual(1, daily.USGSRawTextBox.Document.Blocks.Count);
             Assert.AreEqual("", ((WpfCompat.Documents.Run)((WpfCompat.Documents.Paragraph)daily.USGSRawTextBox.Document.Blocks[0]).Inlines.Single()).Text);
-            window.Close();
         }
 
         [STATestMethod]
@@ -328,7 +327,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         {
             UseAppResources(ThemeColor.Light);
             var element = Element<TimeSeriesElement>(OpenProject(Manual), "Airline Passengers");
-            var (view, window) = Host(element);
+            var (view, _) = Host(element);
             var grid = view.TimeSeriesTable.GetVisualDescendants().OfType<ValidationDataGrid>().Single();
             var line = view.TimeSeriesPlot.Series.OfType<Wpf.LineSeries>().Single();
             int count = element.TimeSeries.Count;
@@ -374,7 +373,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             Assert.AreEqual(count, element.TimeSeries.Count);
             Assert.AreEqual(first, element.TimeSeries[0].Value);
             Assert.AreEqual(count, Member<IEnumerable<DataPoint>>(line.InternalSeries, "ActualPoints").Count(), "the plot follows the undo");
-            window.Close();
         }
 
         [STATestMethod]
@@ -401,15 +399,13 @@ namespace RMC.BestFit.App.Tests.XGoodFit
 
             // The properties panel's interval and start date make the series' dates.
             var properties = new TimeSeriesPropertiesControl { Element = element };
-            Window panel = Host(properties, 650, 600);
+            Host(properties, 650, 600);
             Choose((ComboBox)properties.TimeIntervalSelector.InnerContent, TimeInterval.OneYear);
             Settle();
             Assert.AreEqual(TimeInterval.OneYear, element.TimeSeries.TimeInterval);
             Assert.AreEqual(element.TimeSeries[0].Index.AddYears(1), element.TimeSeries[1].Index);
             Assert.AreEqual(element.TimeSeries.Count, grid.Items.Count);
             Assert.AreEqual(element.TimeSeries[1].Index.ToString("g", CultureInfo.GetCultureInfo("en-US")), GridText(grid, 1, 1), "the table shows the new dates");
-            panel.Close();
-            window.Close();
         }
 
         [STATestMethod]
@@ -563,7 +559,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             Settle();
             CollectionAssert.AreEqual(new[] { "Zebra Series" }, list.Items.Cast<TimeSeriesAlternativeItem>().Select(i => i.Alternative.Name).ToList());
             Assert.AreEqual(1, plot.Series.Count);
-            window.Close();
         }
 
         [STATestMethod]
@@ -726,7 +721,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         // Closes a project OpenProject opened, before the test ends.
         private void CloseProject(BestFitProject project)
         {
-            TimeSeriesDataTesting.CloseProject(project);
+            Close(project);
             _projects.Remove(project);
             GC.Collect();
         }

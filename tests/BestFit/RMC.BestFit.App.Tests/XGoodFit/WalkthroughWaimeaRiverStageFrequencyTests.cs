@@ -333,14 +333,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                 using (var sqlite = new DatabaseManager.SQLiteManager(session.Project.FullFileName))
                 {
                     sqlite.Open();
-                    try
-                    {
-                        Assert.AreEqual(10, sqlite.GetTableManager("Bayesian Estimation Analysis").NumberOfRows, "the legacy records");
-                    }
-                    finally
-                    {
-                        sqlite.Close();
-                    }
+                    Assert.AreEqual(10, sqlite.GetTableManager("Bayesian Estimation Analysis").NumberOfRows, "the legacy records");
                 }
                 var view = session.OpenDocument<Control>("16031000_WaimeaPk");
                 Assert.AreEqual(Waimea, Property(session.Properties, "Input Data"));

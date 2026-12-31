@@ -19,7 +19,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
     /// (<c>sample-data/RMC-BestFit/examples/4-univariate-distribution-analysis/**/screenshots/*.png</c>: the plot alone,
     /// on white, from factory-reset plots, so their styling isn't the saved plots'), and the walkthroughs' figures
     /// (<c>images/*.png</c>, drawn from the desktop's coordinates). UnivariateAnalysisShellTests captures the main
-    /// window with the analyses open. Run them alone with the filter TestCategory=Capture.
+    /// window with the Bulletin 17C analysis open. Run them alone with the filter TestCategory=Capture.
     /// </remarks>
     [TestClass]
     [DoNotParallelize]

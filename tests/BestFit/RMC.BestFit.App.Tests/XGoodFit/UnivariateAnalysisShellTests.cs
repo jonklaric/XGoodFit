@@ -236,12 +236,12 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         }
 
         /// <summary>
-        /// Captures the main window with the Bayesian and the Bulletin 17C fits open in the Light, Dark and Blue
-        /// themes, in artifacts/screenshots/univariate-main-{bayesian,b17c}-{theme}.png.
+        /// Captures the main window with a Bulletin 17C fit open in the Light, Dark and Blue themes, in
+        /// artifacts/screenshots/univariate-main-b17c-{theme}.png. (BootstrapCaptures has a Bayesian fit's.)
         /// </summary>
         [TestMethod]
         [TestCategory("Capture")]
-        public void CaptureTheMainWindow_WithTheAnalysesOpen_InEveryTheme()
+        public void CaptureTheMainWindow_WithTheB17CAnalysisOpen_InEveryTheme()
         {
             HeadlessSession.Run(() =>
             {
@@ -251,22 +251,16 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                 try
                 {
                     (window, MainProjectNode node, BestFitProject project) = BestFitShell.Open(BestFitShell.Example(Example));
-                    foreach (var (element, name) in new (IElement, string)[]
+                    var b17c = Analysis<B17CAnalysis>(project, "B17C - LPIII - No Extension");
+                    window.DoubleClick(ElementNode.FindElementNode(b17c, node).NodeHeader);
+                    foreach (ThemeColor theme in Themes)
                     {
-                        (Analysis<UnivariateAnalysis>(project, "LPIII - No Extension"), "bayesian"),
-                        (Analysis<B17CAnalysis>(project, "B17C - LPIII - No Extension"), "b17c"),
-                    })
-                    {
-                        window.DoubleClick(ElementNode.FindElementNode(element, node).NodeHeader);
-                        foreach (ThemeColor theme in Themes)
-                        {
-                            UserSettings.ColorTheme = theme.ToString();
-                            ThemeManager.SetTheme(theme);
-                            ElementNode.FindElementNode(element, node).IsSelected = true;
-                            BestFitShell.Capture(window, "univariate-main-" + name + "-" + theme.ToString().ToLowerInvariant());
-                        }
-                        ThemeManager.SetTheme(ThemeColor.Light);
+                        UserSettings.ColorTheme = theme.ToString();
+                        ThemeManager.SetTheme(theme);
+                        ElementNode.FindElementNode(b17c, node).IsSelected = true;
+                        BestFitShell.Capture(window, "univariate-main-b17c-" + theme.ToString().ToLowerInvariant());
                     }
+                    ThemeManager.SetTheme(ThemeColor.Light);
                 }
                 finally
                 {

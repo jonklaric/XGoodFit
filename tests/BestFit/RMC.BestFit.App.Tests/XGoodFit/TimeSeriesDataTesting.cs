@@ -98,18 +98,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         public static string NativeScreenshot(string example, string file) =>
             example.Substring(0, example.LastIndexOf('/')) + "/screenshots/" + file;
 
-        /// <summary>
-        /// Closes a project <see cref="SharedControlsTesting.Open"/> opened, and lets it go. FrameworkInterfaces'
-        /// Messenger keeps every element that has had a message as a key until it's cleared, which the application
-        /// does when it opens the next project (MainWindow.OpenProject): without that, each example a test opened,
-        /// with its decades of observations, stayed in memory for the rest of the run.
-        /// </summary>
-        public static void CloseProject(BestFitProject project)
-        {
-            Close(project);
-            FrameworkInterfaces.Messaging.Messenger.GetInstance().Clear();
-        }
-
         /// <summary>Deletes a test's temporary folder, retrying while HEC-DSS or SQLite let go of its files.</summary>
         public static void DeleteFolder(string folder)
         {

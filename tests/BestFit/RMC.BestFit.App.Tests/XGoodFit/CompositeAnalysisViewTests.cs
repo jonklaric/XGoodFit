@@ -53,9 +53,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             foreach (var project in _projects) Close(project);
             ReleaseAppResources();
             Mouse.OverrideCursor = null;
-            // The closed projects' views and plots go before the next test opens another.
-            GC.Collect();
-            GC.WaitForPendingFinalizers();
         }
 
         /// <summary>

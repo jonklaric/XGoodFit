@@ -14,7 +14,6 @@ using Avalonia.Interactivity;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using FrameworkInterfaces;
-using FrameworkInterfaces.Messaging;
 using FrameworkUI;
 using FrameworkUI.ProjectExplorer;
 using GenericControls;
@@ -107,16 +106,10 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             Node = null;
             Project = null;
             if (window == null) return;
-            void Close()
-            {
-                BestFitShell.Close(window);
-                // The shell clears the Message Window when it opens a project (MainWindow.OpenProject).
-                Messenger.GetInstance().Clear();
-            }
             if (Dispatcher.UIThread.CheckAccess())
-                Close();
+                BestFitShell.Close(window);
             else
-                HeadlessSession.Run(Close);
+                HeadlessSession.Run(() => BestFitShell.Close(window));
             GC.Collect();
         }
 
@@ -215,7 +208,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         internal List<LayoutDocument> Documents() => Dock().Layout.Descendents().OfType<LayoutDocument>().ToList();
 
         /// <summary>
-        /// Closes every document, as their close buttons do, and lets their views go. Three leaks would otherwise keep every
+        /// Closes every document, as their close buttons do, and lets their views go. Two leaks would otherwise keep every
         /// view a test opened, with a row for each observation of its table (about 1.5 KB each), as long as the window:
         /// <list type="bullet">
         /// <item>upstream's MainProjectNode leaves a closed view subscribed to its element (IssuesToRaise: views not
@@ -223,10 +216,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         /// do;</item>
         /// <item>upstream's OxyPlotToolbar attaches handlers to its plot's annotations and never detaches them, so an
         /// element's plot (its annotations, which the element's plot undo manager keeps too) holds every toolbar that showed
-        /// it, and the toolbar its view: the closed toolbars' handlers come off (<see cref="ReleaseClosedToolbars"/>);</item>
-        /// <item>XGoodFit's docking (Dock.Avalonia.AvalonDock) leaves a closed document's content with the DockingManager
-        /// as its logical parent, so the manager's inheritance children keep it (WPF's AvalonDock holds its logical
-        /// children by weak reference): the package's own removal takes it out (<see cref="ReleaseFromDock"/>).</item>
+        /// it, and the toolbar its view: the closed toolbars' handlers come off (<see cref="ReleaseClosedToolbars"/>).</item>
         /// </list>
         /// </summary>
         /// <param name="save">
@@ -247,30 +237,12 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                 BestFitShell.Frame();
             }
             foreach (Control view in views)
-            {
                 view.GetType().GetProperty("Element")?.SetValue(view, null);
-                ReleaseFromDock(view);
-            }
             BestFitShell.Frame();
             foreach (IElement element in elements)
                 ReleaseClosedToolbars(element);
             Assert.AreEqual(0, Documents().Count, "the documents closed: " + string.Join(", ", Documents().Select(d => d.Title)) + DialogsText());
             ViewTesting.Collect();
-        }
-
-        /// <summary>
-        /// Takes a closed document's content out of the DockingManager's logical children, which Dock.Avalonia.AvalonDock
-        /// (12.1.0.13) leaves it in: its internal InternalRemoveLogicalChild, or, should a later version not have it, the
-        /// logical parent cleared.
-        /// </summary>
-        internal static void ReleaseFromDock(Control view)
-        {
-            if (((Avalonia.LogicalTree.ILogical)view).LogicalParent is not DockingManager dock) return;
-            MethodInfo remove = typeof(DockingManager).GetMethod("InternalRemoveLogicalChild", BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
-            if (remove != null)
-                remove.Invoke(dock, new object[] { view });
-            else
-                ((ISetLogicalParent)view).SetParent(null);
         }
 
         /// <summary>

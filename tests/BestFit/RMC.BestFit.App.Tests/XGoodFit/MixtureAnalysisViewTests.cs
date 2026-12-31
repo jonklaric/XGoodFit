@@ -55,8 +55,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             foreach (var window in _windows) window.Close();
             foreach (var project in _projects) Close(project);
             ReleaseAppResources();
-            GC.Collect();
-            GC.WaitForPendingFinalizers();
         }
 
         /// <summary>

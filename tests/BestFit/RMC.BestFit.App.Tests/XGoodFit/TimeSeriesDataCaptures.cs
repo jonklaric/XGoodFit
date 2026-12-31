@@ -50,7 +50,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         {
             foreach (var window in _windows) window.Close();
             _windows.Clear();
-            foreach (var project in _projects) CloseProject(project);
+            foreach (var project in _projects) Close(project);
             _projects.Clear();
             UseAppResources(ThemeColor.Light);
             ReleaseAppResources();
@@ -72,7 +72,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                     {
                         if (project != null)
                         {
-                            CloseProject(project);
+                            Close(project);
                             _projects.Remove(project);
                             GC.Collect();
                         }
@@ -168,7 +168,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                     {
                         window.Close();
                         properties.Element = null;
-                        CloseProject(project);
+                        Close(project);
                     }
                 }
             }

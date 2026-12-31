@@ -52,8 +52,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             finally
             {
                 BestFitShell.Close(window);
-                // The shell clears the Message Window when it opens a project (MainWindow.OpenProject).
-                Messenger.GetInstance().Clear();
             }
         }
 
