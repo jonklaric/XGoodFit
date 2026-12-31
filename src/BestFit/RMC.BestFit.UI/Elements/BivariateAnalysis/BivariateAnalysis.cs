@@ -1,6 +1,7 @@
 // XGoodFit port: WPF's colours, brushes and thicknesses are Avalonia's, the element icon is an
 // Avalonia image found in the application's resources (WpfCompat's TryFindResource), and
 // ColorConverter and Visibility are WpfCompat's (docs/porting-guide.md).
+// Two upstream bugs that lose X-Y rows are fixed, marked "XGoodFit fix" (docs/differences-from-rmc-bestfit.md).
 using DatabaseManager;
 using FrameworkInterfaces;
 using FrameworkInterfaces.Messaging;
@@ -1216,6 +1217,12 @@ namespace RMC.BestFit.UI
             UncertaintyAnalysisResults analysisResults =
                 AnalysisPersistenceHelper.TryLoadAnalysisResults(dtView, nameof(AnalysisResults), rowIndex, Name);
 
+            // XGoodFit fix: give the analysis built below the rows read above. Upstream gave it none, and the model's
+            // constructor looks for them under a name they aren't saved under, so an analysis always opened with a
+            // single (0, 0) row, which its next save wrote over the rows in the file
+            // (IssuesToRaise/RMC-BestFit-bivariate-xy-ordinates-not-reloaded.md).
+            var ordinates = XYOrdinates;
+
             if (modelXElement != null && MarginalX?.GetMarginalModel() != null && MarginalY?.GetMarginalModel() != null)
             {
                 var dist = new BivariateDistribution(MarginalX.GetMarginalModel()!, MarginalY.GetMarginalModel()!, modelXElement);
@@ -1231,16 +1238,23 @@ namespace RMC.BestFit.UI
 
                 if (innerXElement != null)
                 {
+                    // XGoodFit fix (above): the rows go in under the name the constructor looks for. Setting them on an
+                    // estimated analysis afterwards would calculate its saved results again.
+                    var ordinatesXElement = ordinates.SaveToXElement();
+                    ordinatesXElement.Name = nameof(XYOrdinates);
+                    innerXElement.AddFirst(ordinatesXElement);
                     _innerAnalysis = new ModelAnalyses.BivariateAnalysis(dist, innerXElement, mcmcResults, analysisResults);
                 }
                 else
                 {
                     _innerAnalysis = new ModelAnalyses.BivariateAnalysis(dist);
+                    _innerAnalysis.XYOrdinates = ordinates; // XGoodFit fix (above)
                 }
             }
             else
             {
                 _innerAnalysis = new ModelAnalyses.BivariateAnalysis(new BivariateDistribution());
+                _innerAnalysis.XYOrdinates = ordinates; // XGoodFit fix (above)
             }
 
             // XYOrdinates collection-changed subscription is re-established by SetupBridges()
@@ -1588,8 +1602,15 @@ namespace RMC.BestFit.UI
             var margX = _innerAnalysis?.BivariateDistribution?.MarginalX;
             var margY = _innerAnalysis?.BivariateDistribution?.MarginalY;
             var analysisXml = _innerAnalysis?.ToXElement();
+            var ordinates = _innerAnalysis?.XYOrdinates;
             var newModel = new BivariateDistribution(margX, margY, snapshot);
             _innerAnalysis = new ModelAnalyses.BivariateAnalysis(newModel, analysisXml);
+            // XGoodFit fix: the new analysis keeps the old one's X-Y rows, the same list, which the properties panel's
+            // table is bound to. Upstream left it with a list of its own, a single (0, 0) row, and didn't say so: the
+            // rows were reset, and the table went on editing the old list, so the next edit was lost
+            // (IssuesToRaise/RMC-BestFit-bivariate-undo-detaches-xy-editor.md and
+            // RMC-BestFit-bivariate-xy-ordinates-not-reloaded.md).
+            _innerAnalysis.XYOrdinates = ordinates;
             if (_innerAnalysis.BayesianAnalysis.UseSimulationDefaults)
                 _innerAnalysis.BayesianAnalysis.SetDefaultSimulationOptions();
             if (_innerAnalysis.BayesianAnalysis.UseAdvancedSimulationDefaults)
