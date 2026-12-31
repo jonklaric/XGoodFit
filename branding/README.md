@@ -16,7 +16,7 @@ which rewrites this folder.
 | File | What it is |
 |---|---|
 | `xgoodfit.svg` | The logo, 256 × 256 units: concept C |
-| `XGoodFit.ico` | The application icon: PNG images of 16, 24, 32, 48, 64, 128 and 256 px (`XGoodFitIcon` in `Directory.Build.props`) |
+| `XGoodFit.ico` | The application icon: PNG images of 16, 24, 32, 48, 64, 128 and 256 px (`XGoodFitIcon` in `Directory.Build.props`). [packaging/README.md](../packaging/README.md) says how each system uses it |
 | `xgoodfit-1024.png` | The icon at 1024 px, for macOS's 512 px @2x (`XGoodFitLargeIcon`) |
 | `concepts/` | The three concepts, each as an SVG and a 512 px PNG |
 | `previews/<concept>.png`, `previews/xgoodfit.png` | Each concept, and the icon as `XGoodFit.ico` holds it, at 256, 64, 32 and 16 px (and 16 px magnified 4 times), on a light and a dark background, beside RMC-BestFit's icon |
@@ -51,6 +51,3 @@ ink `#1E1B4B`. The tile shades from white to `#ECEAFB`, with a faint ink edge.
   - the tile's edge is at least 0.375 px wide.
 - `XGoodFit.ico` holds the sizes as PNG images, which Windows (Vista and later), Avalonia and
   `tools/AppIcons` all read. `xgoodfit-1024.png` is the same drawing at 1024 px.
-- `scripts/package.sh` runs `tools/AppIcons` to make macOS's `.icns` (16 to 256 px from the `.ico`,
-  512 and 1024 px from `xgoodfit-1024.png`) and the Linux PNGs (16 to 256 px). Windows uses the
-  `.ico` as it is. [packaging/README.md](../packaging/README.md) has the details.

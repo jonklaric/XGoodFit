@@ -32,10 +32,6 @@ compared with its upstream original.
   on Avalonia's UI thread.
 - `scripts/porting/xgf_port.py` ports a file by exact, checked replacements: it copies the upstream
   file and fails if a replacement doesn't match, so everything else stays as upstream wrote it.
-- The application's startup (RMC.BestFit.App) follows `packaging/README.md`: the first line of
-  `Main` is `PlatformStartup.BuildVelopackApp(args)?.Run();`, `OnFrameworkInitializationCompleted`
-  creates `FileOpenRequests.For(this)` and handles `FilesOpened`, and the main window's
-  `UpdateService` is a `VelopackUpdateService` when the app is installed (`XGoodFit.Platform`).
 - Native libraries are build outputs (`native/build-hecdss.sh` writes `artifacts/native`), never
   committed. The project that wraps one ships it as `runtimes/<rid>/native` assets, which reach every
   project that references it (see `src/Hec.Dss`).

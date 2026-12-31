@@ -6,10 +6,6 @@ Phase 8). `scripts/package.sh` builds the packages and `scripts/check-package.sh
 `.github/workflows/package.yml` does both on each OS and drafts releases. For installing them, see
 [docs/install.md](../docs/install.md).
 
-The packages hold XGoodFit, the port of RMC-BestFit's desktop application
-(`src/BestFit/RMC.BestFit.App`), which `APP_PROJECT` in `scripts/package.sh` names; see
-[The application](#the-application).
-
 ## What each runtime gets
 
 Each runtime is a Velopack *channel* of its own (`win-x64`, `osx-arm64`, `osx-x64`, `linux-x64`), so
@@ -90,13 +86,6 @@ product (`XGoodFit.exe`), which shortcuts and the file association use.
 | `XGoodFitLargeIcon` (`branding/xgoodfit-1024.png`) | The icon at 1024 px, for the `.icns`'s 512 and 1024 px sizes, which an `.ico` can't hold (optional: without it the `.icns` stops at 256 px) |
 
 The icon is XGoodFit's own, drawn by `tools/Branding`: see [branding/README.md](../branding/README.md).
-So each OS gets it this way:
-
-| OS | Where the icon comes from |
-|---|---|
-| Windows | `XGoodFit.ico` as it is: the executable's icon (`ApplicationIcon`), which its shortcuts show, and `Setup.exe`'s (`vpk --icon`) |
-| macOS | `app.icns`, which `tools/AppIcons` makes: 16 to 256 px from `XGoodFit.ico`, 512 and 1024 px from `xgoodfit-1024.png`; Velopack puts it in the bundle (`XGoodFit.icns`, `CFBundleIconFile`) |
-| Linux | `tools/AppIcons`' PNGs from `XGoodFit.ico` (16 to 256 px), in the AppImage's and the tarball's `share/icons/hicolor/<size>/apps/io.github.jonklaric.xgoodfit.png`, and the 256 px one as the AppImage's own icon |
 
 The application shows it too (`XGoodFitIcon` is an Avalonia resource of `RMC.BestFit.App` and
 `RMC.BestFit.UI`): as the main window's icon (the project's image, as upstream's) and in the About box.
@@ -174,15 +163,6 @@ The workflow imports the certificates into a temporary keychain, which it delete
 
 ## Updates in the application
 
-`XGoodFit.Platform`'s `VelopackUpdateService` implements upstream SoftwareUpdate's `IUpdateService`
-over Velopack's `UpdateManager` and the GitHub feed. FrameworkUI's main window drives the interface
-("Check for Updates…", download with progress, install and restart), so the ported `App` only
-changes the service it creates, in place of RMC-BestFit's `GitHubUpdateService`:
-
-```csharp
-var updateService = new XGoodFit.Platform.VelopackUpdateService(XGoodFit.Platform.VelopackUpdateService.CreateOptions());
-mainWindow.UpdateService = updateService.IsInstalled ? updateService : null;
-```
-
-A copy that wasn't installed from a package (a development build, the tarball) can't update itself;
-leaving the service out hides the menu item, and otherwise a check says so.
+`XGoodFit.Platform`'s `VelopackUpdateService` checks the GitHub feed, downloads and installs, from
+"Check for Updates…" in the main window. A copy that wasn't installed from a package (a development
+build, the tarball) can't update itself, so it has no such menu item.
