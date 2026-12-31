@@ -641,17 +641,25 @@ namespace FrameworkUI.ProjectExplorer
         #endregion
 
         /// <summary>
-        /// Handles a key press as WPF's tree view item does: Enter neither expands nor collapses the node.
+        /// Handles a key press as WPF's tree view item does: Enter neither expands nor collapses the node, and
+        /// the arrow keys stay in the text box while the node is renamed.
         /// </summary>
         /// <remarks>
         /// XGoodFit port: Avalonia's TreeViewItem toggles its expansion on Enter, and so a parent's on
         /// a child's unhandled Enter: Enter, which ends a rename or edits an element, would collapse the
         /// collection. WPF's TreeViewItem has no Enter key, so the nodes' own Enter handlers are all.
+        /// WPF's text box handles every arrow key; Avalonia's only those that move its caret, and the tree view
+        /// would select another node on the rest, which ends the rename.
         /// </remarks>
         /// <param name="e">The event data.</param>
         protected override void OnKeyDown(KeyEventArgs e)
         {
             if (e.Key == Key.Enter) return;
+            if (IsInEditMode && e.Key is Key.Left or Key.Right or Key.Up or Key.Down)
+            {
+                e.Handled = true;
+                return;
+            }
             base.OnKeyDown(e);
         }
 

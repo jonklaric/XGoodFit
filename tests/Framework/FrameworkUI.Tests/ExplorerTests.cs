@@ -153,6 +153,38 @@ public sealed class ExplorerTests
     }
 
     [TestMethod]
+    [DataRow(Key.Left)]
+    [DataRow(Key.Right)]
+    [DataRow(Key.Up)]
+    [DataRow(Key.Down)]
+    public void Rename_ArrowKeysStayInTheTextBox(Key key)
+    {
+        HeadlessSession.Run(() =>
+        {
+            ThemeManager.SetTheme(ThemeColor.Light);
+            var project = SampleProject();
+            var (window, _, root) = Show(project);
+            try
+            {
+                var series = project.Collection("Time Series Data");
+                ElementNode node = ElementNode.FindElementNode(series[0], root)!;
+                window.Click(node.NodeHeader);
+                window.Press(Key.F2);
+                window.Type("Half");
+                if (key == Key.Left) window.Press(Key.Home);
+                window.Press(key);
+                Assert.IsTrue(node.IsInEditMode, "an arrow key that can't move the caret doesn't end the rename");
+                Assert.IsTrue(node.IsSelected, "or select another node");
+                Assert.AreEqual("Daily Discharge", series[0].Name, "or apply the half-typed name");
+            }
+            finally
+            {
+                window.Close();
+            }
+        });
+    }
+
+    [TestMethod]
     public void ClickingANodeAddedAfterTheProjectOpened_SelectsIt()
     {
         HeadlessSession.Run(() =>
