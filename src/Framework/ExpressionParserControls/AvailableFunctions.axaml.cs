@@ -67,15 +67,15 @@ namespace ExpressionParserControls
                 af.ApplyCompactMode(e.GetNewValue<bool>());
         }
 
-        /// <summary>
-        /// Shows or hides the detail panel and splitter based on compact mode.
-        /// In compact mode, the tree column fills the entire width.
-        /// </summary>
         // XGoodFit port: the named column definitions (see the XAML).
         private ColumnDefinition TreeColumn => LayoutGrid.ColumnDefinitions[0];
 
         private ColumnDefinition DetailColumn => LayoutGrid.ColumnDefinitions[2];
 
+        /// <summary>
+        /// Shows or hides the detail panel and splitter based on compact mode.
+        /// In compact mode, the tree column fills the entire width.
+        /// </summary>
         private void ApplyCompactMode(bool compact)
         {
             if (compact)

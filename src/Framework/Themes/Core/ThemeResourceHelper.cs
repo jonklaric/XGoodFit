@@ -13,7 +13,7 @@ namespace Themes
     /// </para>
     /// <para>
     /// XGoodFit port: the WPF <c>pack://</c> URIs become Avalonia <c>avares://</c> URIs, and the
-    /// dictionaries are <c>.axaml</c> files. Everything else is unchanged.
+    /// dictionaries are <c>.axaml</c> files. <see cref="DefaultsUri"/> is new.
     /// </para>
     /// <para>
     ///     <b>Authors:</b>
@@ -38,7 +38,7 @@ namespace Themes
             "avares://Themes/Resources/Controls/Merged.axaml";
 
         /// <summary>
-        /// The resource URI for the styles that give every window WPF's default font.
+        /// The resource URI for the styles that give windows, shapes and menus WPF's defaults.
         /// </summary>
         /// <remarks>
         /// XGoodFit addition: WPF takes these defaults from the system; Avalonia needs them as styles.

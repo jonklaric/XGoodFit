@@ -333,7 +333,7 @@
 
     <!--
     XGoodFit port: WPF's own DataGridRow style (Aero2), which upstream's row styles build on: the
-    row header beside the cells and the details below them. PART_BottomGridLine draws the row's
+    row header beside the cells and the details below them. BottomGridLine draws the row's
     horizontal grid line. The new-item row's margin trigger isn't ported: ProDataGrid lays out its
     new-item row like the others.
     -->

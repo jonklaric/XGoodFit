@@ -124,11 +124,11 @@ namespace OxyPlot.Wpf
         /// construction (no <c>SetForegroundBrush</c>, <c>SetFontWeight</c>, <c>TextDecorations</c>,
         /// <c>SetMaxTextWidth</c>, etc.). <see cref="DrawText"/> only reads <c>Width</c>/<c>Height</c>
         /// and passes the instance to <see cref="DrawingContext.DrawText"/> — safe reuse.
-        /// The key includes <c>TextFormattingMode</c> and the current UI culture name so
-        /// mode switches and culture changes (e.g. user toggling RTL locale) produce a fresh
+        /// The key includes the current UI culture name so
+        /// culture changes (e.g. user toggling RTL locale) produce a fresh
         /// <see cref="FormattedText"/> instead of returning a stale layout. Cache is bounded to
         /// <see cref="TextCacheCapacity"/> entries via LRU eviction and cleared when
-        /// <see cref="DpiScale"/> or <c>TextFormattingMode</c> changes.
+        /// <see cref="DpiScale"/> changes.
         /// </remarks>
         private readonly LruCache<(string text, string fontFamily, double fontSize, bool isBold, OxyColor color, string cultureName), FormattedText> drawTextCache =
             new LruCache<(string, string, double, bool, OxyColor, string), FormattedText>(TextCacheCapacity);
@@ -1257,7 +1257,7 @@ namespace OxyPlot.Wpf
         /// Gets a cached bitmap source for the specified image.
         /// </summary>
         /// <param name="image">The OxyPlot image.</param>
-        /// <returns>A <c>BitmapSource</c>, or null if the image is null.</returns>
+        /// <returns>A <see cref="Bitmap"/>, or null if the image is null.</returns>
         private Bitmap GetImageSource(OxyImage image)
         {
             if (image == null)
