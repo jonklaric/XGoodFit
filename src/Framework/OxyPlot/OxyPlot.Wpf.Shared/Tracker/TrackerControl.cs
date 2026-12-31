@@ -186,15 +186,6 @@ namespace OxyPlot.Wpf
         }
 
         /// <summary>
-        /// Initializes a new instance of the <see cref="TrackerControl" /> class.
-        /// </summary>
-        /// <remarks>XGoodFit addition: loads this control's theme (see <see cref="GenericTheme"/>).</remarks>
-        public TrackerControl()
-        {
-            GenericTheme.EnsureLoaded();
-        }
-
-        /// <summary>
         /// Gets or sets BorderEdgeMode.
         /// </summary>
         public EdgeMode BorderEdgeMode
