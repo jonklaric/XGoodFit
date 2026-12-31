@@ -1,7 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
-using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.VisualTree;
@@ -206,10 +205,8 @@ public sealed class PropertyEditorTests
     {
         private bool _value;
 
-        /// <inheritdoc/>
         public event System.ComponentModel.PropertyChangedEventHandler? PropertyChanged;
 
-        /// <summary>The bound value.</summary>
         public bool Value
         {
             get => _value;

@@ -7,7 +7,6 @@ using Avalonia.Media;
 using Avalonia.VisualTree;
 using Themes;
 using WpfCompat;
-using WpfCompat.Input;
 
 namespace GenericControls.Tests;
 

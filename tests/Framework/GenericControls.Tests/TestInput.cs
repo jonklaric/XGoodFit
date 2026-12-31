@@ -39,13 +39,10 @@ internal static class TestInput
     // A point of a visual, in its window's coordinates.
     public static Point PointOf(this Window window, Visual visual, Point point) => visual.TranslatePoint(point, window)!.Value;
 
-    public static Point CenterOf(this Window window, Visual visual) =>
-        window.PointOf(visual, new Point(visual.Bounds.Width / 2, visual.Bounds.Height / 2));
-
     // Clicks the left button at a point of a visual (its centre by default).
     public static void Click(this Window window, Visual visual, Point? point = null)
     {
-        Point at = point is { } p ? window.PointOf(visual, p) : window.CenterOf(visual);
+        Point at = window.PointOf(visual, point ?? new Point(visual.Bounds.Width / 2, visual.Bounds.Height / 2));
         window.MouseDown(at, MouseButton.Left);
         window.MouseUp(at, MouseButton.Left);
     }
