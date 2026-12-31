@@ -18,6 +18,7 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Numerics.Data;
 using Numerics.Distributions;
 using Numerics.Distributions.Copulas;
+using RMC.BestFit.Models;
 using RMC.BestFit.UI;
 using RMC_BestFit;
 using static RMC.BestFit.App.Tests.XGoodFit.SharedControlsTesting;
@@ -189,6 +190,95 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                 Assert.AreEqual(rows[step], Rows(amh), $"{what} step {step}: the analysis");
                 Assert.AreEqual(rows[step], Shown(table), $"{what} step {step}: the table");
                 Assert.AreEqual(step >= 3 ? CopulaType.Clayton : CopulaType.AliMikhailHaq, amh.BivariateDistribution.CopulaType, $"{what} step {step}");
+            }
+        }
+
+        /// <summary>
+        /// Validating the analysis, as each edit does, leaves the marginals' data alone, so a recalculation that's reading
+        /// them goes on. Upstream sorts them in place: the recalculation fails, and the fit is no longer estimated.
+        /// </summary>
+        [STATestMethod]
+        public void ValidatingTheAnalysis_DoesntDisturbARecalculationReadingTheMarginals()
+        {
+            var (amh, _, table) = ShowOrdinates(OpenExample());
+            amh.ClearResults();
+            using var x = amh.BivariateDistribution.MarginalX.DataFrame.ExactSeries.GetEnumerator();
+            using var y = amh.BivariateDistribution.MarginalY.DataFrame.ExactSeries.GetEnumerator();
+            Assert.IsTrue(x.MoveNext() && y.MoveNext());
+
+            Enter(table, 0, 0, "5");
+            Assert.AreEqual("5, 0", Rows(amh));
+            Assert.IsTrue(amh.IsValid);
+            Assert.IsTrue(x.MoveNext() && y.MoveNext(), "still reading");
+        }
+
+        /// <summary>
+        /// The analysis counts the marginals' paired data as the model does: all of them in the example, and those left
+        /// when some are low outliers or have an index the other marginal doesn't.
+        /// </summary>
+        [STATestMethod]
+        public void Validation_CountsThePairedDataAsTheModelDoes()
+        {
+            var (amh, _, _) = ShowOrdinates(OpenExample());
+            amh.ClearResults();
+            var x = amh.BivariateDistribution.MarginalX.DataFrame.ExactSeries;
+            var y = amh.BivariateDistribution.MarginalY.DataFrame.ExactSeries;
+            int all = x.Count;
+            Assert.AreEqual((all, all, all), Counts());
+
+            ((ExactData)x[1]).IsLowOutlier = true;
+            ((ExactData)y[4]).IsLowOutlier = true;
+            y[^1].Index += 1000;
+            Assert.AreEqual((all - 1, all - 1, all - 3), Counts());
+
+            // The element's counts, which must be the model's.
+            (int, int, int) Counts()
+            {
+                var counts = ((int, int, int))typeof(BivariateAnalysis).GetMethod("CountSampleData", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(amh, null);
+                Assert.AreEqual(amh.BivariateDistribution.GetSampleDataAlignmentCounts(), counts);
+                return counts;
+            }
+        }
+
+        /// <summary>
+        /// A copula chosen while another thread validates the analysis, as the end of a recalculation does, is chosen
+        /// completely, with its own parameter and a step that can be undone. Upstream's validation can throw then, which the
+        /// binding hides: the analysis is left with the new copula, the old one's parameter and limits, and no step to undo.
+        /// </summary>
+        [STATestMethod]
+        public void ACopulaChosenAsARecalculationEnds_IsChosenCompletely()
+        {
+            var (amh, properties, _) = ShowOrdinates(OpenExample());
+            var recalculations = new Recalculations(amh);
+            CopulaType[] types = { CopulaType.Clayton, CopulaType.Frank, CopulaType.Gumbel, CopulaType.Joe, CopulaType.Normal };
+            var expected = types.ToDictionary(type => type, type => new BivariateDistribution(amh.BivariateDistribution.MarginalX, amh.BivariateDistribution.MarginalY, type).ToXElement().ToString());
+
+            using var stop = new CancellationTokenSource();
+            var validating = new Thread(() =>
+            {
+                while (!stop.IsCancellationRequested)
+                {
+                    // It can fail: it reads the model as the UI thread changes it. In the application that's in a task,
+                    // which ends with the exception, and nothing else does.
+                    try { recalculations.RaiseResults(); }
+                    catch (Exception) { }
+                }
+            }) { IsBackground = true };
+            validating.Start();
+            try
+            {
+                foreach (var type in types.Concat(types))
+                {
+                    int steps = amh.UndoManager.UndoStack.Count;
+                    ChangeCopula(properties, type);
+                    Assert.AreEqual(expected[type], amh.BivariateDistribution.ToXElement().ToString(), $"{type}'s own parameter");
+                    Assert.AreEqual(steps + 1, amh.UndoManager.UndoStack.Count, $"{type} can be undone");
+                }
+            }
+            finally
+            {
+                stop.Cancel();
+                validating.Join();
             }
         }
 

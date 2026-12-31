@@ -1,6 +1,7 @@
 // XGoodFit port: WPF's colours, brushes, thicknesses and images are Avalonia's; TryFindResource and ColorConverter
 // are WpfCompat's (docs/porting-guide.md).
-// Two upstream bugs that lose X-Y rows are fixed, marked "XGoodFit fix" (docs/differences-from-rmc-bestfit.md).
+// Three upstream bugs, two that lose X-Y rows and a race between threads, are fixed, marked "XGoodFit fix"
+// (docs/differences-from-rmc-bestfit.md).
 using DatabaseManager;
 using FrameworkInterfaces;
 using FrameworkInterfaces.Messaging;
@@ -675,7 +676,7 @@ namespace RMC.BestFit.UI
             if (modelX != null && modelY != null &&
                 modelX.DataFrame != null && modelY.DataFrame != null)
             {
-                var counts = BivariateDistribution.GetSampleDataAlignmentCounts();
+                var counts = CountSampleData();
                 if (counts.PairedCount < 10)
                 {
                     _marginalXValid = false;
@@ -690,6 +691,41 @@ namespace RMC.BestFit.UI
                 }
 
             }
+        }
+
+        /// <summary>
+        /// Counts the marginals' exact data that aren't low outliers, and the pairs of them with the same index.
+        /// </summary>
+        /// <returns>The counts, all zero if either marginal is missing or invalid.</returns>
+        /// <remarks>
+        /// XGoodFit fix: counts what <see cref="RMC.BestFit.Models.BivariateDistribution.GetSampleDataAlignmentCounts"/>
+        /// does, in copies. Upstream calls that, which sorts both marginals' series in place. A recalculation reads the
+        /// same series on another thread, and validates the analysis there as it ends, so one of the threads could throw:
+        /// the recalculation, and the fit was no longer estimated, or the UI thread as the user chose a copula, and the
+        /// analysis kept the previous copula's parameter, with no step to undo
+        /// (IssuesToRaise/RMC-BestFit-bivariate-point-estimator-race-clears-isestimated.md).
+        /// </remarks>
+        private (int XExactCount, int YExactCount, int PairedCount) CountSampleData()
+        {
+            var marginalX = BivariateDistribution.MarginalX;
+            var marginalY = BivariateDistribution.MarginalY;
+            if (marginalX?.DataFrame == null || marginalX.Validate().IsValid == false) return (0, 0, 0);
+            if (marginalY?.DataFrame == null || marginalY.Validate().IsValid == false) return (0, 0, 0);
+
+            int[] x = SortedIndexes(marginalX.DataFrame.ExactSeries);
+            int[] y = SortedIndexes(marginalY.DataFrame.ExactSeries);
+            int paired = 0;
+            for (int i = 0, j = 0; i < x.Length && j < y.Length;)
+            {
+                if (x[i] == y[j]) { paired++; i++; j++; }
+                else if (x[i] < y[j]) i++;
+                else j++;
+            }
+            return (x.Length, y.Length, paired);
+
+            // ToArray copies the series without enumerating it, which a sort on another thread would stop.
+            static int[] SortedIndexes(ExactSeries series) =>
+                series.ToArray().Cast<ExactData>().Where(data => !data.IsLowOutlier).Select(data => data.Index).Order().ToArray();
         }
 
         /// <summary>

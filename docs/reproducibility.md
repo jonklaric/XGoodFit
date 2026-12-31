@@ -1,14 +1,17 @@
 # Numerical reproducibility across operating systems
 
 RMC-BestFit is life-safety software: its flood frequency curves and their limits feed dam and levee decisions. XGoodFit
-must give RMC-BestFit's results on every OS it runs on. This page says what is measured, how to run the checks, how
+must give the results of RMC-BestFit's code on every OS it runs on. This page says what is measured, how to run the checks, how
 differences are classed, and what has been found (Phase 9 of the [migration plan](migration-plan.md)).
 
 XGoodFit computes nothing of its own. The model library (`RMC.BestFit`) and the numerical library under it
 (`RMC.Numerics`) are upstream's, compiled unchanged from [`upstream/`](../upstream). The port's element layer
 (`src/BestFit/RMC.BestFit.UI`) holds the analyses, reads and writes them, and calls the model to estimate them, as
-upstream's does. So a difference between XGoodFit's results and RMC-BestFit's can come from three places:
+upstream's does. So a difference between XGoodFit's results and RMC-BestFit's can come from four places:
 
+- **the version of Numerics:** since 2026-12-31 XGoodFit has 2.3.0, where RMC-BestFit 2.0.1 has 2.2.0. How far that moves
+  the results was measured once ([Numerics 2.3.0](differences-from-rmc-bestfit.md#numerics-230)). The checks here leave it
+  out: the RMC-BestFit they compare with is 2.0.1's code built with the same Numerics as XGoodFit;
 - **the machine:** .NET's maths functions (`Math.Exp`, `Math.Log`, `Math.Pow`, …) call each OS's C maths library, whose
   last bits can differ between Windows, glibc (Linux) and Apple's libm, and between x64 and arm64;
 - **upstream's code since the examples were saved:** the examples' results were saved by RMC-BestFit builds from
@@ -32,8 +35,8 @@ upstream's does. So a difference between XGoodFit's results and RMC-BestFit's ca
    JSON, with each analysis's run time and the machine. Estimating never reads a DSS file, so no HEC-DSS native is
    needed.
 3. **RMC-BestFit itself, on Windows.** `tools/BestFitFileCompat.Wpf rerun` does exactly the same with upstream's own WPF
-   element layer, RMC-BestFit 2.0.1 built from `upstream/` unedited (the same runner and extractor files are compiled
-   into it). This is the reference: on Windows XGoodFit must compute what RMC-BestFit computes.
+   element layer, RMC-BestFit 2.0.1 built from `upstream/` unedited, with Numerics 2.3.0 (the same runner and extractor
+   files are compiled into it). This is the reference: on Windows XGoodFit must compute what RMC-BestFit's code computes.
 4. **The comparison.** `tools/Reproducibility compare` reads every run's JSON and reports each analysis's class (below)
    against the saved results, against XGoodFit's Windows run (the other OSes, and RMC-BestFit's run), and the notable
    cases.
@@ -132,7 +135,37 @@ The report's summary and notable cases are in the run's summary, and all of it, 
 
 ## Findings
 
-From the first full runs (2026-10-31): XGoodFit on a Windows 11 laptop (16 threads, 12.5 minutes), XGoodFit on Ubuntu
+### With Numerics 2.3.0
+
+From the workflow's run of 2026-12-31 ([run 52909969638](https://github.com/jonklaric/XGoodFit/actions/runs/52909969638)),
+on GitHub's Windows x64, Ubuntu x64, macOS arm64 and macOS x64 (Intel) runners, with RMC-BestFit 2.0.1's code on the
+same Numerics as the reference. Nothing is unexplained, and there are no known issues left.
+
+| Comparison | identical | last-bit | small | optimizer | Monte Carlo | since saved | unexplained |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| RMC-BestFit 2.0.1 vs XGoodFit, Windows | 170 | | | | | | |
+| XGoodFit Linux vs XGoodFit Windows | 26 | 108 | 32 | | 4 | | |
+| XGoodFit macOS arm64 vs XGoodFit Windows | 27 | 108 | 31 | | 4 | | |
+| XGoodFit macOS x64 vs XGoodFit Windows | 28 | 110 | 28 | | 4 | | |
+| XGoodFit Windows vs saved | | 60 | 7 | | 44 | 59 | |
+
+- **The operating systems now agree in Bulletin 17C too.** With 2.2.0 its bootstrap limits at the 1% AEP moved by up to
+  0.92% from one system to another. Now they agree to 5e-7, and everything on those curves to 1e-5. Only the counts of
+  the work done still differ, such as how often the optimizer evaluated its function, which is what puts four of the six
+  bootstrap analyses in the Monte Carlo class. The multivariate-normal limits agree to 2e-8 on every curve, and the
+  fits to 3e-8.
+- **macOS x64 gives the same answer as the others** for Blakely Mountain Dam's "Systematic + Historical + QPen", the one
+  known issue with 2.2.0: a skew of -0.1797, where it was 0.0018, and the same 1-in-a-million flow to 1e-9.
+- Every other analysis agrees between systems to 3.2e-10, as with 2.2.0.
+- **More analyses differ from what's saved**, because the examples were saved with 2.2.0 or earlier. In 45 of the 59
+  "since saved", it's a statistic that doesn't apply to the analysis, and is now "not a number" where 0 was saved. The
+  other 14 are eleven of Bulletin 17C's, two mixtures and Waimea's fits. How far 2.3.0 itself moves the results is in
+  [Numerics 2.3.0](differences-from-rmc-bestfit.md#numerics-230).
+- **Upstream's verification suite** passes 329/329 on all four.
+
+### With Numerics 2.2.0
+
+These runs are from before XGoodFit moved to Numerics 2.3.0. From the first full runs (2026-10-31): XGoodFit on a Windows 11 laptop (16 threads, 12.5 minutes), XGoodFit on Ubuntu
 26.04 (12 cores, 10 minutes), and RMC-BestFit 2.0.1's WPF element layer on the same laptop (13 minutes), all on .NET
 10.0.14. Then CI's first run of the workflow ([run 41183231534](https://github.com/jonklaric/XGoodFit/actions/runs/41183231534),
 the same day) on GitHub's Windows x64, Ubuntu x64, macOS arm64 and macOS x64 (Intel) runners, with RMC-BestFit 2.0.1 on
@@ -171,10 +204,11 @@ Three are listed, not compared: "B17C Example #3" (Bulletin 17C Bayesian example
     computed from the fit's covariance, moves 4e-5 for a 7e-7 move in the fit.
 - **macOS agrees with Windows much as Linux does, except for one analysis on Intel.** On CI's macOS x64 runner, Blakely
   Mountain Dam's "Systematic + Historical + QPen" converges to another solution of its penalized GMM: its 1% AEP flow is
-  5.5% higher and its 1-in-a-million flow 35% higher, and the optimizer still reports Success. A user on an Intel Mac
-  would get that solution. It's RMC-BestFit's own code meeting Apple's maths library, not the port, so it's a known
-  issue (`tools/Reproducibility/KnownIssues.cs`,
-  `IssuesToRaise/RMC-BestFit-b17c-penalized-gmm-stops-at-tolerance-or-evaluation-limit.md`).
+  5.5% higher and its 1-in-a-million flow 35% higher, and the optimizer still reports Success. It's RMC-BestFit's own
+  code meeting Apple's maths library, not the port, so it was listed as a known issue
+  (`tools/Reproducibility/KnownIssues.cs`). It has since been traced to a fault in Numerics 2.2.0 that makes a false
+  minimum near zero skew (`IssuesToRaise/RMC-BestFit-b17c-conditional-moments-wrong-near-zero-skew.md`), and 2.3.0
+  fixes it.
 - **Against the saved results, RMC-BestFit 2.0.1 itself differs wherever an analysis was saved by an earlier build.**
   The projects were last saved by builds from 2.0 Beta-4 (May 2026) to 2.0.1 (October 2026). The six projects saved by
   2.0.1 in October reproduce exactly but for two DICs (4e-6, `sum-two-normals`); the others' analyses differ where they

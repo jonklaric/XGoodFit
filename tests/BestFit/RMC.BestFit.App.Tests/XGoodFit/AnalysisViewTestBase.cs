@@ -158,7 +158,9 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             WaitFor(upper => upper != saved, savedTitle.Replace("90%", "99%"), "the reprocessed curves");
             ((ElementBase)element).UndoManager.Undo();
             AssertIntervalHeaders(table, 0.9);
-            WaitFor(upper => upper == saved, savedTitle, "the curves back");
+            // Not bit for bit: the projects were saved with Numerics 2.2.0, whose root finder stopped at slightly different
+            // points from 2.3.0's, which moves a mixture's reprocessed curves by up to about 1e-12 of their value.
+            WaitFor(upper => Math.Abs(upper - saved) <= 1e-9 * Math.Abs(saved), savedTitle, "the curves back");
         }
 
         /// <summary>Chooses another input in a properties panel, which clears the fit's results as upstream's element does, and undoes it.</summary>

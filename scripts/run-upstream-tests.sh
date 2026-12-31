@@ -70,8 +70,9 @@ fi
 #  - LiveServiceIntegration: downloads from live web services. Upstream's own CI excludes them the same way.
 #  - OutsideSupport_AllocatesOnlyBoundsEnumeration: asserts an exact count of bytes allocated, which varies
 #    from run to run (IssuesToRaise/Numerics-allocation-test-asserts-exact-byte-count.md).
-#  - On arm64 only, three tests that assert bit-for-bit equality with values recorded on x64
-#    (IssuesToRaise/Numerics-bitwise-tests-fail-on-arm64.md).
+#  - On arm64 only, five tests that assert bit-for-bit equality with values recorded on x64
+#    (IssuesToRaise/Numerics-bitwise-tests-fail-on-arm64.md has the first three; 2.3.0 added two). Those two are
+#    excluded by their full names because Test_BFGS has a Test_DefaultRunFingerprint too, which passes.
 numerics_filter="TestCategory!=LiveServiceIntegration"
 numerics_filter+="&Name!=OutsideSupport_AllocatesOnlyBoundsEnumeration"
 case "$(uname -m)" in
@@ -79,6 +80,8 @@ case "$(uname -m)" in
     numerics_filter+="&Name!=Test_NUTS_GradientReuse_AdaptedMetric_ReproducesReferenceDrawsBitwise"
     numerics_filter+="&Name!=Test_NUTS_GradientReuse_FixedMetric_ReproducesReferenceDrawsBitwise"
     numerics_filter+="&Name!=Weibull_ordinary_PreservesBaselineConstraints"
+    numerics_filter+="&FullyQualifiedName!=Mathematics.Optimization.Test_LBFGSB.Test_DefaultRunFingerprint"
+    numerics_filter+="&FullyQualifiedName!=MachineLearning.Test_GMM.Test_GMM_ReferenceValuesExact"
     ;;
 esac
 run Test_Numerics dotnet test upstream/Numerics/Test_Numerics/Test_Numerics.csproj -c Release -f net10.0 --filter "$numerics_filter"
@@ -92,6 +95,9 @@ run Test_Numerics dotnet test upstream/Numerics/Test_Numerics/Test_Numerics.cspr
 #  - Cancel_DuringParallelLoop_StopsAndReportsCanceled: cancels a run 50 ms after starting it, with
 #    work sized for a Debug build. In Release on a fast machine the run can finish first, and the
 #    test fails (seen once on a Windows CI runner: Succeeded=True). It measures timing, not results.
+#  - Test_JarqueBera: expects half of R's p-value (3.444E-05 / 2), which is what Numerics 2.2.0 returned.
+#    Numerics 2.3.0, which XGoodFit uses ahead of RMC-BestFit 2.0.1, returns R's own 3.444e-05. Include it
+#    again once RMC-BestFit uses 2.3.0.
 #  - USGS_PeakDischarge_Works (its only test in category Integration): downloads from the live USGS
 #    service, as Numerics' excluded tests do (seen once on a Linux CI runner: no answer within 10 s).
 bestfit="upstream/RMC-BestFit/src/RMC.BestFit.Tests"
@@ -99,6 +105,7 @@ bestfit_filter="FullyQualifiedName!=RMC.BestFit.Tests.Documentation.TechnicalRef
 bestfit_filter+="&FullyQualifiedName!=RMC.BestFit.Tests.BatchAnalysis.BatchAnalysisRunnerTests.RunAsync_MultipleAnalyses_Parallel"
 bestfit_filter+="&FullyQualifiedName!=RMC.BestFit.Tests.Bivariate.BivariateAnalysisXYOrdinatesReprocessTests.XYOrdinatesChange_EstimatedAnalysis_PreservesMcmcResults"
 bestfit_filter+="&FullyQualifiedName!=RMC.BestFit.Tests.Bivariate.CoincidentFrequencyAnalysisTests.Cancel_DuringParallelLoop_StopsAndReportsCanceled"
+bestfit_filter+="&FullyQualifiedName!=RMC.BestFit.Tests.DataFrame.ExactDataHypothesisTests.Test_JarqueBera"
 bestfit_filter+="&TestCategory!=Integration"
 run_built RMC.BestFit.Tests "$bestfit" --filter "$bestfit_filter"
 

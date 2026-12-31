@@ -29,7 +29,7 @@ XGoodFit is an unofficial port of RMC-BestFit's Windows desktop application from
 
 **Guiding principles**
 1. **Port, don't redesign.** Keep file, class, member and namespace names identical. Re-type, don't restructure: avoid MVVM extraction, renames and "improvements" (they can come later as separate, reviewable changes). Upstream deltas then map 1:1 onto the port.
-2. **Leave the model library untouched.** Build `RMC.BestFit` and `RMC.Numerics` 2.2.0 from the vendored upstream source. Numerics' tag `v2.2.0` is the exact source of the NuGet package upstream uses; the root `Directory.Build.rsp` turns on RMC-BestFit's own `UseLocalRmcNumerics` switch.
+2. **Leave the model library untouched.** Build `RMC.BestFit` and `RMC.Numerics` from the vendored upstream source (Numerics was 2.2.0, the version RMC-BestFit 2.0.1 uses, until D16 moved it to 2.3.0); the root `Directory.Build.rsp` turns on RMC-BestFit's own `UseLocalRmcNumerics` switch.
 3. **Data compatibility is non-negotiable.** Both apps must produce the same SQLite content and the **same plot-settings XML**.
 4. **Look-alike over native look.** Reproduce the VS2013 themes. Accept only unavoidable OS differences: font rasterization, and the Linux title bar.
 5. **Use an OSS-only dependency stack** (MIT, OFL or public domain) with pinned versions. Wrap third-party controls behind the framework's existing APIs so they can be swapped.
@@ -395,6 +395,12 @@ USACE is actively developing BestFit (2.0.1 shipped recently).
 | D13 | Dates in project files | A fixed format for now: what RMC-BestFit writes on a US machine (`M/d/yyyy h:mm:ss tt`, UTC) | Project and element dates load and save the same in every culture; choosing an import's date format comes after the port (§13) |
 | D14 | Icon | An XGoodFit logo broadly like RMC-BestFit's, with an X: distinct, and cross-platform | Replaces the stand-in icon in the packages and the window |
 | D15 | Upstream issues | Keep collecting them in `IssuesToRaise/`; the user contacts USACE/HEC-RMC about how to report them | Nothing is posted upstream |
+
+### 12.3 Decision of 2026-12-31
+
+| # | Decision | Answer | What it changes |
+|---|---|---|---|
+| D16 | Numerics 2.3.0 before RMC-BestFit uses it | Yes | Fixes wrong Bulletin 17C results near zero skew and the dates of some water-year peaks, and downloads USGS data from the service that replaces the one retiring on 2027-02-22. Results can differ from RMC-BestFit 2.0.1's, which uses 2.2.0: [differences](differences-from-rmc-bestfit.md#numerics-230) |
 
 ---
 

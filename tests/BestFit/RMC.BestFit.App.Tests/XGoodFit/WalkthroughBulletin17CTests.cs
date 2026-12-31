@@ -112,8 +112,10 @@ namespace RMC.BestFit.App.Tests.XGoodFit
 
         /// <summary>
         /// Example #2 - BCB, which the walkthrough lists with a saved fit, has none in the project, and its Estimate button gives
-        /// other limits and counters (IssuesToRaise/RMC-BestFit-walkthroughs-describe-earlier-example-states.md), while Example
-        /// #1 - BCB's gives its saved fit exactly. The document stays shown while the analysis runs. About 15 seconds.
+        /// other limits and counters (IssuesToRaise/RMC-BestFit-walkthroughs-describe-earlier-example-states.md). The
+        /// walkthrough's are Numerics 2.2.0's, with which more replicates' optimizers fail
+        /// (docs/differences-from-rmc-bestfit.md). Example #1 - BCB's gives its saved fit but for the last digit of a limit.
+        /// The document stays shown while the analysis runs. About 15 seconds.
         /// </summary>
         [TestMethod]
         public void Example2Bcb_HasNoSavedResult_AndItsEstimateIsntTheWalkthroughs()
@@ -122,8 +124,10 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             {
                 try
                 {
-                    Rerun(Results.Single(r => r.Name == "Example #1 - BCB"), Bootstraps.Single(b => b.Number == 1), saved: true);
-                    Rerun(new GmmResult("Example #2 - BCB", "BiasCorrectedBootstrap", "1000", "Success", "13,823.815", "8,582.358", "17,706.822"), (2, "39", "3", "10"), saved: false);
+                    // The saved fit's lower limit is 4,189.959, with 77 fallbacks (Results and Bootstraps, below).
+                    Rerun(new GmmResult("Example #1 - BCB", "BiasCorrectedBootstrap", "1000", "Success", "4,994.651", "4,189.958", "6,331.611"), (1, "69", "0", null), saved: true);
+                    // The walkthrough's row and counters (see above) aren't what the saved settings give.
+                    Rerun(new GmmResult("Example #2 - BCB", "BiasCorrectedBootstrap", "1000", "Success", "13,823.815", "8,780.047", "17,720.518"), (2, "1", "0", null), saved: false);
                 }
                 finally
                 {
