@@ -783,9 +783,8 @@ namespace RMC_BestFit
         private void SetDataGridStyle()
         {
             // XGoodFit port: styles are ControlThemes, whose BasedOn is WPF's basedOn (see RightCellTheme). The
-            // DataTrigger is NumericControls' DataTrigger.Binding, bound to IsWeightValid, with a nested style for the
-            // trigger's value. A setter can't hold a control for every cell, as WPF's can: the tool tip is its text,
-            // which Avalonia shows in a tool tip, as WPF showed the ToolTip.
+            // DataTrigger is NumericControls' DataTrigger.Binding, with a nested style for the trigger's value. A setter
+            // can't hold a control for every cell, as WPF's can, so the tool tip is its text.
             var weightStyle = new ControlTheme(typeof(DataGridCell)) { BasedOn = RightCellTheme() };
             weightStyle.Setters.Add(new Setter(NumericControls.DataTrigger.BindingProperty, new Binding("IsWeightValid")));
             var dt1 = new Style(x => x.Nesting().PropertyEquals(NumericControls.DataTrigger.BindingProperty, false));
@@ -799,16 +798,9 @@ namespace RMC_BestFit
         // XGoodFit port: upstream's named grid column, which Avalonia's XAML can't name.
         private DataGridTextColumn WeightColumn => (DataGridTextColumn)CompositeFunctionDataGrid.Columns[1];
 
-        /// <summary>
-        /// XGoodFit port: the Right_CellStyle theme, as WPF's FindResource finds it, for the weight cells' theme.
-        /// </summary>
-        /// <returns>The theme.</returns>
-        /// <remarks>
-        /// WPF's FindResource reaches the application's resources from any element; Avalonia's only from one in a
-        /// window. And WPF's local CellStyle replaces the XAML's DynamicResource reference, where Avalonia's
-        /// reference is a binding that a local value doesn't clear: the next resource change would put the plain
-        /// theme back. So the binding goes (as ParameterPriorsControl's header themes).
-        /// </remarks>
+        // XGoodFit port: WPF's FindResource("Right_CellStyle"), which reaches the application's resources from any
+        // element; Avalonia's only from one in a window. The XAML's binding goes, as in ParameterPriorsControl's
+        // HeaderThemeOf.
         private ControlTheme RightCellTheme()
         {
             var theme = (this.TryFindResource("Right_CellStyle") ?? Application.Current?.TryFindResource("Right_CellStyle")) as ControlTheme;

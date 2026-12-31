@@ -1067,15 +1067,7 @@ namespace RMC_BestFit
             cell.ClearValue(ToolTip.TipProperty);
         }
 
-        /// <summary>
-        /// XGoodFit port: WPF's ClearValue of a property set by a resource reference.
-        /// </summary>
-        /// <param name="cell">The cell.</param>
-        /// <param name="property">The property.</param>
-        /// <remarks>
-        /// WpfCompat's SetResourceReference binds the property to the resource, as WPF's does; Avalonia's
-        /// ClearValue doesn't remove a binding, so the binding is disposed first.
-        /// </remarks>
+        // XGoodFit port: WPF's ClearValue of a property set by a resource reference, which is a binding in Avalonia.
         private static void ClearResourceReference(DataGridCell cell, AvaloniaProperty property)
         {
             BindingOperations.GetBindingExpressionBase(cell, property)?.Dispose();

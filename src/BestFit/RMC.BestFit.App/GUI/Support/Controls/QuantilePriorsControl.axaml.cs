@@ -13,11 +13,9 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Templates;
-using Avalonia.Data;
 using Avalonia.Input;
 using Avalonia.Media;
 using Avalonia.Styling;
-using WpfCompat;
 using WpfCompat.Input;
 
 namespace RMC_BestFit
@@ -211,14 +209,14 @@ namespace RMC_BestFit
             // Parameter Column Header
             // XGoodFit port: styles are ControlThemes, whose BasedOn is WPF's basedOn (see HeaderThemeOf). A
             // setter can't hold a control, as WPF's can: the tool tip's text block is a template.
-            var style = new ControlTheme(typeof(DataGridColumnHeader)) { BasedOn = HeaderThemeOf(QuantileColumn, "Left_ColumnHeaderStyle") };
+            var style = new ControlTheme(typeof(DataGridColumnHeader)) { BasedOn = ParameterPriorsControl.HeaderThemeOf(QuantileColumn, "Left_ColumnHeaderStyle") };
             style.Setters.Add(new Setter(ToolTip.TipProperty, new FuncTemplate<TextBlock>(() => new TextBlock() { Text = "The exceedance probability of the quantile prior.", FontWeight = FontWeight.Normal, TextAlignment = TextAlignment.Left, TextWrapping = TextWrapping.Wrap })));
             QuantileColumn.HeaderTheme = style;
 
             // Distribution Column Header
             // XGoodFit port: styles are ControlThemes, whose BasedOn is WPF's basedOn (see HeaderThemeOf). A
             // setter can't hold a control, as WPF's can: the tool tip's text block is a template.
-            style = new ControlTheme(typeof(DataGridColumnHeader)) { BasedOn = HeaderThemeOf(QuantileDistributionColumn, "Center_ColumnHeaderStyle") };
+            style = new ControlTheme(typeof(DataGridColumnHeader)) { BasedOn = ParameterPriorsControl.HeaderThemeOf(QuantileDistributionColumn, "Center_ColumnHeaderStyle") };
             style.Setters.Add(new Setter(ToolTip.TipProperty, new FuncTemplate<TextBlock>(() => new TextBlock() { Text = "Set the prior distributions of the distribution quantile.", FontWeight = FontWeight.Normal, TextAlignment = TextAlignment.Left, TextWrapping = TextWrapping.Wrap })));
             QuantileDistributionColumn.HeaderTheme = style;
 
@@ -228,26 +226,6 @@ namespace RMC_BestFit
         // XGoodFit port: upstream's named grid columns that the code uses, which Avalonia's XAML can't name.
         private DataGridColumn QuantileColumn => PriorDistributionsDataGrid.Columns[0];
         private DataGridColumn QuantileDistributionColumn => PriorDistributionsDataGrid.Columns[1];
-
-        /// <summary>
-        /// XGoodFit port: the header theme a column's XAML gives it, as WPF finds it.
-        /// </summary>
-        /// <param name="column">The column.</param>
-        /// <param name="key">The resource its XAML names.</param>
-        /// <returns>The theme.</returns>
-        /// <remarks>
-        /// WPF's DynamicResource reference finds the application's resource at once, and a local value
-        /// replaces it. Avalonia's is a binding, which reaches the application's resources only once the grid
-        /// is in a window and which a local value doesn't clear: the next resource change would overwrite the
-        /// tool tip's theme. So the theme is the application's while the binding hasn't found it, and the
-        /// binding goes.
-        /// </remarks>
-        private static ControlTheme HeaderThemeOf(DataGridColumn column, string key)
-        {
-            var theme = column.HeaderTheme ?? Application.Current?.TryFindResource(key) as ControlTheme;
-            BindingOperations.GetBindingExpressionBase(column, DataGridColumn.HeaderThemeProperty)?.Dispose();
-            return theme;
-        }
 
         /// <summary>
         /// Handles the preview mouse left button down event for the use single quantile control.
