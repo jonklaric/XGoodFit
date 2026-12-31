@@ -78,9 +78,11 @@ fi
 #  - OutsideSupport_AllocatesOnlyBoundsEnumeration: asserts an exact count of bytes allocated, which
 #    varies with the runtime's background JIT work (seen once on a Linux CI runner: 6408 vs 6400).
 #    It measures allocation behaviour, not results.
-#  - On arm64 only, three tests that assert bit-for-bit equality with reference values recorded on
-#    x64. Their results differ in the last digits (about 1e-13 relative), as floating-point maths
-#    does across architectures; the model's tolerance-based tests pass on arm64.
+#  - On arm64 only, five tests that assert bit-for-bit equality with reference values recorded on
+#    x64. Their results differ in the last digits (about 1e-13 relative; up to 2.5e-10 where L-BFGS-B
+#    estimates its gradient), as floating-point maths does across architectures; the model's
+#    tolerance-based tests pass on arm64. The last two are new in 2.3.0, and excluded by their full
+#    names because Test_BFGS has a Test_DefaultRunFingerprint too, which passes.
 numerics_filter="TestCategory!=LiveServiceIntegration"
 numerics_filter+="&Name!=OutsideSupport_AllocatesOnlyBoundsEnumeration"
 case "$(uname -m)" in
@@ -88,6 +90,8 @@ case "$(uname -m)" in
     numerics_filter+="&Name!=Test_NUTS_GradientReuse_AdaptedMetric_ReproducesReferenceDrawsBitwise"
     numerics_filter+="&Name!=Test_NUTS_GradientReuse_FixedMetric_ReproducesReferenceDrawsBitwise"
     numerics_filter+="&Name!=Weibull_ordinary_PreservesBaselineConstraints"
+    numerics_filter+="&FullyQualifiedName!=Mathematics.Optimization.Test_LBFGSB.Test_DefaultRunFingerprint"
+    numerics_filter+="&FullyQualifiedName!=MachineLearning.Test_GMM.Test_GMM_ReferenceValuesExact"
     ;;
 esac
 run Test_Numerics dotnet test upstream/Numerics/Test_Numerics/Test_Numerics.csproj -c Release -f net10.0 --filter "$numerics_filter"
