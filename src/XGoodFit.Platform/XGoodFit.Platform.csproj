@@ -6,8 +6,6 @@
   -->
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
-    <RootNamespace>XGoodFit.Platform</RootNamespace>
-    <AssemblyName>XGoodFit.Platform</AssemblyName>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
