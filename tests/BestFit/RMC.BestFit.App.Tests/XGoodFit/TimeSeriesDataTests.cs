@@ -474,7 +474,12 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             foreach (string name in new[] { "MoRiverObs7.dss", "BALDEAGLE7.DSS" })
             {
                 string file = Path.Combine(RepositoryRoot, "sample-data", "dss-test-data", name);
-                if (!File.Exists(file)) Assert.Inconclusive($"These tests need HEC's DSS test data (scripts/fetch-sample-data.sh dss-test-data): {file}");
+                if (!File.Exists(file))
+                {
+                    string message = $"These tests need HEC's DSS test data (scripts/fetch-sample-data.sh dss-test-data): {file}";
+                    if (Environment.GetEnvironmentVariable("XGOODFIT_REQUIRE_HECDSS") == "1") Assert.Fail(message);
+                    Assert.Inconclusive(message);
+                }
                 var other = new DSSPathSelectorWindow { FullFileName = file };
                 using var reader = new Hec.Dss.DssReader(file);
                 Assert.AreEqual(reader.GetCatalog().Count, other.MyDataGrid.Items.Count, name);

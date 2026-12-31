@@ -16,6 +16,8 @@ concurrency:
 env:
   DOTNET_NOLOGO: true
   DOTNET_CLI_TELEMETRY_OPTOUT: true
+  # Tests whose natives or sample data are missing fail instead of being skipped.
+  XGOODFIT_REQUIRE_HECDSS: '1'
 
 jobs:
   portable:
@@ -51,11 +53,8 @@ jobs:
       - name: Build from a fresh checkout
         run: dotnet build XGoodFit.slnx -c Release
 
-      # XGOODFIT_REQUIRE_HECDSS makes missing natives or sample data a failure of the HEC-DSS tests, not a skip.
       - name: XGoodFit tests
         run: dotnet test XGoodFit.slnx -c Release --no-build -p:XGoodFitAppTestsInScript=true
-        env:
-          XGOODFIT_REQUIRE_HECDSS: '1'
 
       # The application's view tests (RMC.BestFit.App.Tests), each of XGoodFit's test classes in its
       # own process: in one process they need more memory than the runners have.
