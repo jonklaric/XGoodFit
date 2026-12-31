@@ -33,9 +33,19 @@ public sealed class CollectionViewSourceTests
     }
 
     // An item that shows another object, as the selectors' items show an element.
-    private sealed class Item(Named alternative)
+    private sealed class Item(Named alternative) : INotifyPropertyChanged
     {
-        public Named Alternative { get; } = alternative;
+        public event PropertyChangedEventHandler? PropertyChanged;
+
+        public Named Alternative
+        {
+            get => alternative;
+            set
+            {
+                alternative = value;
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Alternative)));
+            }
+        }
 
         public override string ToString() => Alternative.Name;
     }
@@ -112,6 +122,15 @@ public sealed class CollectionViewSourceTests
             Assert.AreEqual("a,c,z", Names(view));
             // The item it passes moves (see LiveSorting_KeepsASelectorsSelection_WhenTheSelectedItemMoves).
             CollectionAssert.AreEqual(new[] { "Move 2->1" }, moves);
+
+            // The item shows another object: the view follows the new one, and no longer the old.
+            Named old = b.Alternative;
+            b.Alternative = new Named("0");
+            Assert.AreEqual("0,a,c", Names(view));
+            old.Name = "zz";
+            Assert.AreEqual("0,a,c", Names(view));
+            b.Alternative.Name = "m";
+            Assert.AreEqual("a,c,m", Names(view));
 
             b.Alternative.Name = "0";
             Assert.AreEqual("0,a,c", Names(view));
