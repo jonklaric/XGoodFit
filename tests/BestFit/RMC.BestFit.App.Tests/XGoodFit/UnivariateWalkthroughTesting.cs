@@ -467,16 +467,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             int.TryParse(index, NumberStyles.Integer, Us, out int year) ? year : UsDate(index).Year;
 
         /// <summary>Checks an input's records against a row of a walkthrough's input table.</summary>
-        internal static void AssertRecords(InputRecords shown, int exact, int first, int last, int uncertain, int intervals, int windows, int lowFlags, string label)
-        {
-            Assert.AreEqual(exact, shown.Exact, label + ": the exact rows");
-            Assert.AreEqual(first, shown.First, label + ": the first index");
-            Assert.AreEqual(last, shown.Last, label + ": the last index");
-            Assert.AreEqual(uncertain, shown.Uncertain, label + ": the uncertain rows");
-            Assert.AreEqual(intervals, shown.Intervals, label + ": the interval rows");
-            Assert.AreEqual(windows, shown.Windows, label + ": the threshold windows");
-            Assert.AreEqual(lowFlags, shown.LowFlags, label + ": the low outlier flags");
-        }
+        internal static void AssertRecords(InputRecords shown, int exact, int first, int last, int uncertain, int intervals, int windows, int lowFlags, string label) =>
+            Assert.AreEqual(new InputRecords(exact, first, last, lowFlags, uncertain, intervals, windows), shown, label + ": the records");
 
         internal static BayesianView Parts(UnivariateAnalysisControl view) => new BayesianView(view, view.FrequencyCurveTable, view.SummaryStatisticsTable,
             view.MCMCReportControl, view.KernelDensityControl, view.MarkovChainTraceControl, view.AutocorrelationControl);
@@ -535,17 +527,17 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         /// Jeffreys rule. Null skips a setting.
         /// </summary>
         internal static void AssertSampler(BayesianView view, BayesianPanel panel, string label, string chains = null, string thinning = null,
-            string warmup = null, string iterations = null, string draws = null, string seed = "12345", bool? jeffreys = true)
+            string warmup = null, string iterations = null, string draws = null, bool? jeffreys = true)
         {
             SelectTab(view.View, "MCMC Report");
             string report = ReportText(view.Report);
             Assert.AreEqual("DE-MCzs", ReportValue(report, "Sampler:"), label + ": the sampler");
-            Assert.AreEqual(seed, ReportValue(report, "PRNG Seed:"), label + ": the report's seed");
+            Assert.AreEqual("12345", ReportValue(report, "PRNG Seed:"), label + ": the report's seed");
             SelectTab(view.View, "Distribution Results");
             if (jeffreys != null)
                 Assert.AreEqual(jeffreys.Value, Ticked(panel.Jeffreys), label + ": Jeffreys' rule for scale");
             SelectTab(panel.Panel, "Options");
-            Assert.AreEqual(seed, Shown(panel.Options.PRNGSeed), label + ": the seed");
+            Assert.AreEqual("12345", Shown(panel.Options.PRNGSeed), label + ": the seed");
             foreach (var (control, value, what) in new[]
             {
                 ((Control)panel.Options.NumberOfChains, chains, "chains"), (panel.Options.ThinningInterval, thinning, "thinning interval"),
@@ -615,7 +607,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         /// Index's minimum): it's read from the element's model.
         /// </summary>
         internal static void AssertTrends(UnivariateAnalysis element, UnivariateAnalysisPropertiesControl panel, bool nonstationary, string[] types,
-            int start, string timeIndex, string[] parameters = null, string alpha = "0.5")
+            int start, string timeIndex, string[] parameters = null)
         {
             string label = element.Name;
             SelectTab(panel, "Options");
@@ -625,7 +617,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             if (parameters != null)
                 CollectionAssert.AreEqual(parameters, rows.Select(r => r[0]).ToArray(), label + ": the trend models' parameters");
             Assert.AreEqual(timeIndex, Shown(panel.ParameterTimeStep), label + ": the time index");
-            Assert.AreEqual(alpha, Shown(panel.Alpha), label + ": alpha");
+            Assert.AreEqual("0.5", Shown(panel.Alpha), label + ": alpha");
             foreach (var trend in element.UnivariateDistribution.TrendModels)
                 Assert.AreEqual(start, trend.StartIndex, label + ": " + trend.OwnerName + "'s trend start index");
             SelectTab(panel, "General");
@@ -643,12 +635,11 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         /// 1% AEP's computed curve and confidence limits in Tabular Results; the uncertainty method, draws (output length),
         /// optimizer status, confidence level, seed and GMM strategy in the GMM Report; and the options in the properties.
         /// </summary>
-        internal static void AssertGmmResult(B17CAnalysisControl view, B17CAnalysisPropertiesControl panel, GmmResult expected, string width = "90%",
-            double limitsTolerance = 0)
+        internal static void AssertGmmResult(B17CAnalysisControl view, B17CAnalysisPropertiesControl panel, GmmResult expected, double limitsTolerance = 0)
         {
             string label = expected.Name;
             SelectTab(view, "Tabular Results");
-            AssertIntervalWidth(view.FrequencyCurveTable, width, label);
+            AssertIntervalWidth(view.FrequencyCurveTable, "90%", label);
             AssertQuantile(view.FrequencyCurveTable, "0.01", expected.Point, expected.Lower, expected.Upper, label, limitsTolerance);
             SelectTab(view, "GMM Report");
             string report = ReportText(view.GMMReportControl);
@@ -657,7 +648,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             Assert.AreEqual(expected.Status, ReportValue(report, "Optimizer Status:"), label + ": the optimizer status");
             // Reports saved by earlier versions keep the legacy label "Credible Interval" (the walkthroughs say so).
             string interval = report.Contains("Confidence Interval:", StringComparison.Ordinal) ? "Confidence Interval:" : "Credible Interval:";
-            Assert.AreEqual(width, ReportValue(report, interval), label + ": the report's confidence interval");
+            Assert.AreEqual("90%", ReportValue(report, interval), label + ": the report's confidence interval");
             Assert.AreEqual("12345", ReportValue(report, "PRNG Seed:"), label + ": the report's seed");
             Assert.AreEqual("Iterative", ReportValue(report, "GMM Strategy:"), label + ": the GMM strategy");
             SelectTab(view, "Distribution Results");
@@ -665,7 +656,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             Assert.AreEqual(GmmMethods[expected.Method], Shown(panel.UncertaintyMethod), label + ": the uncertainty method");
             Assert.AreEqual(expected.Draws, Shown(panel.OutputLength), label + ": the output length");
             Assert.AreEqual("12345", Shown(panel.PRNGSeed), label + ": the seed");
-            Assert.AreEqual(width, Shown(panel.ConfidenceInterval), label + ": the confidence interval");
+            Assert.AreEqual("90%", Shown(panel.ConfidenceInterval), label + ": the confidence interval");
             SelectTab(panel, "General");
         }
 
@@ -673,10 +664,10 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         /// Checks a Bulletin 17C analysis's GMM settings that the walkthroughs list but the app doesn't show (they're read
         /// from the element's model): the optimizer, the most GMM iterations, the tolerances and convergence within them.
         /// </summary>
-        internal static void AssertGmmSettings(B17CAnalysis element, string optimizer = "BFGS")
+        internal static void AssertGmmSettings(B17CAnalysis element)
         {
             var gmm = element.GMM;
-            Assert.AreEqual(optimizer, gmm.OptimizerMethod.ToString(), element.Name + ": the optimizer");
+            Assert.AreEqual("BFGS", gmm.OptimizerMethod.ToString(), element.Name + ": the optimizer");
             Assert.AreEqual("Iterative", gmm.EstimationStrategy.ToString(), element.Name + ": the GMM strategy");
             Assert.AreEqual(100, gmm.MaxGMMIterations, element.Name + ": the most GMM iterations");
             Assert.AreEqual(1E-8, gmm.AbsoluteTolerance, element.Name + ": the absolute tolerance");
@@ -722,20 +713,18 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         internal static void AssertBars(OxyPlot.Wpf.Plot plot, JsonElement figure, string label, string title = null)
         {
             ((OxyPlot.IPlotModel)plot.ActualModel).Update(true);
-            foreach (JsonElement expected in figure.GetProperty("series").EnumerateArray())
+            JsonElement expected = figure.GetProperty("series").EnumerateArray().Single();
+            title ??= expected.GetProperty("name").GetString();
+            var series = plot.Series.OfType<OxyPlot.Wpf.HistogramSeries>().Where(s => s.Title == title).ToList();
+            Assert.AreEqual(1, series.Count, $"{label}: one histogram titled {title}, among " + string.Join(", ", plot.Series.Select(s => s.Title)));
+            var bars = ((System.Collections.IEnumerable)series[0].ItemsSource).Cast<OxyPlot.Series.HistogramItem>().ToList();
+            JsonElement x = expected.GetProperty("x"), y = expected.GetProperty("y"), width = expected.GetProperty("width");
+            Assert.AreEqual(x.GetArrayLength(), bars.Count, $"{label}: {title}'s bars");
+            for (int i = 0; i < bars.Count; i++)
             {
-                title ??= expected.GetProperty("name").GetString();
-                var series = plot.Series.OfType<OxyPlot.Wpf.HistogramSeries>().Where(s => s.Title == title).ToList();
-                Assert.AreEqual(1, series.Count, $"{label}: one histogram titled {title}, among " + string.Join(", ", plot.Series.Select(s => s.Title)));
-                var bars = ((System.Collections.IEnumerable)series[0].ItemsSource).Cast<OxyPlot.Series.HistogramItem>().ToList();
-                JsonElement x = expected.GetProperty("x"), y = expected.GetProperty("y"), width = expected.GetProperty("width");
-                Assert.AreEqual(x.GetArrayLength(), bars.Count, $"{label}: {title}'s bars");
-                for (int i = 0; i < bars.Count; i++)
-                {
-                    UnivariateAnalysisTesting.AssertClose(x[i].GetDouble(), (bars[i].RangeStart + bars[i].RangeEnd) / 2, $"{label}: {title} bar {i}'s centre");
-                    UnivariateAnalysisTesting.AssertClose(width[i].GetDouble(), bars[i].RangeEnd - bars[i].RangeStart, $"{label}: {title} bar {i}'s width");
-                    UnivariateAnalysisTesting.AssertClose(y[i].GetDouble(), bars[i].Value, $"{label}: {title} bar {i}");
-                }
+                UnivariateAnalysisTesting.AssertClose(PlotX(x[i]), (bars[i].RangeStart + bars[i].RangeEnd) / 2, $"{label}: {title} bar {i}'s centre");
+                UnivariateAnalysisTesting.AssertClose(width[i].GetDouble(), bars[i].RangeEnd - bars[i].RangeStart, $"{label}: {title} bar {i}'s width");
+                UnivariateAnalysisTesting.AssertClose(y[i].GetDouble(), bars[i].Value, $"{label}: {title} bar {i}");
             }
         }
 

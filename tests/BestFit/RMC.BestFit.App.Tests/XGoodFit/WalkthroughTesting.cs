@@ -537,9 +537,10 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             }
             var expected = figure.GetProperty("series").EnumerateArray().ToList();
             var drawn = plot.Series.Where(s => Points(s.InternalSeries, "ActualPoints").Count > 0).ToList();
-            // A series the project saved with its own title (Grapevine Dam's hydrographs): its factory title's name.
+            // The figures use the factory titles. A series the project saved with its own title (Grapevine Dam's
+            // hydrographs) is found by its name.
             Wpf.Series Shown(string title) => drawn.SingleOrDefault(s => s.Title == title)
-                ?? (FactoryNames.TryGetValue(title, out string name) ? drawn.SingleOrDefault(s => s.Name == name) : null);
+                ?? (title == "Time Series Data" ? drawn.SingleOrDefault(s => s.Name == "TimeSeriesLine") : null);
             // A figure's straight line (two points) that no series draws is one of the plot's line annotations (the POT
             // diagnostics' threshold), by its text.
             Wpf.LineAnnotation Line(JsonElement series) => series.GetProperty("x").GetArrayLength() == 2 && Shown(Title(series)) == null
@@ -566,21 +567,17 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                 string title = Title(series);
                 Wpf.Series shown = Shown(title);
                 bool area = series.GetProperty("kind").GetString() is "area" or "band";
-                var x = series.GetProperty("x").EnumerateArray().Select(v => v.ValueKind == JsonValueKind.String ? DateNumber(v) : v.GetDouble()).ToList();
+                var x = series.GetProperty("x").EnumerateArray().Select(PlotX).ToList();
                 AssertPoints(x, series.GetProperty(area ? "yLower" : "y"), Points(shown.InternalSeries, "ActualPoints"), label + ": " + title);
                 if (area)
                     AssertPoints(x, series.GetProperty("yUpper"), Points(shown.InternalSeries, "ActualPoints2"), label + ": " + title + "'s upper line");
             }
         }
 
-        /// <summary>
-        /// The names of the series whose factory titles the figures use, where a project saved a title of its own: the
-        /// figures and native exports are drawn from factory-reset plots, the application shows the saved ones.
-        /// </summary>
-        private static readonly Dictionary<string, string> FactoryNames = new Dictionary<string, string> { ["Time Series Data"] = "TimeSeriesLine" };
-
-        private static double DateNumber(JsonElement value) =>
-            OxyPlot.Axes.DateTimeAxis.ToDouble(DateTime.Parse(value.GetString(), CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind));
+        /// <summary>A figure's x as the plot has it: a number, or a date as OxyPlot's date number.</summary>
+        internal static double PlotX(JsonElement value) => value.ValueKind == JsonValueKind.String
+            ? OxyPlot.Axes.DateTimeAxis.ToDouble(DateTime.Parse(value.GetString(), CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind))
+            : value.GetDouble();
 
         private static void AssertPoints(List<double> x, JsonElement y, List<(double X, double Y)> actual, string label)
         {

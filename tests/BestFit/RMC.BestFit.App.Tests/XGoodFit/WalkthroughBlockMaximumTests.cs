@@ -46,8 +46,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                 Assert.AreEqual(Avalonia.Controls.Dock.Left, MainTabs(view).TabStripPlacement);
                 Assert.AreEqual("Exact Data", Headers(DataTabs(view)).First(), "Exact Data above the grid");
                 Assert.AreEqual(Avalonia.Controls.Dock.Top, DataTabs(view).TabStripPlacement);
-                Assert.AreSame(((InputData)session.Element<InputData>(Calendar)).ChronologyPlot, ShowPlot(view, "Chronology Plot"));
-                Assert.AreSame(((InputData)session.Element<InputData>(Calendar)).FrequencyPlot, ShowPlot(view, "Frequency Plot"));
+                Assert.AreSame(session.Element<InputData>(Calendar).ChronologyPlot, ShowPlot(view, "Chronology Plot"));
+                Assert.AreSame(session.Element<InputData>(Calendar).FrequencyPlot, ShowPlot(view, "Frequency Plot"));
                 ShowPlot(view, "Chronology Plot");
                 session.AssertUnchanged(Calendar);
             });

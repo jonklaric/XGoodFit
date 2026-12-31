@@ -35,7 +35,34 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         [TestMethod]
         public void ImperialInputs_HoldTheWalkthroughsRecords()
         {
-            Imperial.Run(() => AssertInputs(Imperial, "110,000", "Flow (cfs)", "115,000", "132,500", "150,000", "181,000", "187,000", "194,000", "376,500", "175,900"));
+            Imperial.Run(() =>
+            {
+                foreach (var (name, intervals, windows) in new[] { ("Systematic - 1Day", 0, 1), ("Systematic + Historical - 1Day", 1, 2), (Paleo, 2, 4) })
+                {
+                    var (view, properties) = Imperial.Open<InputData, InputDataControl, InputDataPropertiesControl>(name);
+                    AssertRecords(Records(view), 91, 1923, 2018, 0, intervals, windows, 0, name);
+                    Assert.AreEqual("Flow (cfs)", Shown(properties.UnitLabel), name + ": the unit label");
+                    SelectTab(view, "Interval Data");
+                    var intervalRows = Rows(view.IntervalDataGrid);
+                    if (intervals > 0)
+                        Assert.AreEqual("1882|115,000|132,500|150,000", string.Join("|", intervalRows.Single(r => r[0] == "1882").Take(4)), name + ": the 1882 interval");
+                    if (intervals > 1)
+                        Assert.AreEqual("1020|181,000|187,000|194,000", string.Join("|", intervalRows.Single(r => r[0] == "1020").Take(4)), name + ": the 1020 event");
+                    SelectTab(view, "Threshold Data");
+                    var windowRows = Rows(view.ThresholdDataGrid);
+                    var expected = new[] { ("-2980", "1018", "376,500", 3999), ("1019", "1869", "175,900", 850), ("1870", "1922", "110,000", 52), ("1931", "1935", "110,000", 5) }
+                        .Skip(4 - windows).ToArray();
+                    Assert.AreEqual(windows, windowRows.Count, name + ": the windows");
+                    for (int i = 0; i < windows; i++)
+                    {
+                        var (start, end, threshold, below) = expected[i];
+                        Assert.AreEqual($"{start}|{end}|{threshold}|0", string.Join("|", windowRows[i]), name + ": a window");
+                        Assert.AreEqual(below, ((RMC.BestFit.Models.ThresholdData)view.Element.DataFrame.ThresholdSeries[i]).NumberBelow,
+                            $"{name}: the years below the {start}-{end} window's threshold");
+                    }
+                    Imperial.CloseDocuments();
+                }
+            });
         }
 
         /// <summary>
@@ -62,37 +89,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                     Metric.CloseDocuments();
                 }
             });
-        }
-
-        // Checks the three inputs of a Blakely project, with its values as the grids show them.
-        private static void AssertInputs(WalkthroughExample example, string gap, string unit, string historicalLower, string historicalValue, string historicalUpper,
-            string paleoLower, string paleoValue, string paleoUpper, string oldest, string middle)
-        {
-            foreach (var (name, intervals, windows) in new[] { ("Systematic - 1Day", 0, 1), ("Systematic + Historical - 1Day", 1, 2), (Paleo, 2, 4) })
-            {
-                var (view, properties) = example.Open<InputData, InputDataControl, InputDataPropertiesControl>(name);
-                AssertRecords(Records(view), 91, 1923, 2018, 0, intervals, windows, 0, name);
-                Assert.AreEqual(unit, Shown(properties.UnitLabel), name + ": the unit label");
-                SelectTab(view, "Interval Data");
-                var intervalRows = Rows(view.IntervalDataGrid);
-                if (intervals > 0)
-                    Assert.AreEqual($"1882|{historicalLower}|{historicalValue}|{historicalUpper}", string.Join("|", intervalRows.Single(r => r[0] == "1882").Take(4)), name + ": the 1882 interval");
-                if (intervals > 1)
-                    Assert.AreEqual($"1020|{paleoLower}|{paleoValue}|{paleoUpper}", string.Join("|", intervalRows.Single(r => r[0] == "1020").Take(4)), name + ": the 1020 event");
-                SelectTab(view, "Threshold Data");
-                var windowRows = Rows(view.ThresholdDataGrid);
-                var expected = new[] { ("-2980", "1018", oldest, 3999), ("1019", "1869", middle, 850), ("1870", "1922", gap, 52), ("1931", "1935", gap, 5) }
-                    .Skip(4 - windows).ToArray();
-                Assert.AreEqual(windows, windowRows.Count, name + ": the windows");
-                for (int i = 0; i < windows; i++)
-                {
-                    var (start, end, threshold, below) = expected[i];
-                    Assert.AreEqual($"{start}|{end}|{threshold}|0", string.Join("|", windowRows[i]), name + ": a window");
-                    Assert.AreEqual(below, ((RMC.BestFit.Models.ThresholdData)view.Element.DataFrame.ThresholdSeries[i]).NumberBelow,
-                        $"{name}: the years below the {start}-{end} window's threshold");
-                }
-                example.CloseDocuments();
-            }
         }
 
         /// <summary>

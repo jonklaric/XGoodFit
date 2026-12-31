@@ -19,6 +19,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
+using static RMC.BestFit.App.Tests.XGoodFit.SharedControlsTesting;
 using UiTimeSeriesAnalysis = RMC.BestFit.UI.TimeSeriesAnalysis;
 using UiCompositeAnalysis = RMC.BestFit.UI.CompositeAnalysis;
 using UiCoincidentAnalysis = RMC.BestFit.UI.CoincidentFrequencyAnalysis;
@@ -133,16 +134,10 @@ namespace RMC.BestFit.App.Tests.GUI.PropertiesControls
         /// </summary>
         private static void Cleanup()
         {
-            Drain();
+            Settle();
             FrameworkInterfaces.Messaging.Messenger.GetInstance().Clear();
             XGoodFit.ViewTesting.Collect();
         }
-
-        /// <summary>
-        /// XGoodFit port: runs the dispatcher's work and the headless session's layout and rendering (WPF's
-        /// UpdateLayout and dispatcher drain).
-        /// </summary>
-        private static void Drain() => XGoodFit.SharedControlsTesting.Settle();
 
         /// <summary>Repeated real docking theme changes must not become source edits or clear a retained fit.</summary>
         /// <param name="kind">The analysis properties panel under test.</param>
@@ -234,7 +229,7 @@ namespace RMC.BestFit.App.Tests.GUI.PropertiesControls
             // Deliver the genuine post-delete notification without introducing database I/O into this UI contract.
             typeof(ElementBase).GetMethod("RaiseDeleted", PrivateInstance)
                 .Invoke(fixture.Source, new object[] { fixture.Source });
-            Drain();
+            Settle();
             if (unloaded) fixture.Attach();
             fixture.AssertSelection(null);
             Assert.IsFalse(fixture.SourceChoices.Contains(fixture.Source));
@@ -257,7 +252,7 @@ namespace RMC.BestFit.App.Tests.GUI.PropertiesControls
             var grid = fixture.Control.FindControl<DataGrid>("CovariateDataGrid");
             grid.UpdateLayout();
             grid.ScrollIntoView(covariate, null);
-            Drain();
+            Settle();
             Assert.IsTrue(Descendants<ComboBox>(grid).Any(combo => ReferenceEquals(combo.SelectedItem, fixture.Alternative)),
                 "The covariate selector must be realized, not merely declared in an unloaded template.");
             fixture.RestoreFit();
@@ -295,7 +290,7 @@ namespace RMC.BestFit.App.Tests.GUI.PropertiesControls
                 var grid = fixture.Control.FindControl<DataGrid>("CompositeFunctionDataGrid");
                 grid.UpdateLayout();
                 grid.ScrollIntoView(row, null);
-                Drain();
+                Settle();
                 combo = Descendants<ComboBox>(grid).Single(candidate => ReferenceEquals(candidate.SelectedValue, child));
                 getSelection = () => row.UnivariateAnalysis;
                 row.PropertyChanged += (_, e) =>
@@ -314,7 +309,7 @@ namespace RMC.BestFit.App.Tests.GUI.PropertiesControls
                     if (e.PropertyName == nameof(coincident.BivariateAnalysis)) writes++;
                 };
             }
-            Drain();
+            Settle();
             Assert.IsTrue(combo.IsLoaded, "The secondary selector must participate in the real visual lifecycle.");
             Assert.AreSame(child, combo.SelectedValue);
             fixture.ResetEditState();
@@ -347,7 +342,7 @@ namespace RMC.BestFit.App.Tests.GUI.PropertiesControls
             using var replacement = new SelectionFixture(kind);
             replacement.Detach();
             fixture.SetControlElement(replacement.Element);
-            Drain();
+            Settle();
             Assert.AreSame(replacement.Source, fixture.Combo.SelectedValue);
             Assert.AreSame(replacement.Source, replacement.SelectedSource);
             CollectionAssert.AreEquivalent(new[] { replacement.Source, replacement.Alternative }, fixture.SourceChoices.ToArray());
@@ -451,9 +446,9 @@ namespace RMC.BestFit.App.Tests.GUI.PropertiesControls
                 _window = new Window { Width = 650, Height = 900, Content = _dock };
                 XGoodFit.ViewTesting.ReleaseContentOnClose(_window);
                 _window.Show();
-                Drain();
+                Settle();
                 _dock.Layout = new LayoutRoot { RootPanel = new LayoutPanel(pane) };
-                Drain();
+                Settle();
                 Attach();
                 // Establish the retained state after the initial realization; the regression concerns a later reload.
                 Select(Source);
@@ -520,7 +515,7 @@ namespace RMC.BestFit.App.Tests.GUI.PropertiesControls
                 }
                 AddWithoutSaving(Collection, source);
                 Assert.IsTrue(source.IsValid, "The source fixture must be a valid selectable project element.");
-                Drain();
+                Settle();
                 return source;
             }
 
@@ -542,7 +537,7 @@ namespace RMC.BestFit.App.Tests.GUI.PropertiesControls
                     source = new RMC.BestFit.UI.BivariateAnalysis("Bivariate child", collection);
                 }
                 AddWithoutSaving(collection, source);
-                Drain();
+                Settle();
                 return source;
             }
 
@@ -552,7 +547,7 @@ namespace RMC.BestFit.App.Tests.GUI.PropertiesControls
             {
                 if (_kind == "TimeSeries") Combo.SelectedItem = source;
                 else Combo.SelectedItem = Combo.Items.Cast<InputDataSelectionItem>().Single(item => ReferenceEquals(item.Value, source));
-                Drain();
+                Settle();
             }
 
             /// <summary>Rebinds the existing properties control to another same-kind analysis.</summary>
@@ -573,7 +568,7 @@ namespace RMC.BestFit.App.Tests.GUI.PropertiesControls
             public void ChangeTheme(string theme)
             {
                 ThemeManager.SetTheme(Enum.Parse<ThemeColor>(theme));
-                Drain();
+                Settle();
                 Detach();
                 Attach();
             }
@@ -582,14 +577,14 @@ namespace RMC.BestFit.App.Tests.GUI.PropertiesControls
             public void Detach()
             {
                 _anchor.Content = null;
-                Drain();
+                Settle();
             }
 
             /// <summary>Realizes the retained control again and processes its bindings and lifecycle callbacks.</summary>
             public void Attach()
             {
                 _anchor.Content = Control;
-                Drain();
+                Settle();
             }
 
             /// <summary>Checks that UI selection and model source agree by reference.</summary>
@@ -669,7 +664,7 @@ namespace RMC.BestFit.App.Tests.GUI.PropertiesControls
                 SetControlElement(null);
                 _dockTheme.Dispose();
                 _window.Close();
-                Drain();
+                Settle();
             }
 
             /// <summary>Adds a fixture element through the production collection's in-memory load branch.</summary>

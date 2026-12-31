@@ -182,25 +182,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                 var (view, _) = Example.Open<InputDataControl, InputDataPropertiesControl>(input);
                 UnivariateAnalysisTesting.AssertFigure(input.ChronologyPlot, SharedControlsTesting.NativePlot(Folder + "images/point-process-examples-big-bear-pot-chronology.plotspec.json.gz"), "the chronology");
                 SelectTab(view, "Seasonality Plot");
-                AssertSeasonality(input.SeasonalityPlot, SharedControlsTesting.NativePlot(Folder + "images/point-process-examples-big-bear-seasonality.plotspec.json.gz"));
+                AssertBars(input.SeasonalityPlot, SharedControlsTesting.NativePlot(Folder + "images/point-process-examples-big-bear-seasonality.plotspec.json.gz"), "the seasonality");
             });
-        }
-
-        // The seasonality figure's bars: each month's share of the events, centred mid-month in a leap year (2020).
-        private static void AssertSeasonality(OxyPlot.Wpf.Plot plot, System.Text.Json.JsonElement figure)
-        {
-            ((OxyPlot.IPlotModel)plot.ActualModel).Update(true);
-            var expected = figure.GetProperty("series")[0];
-            var series = plot.Series.OfType<OxyPlot.Wpf.HistogramSeries>().Single(s => s.Title == expected.GetProperty("name").GetString());
-            var bars = ((System.Collections.IEnumerable)series.ItemsSource).Cast<OxyPlot.Series.HistogramItem>().ToList();
-            Assert.AreEqual(expected.GetProperty("x").GetArrayLength(), bars.Count, "the months");
-            for (int i = 0; i < bars.Count; i++)
-            {
-                DateTime centre = DateTime.Parse(expected.GetProperty("x")[i].GetString(), CultureInfo.InvariantCulture);
-                UnivariateAnalysisTesting.AssertClose(OxyPlot.Axes.DateTimeAxis.ToDouble(centre), (bars[i].RangeStart + bars[i].RangeEnd) / 2, $"month {i + 1}'s centre");
-                UnivariateAnalysisTesting.AssertClose(expected.GetProperty("width")[i].GetDouble(), bars[i].RangeEnd - bars[i].RangeStart, $"month {i + 1}'s days");
-                UnivariateAnalysisTesting.AssertClose(expected.GetProperty("y")[i].GetDouble(), bars[i].Value, $"month {i + 1}'s share");
-            }
         }
 
         // The walkthrough's table of saved frequency results (inches of daily precipitation).
