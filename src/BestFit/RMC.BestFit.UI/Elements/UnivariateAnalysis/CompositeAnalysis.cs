@@ -1,5 +1,6 @@
 // XGoodFit port: WPF's colours, brushes, thicknesses and images are Avalonia's; TryFindResource and ColorConverter
 // are WpfCompat's (docs/porting-guide.md).
+// One upstream bug is fixed, marked "XGoodFit fix" (docs/differences-from-rmc-bestfit.md).
 using DatabaseManager;
 using FrameworkInterfaces;
 using FrameworkInterfaces.Undo;
@@ -1506,6 +1507,11 @@ namespace RMC.BestFit.UI
             if (e.PropertyName == nameof(WeightedUnivariateAnalysis.UnivariateAnalysis))
             {
                 SyncAndEstimateModelWeights();
+                // XGoodFit fix: record the component chosen, as a weight is (below). Upstream recorded nothing
+                // here, so the choice couldn't be undone, and the rows' snapshot went stale: the next undo of the
+                // rows or a weight silently brought the old component back
+                // (IssuesToRaise/RMC-BestFit-composite-component-change-not-undoable.md).
+                RecordAnalysesUndo(nameof(WeightedUnivariateAnalysis.UnivariateAnalysis));
                 if (!UndoManager.IsExecutingAction) ClearResults();
                 ValidateFunctions();
                 RaisePropertyChange(nameof(Analyses));

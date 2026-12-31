@@ -81,4 +81,6 @@ The second step alone stops both crashes. A test: with results for two rows and 
 
 ## How XGoodFit handles it
 
-XGoodFit's view has the same loop and the same recalculation, so it can fail in the same way for now (by reading).
+Fixed in XGoodFit on 2026-12-31 with step 2 above ([`BivariateAnalysisControl.axaml.cs`](https://github.com/jonklaric/XGoodFit/blob/main/src/BestFit/RMC.BestFit.App/GUI/BivariateAnalysis/Bivariate/BivariateAnalysisControl.axaml.cs), `BindFrequencyCurveDataGrid`): the table is filled only if the analysis is estimated and there's a result for each row. Otherwise it's empty, until the next recalculation or run ends. Before that XGoodFit threw the same exception in both of the ways above. [`BivariateOrdinatesTests`](https://github.com/jonklaric/XGoodFit/blob/main/tests/BestFit/RMC.BestFit.App.Tests/XGoodFit/BivariateOrdinatesTests.cs) covers both, with a recalculation held at a known row so that they don't depend on timing, and also a row deleted as a recalculation ends, after which the table used to show the old results beside the wrong rows.
+
+The recalculation itself is the model library's, which XGoodFit compiles unchanged. So deleting a row during one can still leave the analysis marked as not estimated, and the table then stays empty until the analysis is run again.

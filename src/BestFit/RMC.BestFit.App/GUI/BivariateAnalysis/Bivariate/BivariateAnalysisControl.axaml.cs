@@ -1,5 +1,6 @@
 // XGoodFit port of upstream's GUI/BivariateAnalysis/Bivariate/BivariateAnalysisControl.xaml.cs. Each change is noted
 // where it's made, except the plain mappings in docs/porting-guide.md.
+// One upstream bug, a crash, is fixed, marked "XGoodFit fix" (docs/differences-from-rmc-bestfit.md).
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -857,17 +858,31 @@ namespace RMC_BestFit
             if (Element == null || Element.BayesianAnalysis == null || Element.BayesianAnalysis.IsEstimated != true || Element.AnalysisResults == null)
                 return;
 
+            // XGoodFit fix: leave the table empty unless there's a result for each row. The rows may have changed since
+            // the recalculation the results are from (on another thread) began, and once one has failed, which leaves
+            // IsEstimated false, they aren't recalculated any more. Upstream read a result for every row regardless:
+            // with more rows than results, as after Add Row, that threw and closed the application
+            // (IssuesToRaise/RMC-BestFit-bivariate-adding-xy-rows-during-reprocess-crashes.md). The table fills when
+            // the next recalculation or run ends.
+            var ordinates = Element.XYOrdinates;
+            var results = Element.AnalysisResults;
+            if (!Element.IsEstimated || ordinates == null || results == null
+                || results.ConfidenceIntervals?.GetLength(0) != ordinates.Count
+                || results.MeanCurve?.Length != ordinates.Count
+                || results.ModeCurve?.Length != ordinates.Count)
+                return;
+
             ModeColumn.Header = Element.BayesianAnalysis.PointEstimator == BayesianAnalysis.PointEstimateType.PosteriorMean ? "Posterior Mean" : "Posterior Mode";
 
             var curvePoints = new List<FrequencyCurvePoint>();
-            for (int i = 0; i < Element.XYOrdinates.Count; i++)
+            for (int i = 0; i < ordinates.Count; i++)
             {
-                var x = Element.XYOrdinates[i].X;
-                var y = Element.XYOrdinates[i].Y.Mean;
-                var up = Element.AnalysisResults.ConfidenceIntervals[i, 1];
-                var lo = Element.AnalysisResults.ConfidenceIntervals[i, 0];
-                var prd = Element.AnalysisResults.MeanCurve[i];
-                var md = Element.AnalysisResults.ModeCurve[i];
+                var x = ordinates[i].X;
+                var y = ordinates[i].Y.Mean;
+                var up = results.ConfidenceIntervals[i, 1];
+                var lo = results.ConfidenceIntervals[i, 0];
+                var prd = results.MeanCurve[i];
+                var md = results.ModeCurve[i];
                 curvePoints.Add(new FrequencyCurvePoint(x, y, up, lo, prd, md));
             }
             FrequencyCurveTable.ItemsSource = curvePoints;

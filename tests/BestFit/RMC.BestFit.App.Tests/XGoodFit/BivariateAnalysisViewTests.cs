@@ -273,9 +273,9 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             amh.UndoManager.Undo();
             Assert.AreEqual(CopulaType.AliMikhailHaq, amh.BivariateDistribution.CopulaType);
             Assert.AreEqual(CopulaType.AliMikhailHaq, copula.SelectedValue, "the restored copula shows");
-            // As upstream: the undo rebuilds the analysis, its ordinates too, without saying so, and the ordinates
-            // editor keeps the old ones.
-            Assert.AreNotSame(amh.XYOrdinates, ordinates.UncertainOrderedData);
+            // XGoodFit fix: the undo rebuilds the analysis around the same ordinates, so the ordinates editor still has
+            // the analysis's own. Upstream's undo gives the analysis new ones (BivariateOrdinatesTests).
+            Assert.AreSame(amh.XYOrdinates, ordinates.UncertainOrderedData);
 
             method.SelectedItem = properties.MethodList.Single(item => item.Value == CopulaEstimationMethod.PseudoLikelihood);
             Assert.AreEqual(CopulaEstimationMethod.PseudoLikelihood, amh.BivariateDistribution.CopulaEstimationMethod);

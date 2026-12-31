@@ -102,4 +102,6 @@ Better still, keep the same `XYOrdinates` object across the rebuild (assign the 
 
 ## How XGoodFit handles it
 
-XGoodFit's port compiles the same element code, so the edit is lost there too for now. Its grid is a different one, and whether Enter also closes the application hasn't been checked ([`src/BestFit/RMC.BestFit.UI/Elements/BivariateAnalysis/BivariateAnalysis.cs` line 1584](https://github.com/jonklaric/XGoodFit/blob/5f913ad063782422048c7cf2109b081417f85faa/src/BestFit/RMC.BestFit.UI/Elements/BivariateAnalysis/BivariateAnalysis.cs#L1584)).
+Fixed in XGoodFit on 2026-12-31 by keeping the same `XYOrdinates` object, as suggested above ([`BivariateAnalysis.cs`](https://github.com/jonklaric/XGoodFit/blob/main/src/BestFit/RMC.BestFit.UI/Elements/BivariateAnalysis/BivariateAnalysis.cs), `RestoreModelFromSnapshot`). The undo or redo leaves the rows as they were, and the table still edits the analysis's own list.
+
+Before that XGoodFit lost the edit too. Ending it with Enter, or by clicking another row, threw a `NullReferenceException` in its grid (a different one from WPF's), which nothing handles; a pasted value was lost without a message; and the second Add Row after the undo threw. [`BivariateOrdinatesTests`](https://github.com/jonklaric/XGoodFit/blob/main/tests/BestFit/RMC.BestFit.App.Tests/XGoodFit/BivariateOrdinatesTests.cs) covers those, Tab, deleting a row, and undoing and redoing X-Y edits made before and after the copula change.

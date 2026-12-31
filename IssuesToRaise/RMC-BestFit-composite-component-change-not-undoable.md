@@ -73,4 +73,4 @@ if (e.PropertyName == nameof(WeightedUnivariateAnalysis.UnivariateAnalysis))
 
 ## How XGoodFit handles it
 
-XGoodFit keeps the element's code as upstream, so it has the same gap for now. The project owner has decided to fix upstream bugs that lose users' work in the port.
+Fixed in XGoodFit on 2026-12-31, as suggested above ([`CompositeAnalysis.cs`](https://github.com/jonklaric/XGoodFit/blob/main/src/BestFit/RMC.BestFit.UI/Elements/UnivariateAnalysis/CompositeAnalysis.cs), `WeightedAnalysis_PropertyChanged`). A test chooses another component, edits a weight and undoes twice: the first undo keeps the component chosen, and the second brings the earlier one back.
