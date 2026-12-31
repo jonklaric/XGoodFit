@@ -5,6 +5,7 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Headless;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.LogicalTree;
 using Avalonia.VisualTree;
 using GenericControls;
 using Numerics.Data;
@@ -32,6 +33,7 @@ public sealed class TimeSeriesTableTests
 
             Assert.AreEqual(32, grid.Items.Count);
             Assert.IsFalse(grid.Columns[0].IsVisible, "no date selectors for a regular series");
+            Assert.IsFalse(grid.GetLogicalDescendants().Concat(grid.GetVisualDescendants()).OfType<RadioButton>().Any(), "and none are built for its hidden column");
             Assert.IsTrue(grid.Columns[1].IsReadOnly, "a regular series' dates follow its interval");
             Assert.AreSame(table.Resources["DateTime_CellStyleDisabled"], grid.Columns[1].CellTheme);
             // The culture's own short date and time: ICU (macOS, Linux) puts a narrow no-break space
@@ -84,6 +86,36 @@ public sealed class TimeSeriesTableTests
             Assert.AreEqual(grid.ErrorCellBackgroundBrush, date.Background, "the date is before the one above it");
             Assert.AreEqual("Date/time values must be in ascending data order. Grid sorting does not reorder the time series used by the plot.", ToolTip.GetTip(date));
             Assert.AreNotEqual(grid.ErrorCellBackgroundBrush, Cell(grid, 0, 1).Background);
+            window.Close();
+        });
+    }
+
+    [TestMethod]
+    public void TheDateSelector_IsBuiltWhenItOpens_AndEditsTheDate()
+    {
+        HeadlessSession.Run(() =>
+        {
+            using var culture = new CultureScope("en-US");
+            var series = new TimeSeries(TimeInterval.Irregular);
+            series.Add(new SeriesOrdinate<DateTime, double>(new DateTime(1980, 7, 30, 6, 0, 0), 0));
+            series.Add(new SeriesOrdinate<DateTime, double>(new DateTime(2020, 1, 1), 40));
+            var (window, _, grid) = ShowTable(series);
+            DataGridCell cell = Cell(grid, 0, 0);
+            Popup popup = cell.GetLogicalDescendants().OfType<Popup>().Single();
+            Assert.IsFalse(popup.GetLogicalDescendants().OfType<DateAndTimePickerControl>().Any(), "a closed selector has no calendar yet");
+
+            cell.GetVisualDescendants().OfType<RadioButton>().Single().IsChecked = true;
+            Settle();
+            Assert.IsTrue(popup.IsOpen);
+            DateAndTimePickerControl picker = popup.GetLogicalDescendants().OfType<DateAndTimePickerControl>().Single();
+            Assert.AreEqual(new DateTime(1980, 7, 30, 6, 0, 0), picker.DateAndTime, "the row's date");
+            Assert.IsTrue(picker.HasSeconds && picker.Is24Hour && picker.SetToHoursOnLoad);
+            picker.DateAndTime = new DateTime(1981, 2, 3, 4, 0, 0);
+            Settle();
+            Assert.AreEqual(new DateTime(1981, 2, 3, 4, 0, 0), series[0].Index, "picking a date edits the series");
+
+            popup.IsOpen = false;
+            Settle();
             window.Close();
         });
     }
