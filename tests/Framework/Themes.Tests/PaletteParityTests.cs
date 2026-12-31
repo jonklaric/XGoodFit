@@ -22,7 +22,7 @@ public sealed class PaletteParityTests
     [DataRow(Theme.Dark, "DarkColors")]
     public void Palette_MatchesUpstream(Theme theme, string name)
     {
-        string path = Path.Combine(RepoPaths.UpstreamFrameworkSrc, "Themes", "Resources", "Colors", name + ".xaml");
+        string path = Path.Combine(Screenshots.RepositoryRoot, "upstream", "WPF-Framework", "src", "Themes", "Resources", "Colors", name + ".xaml");
         List<XElement> expected = XDocument.Load(path).Root!.Elements()
             .Where(e => e.Attribute(Xaml + "Key") != null)
             .ToList();

@@ -1,10 +1,7 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
-using Avalonia.Headless;
 using Avalonia.Layout;
-using Avalonia.Media.Imaging;
-using Avalonia.Threading;
 using Avalonia.VisualTree;
 using GenericControls;
 using Numerics.Data;
@@ -12,6 +9,7 @@ using Numerics.Distributions;
 using NumericControls.Distributions.Univariate;
 using Themes;
 using static NumericControls.Tests.TestSupport;
+using static XGoodFit.Testing.Screenshots;
 
 namespace NumericControls.Tests;
 
@@ -167,21 +165,20 @@ public sealed class NumericControlsCaptures
 
                 // The math functions' popup, open.
                 table.FindControl<ToggleButton>("PresetToggleButton")!.IsChecked = true;
-                Settle();
+                TestSupport.Settle();
                 var popup = table.FindControl<Popup>("MathPopup")!;
                 if (popup.Child is { } child && TopLevel.GetTopLevel(child) is { } root)
                 {
                     Save(root, $"numeric-time-series-math-popup-{name}.png");
                 }
                 table.FindControl<ToggleButton>("PresetToggleButton")!.IsChecked = false;
-                Settle();
+                TestSupport.Settle();
                 window.Close();
 
                 // The operand dialog, as Multiply opens it.
                 var dialog = new NumericEntryDialog { Title = "Multiply" };
                 dialog.NameLabel.Text = "x * ";
                 dialog.Show();
-                Settle();
                 Save(dialog, $"numeric-entry-dialog-{name}.png");
                 dialog.Close();
             }
@@ -246,31 +243,7 @@ public sealed class NumericControlsCaptures
         var window = new Window { Width = width, Height = height, Content = page };
         window.Show();
         window.Activate();
-        Settle();
+        TestSupport.Settle();
         return window;
-    }
-
-    private static void Save(TopLevel topLevel, string file)
-    {
-        // Lets layout run and the plot render: the headless render timer uses real time.
-        Settle();
-        Thread.Sleep(200);
-        AvaloniaHeadlessPlatform.ForceRenderTimerTick();
-        Dispatcher.UIThread.RunJobs();
-        using var frame = topLevel.CaptureRenderedFrame() ?? throw new InvalidOperationException("No frame was rendered.");
-        frame.Save(Path.Combine(ScreenshotFolder(), file), new PngBitmapEncoderOptions());
-    }
-
-    // artifacts/screenshots under the repository root (git-ignored).
-    private static string ScreenshotFolder()
-    {
-        var directory = new DirectoryInfo(AppContext.BaseDirectory);
-        while (directory != null && !File.Exists(Path.Combine(directory.FullName, "XGoodFit.slnx")))
-        {
-            directory = directory.Parent;
-        }
-        string folder = Path.Combine(directory?.FullName ?? AppContext.BaseDirectory, "artifacts", "screenshots");
-        Directory.CreateDirectory(folder);
-        return folder;
     }
 }

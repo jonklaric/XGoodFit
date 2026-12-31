@@ -1,13 +1,11 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
-using Avalonia.Headless;
-using Avalonia.Media.Imaging;
 using Avalonia.Styling;
-using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Themes;
 using WpfCompat;
+using static XGoodFit.Testing.Screenshots;
 
 namespace DatabaseControls.Tests;
 
@@ -30,13 +28,12 @@ public sealed class Captures
         HeadlessSession.Run(() =>
         {
             UsePopupOverlay();
-            string folder = ScreenshotFolder();
             foreach (Theme theme in Enum.GetValues<Theme>())
             {
                 var demo = ShowDemo(theme);
                 demo.LoadCsvFile(SampleCsv);
                 Settle();
-                Save(demo, Path.Combine(folder, $"database-demo-{theme}.png"));
+                Save(demo, $"database-demo-{theme}.png");
                 demo.Close();
             }
             ThemeService.Instance.SetTheme(Theme.Light);
@@ -50,7 +47,6 @@ public sealed class Captures
         HeadlessSession.Run(() =>
         {
             UsePopupOverlay();
-            string folder = ScreenshotFolder();
             foreach (Theme theme in Enum.GetValues<Theme>())
             {
                 var demo = ShowDemo(theme);
@@ -66,19 +62,19 @@ public sealed class Captures
                 demo.Click(rowHeaders[4].Centre(), Avalonia.Input.RawInputModifiers.Shift);
                 demo.Click(viewer.CellCentre(6, 2));
                 demo.RightClick(viewer.ColumnHeadersGrid.Children.OfType<Border>().ElementAt(2).Centre());
-                Save(demo, Path.Combine(folder, $"database-viewer-selection-menu-{theme}.png"));
+                Save(demo, $"database-viewer-selection-menu-{theme}.png");
                 demo.GetVisualDescendants().OfType<ContextMenu>().Single(m => m.IsOpen).Close();
 
                 // A cell being edited.
                 demo.Click(viewer.CellCentre(8, 0));
                 demo.Type("DEMO-X");
-                Save(demo, Path.Combine(folder, $"database-viewer-editing-{theme}.png"));
+                Save(demo, $"database-viewer-editing-{theme}.png");
                 demo.Press(Avalonia.Input.Key.Escape);
 
                 var find = new FindAndReplace(viewer, 1, 0);
                 find.Show();
                 find.FindText.Text = "Group B";
-                Save(find, Path.Combine(folder, $"database-find-{theme}.png"));
+                Save(find, $"database-find-{theme}.png");
                 find.Close();
 
                 var calculator = new FieldCalculator(viewer.DataView, null, null);
@@ -86,36 +82,36 @@ public sealed class Captures
                 Settle();
                 calculator.NewFieldName.Text = "Doubled";
                 calculator.ExpressionCalculator.SetExpressionText("[Value] * 2");
-                Save(calculator, Path.Combine(folder, $"database-field-calculator-{theme}.png"));
+                Save(calculator, $"database-field-calculator-{theme}.png");
                 calculator.ExpressionCalculator.SetFunctionsToggle(true);
-                Save(calculator, Path.Combine(folder, $"database-field-calculator-functions-{theme}.png"));
+                Save(calculator, $"database-field-calculator-functions-{theme}.png");
                 calculator.Close();
 
                 var selector = new FieldCalculator(viewer.DataView, new List<int> { 2, 3, 4 }, null, null, true);
                 selector.Show();
                 Settle();
                 selector.ExpressionCalculator.SetExpressionText("[Value] > 20");
-                Save(selector, Path.Combine(folder, $"database-select-by-attribute-{theme}.png"));
+                Save(selector, $"database-select-by-attribute-{theme}.png");
                 selector.Close();
 
                 var numericStats = new ColumnStatsWindow(viewer, 2);
                 numericStats.Show();
-                Save(numericStats, Path.Combine(folder, $"database-column-stats-numeric-{theme}.png"));
+                Save(numericStats, $"database-column-stats-numeric-{theme}.png");
                 numericStats.NumericColumnViewer.PropertiesControl.Visibility = Visibility.Visible;
                 Settle();
-                Save(numericStats, Path.Combine(folder, $"database-column-stats-numeric-properties-{theme}.png"));
+                Save(numericStats, $"database-column-stats-numeric-properties-{theme}.png");
                 numericStats.Close();
 
                 var textStats = new ColumnStatsWindow(viewer, 1);
                 textStats.Show();
-                Save(textStats, Path.Combine(folder, $"database-column-stats-text-{theme}.png"));
+                Save(textStats, $"database-column-stats-text-{theme}.png");
                 textStats.Close();
 
                 var help = new CalculatorHelpWindow();
                 help.Show();
                 Settle();
                 Thread.Sleep(500); // HtmlRenderer loads the pictures on the thread pool.
-                Save(help, Path.Combine(folder, $"database-calculator-help-{theme}.png"));
+                Save(help, $"database-calculator-help-{theme}.png");
                 help.Close();
 
                 demo.Close();
@@ -169,34 +165,5 @@ public sealed class Captures
                 Setters = { new Setter(Visual.IsVisibleProperty, true) },
             });
         }
-    }
-
-    internal static void Save(Window window, string path)
-    {
-        Settle();
-        using var frame = window.CaptureRenderedFrame() ?? throw new InvalidOperationException("No frame was rendered.");
-        frame.Save(path, new PngBitmapEncoderOptions());
-    }
-
-    // Lets layout run and animations finish: the headless render timer uses real time.
-    internal static void Settle()
-    {
-        Dispatcher.UIThread.RunJobs();
-        Thread.Sleep(200);
-        AvaloniaHeadlessPlatform.ForceRenderTimerTick();
-        Dispatcher.UIThread.RunJobs();
-    }
-
-    // artifacts/screenshots under the repository root (git-ignored).
-    internal static string ScreenshotFolder()
-    {
-        var directory = new DirectoryInfo(AppContext.BaseDirectory);
-        while (directory != null && !File.Exists(Path.Combine(directory.FullName, "XGoodFit.slnx")))
-        {
-            directory = directory.Parent;
-        }
-        string folder = Path.Combine(directory?.FullName ?? AppContext.BaseDirectory, "artifacts", "screenshots");
-        Directory.CreateDirectory(folder);
-        return folder;
     }
 }

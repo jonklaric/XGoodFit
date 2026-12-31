@@ -10,9 +10,9 @@ using Avalonia.Headless;
 using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
-using Avalonia.Media.Imaging;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using static XGoodFit.Testing.Screenshots;
 
 namespace FrameworkUI.Tests;
 
@@ -103,7 +103,6 @@ public sealed class DockThemeCaptures
     {
         HeadlessSession.Run(() =>
         {
-            string folder = ScreenshotFolder();
             foreach (ThemeColor theme in new[] { ThemeColor.Light, ThemeColor.Dark, ThemeColor.Blue })
             {
                 ThemeManager.SetTheme(theme);
@@ -115,7 +114,7 @@ public sealed class DockThemeCaptures
                         ? manager.Layout.Descendents().OfType<LayoutDocument>().First()
                         : manager.Layout.Descendents().OfType<LayoutAnchorable>().First(a => a.ContentId == ShellPublicVariables.ProjectExplorerContentID);
                     active.IsActive = true;
-                    Save(window, Path.Combine(folder, documentActive ? $"dock-shell-{name}-document-active.png" : $"dock-shell-{name}.png"));
+                    Save(window, documentActive ? $"dock-shell-{name}-document-active.png" : $"dock-shell-{name}.png");
                     window.Close();
                 }
             }
@@ -129,7 +128,6 @@ public sealed class DockThemeCaptures
     {
         HeadlessSession.Run(() =>
         {
-            string folder = ScreenshotFolder();
             foreach (ThemeColor theme in new[] { ThemeColor.Light, ThemeColor.Dark, ThemeColor.Blue })
             {
                 ThemeManager.SetTheme(theme);
@@ -139,33 +137,33 @@ public sealed class DockThemeCaptures
                 Settle();
 
                 // An unselected document tab under the pointer.
-                window.MouseMove(Centre(window, FindTab(window, "Hazard Functions")));
-                Save(window, Path.Combine(folder, $"dock-states-{name}.png"));
+                window.MouseMove(window.CenterOf(DockThemeTests.Tab(window, "Hazard Functions")));
+                Save(window, $"dock-states-{name}.png");
 
                 // The pointer on the selected tab's close button, then on the Project Explorer's pin.
-                window.MouseMove(Centre(window, CloseButton(FindTab(window, "Example Hazard"))));
-                Save(window, Path.Combine(folder, $"dock-hover-close-{name}.png"));
-                window.MouseMove(Centre(window, window.GetVisualDescendants().OfType<Button>().First(b => b.Name == "PART_PinButton")));
-                Save(window, Path.Combine(folder, $"dock-hover-pin-{name}.png"));
+                window.MouseMove(window.CenterOf(CloseButton(DockThemeTests.Tab(window, "Example Hazard"))));
+                Save(window, $"dock-hover-close-{name}.png");
+                window.MouseMove(window.CenterOf(window.GetVisualDescendants().OfType<Button>().First(b => b.Name == "PART_PinButton")));
+                Save(window, $"dock-hover-pin-{name}.png");
 
                 // The navigator (Ctrl+Tab).
                 var navigator = new NavigatorWindow(manager);
                 navigator.Show(window);
-                Save(navigator, Path.Combine(folder, $"dock-navigator-{name}.png"));
+                Save(navigator, $"dock-navigator-{name}.png");
                 navigator.Close();
 
                 // An auto-hidden tool window shown from its tab.
                 window.MouseMove(new Point(5, 5));
                 LayoutAnchorable properties = manager.Layout.Descendents().OfType<LayoutAnchorable>().First(a => a.ContentId == ShellPublicVariables.PropertiesWindowContentID);
                 properties.IsActive = true;
-                Save(window, Path.Combine(folder, $"dock-autohide-{name}.png"));
+                Save(window, $"dock-autohide-{name}.png");
 
                 // A floating tool window.
                 manager.Layout.Descendents().OfType<LayoutAnchorable>().First(a => a.ContentId == "Toolbox").Float();
                 Settle();
                 foreach (Window floating in manager.FloatingWindows.OfType<Window>())
                 {
-                    Save(floating, Path.Combine(folder, $"dock-floating-{name}.png"));
+                    Save(floating, $"dock-floating-{name}.png");
                 }
                 window.Close();
 
@@ -180,7 +178,7 @@ public sealed class DockThemeCaptures
                     window.MouseMove(new Point(start.X - step * 40, start.Y + step * 12), RawInputModifiers.LeftMouseButton);
                     Dispatcher.UIThread.RunJobs();
                 }
-                Save(window, Path.Combine(folder, $"dock-targets-{name}.png"));
+                Save(window, $"dock-targets-{name}.png");
                 window.Close();
             }
             ThemeManager.SetTheme(ThemeColor.Light);
@@ -239,43 +237,7 @@ public sealed class DockThemeCaptures
         return window;
     }
 
-    private static Dock.Avalonia.Controls.DocumentTabStripItem FindTab(Window window, string title) =>
-        window.GetVisualDescendants().OfType<Dock.Avalonia.Controls.DocumentTabStripItem>()
-            .First(t => t.GetVisualDescendants().OfType<TextBlock>().Any(b => b.Text == title));
-
     private static Button CloseButton(Dock.Avalonia.Controls.DocumentTabStripItem tab) =>
         tab.GetVisualDescendants().OfType<Avalonia.Controls.Presenters.ContentPresenter>().First(p => p.Name == "PART_ClosePresenter")
             .GetVisualDescendants().OfType<Button>().First();
-
-    private static Point Centre(Visual root, Visual visual) =>
-        visual.TranslatePoint(new Point(visual.Bounds.Width / 2, visual.Bounds.Height / 2), root) ?? default;
-
-    private static void Save(Window window, string path)
-    {
-        Settle();
-        using var frame = window.CaptureRenderedFrame() ?? throw new InvalidOperationException("No frame was rendered.");
-        frame.Save(path, new PngBitmapEncoderOptions());
-    }
-
-    // Lets layout run and animations finish: the headless render timer uses real time.
-    private static void Settle()
-    {
-        Dispatcher.UIThread.RunJobs();
-        Thread.Sleep(200);
-        AvaloniaHeadlessPlatform.ForceRenderTimerTick();
-        Dispatcher.UIThread.RunJobs();
-    }
-
-    // artifacts/screenshots under the repository root (git-ignored).
-    private static string ScreenshotFolder()
-    {
-        var directory = new DirectoryInfo(AppContext.BaseDirectory);
-        while (directory != null && !File.Exists(Path.Combine(directory.FullName, "XGoodFit.slnx")))
-        {
-            directory = directory.Parent;
-        }
-        string folder = Path.Combine(directory?.FullName ?? AppContext.BaseDirectory, "artifacts", "screenshots");
-        Directory.CreateDirectory(folder);
-        return folder;
-    }
 }
