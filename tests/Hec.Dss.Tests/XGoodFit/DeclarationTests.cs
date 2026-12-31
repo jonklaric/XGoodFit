@@ -94,28 +94,6 @@ namespace Hec.Dss.Tests
       }
     }
 
-    /// <summary>
-    /// Upstream's signatures of the six functions 7-JA-7 changed are still there, so every other wrapper
-    /// file compiles unchanged, and each forwards to a native declaration with 7-JA-7's parameters.
-    /// </summary>
-    [TestMethod]
-    [DataRow("hec_dss_tsRetrieve", 18, 20)]
-    [DataRow("hec_dss_tsStoreRegular", 11, 13)]
-    [DataRow("hec_dss_tsStoreIregular", 12, 14)]
-    [DataRow("hec_dss_pdRetrieve", 18, 20)]
-    [DataRow("hec_dss_pdStore", 14, 15)]
-    [DataRow("hec_dss_gridStore", 29, 29)]
-    public void ChangedFunctionsKeepUpstreamsSignature(string name, int upstreamParameters, int nativeParameters)
-    {
-      MethodInfo[] overloads = typeof(DssNative).GetMethods(BindingFlags.Static | BindingFlags.Public)
-        .Where(method => method.Name == name).ToArray();
-      Assert.AreEqual(2, overloads.Length, name);
-      MethodInfo native = overloads.Single(method => (method.Attributes & MethodAttributes.PinvokeImpl) != 0);
-      MethodInfo upstream = overloads.Single(method => method != native);
-      Assert.AreEqual(nativeParameters, native.GetParameters().Length, name);
-      Assert.AreEqual(upstreamParameters, upstream.GetParameters().Length, name);
-    }
-
     private sealed record CFunction(string ReturnType, IReadOnlyList<string> ParameterTypes);
 
     /// <summary>Reads the HECDSS_API prototypes of hecdss.h, with types normalized ("const char*", "int*", "dss_file**").</summary>

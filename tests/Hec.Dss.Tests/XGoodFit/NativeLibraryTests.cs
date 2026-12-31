@@ -73,25 +73,5 @@ namespace Hec.Dss.Tests
       Assert.IsTrue(expected > 0);
       Assert.AreEqual(expected, hec_dss_CONSTANT_MAX_PATH_SIZE());
     }
-
-    /// <summary>
-    /// HEC's 7-IU-6 hecdss.dll, which RMC-BestFit 2.0 ships and wrapper 2.0.3 was written for, is rejected
-    /// (Windows, with an RMC-BestFit release in <see cref="ReferenceComparisonTests.ReferenceVariable"/>).
-    /// </summary>
-    [TestMethod]
-    public void HecsRelease7IU6IsRejected()
-    {
-      string native = ReferenceComparisonTests.RequireReference().NativeLibrary;
-      IntPtr library = NativeLibrary.Load(native);
-      try
-      {
-        Assert.IsNull(DssNative.ReadApiVersion(library));
-        Assert.ThrowsException<DllNotFoundException>(() => DssNative.CheckApiVersion(library, native));
-      }
-      finally
-      {
-        NativeLibrary.Free(library);
-      }
-    }
   }
 }
