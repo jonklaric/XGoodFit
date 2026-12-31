@@ -58,6 +58,16 @@ So one ordinary click is enough, a few times in a hundred. In one of the 57 swit
 
 What is lost is only the element's flag. After a failed switch `IsEstimated` was false, but the Bayesian analysis was still estimated, with all 10,000 draws and the frequency results. After saving and reopening the project the analysis was estimated again: `NormalizeRestoredEstimatedState` ([`BivariateAnalysis.cs` lines 184-197](https://github.com/USACE-RMC/RMC-BestFit/blob/bfce2ddbebb8d75e6cf6e21c4fef8ecfb5058269/src/RMC.BestFit/Analyses/Bivariate/BivariateAnalysis.cs#L184-L197)) sets the flag when the stored draws and results are there. Nothing tells the user that, and reopening currently [resets the analysis's X-Y ordinates](RMC-BestFit-bivariate-xy-ordinates-not-reloaded.md).
 
+### Choosing a copula during a recalculation can be left half done
+
+The same sort can also stop the UI thread, with a worse result. Choosing another copula while a recalculation runs, such as the one an X-Y edit starts, clears the draws, so the recalculation fails. Its worker then raises `IsEstimated` and `AnalysisResults`, and the element validates itself on that thread, while the UI thread is still in the `CopulaType` setter and validating too. If one sorts while the other enumerates, the UI thread throws "Collection was modified" from `GetEligibleExactData`, inside `BayesianAnalysis.ClearResults`. The two-way binding that called the setter hides the exception. The setter has replaced the copula by then, but hasn't got to `SetDefaultParameters` or to raising `CopulaType`, so:
+
+- the analysis has the new copula with **the previous copula's parameter, limits and prior**. After changing from Ali-Mikhail-Haq to Clayton, θ was still limited to −1 to 1, where Clayton's own limits in this example are −1 to 100;
+- it's reported as valid. The next estimate takes its priors from the model's parameters, so it would search within the wrong limits (read in the source, not run);
+- the change isn't in the undo history, and Undo reverses the edit before it.
+
+This was found on 2026-12-31 in XGoodFit, which compiles the model library unchanged and has the same element code, through its own binding (Avalonia's, not WPF's). It first failed one test on a CI machine. In a test that chose Clayton 0 to 25 ms after an X-Y edit, on a 16-thread laptop, it happened in 4 of 150 tries, and in none of 400 with fix 1 below. It hasn't been tried in upstream's own application.
+
 ## Why this is an issue and not intended behaviour
 
 - Switching the point estimator is documented to keep the fit: "PointEstimator changes update the point-estimate output without re-running the chain" ([`BivariateAnalysis.cs` lines 229-233](https://github.com/USACE-RMC/RMC-BestFit/blob/bfce2ddbebb8d75e6cf6e21c4fef8ecfb5058269/src/RMC.BestFit/Analyses/Bivariate/BivariateAnalysis.cs#L229-L233)). Losing `IsEstimated` here is the failure path, not the design.
@@ -86,4 +96,4 @@ Fix 1 alone removes this race. None of this changes what's saved.
 
 ## How XGoodFit handles it
 
-XGoodFit compiles the model library unchanged, so it has the race for now; the project owner has decided to fix upstream bugs that lose users' work in the port. Its test script runs `PointEstimatorControlContractTests` in a process of its own with retries, and says why: [`scripts/run-app-tests.sh` lines 92-105](https://github.com/jonklaric/XGoodFit/blob/149b96b320911b89c8b64cc786b3a4d1828896e6/scripts/run-app-tests.sh#L92-L105).
+Fixed since 2026-12-31. XGoodFit compiles the model library unchanged, so the fix is in its copy of the element: `CountSampleData` in [`BivariateAnalysis.cs`](../src/BestFit/RMC.BestFit.UI/Elements/BivariateAnalysis/BivariateAnalysis.cs) counts the paired data in copies, as fix 1 suggests, and validation no longer calls `GetSampleDataAlignmentCounts`. `BivariateOrdinatesTests` tests it. Until then, its test script had to retry `PointEstimatorControlContractTests`.

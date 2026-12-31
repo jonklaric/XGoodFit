@@ -35,10 +35,9 @@ export DOTNET_NOLOGO=1 DOTNET_CLI_TELEMETRY_OPTOUT=1
 export DOTNET_TieredPGO=0
 
 # Runs one process and prints its result in one piece, as others run beside it:
-#   run-app-tests.sh --process <executable> <name> <attempts> <class>... (or --others and the classes to leave out)
-# More than one attempt is for a known upstream race (see below); every other process fails on its first failure.
+#   run-app-tests.sh --process <executable> <name> <class>... (or --others and the classes to leave out)
 run_process() {
-  local exe="$1" name="$2" attempts="$3" filter="" class; shift 3
+  local exe="$1" name="$2" filter="" class; shift 2
   if [[ "$1" == --others ]]; then
     shift
     for class in "$@"; do filter+="&FullyQualifiedName!~.$class."; done
@@ -48,31 +47,19 @@ run_process() {
     filter="(${filter#|})&TestCategory!=External"
     [[ "$XGF_TEST_CAPTURES" == 1 ]] || filter+="&TestCategory!=Capture"
   fi
-  local log="$logs/$name.log" report="$logs/$name.report" status attempt=1 start=$SECONDS
-  : > "$report"
-  while true; do
-    status=0
-    "$exe" --filter "$filter" > "$log" 2>&1 || status=$?
-    # Exit code 8: no test matched (a class whose tests are all External).
-    [[ $status -eq 8 ]] && status=0
-    [[ $status -eq 0 || $attempt -ge $attempts ]] && break
-    {
-      echo "==> $name: attempt $attempt failed, retrying (known upstream race):"
-      grep -E -A2 "^failed " "$log" | head -12
-    } >> "$report"
-    cp "$log" "$logs/$name.attempt$attempt.log"
-    attempt=$((attempt + 1))
-  done
+  local log="$logs/$name.log" report="$logs/$name.report" status=0 start=$SECONDS
+  "$exe" --filter "$filter" > "$log" 2>&1 || status=$?
+  # Exit code 8: no test matched (a class whose tests are all External).
+  [[ $status -eq 8 ]] && status=0
   {
     echo "==> $name ($((SECONDS - start)) s):$(grep -E "^\s+(total|failed|succeeded|skipped):" "$log" | tr -s ' ' | tr '\n' ' ')"
     [[ $# -gt 1 && "$name" != Others ]] && echo "    $*"
-    [[ $status -eq 0 && $attempt -gt 1 ]] && echo "    Passed only on a retry: $name"
     if [[ $status -ne 0 ]]; then
       # Each failed test with the first lines of its message and stack.
       grep -E -A6 "^failed " "$log" | head -60
       echo "    FAILED (exit $status), see ${log#"$root/"}"
     fi
-  } >> "$report"
+  } > "$report"
   cat "$report"
   rm -f "$report"
   [[ $status -eq 0 ]]
@@ -114,18 +101,6 @@ default_jobs() {
 }
 jobs="${XGF_TEST_JOBS:-$(default_jobs)}"
 
-# Upstream classes that need a process of their own:
-#  - PointEstimatorControlContractTests: its Bivariate row hits an upstream race. Switching the point
-#    estimator starts the reprocess on a worker, which enumerates the marginals' exact series, while the
-#    element's validation sorts those series in place on the UI thread (BivariateDistribution's
-#    GetEligibleExactData); the reprocess then throws and clears IsEstimated. After the other classes
-#    ran in the same process it failed in about a third of runs on two cores; on its own it passed 22 of
-#    22 here (with the thread pool capped at three workers, it still failed once in 10), but on Windows
-#    CI's runner it failed in its own process too (2 of 2). Until the race is fixed it gets three
-#    attempts, and the summary names it when it passed only on a retry. It runs last, with nothing beside it.
-#    See IssuesToRaise/RMC-BestFit-bivariate-point-estimator-race-clears-isestimated.md.
-alone="PointEstimatorControlContractTests"
-
 # XGoodFit's test classes. A file is a class of the same name.
 classes=()
 without=()
@@ -144,7 +119,7 @@ for file in "$project"/XGoodFit/*Tests.cs "$project"/XGoodFit/*Captures.cs; do
   esac
 done
 
-# The processes to run, one a line: a name, the attempts it gets, and its classes.
+# The processes to run, one a line: a name and its classes.
 plan=()
 
 # Plans classes in batches of up to four, dealt out in turn: an area's classes sort together and are heavy
@@ -153,7 +128,7 @@ plan_batches() {
   local name="$1" i batches; shift
   batches=$((($# + 3) / 4))
   local lines=()
-  for ((i = 0; i < batches; i++)); do lines[i]="$name-$((i + 1)) 1"; done
+  for ((i = 0; i < batches; i++)); do lines[i]="$name-$((i + 1))"; done
   i=0
   for class in "$@"; do
     lines[i % batches]+=" $class"
@@ -166,16 +141,16 @@ is_selected() { [[ "$selected" == *" $1 "* ]]; }
 
 # Everything but XGoodFit's classes: upstream's tests (support classes and ported copies). The longest, so first.
 if [[ "$selected" == "  " ]] || is_selected Others; then
-  others="Others 1 --others $alone"
+  others="Others --others"
   # (bash 3.2 calls an empty array unset, hence without's odd form.)
   for class in "${classes[@]}" ${without[@]+"${without[@]}"} "${tour[@]}" "${walkthroughs[@]}"; do others+=" XGoodFit.$class"; done
   plan+=("$others")
 fi
-if is_selected Tour; then for class in "${tour[@]}"; do plan+=("$class 1 XGoodFit.$class"); done; fi
+if is_selected Tour; then for class in "${tour[@]}"; do plan+=("$class XGoodFit.$class"); done; fi
 if is_selected Walkthroughs; then plan_batches Walkthroughs "${walkthroughs[@]/#/XGoodFit.}"; fi
 if [[ "$selected" == "  " ]]; then plan_batches Views "${classes[@]/#/XGoodFit.}"; fi
 for class in "${classes[@]}" "${tour[@]}" "${walkthroughs[@]}"; do
-  if is_selected "$class"; then plan+=("$class 1 XGoodFit.$class"); fi
+  if is_selected "$class"; then plan+=("$class XGoodFit.$class"); fi
 done
 
 failed=0
@@ -183,10 +158,6 @@ if [[ ${#plan[@]} -gt 0 ]]; then
   echo "${#plan[@]} processes, $jobs at a time"
   # xargs rather than wait -n, which macOS's bash 3.2 doesn't have.
   printf '%s\n' "${plan[@]}" | XGF_EXE="$exe" xargs -P "$jobs" -L 1 bash -c 'exec bash "$0" --process "$XGF_EXE" "$@"' "$root/scripts/run-app-tests.sh" || failed=1
-fi
-if [[ "$selected" == "  " ]] || is_selected "$alone"; then
-  plan+=("$alone")
-  run_process "$exe" "$alone" 3 "$alone" || failed=1
 fi
 
 if [[ ${#plan[@]} -eq 0 ]]; then
