@@ -105,6 +105,34 @@ public sealed class RoutedCommandTests
     }
 
     [TestMethod]
+    public void UndoAndRedo_AreTheFocusedTextBoxsFirst_ThenTheWindows()
+    {
+        HeadlessSession.Run(() =>
+        {
+            var (window, text) = ShowWindow();
+            var handled = new List<string>();
+            window.CommandBindings.Add(new CommandBinding(ApplicationCommands.Undo, (_, _) => handled.Add("undo")));
+            window.CommandBindings.Add(new CommandBinding(ApplicationCommands.Redo, (_, _) => handled.Add("redo")));
+            // As MainWindow's: Avalonia runs a window's key bindings before the text box gets the key.
+            window.KeyBindings.Add(new KeyBinding { Gesture = new KeyGesture(Key.Z, KeyModifiers.Control), Command = ApplicationCommands.Undo });
+            window.KeyBindings.Add(new KeyBinding { Gesture = new KeyGesture(Key.Y, KeyModifiers.Control), Command = ApplicationCommands.Redo });
+
+            window.KeyTextInput("a");
+            window.KeyPress(Key.Z, RawInputModifiers.Control, PhysicalKey.Z, "z");
+            Assert.AreEqual("", text.Text ?? "", "Ctrl+Z undoes the typing");
+            window.KeyPress(Key.Y, RawInputModifiers.Control, PhysicalKey.Y, "y");
+            Assert.AreEqual("a", text.Text, "Ctrl+Y redoes it");
+            Assert.AreEqual(0, handled.Count, "without the window's commands");
+
+            window.KeyPress(Key.Y, RawInputModifiers.Control, PhysicalKey.Y, "y");
+            window.KeyPress(Key.Z, RawInputModifiers.Control, PhysicalKey.Z, "z");
+            window.KeyPress(Key.Z, RawInputModifiers.Control, PhysicalKey.Z, "z");
+            CollectionAssert.AreEqual(new[] { "redo", "undo" }, handled, "with nothing left to redo or undo in the box, they reach the window");
+            window.Close();
+        });
+    }
+
+    [TestMethod]
     public void CommandSource_RoutesFromItsElement_NotTheFocusedOne()
     {
         HeadlessSession.Run(() =>

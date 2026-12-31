@@ -173,6 +173,18 @@ public static class CommandManager
                     yield return (element, binding);
                 }
             }
+            // WPF's text boxes bind Undo and Redo to their own typing; with none left, the command carries on up.
+            if (visual is TextBox box)
+            {
+                if (command == ApplicationCommands.Undo)
+                {
+                    yield return (box, new CommandBinding(command, (_, _) => box.Undo(), (_, e) => e.CanExecute = box.CanUndo));
+                }
+                else if (command == ApplicationCommands.Redo)
+                {
+                    yield return (box, new CommandBinding(command, (_, _) => box.Redo(), (_, e) => e.CanExecute = box.CanRedo));
+                }
+            }
         }
     }
 
