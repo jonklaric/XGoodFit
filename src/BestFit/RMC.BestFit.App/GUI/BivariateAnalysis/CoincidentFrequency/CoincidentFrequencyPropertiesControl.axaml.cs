@@ -831,7 +831,6 @@ namespace RMC_BestFit
             progressReporter.TaskEnded += () =>
             {
                 if (!progressCleanupEnabled) return;
-                // XGoodFit port: Avalonia's Post is WPF's BeginInvoke.
                 Dispatcher.Post(new Action(() =>
                 {
                     // Close out progress bar

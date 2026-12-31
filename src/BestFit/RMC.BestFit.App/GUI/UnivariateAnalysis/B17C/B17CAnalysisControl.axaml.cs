@@ -227,7 +227,6 @@ namespace RMC_BestFit
             // RaisePropertyChange does not marshal; MCMC completion fires on a worker thread).
             if (!Dispatcher.CheckAccess())
             {
-                // XGoodFit port: Avalonia's Post is WPF's BeginInvoke.
                 Dispatcher.Post(new Action(() => Element_PropertyChanged(sender, e)));
                 return;
             }

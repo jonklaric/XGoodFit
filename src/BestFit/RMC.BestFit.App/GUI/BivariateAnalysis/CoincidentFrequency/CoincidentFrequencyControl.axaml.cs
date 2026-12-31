@@ -227,7 +227,6 @@ namespace RMC_BestFit
         {
             if (!Dispatcher.CheckAccess())
             {
-                // XGoodFit port: Avalonia's Post is WPF's BeginInvoke.
                 Dispatcher.Post(new Action(() => Element_PropertyChanged(sender, e)));
                 return;
             }
@@ -935,7 +934,6 @@ namespace RMC_BestFit
         /// </remarks>
         private void ScheduleBivariateGridValidation()
         {
-            // XGoodFit port: Avalonia's Post is WPF's BeginInvoke.
             if (!Dispatcher.CheckAccess())
             {
                 Dispatcher.Post(new Action(ScheduleBivariateGridValidation));
@@ -956,7 +954,6 @@ namespace RMC_BestFit
         private void ScheduleBivariateGridRowValidation(int rowIndex)
         {
             if (rowIndex < 0) return;
-            // XGoodFit port: Avalonia's Post is WPF's BeginInvoke.
             Dispatcher.Post(
                 new Action(() => ValidateBivariateGridRow(rowIndex)),
                 Avalonia.Threading.DispatcherPriority.Loaded);

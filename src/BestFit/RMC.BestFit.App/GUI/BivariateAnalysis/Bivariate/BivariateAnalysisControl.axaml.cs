@@ -299,7 +299,6 @@ namespace RMC_BestFit
             // Marshal to UI thread if called from a background thread (e.g. during MCMC).
             if (!Dispatcher.CheckAccess())
             {
-                // XGoodFit port: Avalonia's Post is WPF's BeginInvoke.
                 Dispatcher.Post(new Action(() => Element_PropertyChanged(sender, e)));
                 return;
             }
@@ -717,7 +716,6 @@ namespace RMC_BestFit
                             });
 
                             // Theme-aware label background
-                            // XGoodFit port: any solid colour brush, as Avalonia's themes give immutable ones.
                             var plotBg = (CopulaPlot.PlotAreaBackground as ISolidColorBrush)?.Color ?? Colors.White;
                             var labelBg = Color.FromArgb(200, plotBg.R, plotBg.G, plotBg.B);
 

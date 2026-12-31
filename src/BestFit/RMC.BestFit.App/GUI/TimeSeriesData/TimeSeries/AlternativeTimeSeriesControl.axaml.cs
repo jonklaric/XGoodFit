@@ -1,6 +1,5 @@
-// XGoodFit port of upstream's GUI/TimeSeriesData/TimeSeries/AlternativeTimeSeriesControl.xaml.cs: the dependency
-// property is an Avalonia styled property with upstream's callback, the list is a ListBox (Avalonia has no
-// ListView), and its sorted, live view is WpfCompat's CollectionViewSource.
+// XGoodFit port of upstream's GUI/TimeSeriesData/TimeSeries/AlternativeTimeSeriesControl.xaml.cs. Each change is
+// noted where it's made, except the plain mappings in docs/porting-guide.md.
 using FrameworkInterfaces;
 using RMC.BestFit.UI;
 using System.Collections.ObjectModel;

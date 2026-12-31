@@ -214,8 +214,7 @@ namespace RMC_BestFit
             QuantileColumn.HeaderTheme = style;
 
             // Distribution Column Header
-            // XGoodFit port: styles are ControlThemes, whose BasedOn is WPF's basedOn (see HeaderThemeOf). A
-            // setter can't hold a control, as WPF's can: the tool tip's text block is a template.
+            // XGoodFit port: as the first column's.
             style = new ControlTheme(typeof(DataGridColumnHeader)) { BasedOn = ParameterPriorsControl.HeaderThemeOf(QuantileDistributionColumn, "Center_ColumnHeaderStyle") };
             style.Setters.Add(new Setter(ToolTip.TipProperty, new FuncTemplate<TextBlock>(() => new TextBlock() { Text = "Set the prior distributions of the distribution quantile.", FontWeight = FontWeight.Normal, TextAlignment = TextAlignment.Left, TextWrapping = TextWrapping.Wrap })));
             QuantileDistributionColumn.HeaderTheme = style;

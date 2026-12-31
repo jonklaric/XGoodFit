@@ -273,7 +273,6 @@ namespace RMC_BestFit
             // thread throw InvalidOperationException ("calling thread cannot access this object").
             if (!Dispatcher.CheckAccess())
             {
-                // XGoodFit port: Avalonia's Post is WPF's BeginInvoke.
                 Dispatcher.Post(new Action(() => Element_PropertyChanged(sender, e)));
                 return;
             }

@@ -37,8 +37,7 @@ namespace RMC_BestFit
         {
             InitializeComponent();
 
-            // XGoodFit port: upstream's XAML PreviewMouseDown, Checked and Unchecked handlers (Avalonia has no Preview
-            // events in XAML, and its check box raises IsCheckedChanged where WPF's raises Checked and Unchecked).
+            // XGoodFit port: upstream's XAML PreviewMouseDown, Checked and Unchecked handlers.
             this.AddPreviewMouseDownHandler(UserControl_PreviewMouseDown);
             ShowPriorDistribution.AddCheckedHandler(ShowPriorDistribution_Checked);
             ShowPriorDistribution.AddUncheckedHandler(ShowPriorDistribution_Unchecked);

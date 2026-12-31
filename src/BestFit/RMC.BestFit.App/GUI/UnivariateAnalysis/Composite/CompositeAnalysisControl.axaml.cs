@@ -228,7 +228,6 @@ namespace RMC_BestFit
             // Marshal to UI thread if called from a background thread.
             if (!Dispatcher.CheckAccess())
             {
-                // XGoodFit port: Avalonia's Post is WPF's BeginInvoke.
                 Dispatcher.Post(new Action(() => Element_PropertyChanged(sender, e)));
                 return;
             }
