@@ -1,7 +1,10 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Headless;
 using Avalonia.Input;
+using Avalonia.Markup.Xaml.MarkupExtensions;
+using Avalonia.Media;
 using Avalonia.Threading;
 using WpfCompat.Input;
 
@@ -62,6 +65,34 @@ public sealed class ContextMenusTests
             second.Close();
             first.Open(box);
             Assert.IsTrue(first.IsOpen);
+            window.Close();
+        });
+    }
+
+    /// <summary>As after a change between the Light and Blue themes, which share a theme variant.</summary>
+    [TestMethod]
+    public void ContextMenu_TakesAResourceChangedWhileItWasClosed_WhenItOpens()
+    {
+        HeadlessSession.Run(() =>
+        {
+            CommandManager.InvalidateRequerySuggested();
+            var box = new TextBox();
+            var window = new Window { Width = 300, Height = 200, Content = box };
+            window.Show();
+            IResourceDictionary resources = Application.Current!.Resources;
+            resources["Menu"] = Brushes.White;
+            ContextMenu menu = new() { Items = { new MenuItem() } };
+            menu[!TemplatedControl.BackgroundProperty] = new DynamicResourceExtension("Menu");
+            box.ContextMenu = menu;
+            menu.Open(box);
+            Assert.AreEqual(Brushes.White, menu.Background);
+            menu.Close();
+
+            resources["Menu"] = Brushes.Blue;
+            menu.Open(box);
+
+            Assert.AreEqual(Brushes.Blue, menu.Background);
+            resources.Remove("Menu");
             window.Close();
         });
     }

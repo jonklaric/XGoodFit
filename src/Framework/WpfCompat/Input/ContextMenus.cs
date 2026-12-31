@@ -10,6 +10,8 @@ namespace WpfCompat.Input;
 /// <item>A menu closes before its item's click handlers run. Avalonia closes it after them, and the focus it
 /// then gives back is taken from whatever they opened.</item>
 /// <item>One menu is open at a time. Avalonia keeps the one before open below the new one.</item>
+/// <item>A menu opens in the current theme's colours. Avalonia doesn't tell a closed menu of a control that the
+/// application's resources changed.</item>
 /// </list>
 /// </remarks>
 internal static class ContextMenus
@@ -41,5 +43,6 @@ internal static class ContextMenus
             previous.Close();
         }
         _open.SetTarget(menu);
+        ((ILogical)menu).NotifyResourcesChanged(ResourcesChangedEventArgs.Create());
     }
 }

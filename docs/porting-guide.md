@@ -360,8 +360,8 @@ Watch for others when porting:
 - **A two-way target that can't keep a null it's shown gives back its default** (a value type's default,
   a brush of the default colour): `TwoWayConverter` treats that as an echo. Give the `TwoWayConverter` a
   two-way binding's `TargetNullValue` and `StringFormat`: on the binding they apply after the converter.
-- **Avalonia closes a context menu after its item's click handlers, and keeps the menu before open below a
-  new one:** WpfCompat's `ContextMenus` makes both as in WPF.
+- **Avalonia closes a context menu after its item's click handlers, keeps the menu before open below a new one,
+  and leaves a closed one its old theme's colours:** WpfCompat's `ContextMenus` makes all three as in WPF.
 - **Closing a test window brings `SimpleTheme`'s window font back,** and plots on hidden tabs inherit it:
   take the content out first, as the shell does.
 - **A plain ProDataGrid** shows no rows when given unlimited height (in a ScrollViewer or an Auto row),
