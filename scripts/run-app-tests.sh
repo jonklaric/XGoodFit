@@ -19,6 +19,9 @@
 # Walkthroughs.
 # Environment: XGF_TEST_JOBS, how many processes run at once (default: one fewer than the processors, at
 #              most four, and one for each 3 GB of memory available). 1 runs them one after another.
+#              XGF_TEST_CAPTURES=1, to run the captures too: the tests in category Capture, which render the
+#              views in every theme to artifacts/screenshots, for people to compare, and check little else. A
+#              class that's named always runs its captures.
 set -uo pipefail
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -43,6 +46,7 @@ run_process() {
   else
     for class in "$@"; do filter+="|FullyQualifiedName~.$class."; done
     filter="(${filter#|})&TestCategory!=External"
+    [[ "$XGF_TEST_CAPTURES" == 1 ]] || filter+="&TestCategory!=Capture"
   fi
   local log="$logs/$name.log" report="$logs/$name.report" status attempt=1 start=$SECONDS
   : > "$report"
@@ -88,6 +92,10 @@ if [[ ! -f "$exe" ]]; then
   exit 1
 fi
 
+# Whether to run the captures: see above.
+[[ "$selected" == "  " ]] || XGF_TEST_CAPTURES=1
+export XGF_TEST_CAPTURES="${XGF_TEST_CAPTURES:-0}"
+
 # How many processes to run at once: see XGF_TEST_JOBS above.
 default_jobs() {
   local cores memory jobs
@@ -120,6 +128,7 @@ alone="PointEstimatorControlContractTests"
 
 # XGoodFit's test classes. A file is a class of the same name.
 classes=()
+without=()
 tour=()
 walkthroughs=()
 for file in "$project"/XGoodFit/*Tests.cs "$project"/XGoodFit/*Captures.cs; do
@@ -127,6 +136,8 @@ for file in "$project"/XGoodFit/*Tests.cs "$project"/XGoodFit/*Captures.cs; do
   class="$(basename "$file" .cs)"
   grep -q "\[TestClass\]" "$file" && grep -Eq "class $class([^A-Za-z0-9_]|$)" "$file" || continue
   case "$class" in
+    # A class of captures only: nothing of it runs without them.
+    *Captures) [[ "$XGF_TEST_CAPTURES" == 1 ]] && classes+=("$class") || without+=("$class") ;;
     ExampleTour*) tour+=("$class") ;;
     Walkthrough*) walkthroughs+=("$class") ;;
     *) classes+=("$class") ;;
@@ -156,7 +167,8 @@ is_selected() { [[ "$selected" == *" $1 "* ]]; }
 # Everything but XGoodFit's classes: upstream's tests (support classes and ported copies). The longest, so first.
 if [[ "$selected" == "  " ]] || is_selected Others; then
   others="Others 1 --others $alone"
-  for class in "${classes[@]}" "${tour[@]}" "${walkthroughs[@]}"; do others+=" XGoodFit.$class"; done
+  # (bash 3.2 calls an empty array unset, hence without's odd form.)
+  for class in "${classes[@]}" ${without[@]+"${without[@]}"} "${tour[@]}" "${walkthroughs[@]}"; do others+=" XGoodFit.$class"; done
   plan+=("$others")
 fi
 if is_selected Tour; then for class in "${tour[@]}"; do plan+=("$class 1 XGoodFit.$class"); done; fi

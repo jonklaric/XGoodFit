@@ -75,7 +75,19 @@ jobs:
       - name: App tests
         if: ${{ !cancelled() }}
         shell: bash
+        env:
+          # The captures of every view in the three themes, on one OS: they're for people to look at. Windows
+          # has the fonts RMC-BestFit's own screenshots show.
+          XGF_TEST_CAPTURES: ${{ runner.os == 'Windows' && '1' || '0' }}
         run: bash scripts/run-app-tests.sh Release
+
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() && runner.os == 'Windows' }}
+        with:
+          name: view-captures
+          path: artifacts/screenshots/
+          retention-days: 14
+          if-no-files-found: ignore
 
       # Each process's full output, for failures the step's summary doesn't explain.
       - uses: actions/upload-artifact@v7
