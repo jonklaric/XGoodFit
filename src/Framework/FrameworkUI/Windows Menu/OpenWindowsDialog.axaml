@@ -1,13 +1,8 @@
 <!--
     XGoodFit port of upstream's Windows Menu/OpenWindowsDialog.xaml:
     - The window's Style is its Theme.
-    - The grid is GenericControls' CopyPasteDataGrid as a plain WPF DataGrid (see the message window's
-      notes): the implicit DataGrid theme, and the WPF defaults CopyPasteDataGrid changes set back,
-      with DataGridStyle's row height. Its context menus are suppressed in the code-behind. RowStyle is
-      RowTheme, based on the ported WPF default row; column header styles are HeaderTheme;
-      ElementStyle is DataGridColumnStyles.ElementStyle.
-    - RenderOptions.BitmapScalingMode is BitmapInterpolationMode. The buttons' content alignment is
-      Avalonia's ContentControl alignment.
+    - The grid is a CopyPasteDataGrid as in MessageWindowControl.axaml, with DataGridStyle's row height.
+    - The buttons' content alignment is Avalonia's ContentControl alignment.
 -->
 <cntrls:MetroWindow x:Class="FrameworkUI.OpenWindowsDialog"
         xmlns="https://github.com/avaloniaui"

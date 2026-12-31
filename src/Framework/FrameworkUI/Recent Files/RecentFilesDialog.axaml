@@ -3,12 +3,9 @@
     - The window's Style is its Theme, and its Icon, an image resource in WPF, is WpfCompat's
       WindowIconSource.Icon. Upstream's RecentProjects resource exists nowhere, so the icon stays unset
       here too until RecentFiles sets it.
-    - The grid is GenericControls' CopyPasteDataGrid as a plain WPF DataGrid (see the message window's
-      notes): the implicit DataGrid theme, and the WPF defaults CopyPasteDataGrid changes set back,
-      with DataGridStyle's row height. Its context menus are suppressed in the code-behind.
-    - RowStyle is RowTheme, based on the ported WPF default row; the tool tip setters create their
-      text block for each row or cell (Template), as an Avalonia control can't be shared.
-    - Column header styles are HeaderTheme; ElementStyle is DataGridColumnStyles.ElementStyle.
+    - The grid is a CopyPasteDataGrid as in MessageWindowControl.axaml, with DataGridStyle's row height.
+      The tool tip setters create their text block for each row or cell (Template), as an Avalonia
+      control can't be shared.
     - The icon column's binding to the dialog finds it as an ancestor: Avalonia's element names don't
       reach into the grid's cell templates.
     - RenderOptions.BitmapScalingMode is BitmapInterpolationMode.
