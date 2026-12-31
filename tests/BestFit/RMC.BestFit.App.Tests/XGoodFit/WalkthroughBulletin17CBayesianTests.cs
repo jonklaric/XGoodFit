@@ -3,6 +3,7 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 using RMC.BestFit.UI;
 using RMC_BestFit;
 using static RMC.BestFit.App.Tests.XGoodFit.UnivariateWalkthroughTesting;
+using static RMC.BestFit.App.Tests.XGoodFit.WalkthroughTesting;
 
 namespace RMC.BestFit.App.Tests.XGoodFit
 {
@@ -47,7 +48,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                 AssertRecords(Records(view), exact, first, last, 0, intervals, windows, flags, name);
                 Assert.AreEqual("Peak Flow (cfs)", Shown(properties.UnitLabel), name + ": the unit label");
                 if (thresholds.Contains(number))
-                    Assert.IsTrue(Parse(Shown(properties.LOThresholdValue)) > 0, name + ": the retained low outlier threshold");
+                    Assert.IsTrue(UsNumber(Shown(properties.LOThresholdValue)) > 0, name + ": the retained low outlier threshold");
                 if (number == 7)
                 {
                     SelectTab(view, "Interval Data");
@@ -125,8 +126,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                             string prior = priors.Single(r => r[0] == parameter)[1];
                             var match = System.Text.RegularExpressions.Regex.Match(prior, @"^U \((\S+), (\S+)\)$");
                             Assert.IsTrue(match.Success, parameter + ": a uniform prior, not " + prior);
-                            Assert.AreEqual(lower, System.Math.Round(Parse(match.Groups[1].Value)), parameter + "'s lower bound, " + prior);
-                            Assert.AreEqual(upper, System.Math.Round(Parse(match.Groups[2].Value)), parameter + "'s upper bound, " + prior);
+                            Assert.AreEqual(lower, System.Math.Round(UsNumber(match.Groups[1].Value)), parameter + "'s lower bound, " + prior);
+                            Assert.AreEqual(upper, System.Math.Round(UsNumber(match.Groups[2].Value)), parameter + "'s upper bound, " + prior);
                         }
                     }
                     Example.CloseDocuments();

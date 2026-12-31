@@ -4,6 +4,7 @@ using Avalonia.Controls;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using RMC.BestFit.UI;
 using RMC_BestFit;
+using static RMC.BestFit.App.Tests.XGoodFit.UnivariateWalkthroughTesting;
 using static RMC.BestFit.App.Tests.XGoodFit.WalkthroughBayesianTesting;
 using static RMC.BestFit.App.Tests.XGoodFit.WalkthroughTesting;
 using Wpf = OxyPlot.Wpf;
@@ -174,8 +175,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             {
                 WalkthroughSession session = Session.Open();
                 var view = session.OpenDocument<BivariateAnalysisControl>("Normal Copula");
-                ShowTab(view, "Distribution Results");
-                ShowTab(view, "X-Y Plot");
+                SelectTab(view, "Distribution Results");
+                SelectTab(view, "X-Y Plot");
                 Wpf.Plot plot = session.Element<BivariateAnalysis>("Normal Copula").CopulaPlot;
                 Assert.AreSame(plot, view.GetCurrentPlot());
                 Assert.AreEqual("Scatter Plot", ((ComboBoxItem)view.PlotTypeComboBox.SelectedItem).Content);
@@ -213,9 +214,9 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             {
                 WalkthroughSession session = Session.Open();
                 var view = session.OpenDocument<BivariateAnalysisControl>("AMH Copula");
-                ShowTab(view, "Kernel Density");
+                SelectTab(view, "Kernel Density");
                 CollectionAssert.Contains(view.KernelDensityControl.Plot.Axes.Select(a => a.Title).ToList(), "Dependency (θ)", "the posterior density of Dependency (θ)");
-                ShowTab(view, "Markov Chain Traces");
+                SelectTab(view, "Markov Chain Traces");
                 Assert.AreEqual(4, view.MarkovChainTraceControl.Plot.Series.Count, "the four saved chains");
                 StringAssert.Contains(Report(view), "Dependency (θ)", "the report's parameter summary");
                 session.CloseDocuments();
@@ -236,15 +237,15 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                 {
                     JsonElement figure = Data(Folder + "images/bivariate-distribution-examples-" + family.ToLowerInvariant() + "-cdf.plotspec.json.gz");
                     var view = session.OpenDocument<BivariateAnalysisControl>(family + " Copula");
-                    ShowTab(view, "Distribution Results");
-                    ShowTab(view, "X-Y Plot");
+                    SelectTab(view, "Distribution Results");
+                    SelectTab(view, "X-Y Plot");
                     Choose(view.AxisTypeComboBox, "Probability");
                     AssertFigureData(view.GetCurrentPlot(), figure, family + "-cdf");
                     Choose(view.AxisTypeComboBox, "Value");
                     session.CloseDocuments();
                 }
                 var normal = session.OpenDocument<BivariateAnalysisControl>("Normal Copula");
-                ShowTab(normal, "Markov Chain Traces");
+                SelectTab(normal, "Markov Chain Traces");
                 AssertFigureData(normal.MarkovChainTraceControl.Plot, Data(Folder + "images/bivariate-distribution-examples-normal-trace.plotspec.json.gz"), "normal-trace");
                 session.CloseDocuments();
                 session.AssertUnchanged(Copulas.Select(c => c.Name).ToArray());

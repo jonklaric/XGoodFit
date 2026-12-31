@@ -3,6 +3,7 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 using RMC.BestFit.UI;
 using RMC_BestFit;
 using static RMC.BestFit.App.Tests.XGoodFit.UnivariateWalkthroughTesting;
+using static RMC.BestFit.App.Tests.XGoodFit.WalkthroughTesting;
 
 namespace RMC.BestFit.App.Tests.XGoodFit
 {
@@ -90,7 +91,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                         SelectTab(view, "MCMC Report");
                         string frequency = ReportRow(ReportText(view.MCMCReportControl), "PARAMETER SUMMARY STATISTICS", "Mean (of log) (µ) (γ)")[0];
                         AssertAgrees("0.0064835", frequency, "the sinusoid's frequency");
-                        Assert.AreEqual(154, System.Math.Round(1 / Parse(frequency)), "the sinusoid's period");
+                        Assert.AreEqual(154, System.Math.Round(1 / UsNumber(frequency)), "the sinusoid's period");
                         SelectTab(view, "Distribution Results");
                         SelectTab(view, "Tabular Results");
                         AssertAgrees("0.0064835", Statistic(view.SummaryStatisticsTable, "Mean (of log) (µ) (γ)"), "the sinusoid's frequency in the summary");

@@ -5,6 +5,7 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 using RMC.BestFit.UI;
 using RMC_BestFit;
 using static RMC.BestFit.App.Tests.XGoodFit.UnivariateWalkthroughTesting;
+using static RMC.BestFit.App.Tests.XGoodFit.WalkthroughTesting;
 
 namespace RMC.BestFit.App.Tests.XGoodFit
 {
@@ -44,7 +45,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                     AssertRecords(Records(view), exact, first, last, 0, 0, 0, 0, name);
                     Assert.AreEqual(unit, Shown(properties.UnitLabel), name + ": the unit label");
                     series[name] = Enumerable.Range(0, exact).ToDictionary(row => int.Parse(Text(view.ExactDataGrid, row, 0), System.Globalization.CultureInfo.InvariantCulture),
-                        row => Parse(Text(view.ExactDataGrid, row, 1)));
+                        row => UsNumber(Text(view.ExactDataGrid, row, 1)));
                     Example.CloseDocuments();
                 }
                 var snow = series["Full POR - Snow Driven Floods"];

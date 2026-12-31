@@ -4,6 +4,7 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 using RMC.BestFit.UI;
 using RMC_BestFit;
 using static RMC.BestFit.App.Tests.XGoodFit.UnivariateWalkthroughTesting;
+using static RMC.BestFit.App.Tests.XGoodFit.WalkthroughTesting;
 
 namespace RMC.BestFit.App.Tests.XGoodFit
 {
@@ -37,7 +38,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                     var (view, properties) = Example.Open<InputData, InputDataControl, InputDataPropertiesControl>(name);
                     AssertRecords(Records(view), 100, 1, 100, 0, 0, 0, 0, name);
                     Assert.AreEqual("Value", Shown(properties.UnitLabel), name + ": the unit label");
-                    var values = Enumerable.Range(0, 100).Select(row => Parse(Text(view.ExactDataGrid, row, 1))).ToList();
+                    var values = Enumerable.Range(0, 100).Select(row => UsNumber(Text(view.ExactDataGrid, row, 1))).ToList();
                     Assert.AreEqual(zeros, values.Count(v => v == 0), name + ": the exact zeros");
                     Assert.AreEqual(100 - zeros, values.Count(v => v > 0), name + ": the positive values");
                     Example.CloseDocuments();
@@ -80,11 +81,11 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                     {
                         string weight = parameters.Single(p => p.Name == $"Weight (w{(char)('₀' + i + 1)})").Mean;
                         AssertAgrees(masses[i], weight, $"{name}: component {i + 1}'s mass");
-                        rest -= Parse(weight);
+                        rest -= UsNumber(weight);
                         roundings += 0.5 * Math.Pow(10, -(weight.Length - weight.IndexOf('.') - 1));
                     }
                     // The last component's mass, which the model derives from the others: within their roundings.
-                    Assert.AreEqual(Parse(masses[^1]), rest, roundings, $"{name}: the last component's mass");
+                    Assert.AreEqual(UsNumber(masses[^1]), rest, roundings, $"{name}: the last component's mass");
                     // The zero mass isn't shown: it's the model's, from the data's share of exact zeros.
                     Assert.AreEqual(zero, element.MixtureDistribution.Mixture.ZeroWeight, 1E-12, name + ": the zero mass");
                     SelectTab(view, "Distribution Results");

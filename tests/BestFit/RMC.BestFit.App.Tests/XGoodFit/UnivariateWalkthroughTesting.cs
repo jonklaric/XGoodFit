@@ -20,6 +20,7 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 using RMC.BestFit.UI;
 using RMC_BestFit;
 using WpfCompat;
+using static RMC.BestFit.App.Tests.XGoodFit.WalkthroughTesting;
 
 namespace RMC.BestFit.App.Tests.XGoodFit
 {
@@ -256,8 +257,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
     /// </summary>
     internal static class UnivariateWalkthroughTesting
     {
-        private static readonly CultureInfo Us = CultureInfo.GetCultureInfo("en-US");
-
         /// <summary>Selects the tab of <paramref name="root"/> whose header is <paramref name="header"/>, as a click on it does.</summary>
         internal static void SelectTab(Control root, string header)
         {
@@ -372,20 +371,9 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         internal static void AssertAgrees(string walkthrough, string shown, string label)
         {
             Assert.IsFalse(string.IsNullOrWhiteSpace(shown), $"{label}: the view shows nothing, the walkthrough {walkthrough}");
-            double expected = Parse(walkthrough), actual = Parse(shown);
+            double expected = UsNumber(walkthrough), actual = UsNumber(shown);
             double tolerance = 0.5 * Math.Pow(10, -Decimals(walkthrough)) + 0.5 * Math.Pow(10, -Decimals(shown));
             Assert.IsTrue(Math.Abs(expected - actual) <= tolerance * (1 + 1E-9), $"{label}: the walkthrough says {walkthrough}, the view shows {shown}");
-        }
-
-        /// <summary>A number as the walkthroughs and views write it (en-US, with group separators and a Unicode minus).</summary>
-        internal static double Parse(string number) =>
-            double.Parse(number.Replace('−', '-').Trim(), NumberStyles.Float | NumberStyles.AllowThousands, Us);
-
-        private static int Decimals(string number)
-        {
-            number = number.Trim();
-            int dot = number.IndexOf('.');
-            return dot < 0 ? 0 : number.Length - dot - 1;
         }
 
         /// <summary>
@@ -401,8 +389,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             Assert.AreEqual(point, row[4], $"{label}: the {table.Columns[4].Header} at {probability}{shown}");
             if (limitsTolerance > 0)
             {
-                Assert.AreEqual(Parse(lower), Parse(row[2]), limitsTolerance * Parse(lower), $"{label}: the lower limit ({table.Columns[2].Header}) at {probability}, within {limitsTolerance:P0} of {lower}{shown}");
-                Assert.AreEqual(Parse(upper), Parse(row[1]), limitsTolerance * Parse(upper), $"{label}: the upper limit ({table.Columns[1].Header}) at {probability}, within {limitsTolerance:P0} of {upper}{shown}");
+                Assert.AreEqual(UsNumber(lower), UsNumber(row[2]), limitsTolerance * UsNumber(lower), $"{label}: the lower limit ({table.Columns[2].Header}) at {probability}, within {limitsTolerance:P0} of {lower}{shown}");
+                Assert.AreEqual(UsNumber(upper), UsNumber(row[1]), limitsTolerance * UsNumber(upper), $"{label}: the upper limit ({table.Columns[1].Header}) at {probability}, within {limitsTolerance:P0} of {upper}{shown}");
                 Console.WriteLine($"{label}: limits {row[2]} - {row[1]} (Windows: {lower} - {upper})");
                 return;
             }
@@ -413,7 +401,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         /// <summary>Checks the interval headers of a frequency table for a central interval of <paramref name="width"/> (e.g. "90%").</summary>
         internal static void AssertIntervalWidth(DataGrid table, string width, string label)
         {
-            double alpha = (100 - Parse(width.TrimEnd('%'))) / 2;
+            double alpha = (100 - UsNumber(width.TrimEnd('%'))) / 2;
             Assert.AreEqual((100 - alpha).ToString("F1", Us) + "% CI", table.Columns[1].Header, label + ": the upper limit's header");
             Assert.AreEqual(alpha.ToString("F1", Us) + "% CI", table.Columns[2].Header, label + ": the lower limit's header");
         }
@@ -476,7 +464,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         /// macOS, puts a narrow no-break space before AM and PM).
         /// </summary>
         internal static int Year(string index) =>
-            int.TryParse(index, NumberStyles.Integer, Us, out int year) ? year : DateTime.Parse(index.Replace((char)0x202F, ' '), Us).Year;
+            int.TryParse(index, NumberStyles.Integer, Us, out int year) ? year : UsDate(index).Year;
 
         /// <summary>Checks an input's records against a row of a walkthrough's input table.</summary>
         internal static void AssertRecords(InputRecords shown, int exact, int first, int last, int uncertain, int intervals, int windows, int lowFlags, string label)
@@ -665,7 +653,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             SelectTab(view, "GMM Report");
             string report = ReportText(view.GMMReportControl);
             Assert.AreEqual(GmmMethods[expected.Method], ReportValue(report, "Uncertainty Method:"), label + ": the report's uncertainty method");
-            Assert.AreEqual(Parse(expected.Draws).ToString("N0", Us), ReportValue(report, "Output Length:"), label + ": the report's draws");
+            Assert.AreEqual(UsNumber(expected.Draws).ToString("N0", Us), ReportValue(report, "Output Length:"), label + ": the report's draws");
             Assert.AreEqual(expected.Status, ReportValue(report, "Optimizer Status:"), label + ": the optimizer status");
             // Reports saved by earlier versions keep the legacy label "Credible Interval" (the walkthroughs say so).
             string interval = report.Contains("Confidence Interval:", StringComparison.Ordinal) ? "Confidence Interval:" : "Credible Interval:";

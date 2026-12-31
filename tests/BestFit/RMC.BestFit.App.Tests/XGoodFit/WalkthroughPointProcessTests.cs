@@ -7,6 +7,7 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 using RMC.BestFit.UI;
 using RMC_BestFit;
 using static RMC.BestFit.App.Tests.XGoodFit.UnivariateWalkthroughTesting;
+using static RMC.BestFit.App.Tests.XGoodFit.WalkthroughTesting;
 
 namespace RMC.BestFit.App.Tests.XGoodFit
 {
@@ -20,7 +21,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
     public sealed class WalkthroughPointProcessTests
     {
         private const string Folder = "4-univariate-distribution-analysis/3-point-process-analysis/";
-        private static readonly CultureInfo Us = CultureInfo.GetCultureInfo("en-US");
         private static readonly WalkthroughExample Example = new WalkthroughExample("point-process-examples");
 
         [ClassCleanup(ClassCleanupBehavior.EndOfClass)]
@@ -45,8 +45,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                     var grid = view.TimeSeriesTable.GetVisualDescendants().OfType<DataGrid>().Single(g => g.Name == "TimeSeriesDataGrid");
                     // Date Time is the grid's second column; the dates are shown in en-US (on Linux and macOS with a
                     // narrow no-break space before AM and PM).
-                    Assert.AreEqual(first, Date(Text(grid, 0, 1)), name + ": the first position");
-                    Assert.AreEqual(last, Date(Text(grid, Count(grid) - 1, 1)), name + ": the last position");
+                    Assert.AreEqual(first, UsDate(Text(grid, 0, 1)), name + ": the first position");
+                    Assert.AreEqual(last, UsDate(Text(grid, Count(grid) - 1, 1)), name + ": the last position");
                     Assert.AreEqual(positions, Count(grid).ToString("N0", Us), name + ": the positions");
                     SelectTab(view, "Summary Statistics");
                     Assert.AreEqual(positions, Statistic(view.SummaryStatisticsDataGrid, "Record Length"), name + ": the record length");
@@ -56,9 +56,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                 }
             });
         }
-
-        // A date and time as the grids show them.
-        private static DateTime Date(string shown) => DateTime.Parse(shown.Replace((char)0x202F, ' '), Us);
 
         /// <summary>
         /// The input table, step 2 and the block-year notes: the POT samples' settings and events, and the annual

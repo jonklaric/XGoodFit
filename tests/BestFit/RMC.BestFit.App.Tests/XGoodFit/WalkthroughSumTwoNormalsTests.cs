@@ -7,6 +7,7 @@ using GenericControls;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using RMC.BestFit.UI;
 using RMC_BestFit;
+using static RMC.BestFit.App.Tests.XGoodFit.UnivariateWalkthroughTesting;
 using static RMC.BestFit.App.Tests.XGoodFit.WalkthroughBayesianTesting;
 using static RMC.BestFit.App.Tests.XGoodFit.WalkthroughTesting;
 
@@ -139,13 +140,13 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                     Assert.AreEqual("X+Y Data - Rho = " + scenario.Rho, Property(properties, "Input Data"), scenario.Cfa);
                     var texts = TimeSeriesDataTesting.VisibleTexts(properties);
                     CollectionAssert.IsSubsetOf(new[] { "PRIMARY (X) ORDINATES", "SECONDARY (Y) ORDINATES" }, texts, scenario.Cfa + ": the ordinates' sections");
-                    ShowTab(properties, "Output");
+                    SelectTab(properties, "Output");
                     Assert.AreEqual(scenario.Bins.ToString(CultureInfo.InvariantCulture), Property(properties, "Z Bins"), scenario.Cfa + ": the bins");
                     StringAssert.StartsWith(Property(properties, "Credible Interval"), scenario.Width, scenario.Cfa + ": the interval");
-                    ShowTab(properties, "General");
+                    SelectTab(properties, "General");
 
                     // The response grid: the Y ordinates head the columns, the X ordinates the rows, every cell X + Y.
-                    ShowTab(view, "Bivariate Response");
+                    SelectTab(view, "Bivariate Response");
                     var grid = view.BivariateDataGrid;
                     CollectionAssert.AreEqual(y.Select(v => v.ToString(CultureInfo.InvariantCulture)).ToList(), grid.Columns.Select(c => c.Header as string).ToList(), scenario.Cfa);
                     for (int i = 0; i < x.Length; i++)
@@ -208,8 +209,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                 })
                 {
                     var view = session.OpenDocument<BivariateAnalysisControl>(copula);
-                    ShowTab(view, "Distribution Results");
-                    ShowTab(view, "X-Y Plot");
+                    SelectTab(view, "Distribution Results");
+                    SelectTab(view, "X-Y Plot");
                     Assert.AreEqual("Scatter Plot", ((ComboBoxItem)view.PlotTypeComboBox.SelectedItem).Content);
                     Assert.AreEqual("Value", ((ComboBoxItem)view.AxisTypeComboBox.SelectedItem).Content);
                     var plot = view.GetCurrentPlot();

@@ -9,6 +9,7 @@ using GenericControls;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using RMC.BestFit.UI;
 using RMC_BestFit;
+using static RMC.BestFit.App.Tests.XGoodFit.UnivariateWalkthroughTesting;
 using static RMC.BestFit.App.Tests.XGoodFit.WalkthroughBayesianTesting;
 using static RMC.BestFit.App.Tests.XGoodFit.WalkthroughTesting;
 
@@ -150,16 +151,16 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                 foreach (IElement analysis in analyses)
                 {
                     var view = session.OpenDocument<Control>(analysis.Name);
-                    Control properties = session.Properties;
+                    var properties = (UnivariateAnalysisPropertiesControl)session.Properties;
                     Assert.AreEqual("Log-Pearson Type III", Property(properties, "Distribution"), analysis.Name + ": LP3");
                     var element = (UnivariateAnalysis)analysis;
                     bool rr = analysis.Name.Contains("RR Prior");
                     var quantilePriors = element.UnivariateDistribution.QuantilePriors;
-                    Assert.AreEqual(rr, IsTicked(properties, "Enable Priors on Quantiles"), analysis.Name + ": quantile priors on");
+                    Assert.AreEqual(rr, QuantilePriorsEnabled(properties.QuantilePriorsControl), analysis.Name + ": quantile priors on");
                     if (rr)
                     {
                         var expected = priors[analysis.Name.StartsWith("Waimea") ? "Waimea" : "Makaweli"];
-                        var shown = QuantilePriorTexts(properties);
+                        var shown = Priors(properties.QuantilePriorsControl).Select(row => row[1]).ToList();
                         Assert.AreEqual(3, shown.Count, analysis.Name + ": three quantile priors, " + string.Join(" | ", shown));
                         for (int i = 0; i < 3; i++)
                         {
@@ -175,7 +176,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                     string report = Report(view);
                     if (analysis.Name.EndsWith("RSkew", StringComparison.Ordinal))
                     {
-                        Assert.IsFalse(IsTicked(properties, "Use Default Flat Priors"), analysis.Name + ": the default flat priors are off");
+                        Assert.IsFalse(Ticked(properties.ParameterPriorsControl.UsePriorDistributionDefaults), analysis.Name + ": the default flat priors are off");
                         // The report's PRIOR CONFIGURATION: each parameter's prior, as "N (mean, SD)" or "U (lower, upper)".
                         StringAssert.Matches(report, new System.Text.RegularExpressions.Regex(@"^\s*Skew \(of log\).*\sN \(-0\.157, 0\.46\)", System.Text.RegularExpressions.RegexOptions.Multiline),
                             analysis.Name + ": a Normal prior on the log skew, mean -0.157 and SD 0.46");
@@ -183,7 +184,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                             analysis.Name + ": Uniform bounds 0-6 on the mean of log flow");
                         StringAssert.Matches(report, new System.Text.RegularExpressions.Regex(@"^\s*Std Dev \(of log\).*\sU \(0, 2\)", System.Text.RegularExpressions.RegexOptions.Multiline),
                             analysis.Name + ": Uniform bounds up to 2 on the scale");
-                        Assert.IsTrue(IsTicked(properties, "Use Jeffreys' Rule for Scale"), analysis.Name + ": Jeffreys' rule for the scale");
+                        Assert.IsTrue(Ticked(properties.UseJeffreysRule), analysis.Name + ": Jeffreys' rule for the scale");
                     }
                     session.CloseDocuments();
                 }
@@ -213,8 +214,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                     if (family == "AliMikhailHaq")
                         Assert.AreEqual(0.999995, element.BivariateDistribution.Parameters[0].Value, 5E-7, "AMH's point estimate, about 0.999995");
 
-                    ShowTab(view, "Distribution Results");
-                    ShowTab(view, "X-Y Plot");
+                    SelectTab(view, "Distribution Results");
+                    SelectTab(view, "X-Y Plot");
                     int pairs = Points(view.GetCurrentPlot().Series.Single(s => s.Title == "Exact Data").InternalSeries, "ActualPoints").Count;
                     Assert.AreEqual(y == ConditionalY ? 51 : 52, pairs, name + ": the eligible pairs");
 
@@ -244,13 +245,13 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                 Assert.AreEqual("Normal Copula - Conditional", Property(properties, "Bivariate Analysis"));
                 var element = session.Element<CoincidentFrequencyAnalysis>(Cfa);
                 Assert.IsNull(element.InputData, "no observed-response input");
-                ShowTab(properties, "Output");
+                SelectTab(properties, "Output");
                 Assert.AreEqual("50", Property(properties, "Z Bins"));
                 StringAssert.StartsWith(Property(properties, "Credible Interval"), "90%");
-                ShowTab(properties, "General");
+                SelectTab(properties, "General");
                 Assert.AreEqual(10000, element.BayesianAnalysis.OutputLength, "10,000 output draws");
 
-                ShowTab(view, "Bivariate Response");
+                SelectTab(view, "Bivariate Response");
                 var grid = view.BivariateDataGrid;
                 Assert.AreEqual(10, grid.Items.Count, "ten X ordinates");
                 Assert.AreEqual(5, grid.Columns.Count, "five Y ordinates");
@@ -355,15 +356,15 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                 foreach (var (name, figure) in new[] { (XMarginal, "waimea-priors"), (ConditionalY, "makaweli-conditional") })
                 {
                     var view = session.OpenDocument<UnivariateAnalysisControl>(name);
-                    ShowTab(view, "Distribution Results");
-                    ShowTab(view, "Frequency Plot");
+                    SelectTab(view, "Distribution Results");
+                    SelectTab(view, "Frequency Plot");
                     AssertFigureData(view.GetCurrentPlot(), Data(Folder + "images/waimea-river-stage-frequency-" + figure + ".plotspec.json.gz"), figure);
                     session.CloseDocuments();
                 }
 
                 var copula = session.OpenDocument<BivariateAnalysisControl>("Normal Copula - Conditional");
-                ShowTab(copula, "Distribution Results");
-                ShowTab(copula, "X-Y Plot");
+                SelectTab(copula, "Distribution Results");
+                SelectTab(copula, "X-Y Plot");
                 NativeCaptures.AssertPlotMatches(copula.GetCurrentPlot(), Data(Folder + "screenshots/waimea-conditional-scatter.json.gz"), 1E-9);
                 copula.AxisTypeComboBox.SelectedItem = copula.AxisTypeComboBox.Items.OfType<ComboBoxItem>().Single(i => i.Content as string == "Probability");
                 BestFitShell.Frame();
@@ -385,18 +386,5 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             Select(Tab(WalkthroughInputDataTesting.DataTabs(view), "Exact Data"));
             return rows;
         }
-
-        // The quantile priors' distributions as the properties panel's table shows them.
-        private static List<string> QuantilePriorTexts(Control properties)
-        {
-            var control = properties.FindControl<QuantilePriorsControl>("QuantilePriorsControl");
-            var grid = control.GetVisualDescendants().OfType<CopyPasteDataGrid>().First();
-            return Enumerable.Range(0, grid.Items.Count).Select(i => CellText(grid, i, 1)).ToList();
-        }
-
-        // Whether a properties panel's check box row titled title is ticked.
-        private static bool IsTicked(Control properties, string title) =>
-            properties.GetVisualDescendants().OfType<BooleanPropertyControl>().Single(b => b.Title == title)
-                .GetVisualDescendants().OfType<CheckBox>().Single().IsChecked == true;
     }
 }

@@ -473,8 +473,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         /// <summary>A date the views show (WPF's binding culture, en-US), as a date.</summary>
         internal static DateTime UsDate(string text) => DateTime.Parse(Plain(text), Us);
 
-        /// <summary>A number the views show (en-US), as a number.</summary>
-        internal static double UsNumber(string text) => double.Parse(text, NumberStyles.Float | NumberStyles.AllowThousands, Us);
+        /// <summary>A number as the walkthroughs and views write it (en-US, with group separators and a Unicode minus).</summary>
+        internal static double UsNumber(string text) => double.Parse(text.Replace('−', '-'), NumberStyles.Float | NumberStyles.AllowThousands, Us);
 
         /// <summary>
         /// Fails unless <paramref name="shown"/>, a number a view shows, and the walkthrough's <paramref name="walkthrough"/>,
@@ -488,14 +488,12 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             Assert.AreEqual(walkthrough, value, tolerance, $"{what}: the walkthrough's {walkthrough.ToString(Us)}, shown as {shown}");
         }
 
-        // The decimal places a number's text shows.
-        private static int Decimals(string text)
+        /// <summary>The decimal places a number's text shows: two for 1.25, five for 8.9048E-001.</summary>
+        internal static int Decimals(string number)
         {
-            int point = text.IndexOf('.');
-            if (point < 0) return 0;
-            int end = point + 1;
-            while (end < text.Length && char.IsDigit(text[end])) end++;
-            return end - point - 1;
+            string[] parts = number.Trim().Split('E');
+            int dot = parts[0].IndexOf('.');
+            return (dot < 0 ? 0 : parts[0].Length - dot - 1) - (parts.Length > 1 ? int.Parse(parts[1], Us) : 0);
         }
 
         /// <summary>
