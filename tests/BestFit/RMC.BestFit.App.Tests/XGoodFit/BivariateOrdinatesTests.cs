@@ -5,6 +5,7 @@ using System.Data.SQLite;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Reflection;
 using System.Threading;
 using System.Xml.Linq;
 using Avalonia.Controls;
@@ -15,6 +16,7 @@ using FrameworkUI;
 using GenericControls;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Numerics.Data;
+using Numerics.Distributions;
 using Numerics.Distributions.Copulas;
 using RMC.BestFit.UI;
 using RMC_BestFit;
@@ -24,12 +26,13 @@ namespace RMC.BestFit.App.Tests.XGoodFit
 {
     /// <summary>
     /// XGoodFit addition: a bivariate analysis's X-Y ordinates, edited in the properties panel's table with the mouse
-    /// and keyboard: undoing a change to the model keeps them and the table's link to them, and they come back when the
-    /// project is opened again.
+    /// and keyboard: undoing a change to the model keeps them and the table's link to them, they come back when the
+    /// project is opened again, and the view's results table copes with more rows than results.
     /// </summary>
     /// <remarks>
-    /// Upstream has a bug in each (IssuesToRaise/RMC-BestFit-bivariate-undo-detaches-xy-editor.md and
-    /// RMC-BestFit-bivariate-xy-ordinates-not-reloaded.md), which XGoodFit fixes.
+    /// Upstream has a bug in each (IssuesToRaise/RMC-BestFit-bivariate-undo-detaches-xy-editor.md,
+    /// RMC-BestFit-bivariate-xy-ordinates-not-reloaded.md and
+    /// RMC-BestFit-bivariate-adding-xy-rows-during-reprocess-crashes.md), which XGoodFit fixes.
     /// </remarks>
     [TestClass]
     [DoNotParallelize]
@@ -49,6 +52,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         [TestCleanup]
         public void Cleanup()
         {
+            // Lets a recalculation a failed test left waiting go on.
+            PausingValue.Release();
             foreach (var window in _windows) window.Close();
             _windows.Clear();
             foreach (var project in _reopened) project.Close();
@@ -188,6 +193,88 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         }
 
         /// <summary>
+        /// A row deleted during a recalculation makes it fail, and the analysis is no longer estimated, so rows added
+        /// after that aren't calculated: more rows than results. Coming back to the document then leaves the results
+        /// table empty, where upstream's application closes.
+        /// </summary>
+        [STATestMethod]
+        public void ARowDeletedDuringARecalculation_ThenAnother_DoesntStopTheDocumentComingBack()
+        {
+            var (amh, _, table) = ShowOrdinates(OpenExample());
+            var view = Host(new BivariateAnalysisControl { Element = amh });
+            var recalculations = new Recalculations(amh);
+            Paste(table, ThreeRowsText);
+            recalculations.WaitForAll();
+            Assert.AreEqual(3, view.FrequencyCurveTable.Items.Count);
+
+            // A recalculation that has got to the second row, and the third row deleted meanwhile.
+            PausingValue.Arm();
+            amh.XYOrdinates[1] = new UncertainOrdinate(200, new PausingValue(450));
+            PausingValue.WaitUntilReached();
+            Click(_windows[0], CellCentre(table, 2, 0));
+            table.DeleteRows();
+            PausingValue.Release();
+            recalculations.WaitForAll();
+            Assert.IsFalse(amh.IsEstimated, "the recalculation failed");
+            Assert.IsTrue(amh.BayesianAnalysis.IsEstimated);
+            Assert.AreEqual(2, amh.AnalysisResults.ModeCurve.Length, "the next one still ran");
+
+            table.AddRows(1);
+            Settle();
+            Assert.AreEqual(3, amh.XYOrdinates.Count);
+            Assert.AreEqual(2, amh.AnalysisResults.ModeCurve.Length, "nothing is calculated any more");
+            LeaveAndComeBack(view);
+            Assert.AreEqual(0, view.FrequencyCurveTable.Items.Count, "no results for these rows");
+        }
+
+        /// <summary>
+        /// While the rows and the results differ, as when a row is added just as a recalculation ends, the results table
+        /// is empty, whether the view refreshes or the document comes back, and it fills once the results are those of
+        /// the rows. Upstream's application closes if there are more rows than results.
+        /// </summary>
+        [STATestMethod]
+        [DataRow(true)]
+        [DataRow(false)]
+        public void ARowAddedOrDeletedAsARecalculationEnds_LeavesTheTableEmpty_UntilTheNextEnds(bool added)
+        {
+            var (amh, _, table) = ShowOrdinates(OpenExample());
+            var view = Host(new BivariateAnalysisControl { Element = amh });
+            var recalculations = new Recalculations(amh);
+            Paste(table, ThreeRowsText);
+            recalculations.WaitForAll();
+
+            // A recalculation at the last of its three rows, whose results the view can already see.
+            PausingValue.Arm();
+            amh.XYOrdinates[2] = new UncertainOrdinate(300, new PausingValue(650));
+            PausingValue.WaitUntilReached();
+            if (added)
+            {
+                table.AddRows(1);
+            }
+            else
+            {
+                Click(_windows[0], CellCentre(table, 0, 0));
+                table.DeleteRows();
+            }
+            Assert.AreEqual(3, amh.AnalysisResults.MeanCurve.Length);
+            Assert.IsTrue(amh.IsEstimated);
+            // The refresh of the recalculation before, as the UI thread gets to it.
+            recalculations.RaiseResults();
+            Settle();
+            Assert.AreEqual(0, view.FrequencyCurveTable.Items.Count, "refreshed");
+            LeaveAndComeBack(view);
+            Assert.AreEqual(0, view.FrequencyCurveTable.Items.Count, "come back");
+
+            PausingValue.Release();
+            if (added)
+            {
+                recalculations.WaitForAll();
+                Assert.IsTrue(amh.IsEstimated);
+                Assert.AreEqual(4, view.FrequencyCurveTable.Items.Count, "the next recalculation's results");
+            }
+        }
+
+        /// <summary>
         /// The rows come back when the project is opened again, and stay in the file when the analysis is saved again.
         /// Upstream opens the analysis with a single (0, 0) row, which the next save writes over the rows.
         /// </summary>
@@ -290,6 +377,16 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         {
             _windows.Add(Show(control, width, height));
             return control;
+        }
+
+        // Another document in the view's place, then the view again.
+        private static void LeaveAndComeBack(Control view)
+        {
+            var document = (Border)view.Parent;
+            document.Child = null;
+            Settle();
+            document.Child = view;
+            Settle();
         }
 
         // Chooses the copula as a user does, on the General tab, and goes back to the Output tab.
@@ -408,6 +505,60 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             {
                 BestFitShell.WaitUntil(() => Volatile.Read(ref _ended) >= _started, TimeSpan.FromMinutes(1), "the recalculations to end");
                 Settle();
+            }
+
+            /// <summary>Raises AnalysisResults on the UI thread, as when it gets to the refresh a recalculation posted.</summary>
+            public void RaiseResults()
+            {
+                try
+                {
+                    typeof(RMC.BestFit.Analyses.AnalysisBase).GetMethod("RaisePropertyChange", BindingFlags.Instance | BindingFlags.NonPublic)
+                        .Invoke(_analysis, new object[] { nameof(BivariateAnalysis.AnalysisResults) });
+                }
+                catch (TargetInvocationException exception)
+                {
+                    System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception.InnerException).Throw();
+                }
+            }
+        }
+
+        /// <summary>
+        /// An ordinate's Y value that holds up the recalculation that reads it, once, until it's released: a recalculation
+        /// at a known row, for as long as a test needs.
+        /// </summary>
+        private sealed class PausingValue : Deterministic
+        {
+            private static readonly ManualResetEventSlim Reached = new ManualResetEventSlim(false);
+            private static readonly ManualResetEventSlim Released = new ManualResetEventSlim(true);
+
+            public PausingValue(double value) : base(value)
+            {
+            }
+
+            /// <summary>Has the next recalculation wait at this value.</summary>
+            public static void Arm()
+            {
+                Reached.Reset();
+                Released.Reset();
+            }
+
+            public static void WaitUntilReached() =>
+                Assert.IsTrue(Reached.Wait(TimeSpan.FromSeconds(30)), "the recalculation didn't get to the row");
+
+            public static void Release() => Released.Set();
+
+            public override double Mean
+            {
+                get
+                {
+                    // The UI thread reads it too (validation, the tables), and mustn't wait.
+                    if (!Dispatcher.UIThread.CheckAccess() && !Released.IsSet)
+                    {
+                        Reached.Set();
+                        Released.Wait(TimeSpan.FromMinutes(1));
+                    }
+                    return base.Mean;
+                }
             }
         }
 
