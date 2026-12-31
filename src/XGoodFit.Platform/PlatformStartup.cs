@@ -22,17 +22,13 @@ public static class PlatformStartup
     /// <remarks>
     /// <para>
     /// Velopack's installer, updater and uninstaller start the application with a hook argument
-    /// (<c>--veloapp-install</c>, <c>--veloapp-updated</c>, …) and expect it to exit within seconds:
-    /// then <c>Run()</c> runs the hook and exits the process. On Windows those hooks register XGoodFit
-    /// as an extra "Open with" handler for <c>.bestfit</c> files, and remove it again on uninstall
-    /// (<see cref="WindowsFileAssociation"/>). On a normal start, <c>Run()</c> applies an update that
-    /// was downloaded but not installed, and removes old packages.
+    /// (<c>--veloapp-install</c>, …) and expect it to exit within seconds: <c>Run()</c> runs the hook and
+    /// exits. On Windows the hooks register XGoodFit for <c>.bestfit</c> files (packaging/README.md). A hook
+    /// argument always gets the hook.
     /// </para>
     /// <para>
-    /// A copy that doesn't run from a package (a development build, or the tests) gets null and skips
-    /// the hook, which would only find that the application isn't installed, and write a log file to
-    /// the user's folders each time (<c>%LocalAppData%\velopack</c>, <c>~/Library/Logs</c> or the
-    /// temporary folder). <see cref="IsPackaged"/> says which it is. A hook argument always gets the hook.
+    /// A copy that doesn't run from a package (a development build, or the tests) gets null: the hook would
+    /// only find that it isn't installed, and write a log file to the user's folders each time.
     /// </para>
     /// </remarks>
     /// <param name="args">The command-line arguments <c>Main</c> received.</param>

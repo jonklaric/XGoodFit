@@ -19,30 +19,15 @@ namespace XGoodFit.Platform;
 /// (decision D7, migration plan §9.3).
 /// </summary>
 /// <remarks>
-/// <para>
-/// It takes the place of upstream's <c>GitHubUpdateService</c>, which downloads a zip from a release
-/// and swaps the application's files with <c>SoftwareUpdate.Updater.exe</c>: that works only on
-/// Windows, and would break a signed macOS bundle. FrameworkUI's main window drives either one
-/// through the interface ("Check for Updates…", download with progress, install and restart), so
-/// the application only constructs this one instead, with <see cref="CreateOptions"/> in place of
-/// RMC-BestFit's <c>App.CreateUpdateOptions</c>. What differs:
-/// </para>
+/// It takes the place of upstream's <c>GitHubUpdateService</c>, whose updater works only on Windows and would
+/// break a signed macOS bundle. The states, events and skipped versions behave as upstream's. What differs:
 /// <list type="bullet">
-/// <item>Updates come from the release files <c>scripts/package.sh</c> builds: Velopack's
-/// <c>releases.&lt;channel&gt;.json</c> and packages, where each runtime is a channel of its own
-/// (<c>win-x64</c>, <c>osx-arm64</c>, …), so a copy only sees its own platform's packages. Velopack
-/// checks each package's size and SHA-256 itself, so <c>RequireSha256Checksum</c>,
-/// <c>AssetNamePattern</c> and the install and backup options don't apply.</item>
-/// <item>Only a copy installed from an XGoodFit package can update (<see cref="IsInstalled"/>);
-/// in any other copy the check fails, saying so.</item>
-/// <item><see cref="DownloadUpdateAsync"/> puts the package in Velopack's packages folder, and
-/// <see cref="InstallUpdateAndRestart"/> hands it to Velopack's updater, which waits for the
-/// application to exit, installs it and starts the new version. The application exits at once, as
-/// upstream's does.</item>
+/// <item>Each runtime is a Velopack channel of its own (<c>win-x64</c>, <c>osx-arm64</c>, …), and Velopack
+/// checks each package's size and SHA-256 itself, so <c>RequireSha256Checksum</c>, <c>AssetNamePattern</c>
+/// and the install and backup options don't apply.</item>
+/// <item>Only a copy installed from an XGoodFit package can update (<see cref="IsInstalled"/>); in any
+/// other copy the check fails, saying so.</item>
 /// </list>
-/// <para>
-/// The states, events and skipped versions behave as upstream's.
-/// </para>
 /// </remarks>
 public sealed class VelopackUpdateService : IUpdateService
 {

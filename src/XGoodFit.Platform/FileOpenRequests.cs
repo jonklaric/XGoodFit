@@ -38,21 +38,11 @@ public sealed class FileOpenEventArgs : EventArgs
 /// platform's own mechanism, as one event (migration plan §9.1, file association).
 /// </summary>
 /// <remarks>
-/// <para>
-/// Windows and Linux start the application with the file on its command line, at startup and while
-/// another copy runs (each opened file starts a new copy, as with RMC-BestFit). macOS starts the
-/// application without arguments and sends the files Finder opens as activations (Avalonia's
-/// <see cref="IActivatableLifetime"/>), both the ones it starts the application with and the ones
-/// opened while it runs.
-/// </para>
-/// <para>
-/// Create it with <see cref="For(Application)"/> before the main loop starts (in
-/// <see cref="Application.OnFrameworkInitializationCompleted"/>, as upstream's App handles its
-/// startup arguments), so that the files macOS starts the application with aren't missed; then
-/// handle <see cref="FilesOpened"/> once the main window can open a project. Requests that arrive
-/// before the first handler is added are kept, and that handler gets them when it's added, on the
-/// thread adding it. Later requests are raised on the UI thread.
-/// </para>
+/// Windows and Linux start a new copy of the application with the file on its command line; macOS sends the
+/// files Finder opens as activations (<see cref="IActivatableLifetime"/>). Create it with
+/// <see cref="For(Application)"/> before the main loop starts, so that the files macOS starts the application
+/// with aren't missed, then handle <see cref="FilesOpened"/> once the main window can open a project. Requests
+/// that arrive before the first handler wait for it; later ones are raised on the UI thread.
 /// </remarks>
 public sealed class FileOpenRequests
 {
@@ -137,10 +127,7 @@ public sealed class FileOpenRequests
     public static IReadOnlyList<string> FromCommandLine(IReadOnlyList<string> args)
     {
         ArgumentNullException.ThrowIfNull(args);
-        string[] used = args.Where(arg => !arg.StartsWith("-psn_", StringComparison.Ordinal)).ToArray();
-        if (used.Length == 0)
-            return [];
-        string path = used.Length == 1 ? used[0] : string.Join(" ", used);
+        string path = string.Join(" ", args.Where(arg => !arg.StartsWith("-psn_", StringComparison.Ordinal)));
         return string.IsNullOrWhiteSpace(path) ? [] : [path];
     }
 
