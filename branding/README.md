@@ -19,7 +19,6 @@ which rewrites this folder.
 | `XGoodFit.ico` | The application icon: PNG images of 16, 24, 32, 48, 64, 128 and 256 px (`XGoodFitIcon` in `Directory.Build.props`). [packaging/README.md](../packaging/README.md) says how each system uses it |
 | `xgoodfit-1024.png` | The icon at 1024 px, for macOS's 512 px @2x (`XGoodFitLargeIcon`) |
 | `previews/xgoodfit.png` | The icon as `XGoodFit.ico` holds it, at 256, 64, 32 and 16 px (and 16 px magnified 4 times), on a light and a dark background, beside RMC-BestFit's icon |
-| `previews/xgoodfit-panels.png` | The icon at 16, 24, 32 and 48 px, beside RMC-BestFit's, on the colours of the Windows taskbar, the macOS Dock, and GNOME's and KDE Plasma's panels, light and dark |
 
 ## Why it looks as it does
 

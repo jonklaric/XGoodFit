@@ -37,8 +37,6 @@ internal static class Program
         var icon = new Previews.Row("XGoodFit (XGoodFit.ico)", size => SKBitmap.Decode(pngs[size]));
         Save(Previews.Sheet("XGoodFit's icon", [bestFitRow, icon], PreviewSizes, 4),
             Path.Combine(previews, "xgoodfit.png"));
-        Save(Previews.Panels("XGoodFit's icon on taskbars, Docks and panels (their colours roughly)", icon with { Label = "XGoodFit" }, bestFitRow with { Label = "RMC-BestFit" }, [16, 24, 32, 48]),
-            Path.Combine(previews, "xgoodfit-panels.png"));
 
         Console.WriteLine($"{output}: xgoodfit.svg, XGoodFit.ico ({string.Join(", ", IcoSizes)} px), xgoodfit-1024.png, previews");
         return 0;

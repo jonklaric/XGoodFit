@@ -13,8 +13,6 @@ internal sealed record Brush(SKColor Color, Gradient? Gradient = null, float Opa
     public static implicit operator Brush(SKColor color) => new(color);
 
     public static implicit operator Brush(Gradient gradient) => new(SKColors.Black, gradient);
-
-    public Brush WithOpacity(float opacity) => this with { Opacity = opacity };
 }
 
 /// <summary>A path, filled, or stroked with round caps and joins (a stroke width above 0).</summary>
@@ -79,26 +77,18 @@ internal sealed class Drawing
         return result;
     }
 
-    /// <summary>Draws onto a canvas, scaled to a square of <paramref name="pixels"/>.</summary>
-    public void Draw(SKCanvas canvas, float pixels)
-    {
-        canvas.Save();
-        canvas.Scale(pixels / Size);
-        foreach (Shape shape in Shapes)
-        {
-            using SKPaint paint = Paint(shape);
-            canvas.DrawPath(shape.Path, paint);
-        }
-        canvas.Restore();
-    }
-
     /// <summary>The drawing as a square image of <paramref name="pixels"/>, on a transparent background.</summary>
     public SKBitmap Render(int pixels)
     {
         var bitmap = new SKBitmap(new SKImageInfo(pixels, pixels, SKColorType.Rgba8888, SKAlphaType.Premul));
         using var canvas = new SKCanvas(bitmap);
         canvas.Clear(SKColors.Transparent);
-        Draw(canvas, pixels);
+        canvas.Scale(pixels / Size);
+        foreach (Shape shape in Shapes)
+        {
+            using SKPaint paint = Paint(shape);
+            canvas.DrawPath(shape.Path, paint);
+        }
         return bitmap;
     }
 
@@ -129,8 +119,7 @@ internal sealed class Drawing
         return paint;
     }
 
-    /// <summary>The drawing as an SVG document.</summary>
-    public string ToSvg(string title, string? comment = null)
+    public string ToSvg(string title, string comment)
     {
         var svg = new StringBuilder();
         var defs = new StringBuilder();
@@ -167,55 +156,18 @@ internal sealed class Drawing
             string attributes = shape.StrokeWidth > 0
                 ? $"fill=\"none\" stroke=\"{paint}\" stroke-width=\"{N(shape.StrokeWidth)}\" stroke-linecap=\"round\" stroke-linejoin=\"round\"" + (opacity < 1 ? $" stroke-opacity=\"{N(opacity, 3)}\"" : "")
                 : $"fill=\"{paint}\"{rule}" + (opacity < 1 ? $" fill-opacity=\"{N(opacity, 3)}\"" : "");
-            body.Append($"  <path {attributes} d=\"{PathData(shape.Path)}\"/>\n");
+            body.Append($"  <path {attributes} d=\"{shape.Path.ToSvgPathData()}\"/>\n");
         }
 
         svg.Append($"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"{N(Size)}\" height=\"{N(Size)}\" viewBox=\"0 0 {N(Size)} {N(Size)}\">\n");
         svg.Append($"  <title>{title}</title>\n");
-        if (comment is not null)
-            svg.Append($"  <!-- {comment} -->\n");
+        svg.Append($"  <!-- {comment} -->\n");
         if (defs.Length > 0)
             svg.Append("  <defs>\n").Append(defs).Append("  </defs>\n");
         svg.Append(body);
         svg.Append("</svg>\n");
         return svg.ToString();
     }
-
-    private static string PathData(SKPath path)
-    {
-        var data = new StringBuilder();
-        using SKPath.RawIterator iterator = path.CreateRawIterator();
-        var points = new SKPoint[4];
-        SKPathVerb verb;
-        while ((verb = iterator.Next(points)) != SKPathVerb.Done)
-        {
-            if (data.Length > 0)
-                data.Append(' ');
-            switch (verb)
-            {
-                case SKPathVerb.Move:
-                    data.Append($"M{P(points[0])}");
-                    break;
-                case SKPathVerb.Line:
-                    data.Append($"L{P(points[1])}");
-                    break;
-                case SKPathVerb.Quad:
-                    data.Append($"Q{P(points[1])} {P(points[2])}");
-                    break;
-                case SKPathVerb.Cubic:
-                    data.Append($"C{P(points[1])} {P(points[2])} {P(points[3])}");
-                    break;
-                case SKPathVerb.Close:
-                    data.Append('Z');
-                    break;
-                default:
-                    throw new InvalidOperationException($"Unexpected {verb} in a path.");
-            }
-        }
-        return data.ToString();
-    }
-
-    private static string P(SKPoint point) => $"{N(point.X)},{N(point.Y)}";
 
     private static string N(float value, int decimals = 2) =>
         Math.Round(value, decimals).ToString(CultureInfo.InvariantCulture);
