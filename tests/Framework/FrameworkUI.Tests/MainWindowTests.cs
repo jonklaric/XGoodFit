@@ -534,6 +534,53 @@ public sealed class MainWindowTests
     }
 
     [TestMethod]
+    public void OpenRecentProject_RefusesAProjectAnotherCopyHasOpen()
+    {
+        // On Windows the other copy's window title tells, which needs another process.
+        if (OperatingSystem.IsWindows()) return;
+        HeadlessSession.Run(() =>
+        {
+            ThemeManager.SetTheme(ThemeColor.Light);
+            Shell.UseTemporaryFolder();
+            var shared = ExplorerTests.SampleProject();
+            var (first, _) = Shell.Open(shared);
+            string file = shared.FullFileName;
+            var project = new TestProject("other.test");
+            var (second, _) = Shell.Open(project);
+            try
+            {
+                StringAssert.Contains(Open(second), "xgf-explorer is already open in another instance");
+                Assert.AreNotEqual(file, project.FullFileName, "the second window keeps its project");
+
+                // As when the user cancels a legacy project's migration.
+                shared.FullFileName = Path.Combine(Path.GetTempPath(), "blank.test");
+                Assert.IsNull(Open(second), "once the other has gone back to a temporary project, it opens");
+                Assert.AreEqual(file, project.FullFileName);
+
+                second.Close();
+                Assert.IsNull(Open(first), "and once the other has closed");
+                Assert.AreEqual(file, shared.FullFileName);
+            }
+            finally
+            {
+                second.Close();
+                Shell.Close(first);
+            }
+
+            // The message it answers, if there is one.
+            string? Open(MainWindow window)
+            {
+                string? message = null;
+                using (Dialogs.WhenOpened<MessageBoxWindow>(box => { message = Dialogs.Text(box); box.Close(); }))
+                {
+                    window.OpenRecentProject(file);
+                }
+                return message;
+            }
+        });
+    }
+
+    [TestMethod]
     public void ToolTabs_ReactToTheMouse_InAPaneOfTwoTools()
     {
         HeadlessSession.Run(() =>

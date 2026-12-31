@@ -3,6 +3,8 @@ using System.Collections.Specialized;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
+using System.Security.Cryptography;
+using System.Text;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Data;
@@ -555,10 +557,12 @@ namespace FrameworkUI
                 if (ProjectNode.Project.FullFileName.StartsWith(Path.GetTempPath(), StringComparison.Ordinal) == true)
                 {
                     Title = $"{ShellPublicVariables.SoftwareName} {ShellPublicVariables.SoftwareVersion}  -  {ProjectNode.Project.Name}";
+                    _openProjectLock?.Dispose();
                 }
                 else
                 {
                     Title = $"{ShellPublicVariables.SoftwareName} {ShellPublicVariables.SoftwareVersion}  -  {ProjectNode.Project.FullFileName}";
+                    LockOpenProject(ProjectNode.Project.FullFileName);
                 }
             }
         }
@@ -1584,23 +1588,21 @@ namespace FrameworkUI
             // Next, see if this project file is already open by another instance of this application
             var current = Process.GetCurrentProcess();
             var processes = Process.GetProcessesByName(current.ProcessName);
-            foreach (Process process in processes)
+            // XGoodFit port: .NET gives processes a MainWindowTitle on Windows only; elsewhere the other instance's lock tells.
+            bool alreadyOpen = OperatingSystem.IsWindows()
+                ? processes.Any(process => process.Id != current.Id && process.MainWindowTitle == ShellPublicVariables.SoftwareName + " " + ShellPublicVariables.SoftwareVersion + "  -  " + fullFileName + "")
+                : IsLockedByAnotherInstance(fullFileName);
+            if (alreadyOpen)
             {
-                if (process.Id != current.Id)
+                // There is already an instance with this project opened, so send a message or kill the current process.
+                if (killProcessIfAlreadyOpen == true)
                 {
-                    if (process.MainWindowTitle == ShellPublicVariables.SoftwareName + " " + ShellPublicVariables.SoftwareVersion + "  -  " + fullFileName + "")
-                    {
-                        // There is already an instance with this project opened, so send a message or kill the current process.
-                        if (killProcessIfAlreadyOpen == true)
-                        {
-                            current.Kill();
-                        }
-                        else
-                        {
-                            GenericControls.MessageBox.Show(Path.GetFileNameWithoutExtension(fullFileName) + " is already open in another instance of " + ShellPublicVariables.SoftwareName);
-                            return;
-                        }
-                    }
+                    current.Kill();
+                }
+                else
+                {
+                    GenericControls.MessageBox.Show(Path.GetFileNameWithoutExtension(fullFileName) + " is already open in another instance of " + ShellPublicVariables.SoftwareName);
+                    return;
                 }
             }
             CloseProject();
@@ -2960,6 +2962,53 @@ namespace FrameworkUI
         private CompositeMenuItems _toolsMenuItems = null!;
         private CompositeMenuItems _helpMenuItems = null!;
 
+        // The open project's lock file, held open while the project is (not on Windows; see LockOpenProject).
+        private FileStream? _openProjectLock;
+
+        /// <summary>
+        /// Tells the application's other instances that this one has a project open, and no longer the last one.
+        /// </summary>
+        /// <remarks>
+        /// XGoodFit addition: on Windows they find the window's title (<see cref="OpenRecentProject"/>). Elsewhere this
+        /// instance holds a lock on a file in the user's settings folder. The system releases it when the process ends,
+        /// however it ends, so a file a crash leaves behind locks nothing. The project file itself isn't locked, since
+        /// SQLite locks it.
+        /// </remarks>
+        /// <param name="fullFileName">The project's full file name.</param>
+        private void LockOpenProject(string fullFileName)
+        {
+            if (OperatingSystem.IsWindows()) return;
+            _openProjectLock?.Dispose();
+            try
+            {
+                _openProjectLock = new FileStream(LockFileName(fullFileName), FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None, 1, FileOptions.DeleteOnClose);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                // Another instance has the lock (File > New over its project), or the folder can't be written.
+            }
+        }
+
+        /// <summary>Whether another instance holds a project's lock (see <see cref="LockOpenProject"/>).</summary>
+        private static bool IsLockedByAnotherInstance(string fullFileName)
+        {
+            string lockFile = LockFileName(fullFileName);
+            if (!File.Exists(lockFile)) return false;
+            try
+            {
+                using var stream = new FileStream(lockFile, FileMode.Open, FileAccess.Read, FileShare.None);
+                return false;
+            }
+            catch (IOException)
+            {
+                return true;
+            }
+        }
+
+        // Named by a hash: a path can be longer than a file name may be.
+        private static string LockFileName(string fullFileName) =>
+            Path.Combine(ShellPublicVariables.UserSettingsFolderPath, Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(fullFileName))) + ".lock");
+
         /// <summary>
         /// Sets up what upstream's XAML sets up besides the window's elements.
         /// </summary>
@@ -3005,6 +3054,7 @@ namespace FrameworkUI
             DragDrop.AddDropHandler(this, MainWindow_Drop);
             Closing += MainWindow_Closing;
             Closed += MainWindow_Closed;
+            Closed += (_, _) => _openProjectLock?.Dispose();
 
             _projectMenuItems = new CompositeMenuItems(ProjectMenu, ProjectMenuSeparator) { Items = ProjectMenuItems };
             _toolsMenuItems = new CompositeMenuItems(ToolsMenu, ToolsMenuSeparator) { Items = ToolsMenuItems };
