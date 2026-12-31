@@ -38,185 +38,131 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         /// </summary>
         [TestMethod]
         [TestCategory("Capture")]
-        public void CaptureTheMainWindow_WithTheAnalysisOpen_InEveryTheme()
+        public void CaptureTheMainWindow_WithTheAnalysisOpen_InEveryTheme() => BestFitShell.Run(Example, (window, node, project) =>
         {
-            HeadlessSession.Run(() =>
+            IElement analysis = Analysis(project, CoincidentFrequencyViewTests.NearZero);
+            window.DoubleClick(ElementNode.FindElementNode(analysis, node).NodeHeader);
+            var view = Shown<CoincidentFrequencyControl>(window);
+            foreach (ThemeColor theme in Themes)
             {
-                BestFitShell.Start();
-                BestFitShell.UseCaptureStyles();
-                MainWindow window = null;
-                try
-                {
-                    (window, MainProjectNode node, BestFitProject project) = BestFitShell.Open(BestFitShell.Example(Example));
-                    IElement analysis = Analysis(project, CoincidentFrequencyViewTests.NearZero);
-                    window.DoubleClick(ElementNode.FindElementNode(analysis, node).NodeHeader);
-                    var view = Shown<CoincidentFrequencyControl>(window);
-                    foreach (ThemeColor theme in Themes)
-                    {
-                        UserSettings.ColorTheme = theme.ToString();
-                        ThemeManager.SetTheme(theme);
-                        ElementNode.FindElementNode(analysis, node).IsSelected = true;
-                        CoincidentFrequencyViewTests.Select(view, 0);
-                        BestFitShell.Capture(window, "coincident-main-grid-" + theme.ToString().ToLowerInvariant());
-                        CoincidentFrequencyViewTests.Select(view, 1);
-                        BestFitShell.Capture(window, "coincident-main-plot-" + theme.ToString().ToLowerInvariant());
-                    }
-                    ThemeManager.SetTheme(ThemeColor.Light);
-                }
-                finally
-                {
-                    BestFitShell.Close(window);
-                }
-            });
-        }
+                UserSettings.ColorTheme = theme.ToString();
+                ThemeManager.SetTheme(theme);
+                ElementNode.FindElementNode(analysis, node).IsSelected = true;
+                CoincidentFrequencyViewTests.Select(view, 0);
+                BestFitShell.Capture(window, "coincident-main-grid-" + theme.ToString().ToLowerInvariant());
+                CoincidentFrequencyViewTests.Select(view, 1);
+                BestFitShell.Capture(window, "coincident-main-plot-" + theme.ToString().ToLowerInvariant());
+            }
+            ThemeManager.SetTheme(ThemeColor.Light);
+        }, capture: true);
 
         [TestMethod]
-        public void TheDocument_ShowsTheAnalysis_AndItsProperties_AndOpensAgainAfterClosing()
+        public void TheDocument_ShowsTheAnalysis_AndItsProperties_AndOpensAgainAfterClosing() => BestFitShell.Run(Example, (window, node, project) =>
         {
-            HeadlessSession.Run(() =>
+            var analysis = Analysis(project, CoincidentFrequencyViewTests.NearZero);
+            for (int opened = 0; opened < 2; opened++)
             {
-                BestFitShell.Start();
-                MainWindow window = null;
-                try
-                {
-                    (window, MainProjectNode node, BestFitProject project) = BestFitShell.Open(BestFitShell.Example(Example));
-                    var analysis = Analysis(project, CoincidentFrequencyViewTests.NearZero);
-                    for (int opened = 0; opened < 2; opened++)
-                    {
-                        // The explorer opens the document, with the element's properties beside it; a closed one opens
-                        // again (upstream's MainProjectNode leaves the closed view holding its element).
-                        window.DoubleClick(ElementNode.FindElementNode(analysis, node).NodeHeader);
-                        var view = Shown<CoincidentFrequencyControl>(window);
-                        Assert.AreSame(analysis, view.Element);
-                        Assert.AreSame(analysis, Shown<CoincidentFrequencyPropertiesControl>(window).Element);
-                        Assert.AreSame(analysis.FrequencyPlot, view.FrequencyPlotHost.Content);
-                        Assert.AreEqual(analysis.XValues.Count, view.BivariateDataGrid.Items.Count, "the response grid's rows");
-                        Assert.AreEqual(4, analysis.FrequencyPlot.Series.Count, "the interval, curves and observed sums");
+                // The explorer opens the document, with the element's properties beside it; a closed one opens
+                // again (upstream's MainProjectNode leaves the closed view holding its element).
+                window.DoubleClick(ElementNode.FindElementNode(analysis, node).NodeHeader);
+                var view = Shown<CoincidentFrequencyControl>(window);
+                Assert.AreSame(analysis, view.Element);
+                Assert.AreSame(analysis, Shown<CoincidentFrequencyPropertiesControl>(window).Element);
+                Assert.AreSame(analysis.FrequencyPlot, view.FrequencyPlotHost.Content);
+                Assert.AreEqual(analysis.XValues.Count, view.BivariateDataGrid.Items.Count, "the response grid's rows");
+                Assert.AreEqual(4, analysis.FrequencyPlot.Series.Count, "the interval, curves and observed sums");
 
-                        // On the plot's tab, the plot toolbar's Properties button shows the plot's properties in the
-                        // panel, and closes them again, which gives the analysis its properties back.
-                        CoincidentFrequencyViewTests.Select(view, 1);
-                        Assert.AreSame(analysis.FrequencyPlot, view.GetCurrentPlot());
-                        var plotProperties = view.FrequencyPlotToolbar.FindControl<Button>("PropertiesButton");
-                        Click(plotProperties);
-                        Assert.AreSame(analysis.FrequencyPlot, Shown<OxyPlotPropertiesControl>(window).Plot);
-                        Assert.IsFalse(analysis.IsDirty, "showing the plot's properties changes nothing");
-                        Click(plotProperties);
-                        Assert.IsFalse(window.GetVisualDescendants().OfType<OxyPlotPropertiesControl>().Any(c => c.IsEffectivelyVisible), "the plot's properties closed");
-                        Assert.AreSame(analysis, Shown<CoincidentFrequencyPropertiesControl>(window).Element);
+                // On the plot's tab, the plot toolbar's Properties button shows the plot's properties in the
+                // panel, and closes them again, which gives the analysis its properties back.
+                CoincidentFrequencyViewTests.Select(view, 1);
+                Assert.AreSame(analysis.FrequencyPlot, view.GetCurrentPlot());
+                var plotProperties = view.FrequencyPlotToolbar.FindControl<Button>("PropertiesButton");
+                Click(plotProperties);
+                Assert.AreSame(analysis.FrequencyPlot, Shown<OxyPlotPropertiesControl>(window).Plot);
+                Assert.IsFalse(analysis.IsDirty, "showing the plot's properties changes nothing");
+                Click(plotProperties);
+                Assert.IsFalse(window.GetVisualDescendants().OfType<OxyPlotPropertiesControl>().Any(c => c.IsEffectivelyVisible), "the plot's properties closed");
+                Assert.AreSame(analysis, Shown<CoincidentFrequencyPropertiesControl>(window).Element);
 
-                        // Every tab, then the document closes: the analysis is as it was.
-                        CoincidentFrequencyViewTests.Select(view, 2);
-                        CoincidentFrequencyViewTests.Select(view, 0);
-                        // An unsaved analysis would be asked about: close the question, and fail below.
-                        using (BestFitShell.WhenOpened<Window>(dialog => dialog.Close()))
-                            Documents(window).Single(d => d.Content == view).Close();
-                        BestFitShell.Frame();
-                        Assert.IsFalse(window.GetVisualDescendants().Any(v => v == view), "the document closed");
-                        Assert.IsFalse(analysis.IsDirty, "the analysis is unchanged");
-                        Assert.IsFalse(analysis.UndoManager.CanUndo, "and has nothing to undo");
-                    }
-                    Assert.IsFalse(project.IsDirty, "the project is unchanged");
-                }
-                finally
-                {
-                    BestFitShell.Close(window);
-                }
-            });
-        }
+                // Every tab, then the document closes: the analysis is as it was.
+                CoincidentFrequencyViewTests.Select(view, 2);
+                CoincidentFrequencyViewTests.Select(view, 0);
+                // An unsaved analysis would be asked about: close the question, and fail below.
+                using (BestFitShell.WhenOpened<Window>(dialog => dialog.Close()))
+                    Documents(window).Single(d => d.Content == view).Close();
+                BestFitShell.Frame();
+                Assert.IsFalse(window.GetVisualDescendants().Any(v => v == view), "the document closed");
+                Assert.IsFalse(analysis.IsDirty, "the analysis is unchanged");
+                Assert.IsFalse(analysis.UndoManager.CanUndo, "and has nothing to undo");
+            }
+            Assert.IsFalse(project.IsDirty, "the project is unchanged");
+        });
 
         [TestMethod]
-        public void PlotProperties_OpenedAgain_StillFollowTheTheme()
+        public void PlotProperties_OpenedAgain_StillFollowTheTheme() => BestFitShell.Run(Example, (window, node, project) =>
         {
-            HeadlessSession.Run(() =>
-            {
-                BestFitShell.Start();
-                MainWindow window = null;
-                try
-                {
-                    (window, MainProjectNode node, BestFitProject project) = BestFitShell.Open(BestFitShell.Example(Example));
-                    window.DoubleClick(ElementNode.FindElementNode(Analysis(project, CoincidentFrequencyViewTests.NearZero), node).NodeHeader);
-                    var view = Shown<CoincidentFrequencyControl>(window);
-                    CoincidentFrequencyViewTests.Select(view, 1);
-                    var plotProperties = view.FrequencyPlotToolbar.FindControl<Button>("PropertiesButton");
-                    for (int click = 0; click < 3; click++) Click(plotProperties);
-                    var panel = Shown<OxyPlotPropertiesControl>(window);
+            window.DoubleClick(ElementNode.FindElementNode(Analysis(project, CoincidentFrequencyViewTests.NearZero), node).NodeHeader);
+            var view = Shown<CoincidentFrequencyControl>(window);
+            CoincidentFrequencyViewTests.Select(view, 1);
+            var plotProperties = view.FrequencyPlotToolbar.FindControl<Button>("PropertiesButton");
+            for (int click = 0; click < 3; click++) Click(plotProperties);
+            var panel = Shown<OxyPlotPropertiesControl>(window);
 
-                    ThemeManager.SetTheme(ThemeColor.Dark);
-                    Assert.AreEqual(Application.Current.FindResource("PropertyGrid.Content.Background"), panel.Background);
-                }
-                finally
-                {
-                    BestFitShell.Close(window);
-                }
-            });
-        }
+            ThemeManager.SetTheme(ThemeColor.Dark);
+            Assert.AreEqual(Application.Current.FindResource("PropertyGrid.Content.Background"), panel.Background);
+        });
 
         [TestMethod]
-        public void Estimate_RunsTheAnalysis_AndGivesTheSavedResults()
+        public void Estimate_RunsTheAnalysis_AndGivesTheSavedResults() => BestFitShell.Run(Example, (window, node, project) =>
         {
-            HeadlessSession.Run(() =>
+            var dialogs = new List<string>();
+            // Upstream's Estimate button disables the main window's menus and panes while the analysis runs.
+            Application.Current.MainWindow = window;
+            var analysis = Analysis(project, CoincidentFrequencyViewTests.NearZero);
+            window.DoubleClick(ElementNode.FindElementNode(analysis, node).NodeHeader);
+            var view = Shown<CoincidentFrequencyControl>(window);
+            var properties = Shown<CoincidentFrequencyPropertiesControl>(window);
+            var saved = analysis.AnalysisResults;
+            double[] z = (double[])analysis.ZOutputValues.Clone();
+            double[] mode = (double[])saved.ModeCurve.Clone(), mean = (double[])saved.MeanCurve.Clone();
+            double[,] intervals = (double[,])saved.ConfidenceIntervals.Clone();
+
+            // An error message would wait for an answer: close it and fail.
+            using (BestFitShell.WhenOpened<Window>(dialog => { dialogs.Add(dialog.Title); dialog.Close(); }))
             {
-                BestFitShell.Start();
-                MainWindow window = null;
-                var dialogs = new List<string>();
-                try
-                {
-                    (window, MainProjectNode node, BestFitProject project) = BestFitShell.Open(BestFitShell.Example(Example));
-                    // Upstream's Estimate button disables the main window's menus and panes while the analysis runs.
-                    Application.Current.MainWindow = window;
-                    var analysis = Analysis(project, CoincidentFrequencyViewTests.NearZero);
-                    window.DoubleClick(ElementNode.FindElementNode(analysis, node).NodeHeader);
-                    var view = Shown<CoincidentFrequencyControl>(window);
-                    var properties = Shown<CoincidentFrequencyPropertiesControl>(window);
-                    var saved = analysis.AnalysisResults;
-                    double[] z = (double[])analysis.ZOutputValues.Clone();
-                    double[] mode = (double[])saved.ModeCurve.Clone(), mean = (double[])saved.MeanCurve.Clone();
-                    double[,] intervals = (double[,])saved.ConfidenceIntervals.Clone();
+                BestFitShell.StartClick(properties.EstimateButton);
+                Assert.AreEqual(Visibility.Visible, properties.CancelButton.Visibility, "the Cancel button replaces Estimate while it runs");
+                Assert.AreEqual(Visibility.Hidden, properties.EstimateButton.Visibility);
+                Assert.IsFalse(properties.PropertiesExpander.IsEnabled);
+                Assert.IsFalse(properties.XOrdinatesExpander.IsEnabled);
+                Assert.IsTrue(ShellPublicVariables.SimulationInProgress);
+                BestFitShell.WaitUntil(() => properties.EstimateButton.Visibility == Visibility.Visible, BestFitShell.RunLimit, "the analysis to finish");
+            }
+            CollectionAssert.AreEqual(Array.Empty<string>(), dialogs, "no message");
 
-                    // An error message would wait for an answer: close it and fail.
-                    using (BestFitShell.WhenOpened<Window>(dialog => { dialogs.Add(dialog.Title); dialog.Close(); }))
-                    {
-                        BestFitShell.StartClick(properties.EstimateButton);
-                        Assert.AreEqual(Visibility.Visible, properties.CancelButton.Visibility, "the Cancel button replaces Estimate while it runs");
-                        Assert.AreEqual(Visibility.Hidden, properties.EstimateButton.Visibility);
-                        Assert.IsFalse(properties.PropertiesExpander.IsEnabled);
-                        Assert.IsFalse(properties.XOrdinatesExpander.IsEnabled);
-                        Assert.IsTrue(ShellPublicVariables.SimulationInProgress);
-                        BestFitShell.WaitUntil(() => properties.EstimateButton.Visibility == Visibility.Visible, BestFitShell.RunLimit, "the analysis to finish");
-                    }
-                    CollectionAssert.AreEqual(Array.Empty<string>(), dialogs, "no message");
-
-                    // The panel and shell are back, and the view shows the new results: the upstream fits' saved draws
-                    // give the saved probabilities again.
-                    Assert.IsFalse(ShellPublicVariables.SimulationInProgress);
-                    Assert.AreEqual(Visibility.Hidden, properties.CancelButton.Visibility);
-                    Assert.AreEqual(Visibility.Hidden, properties.ProgressBar.Visibility);
-                    Assert.IsTrue(properties.PropertiesExpander.IsEnabled);
-                    Assert.IsTrue(properties.Output_TabItem.IsEnabled);
-                    Assert.IsTrue(analysis.IsEstimated);
-                    var results = analysis.AnalysisResults;
-                    Assert.AreNotSame(saved, results, "a new run");
-                    CollectionAssert.AreEqual(z, analysis.ZOutputValues, "the response bins");
-                    for (int k = 0; k < mode.Length; k++)
-                    {
-                        UnivariateAnalysisTesting.AssertClose(mode[k], results.ModeCurve[k], "the point curve at " + k);
-                        UnivariateAnalysisTesting.AssertClose(mean[k], results.MeanCurve[k], "the predictive curve at " + k);
-                        UnivariateAnalysisTesting.AssertClose(intervals[k, 0], results.ConfidenceIntervals[k, 0], "the lower limit at " + k);
-                        UnivariateAnalysisTesting.AssertClose(intervals[k, 1], results.ConfidenceIntervals[k, 1], "the upper limit at " + k);
-                    }
-                    BestFitShell.Frame();
-                    var points = ((IEnumerable<OxyPlot.DataPoint>)analysis.FrequencyPlot.Series.Single(s => s.Name == "PosteriorMode").ItemsSource).ToList();
-                    Assert.AreEqual(results.ModeCurve[0], points[0].X, "the view shows the new run");
-                    Assert.IsNull(WpfCompat.Input.Mouse.OverrideCursor, "the wait cursor is gone");
-                }
-                finally
-                {
-                    Application.Current.MainWindow = null;
-                    BestFitShell.Close(window);
-                }
-            });
-        }
+            // The panel and shell are back, and the view shows the new results: the upstream fits' saved draws
+            // give the saved probabilities again.
+            Assert.IsFalse(ShellPublicVariables.SimulationInProgress);
+            Assert.AreEqual(Visibility.Hidden, properties.CancelButton.Visibility);
+            Assert.AreEqual(Visibility.Hidden, properties.ProgressBar.Visibility);
+            Assert.IsTrue(properties.PropertiesExpander.IsEnabled);
+            Assert.IsTrue(properties.Output_TabItem.IsEnabled);
+            Assert.IsTrue(analysis.IsEstimated);
+            var results = analysis.AnalysisResults;
+            Assert.AreNotSame(saved, results, "a new run");
+            CollectionAssert.AreEqual(z, analysis.ZOutputValues, "the response bins");
+            for (int k = 0; k < mode.Length; k++)
+            {
+                UnivariateAnalysisTesting.AssertClose(mode[k], results.ModeCurve[k], "the point curve at " + k);
+                UnivariateAnalysisTesting.AssertClose(mean[k], results.MeanCurve[k], "the predictive curve at " + k);
+                UnivariateAnalysisTesting.AssertClose(intervals[k, 0], results.ConfidenceIntervals[k, 0], "the lower limit at " + k);
+                UnivariateAnalysisTesting.AssertClose(intervals[k, 1], results.ConfidenceIntervals[k, 1], "the upper limit at " + k);
+            }
+            BestFitShell.Frame();
+            var points = ((IEnumerable<OxyPlot.DataPoint>)analysis.FrequencyPlot.Series.Single(s => s.Name == "PosteriorMode").ItemsSource).ToList();
+            Assert.AreEqual(results.ModeCurve[0], points[0].X, "the view shows the new run");
+            Assert.IsNull(WpfCompat.Input.Mouse.OverrideCursor, "the wait cursor is gone");
+        });
 
         // Raises the button's Click, not a pointer press (porting guide, section 7), and lets the shell respond.
         private static void Click(Button button)

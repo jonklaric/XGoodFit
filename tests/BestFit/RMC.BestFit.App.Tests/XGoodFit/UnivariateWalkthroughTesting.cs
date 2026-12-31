@@ -117,7 +117,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                 close();
             else
                 HeadlessSession.Run(close);
-            GC.Collect();
         }
 
         /// <summary>The project's element of type T named <paramref name="name"/>.</summary>

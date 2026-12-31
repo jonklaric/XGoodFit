@@ -21,6 +21,7 @@ using FrameworkUI;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using RMC.BestFit.UI;
 using RMC_BestFit;
+using WpfCompat;
 
 namespace RMC.BestFit.App.Tests.XGoodFit
 {
@@ -120,6 +121,28 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         }
 
         /// <summary>
+        /// Runs a test's steps on the UI thread in the main window, with the example project named
+        /// <paramref name="example"/> open in it (see <see cref="Open"/>), and closes the window after them.
+        /// </summary>
+        /// <param name="capture">Whether the steps take screenshots (see <see cref="UseCaptureStyles"/>).</param>
+        public static void Run(string example, Action<MainWindow, MainProjectNode, BestFitProject> steps, bool capture = false) => HeadlessSession.Run(() =>
+        {
+            Start();
+            if (capture) UseCaptureStyles();
+            MainWindow window = null;
+            try
+            {
+                (window, MainProjectNode node, BestFitProject project) = Open(example == null ? null : Example(example));
+                steps(window, node, project);
+            }
+            finally
+            {
+                Application.Current.MainWindow = null;
+                Close(window);
+            }
+        });
+
+        /// <summary>
         /// Creates and shows the main window, as App.CreateMainWindow does (the theme, the software's
         /// version and extension, the blank project, the MainProjectNode with the tree item theme), and opens
         /// a copy of <paramref name="example"/> in it with <see cref="MainWindow.OpenProject"/>, or keeps the
@@ -156,12 +179,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             Frame();
             window.Click(node.NodeHeader);
             if (example != null)
-            {
-                string copy = Path.Combine(Folder, Path.GetFileName(example));
-                File.Copy(example, copy, overwrite: true);
-                window.OpenProject(copy);
-                Frame();
-            }
+                OpenExample(window, example);
             return (window, node, project);
         }
 

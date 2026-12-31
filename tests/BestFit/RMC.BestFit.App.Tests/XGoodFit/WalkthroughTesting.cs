@@ -108,7 +108,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                 BestFitShell.Close(window);
             else
                 HeadlessSession.Run(() => BestFitShell.Close(window));
-            GC.Collect();
         }
 
         /// <summary>The project's element named <paramref name="name"/>.</summary>

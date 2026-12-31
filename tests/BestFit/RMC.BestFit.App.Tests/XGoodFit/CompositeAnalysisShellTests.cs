@@ -39,152 +39,111 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         /// </summary>
         [TestMethod]
         [TestCategory("Capture")]
-        public void CaptureTheMainWindow_WithTheCompositeOpen_InEveryTheme()
+        public void CaptureTheMainWindow_WithTheCompositeOpen_InEveryTheme() => BestFitShell.Run(Example, (window, node, project) =>
         {
-            HeadlessSession.Run(() =>
+            IElement composite = Analysis(project, CompositeAnalysisViewTests.Competing);
+            window.DoubleClick(ElementNode.FindElementNode(composite, node).NodeHeader);
+            foreach (ThemeColor theme in Themes)
             {
-                BestFitShell.Start();
-                BestFitShell.UseCaptureStyles();
-                MainWindow window = null;
-                try
-                {
-                    (window, MainProjectNode node, BestFitProject project) = BestFitShell.Open(BestFitShell.Example(Example));
-                    IElement composite = Analysis(project, CompositeAnalysisViewTests.Competing);
-                    window.DoubleClick(ElementNode.FindElementNode(composite, node).NodeHeader);
-                    foreach (ThemeColor theme in Themes)
-                    {
-                        UserSettings.ColorTheme = theme.ToString();
-                        ThemeManager.SetTheme(theme);
-                        ElementNode.FindElementNode(composite, node).IsSelected = true;
-                        BestFitShell.Capture(window, "composite-main-" + theme.ToString().ToLowerInvariant());
-                    }
-                    ThemeManager.SetTheme(ThemeColor.Light);
-                }
-                finally
-                {
-                    BestFitShell.Close(window);
-                }
-            });
-        }
+                UserSettings.ColorTheme = theme.ToString();
+                ThemeManager.SetTheme(theme);
+                ElementNode.FindElementNode(composite, node).IsSelected = true;
+                BestFitShell.Capture(window, "composite-main-" + theme.ToString().ToLowerInvariant());
+            }
+            ThemeManager.SetTheme(ThemeColor.Light);
+        }, capture: true);
 
         [TestMethod]
-        public void TheDocuments_ShowTheComposites_AndTheirProperties_AndOpenAgainAfterClosing()
+        public void TheDocuments_ShowTheComposites_AndTheirProperties_AndOpenAgainAfterClosing() => BestFitShell.Run(Example, (window, node, project) =>
         {
-            HeadlessSession.Run(() =>
+            foreach (string name in new[] { CompositeAnalysisViewTests.Competing, CompositeAnalysisViewTests.Mixture })
             {
-                BestFitShell.Start();
-                MainWindow window = null;
-                try
+                var composite = Analysis(project, name);
+                for (int opened = 0; opened < 2; opened++)
                 {
-                    (window, MainProjectNode node, BestFitProject project) = BestFitShell.Open(BestFitShell.Example(Example));
-                    foreach (string name in new[] { CompositeAnalysisViewTests.Competing, CompositeAnalysisViewTests.Mixture })
-                    {
-                        var composite = Analysis(project, name);
-                        for (int opened = 0; opened < 2; opened++)
-                        {
-                            // The explorer opens the document, with the element's properties beside it; a closed one
-                            // opens again (upstream's MainProjectNode leaves the closed view holding its element).
-                            window.DoubleClick(ElementNode.FindElementNode(composite, node).NodeHeader);
-                            var view = Shown<CompositeAnalysisControl>(window);
-                            Assert.AreSame(composite, view.Element);
-                            Assert.AreSame(composite, Shown<CompositeAnalysisPropertiesControl>(window).Element);
-                            Assert.AreSame(composite.FrequencyPlot, view.FrequencyPlotHost.Content);
-                            Assert.AreEqual(6, composite.FrequencyPlot.Series.Count, name + ": the components' curves, the composite's and the observations");
-
-                            // The plot toolbar's Properties button shows the plot's properties in the panel, and closes
-                            // them again, which gives the analysis its properties back.
-                            var plotProperties = view.FrequencyPlotToolbar.FindControl<Button>("PropertiesButton");
-                            Click(plotProperties);
-                            Assert.AreSame(composite.FrequencyPlot, Shown<OxyPlotPropertiesControl>(window).Plot);
-                            Assert.IsFalse(composite.IsDirty, "showing the plot's properties changes nothing");
-                            Click(plotProperties);
-                            Assert.IsFalse(window.GetVisualDescendants().OfType<OxyPlotPropertiesControl>().Any(c => c.IsEffectivelyVisible), "the plot's properties closed");
-                            Assert.AreSame(composite, Shown<CompositeAnalysisPropertiesControl>(window).Element);
-
-                            // Both tabs, then the document closes: the analysis is as it was.
-                            Select(CompositeAnalysisViewTests.Tab(view, 1));
-                            Select(CompositeAnalysisViewTests.Tab(view, 0));
-                            // An unsaved analysis would be asked about: close the question, and fail below.
-                            using (BestFitShell.WhenOpened<Window>(dialog => dialog.Close()))
-                                Documents(window).Single(d => d.Content == view).Close();
-                            BestFitShell.Frame();
-                            Assert.IsFalse(window.GetVisualDescendants().Any(v => v == view), "the document closed");
-                            Assert.IsFalse(composite.IsDirty, name + " is unchanged");
-                            Assert.IsFalse(composite.UndoManager.CanUndo, name + " has nothing to undo");
-                        }
-                    }
-                    Assert.IsFalse(project.IsDirty, "the project is unchanged");
-                }
-                finally
-                {
-                    BestFitShell.Close(window);
-                }
-            });
-        }
-
-        [TestMethod]
-        public void Estimate_RunsTheComposite_AndGivesTheSavedResults()
-        {
-            HeadlessSession.Run(() =>
-            {
-                BestFitShell.Start();
-                MainWindow window = null;
-                var dialogs = new List<string>();
-                try
-                {
-                    (window, MainProjectNode node, BestFitProject project) = BestFitShell.Open(BestFitShell.Example(Example));
-                    // Upstream's Estimate button disables the main window's menus and panes while the analysis runs.
-                    Application.Current.MainWindow = window;
-                    var composite = Analysis(project, CompositeAnalysisViewTests.Competing);
+                    // The explorer opens the document, with the element's properties beside it; a closed one
+                    // opens again (upstream's MainProjectNode leaves the closed view holding its element).
                     window.DoubleClick(ElementNode.FindElementNode(composite, node).NodeHeader);
                     var view = Shown<CompositeAnalysisControl>(window);
-                    var properties = Shown<CompositeAnalysisPropertiesControl>(window);
-                    var saved = composite.AnalysisResults;
-                    double[] mode = (double[])saved.ModeCurve.Clone(), mean = (double[])saved.MeanCurve.Clone();
-                    double[,] intervals = (double[,])saved.ConfidenceIntervals.Clone();
+                    Assert.AreSame(composite, view.Element);
+                    Assert.AreSame(composite, Shown<CompositeAnalysisPropertiesControl>(window).Element);
+                    Assert.AreSame(composite.FrequencyPlot, view.FrequencyPlotHost.Content);
+                    Assert.AreEqual(6, composite.FrequencyPlot.Series.Count, name + ": the components' curves, the composite's and the observations");
 
-                    // An error message would wait for an answer: close it and fail.
-                    using (BestFitShell.WhenOpened<Window>(dialog => { dialogs.Add(dialog.Title); dialog.Close(); }))
-                    {
-                        BestFitShell.StartClick(properties.EstimateButton);
-                        Assert.AreEqual(Visibility.Visible, properties.CancelButton.Visibility, "the Cancel button replaces Estimate while it runs");
-                        Assert.AreEqual(Visibility.Hidden, properties.EstimateButton.Visibility);
-                        Assert.IsFalse(properties.PropertiesExpander.IsEnabled);
-                        Assert.IsFalse(properties.CompositeOptionsExpander.IsEnabled);
-                        Assert.IsTrue(ShellPublicVariables.SimulationInProgress);
-                        BestFitShell.WaitUntil(() => properties.EstimateButton.Visibility == Visibility.Visible, BestFitShell.RunLimit, "the analysis to finish");
-                    }
-                    CollectionAssert.AreEqual(Array.Empty<string>(), dialogs, "no message");
+                    // The plot toolbar's Properties button shows the plot's properties in the panel, and closes
+                    // them again, which gives the analysis its properties back.
+                    var plotProperties = view.FrequencyPlotToolbar.FindControl<Button>("PropertiesButton");
+                    Click(plotProperties);
+                    Assert.AreSame(composite.FrequencyPlot, Shown<OxyPlotPropertiesControl>(window).Plot);
+                    Assert.IsFalse(composite.IsDirty, "showing the plot's properties changes nothing");
+                    Click(plotProperties);
+                    Assert.IsFalse(window.GetVisualDescendants().OfType<OxyPlotPropertiesControl>().Any(c => c.IsEffectivelyVisible), "the plot's properties closed");
+                    Assert.AreSame(composite, Shown<CompositeAnalysisPropertiesControl>(window).Element);
 
-                    // The panel and shell are back, and the view shows the new results: the components' saved results
-                    // give the saved curves again.
-                    Assert.IsFalse(ShellPublicVariables.SimulationInProgress);
-                    Assert.AreEqual(Visibility.Hidden, properties.CancelButton.Visibility);
-                    Assert.AreEqual(Visibility.Hidden, properties.ProgressBar.Visibility);
-                    Assert.IsTrue(properties.PropertiesExpander.IsEnabled);
-                    Assert.IsTrue(properties.CompositeOptionsExpander.IsEnabled);
-                    Assert.IsTrue(composite.IsEstimated);
-                    var results = composite.AnalysisResults;
-                    Assert.AreNotSame(saved, results, "a new run");
-                    for (int i = 0; i < mode.Length; i++)
-                    {
-                        UnivariateAnalysisTesting.AssertClose(mode[i], results.ModeCurve[i], "the point curve at " + i);
-                        UnivariateAnalysisTesting.AssertClose(mean[i], results.MeanCurve[i], "the predictive curve at " + i);
-                        UnivariateAnalysisTesting.AssertClose(intervals[i, 0], results.ConfidenceIntervals[i, 0], "the lower limit at " + i);
-                        UnivariateAnalysisTesting.AssertClose(intervals[i, 1], results.ConfidenceIntervals[i, 1], "the upper limit at " + i);
-                    }
+                    // Both tabs, then the document closes: the analysis is as it was.
+                    Select(CompositeAnalysisViewTests.Tab(view, 1));
+                    Select(CompositeAnalysisViewTests.Tab(view, 0));
+                    // An unsaved analysis would be asked about: close the question, and fail below.
+                    using (BestFitShell.WhenOpened<Window>(dialog => dialog.Close()))
+                        Documents(window).Single(d => d.Content == view).Close();
                     BestFitShell.Frame();
-                    var points = ((IEnumerable<OxyPlot.DataPoint>)composite.FrequencyPlot.Series.Single(s => s.Name == "PosteriorMode").ItemsSource).ToList();
-                    Assert.AreEqual(results.ModeCurve[0], points[0].Y, "the view shows the new run");
-                    Assert.IsNull(WpfCompat.Input.Mouse.OverrideCursor, "the wait cursor is gone");
+                    Assert.IsFalse(window.GetVisualDescendants().Any(v => v == view), "the document closed");
+                    Assert.IsFalse(composite.IsDirty, name + " is unchanged");
+                    Assert.IsFalse(composite.UndoManager.CanUndo, name + " has nothing to undo");
                 }
-                finally
-                {
-                    Application.Current.MainWindow = null;
-                    BestFitShell.Close(window);
-                }
-            });
-        }
+            }
+            Assert.IsFalse(project.IsDirty, "the project is unchanged");
+        });
+
+        [TestMethod]
+        public void Estimate_RunsTheComposite_AndGivesTheSavedResults() => BestFitShell.Run(Example, (window, node, project) =>
+        {
+            var dialogs = new List<string>();
+            // Upstream's Estimate button disables the main window's menus and panes while the analysis runs.
+            Application.Current.MainWindow = window;
+            var composite = Analysis(project, CompositeAnalysisViewTests.Competing);
+            window.DoubleClick(ElementNode.FindElementNode(composite, node).NodeHeader);
+            var view = Shown<CompositeAnalysisControl>(window);
+            var properties = Shown<CompositeAnalysisPropertiesControl>(window);
+            var saved = composite.AnalysisResults;
+            double[] mode = (double[])saved.ModeCurve.Clone(), mean = (double[])saved.MeanCurve.Clone();
+            double[,] intervals = (double[,])saved.ConfidenceIntervals.Clone();
+
+            // An error message would wait for an answer: close it and fail.
+            using (BestFitShell.WhenOpened<Window>(dialog => { dialogs.Add(dialog.Title); dialog.Close(); }))
+            {
+                BestFitShell.StartClick(properties.EstimateButton);
+                Assert.AreEqual(Visibility.Visible, properties.CancelButton.Visibility, "the Cancel button replaces Estimate while it runs");
+                Assert.AreEqual(Visibility.Hidden, properties.EstimateButton.Visibility);
+                Assert.IsFalse(properties.PropertiesExpander.IsEnabled);
+                Assert.IsFalse(properties.CompositeOptionsExpander.IsEnabled);
+                Assert.IsTrue(ShellPublicVariables.SimulationInProgress);
+                BestFitShell.WaitUntil(() => properties.EstimateButton.Visibility == Visibility.Visible, BestFitShell.RunLimit, "the analysis to finish");
+            }
+            CollectionAssert.AreEqual(Array.Empty<string>(), dialogs, "no message");
+
+            // The panel and shell are back, and the view shows the new results: the components' saved results
+            // give the saved curves again.
+            Assert.IsFalse(ShellPublicVariables.SimulationInProgress);
+            Assert.AreEqual(Visibility.Hidden, properties.CancelButton.Visibility);
+            Assert.AreEqual(Visibility.Hidden, properties.ProgressBar.Visibility);
+            Assert.IsTrue(properties.PropertiesExpander.IsEnabled);
+            Assert.IsTrue(properties.CompositeOptionsExpander.IsEnabled);
+            Assert.IsTrue(composite.IsEstimated);
+            var results = composite.AnalysisResults;
+            Assert.AreNotSame(saved, results, "a new run");
+            for (int i = 0; i < mode.Length; i++)
+            {
+                UnivariateAnalysisTesting.AssertClose(mode[i], results.ModeCurve[i], "the point curve at " + i);
+                UnivariateAnalysisTesting.AssertClose(mean[i], results.MeanCurve[i], "the predictive curve at " + i);
+                UnivariateAnalysisTesting.AssertClose(intervals[i, 0], results.ConfidenceIntervals[i, 0], "the lower limit at " + i);
+                UnivariateAnalysisTesting.AssertClose(intervals[i, 1], results.ConfidenceIntervals[i, 1], "the upper limit at " + i);
+            }
+            BestFitShell.Frame();
+            var points = ((IEnumerable<OxyPlot.DataPoint>)composite.FrequencyPlot.Series.Single(s => s.Name == "PosteriorMode").ItemsSource).ToList();
+            Assert.AreEqual(results.ModeCurve[0], points[0].Y, "the view shows the new run");
+            Assert.IsNull(WpfCompat.Input.Mouse.OverrideCursor, "the wait cursor is gone");
+        });
 
         // Raises the button's Click, not a pointer press (porting guide, section 7), and lets the shell respond.
         private static void Click(Button button)

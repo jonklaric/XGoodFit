@@ -42,29 +42,14 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         [TestMethod]
         [DataRow(MississippiProject, NewMadrid)]
         [DataRow(ClassicProject, Nile)]
-        public void TheDocument_ShowsTheAnalysis_AndOpensAgain_AndEstimateGivesTheSavedFit(string example, string name)
+        public void TheDocument_ShowsTheAnalysis_AndOpensAgain_AndEstimateGivesTheSavedFit(string example, string name) => BestFitShell.Run(example, (window, node, project) =>
         {
-            HeadlessSession.Run(() =>
-            {
-                BestFitShell.Start();
-                MainWindow window = null;
-                try
-                {
-                    (window, MainProjectNode node, BestFitProject project) = BestFitShell.Open(BestFitShell.Example(example));
-                    IElement element = Analysis(project, name);
-                    for (int opened = 0; opened < 2; opened++)
-                        ShowAndClose(window, node, element);
-                    Assert.IsFalse(project.IsDirty, "the project is unchanged");
-                    Estimate(window, node, element);
-                }
-                finally
-                {
-                    Application.Current.MainWindow = null;
-                    BestFitShell.Close(window);
-                    ReleaseExample();
-                }
-            });
-        }
+            IElement element = Analysis(project, name);
+            for (int opened = 0; opened < 2; opened++)
+                ShowAndClose(window, node, element);
+            Assert.IsFalse(project.IsDirty, "the project is unchanged");
+            Estimate(window, node, element);
+        });
 
         // Opens the element's document from the explorer, shows its plots' properties and every tab, and closes it.
         private static void ShowAndClose(MainWindow window, MainProjectNode node, IElement element)
@@ -210,44 +195,32 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         [TestCategory("Capture")]
         [DataRow(MississippiProject, NewMadrid, "rating-curve")]
         [DataRow(ClassicProject, Airline, "time-series-analysis")]
-        public void CaptureTheMainWindow_WithTheAnalysisOpen_InEveryTheme(string example, string name, string prefix)
+        public void CaptureTheMainWindow_WithTheAnalysisOpen_InEveryTheme(string example, string name, string prefix) => BestFitShell.Run(example, (window, node, project) =>
         {
-            HeadlessSession.Run(() =>
+            IElement element = Analysis(project, name);
+            window.DoubleClick(ElementNode.FindElementNode(element, node).NodeHeader);
+            foreach (ThemeColor theme in Themes)
             {
-                BestFitShell.Start();
-                BestFitShell.UseCaptureStyles();
-                MainWindow window = null;
-                try
-                {
-                    (window, MainProjectNode node, BestFitProject project) = BestFitShell.Open(BestFitShell.Example(example));
-                    IElement element = Analysis(project, name);
-                    window.DoubleClick(ElementNode.FindElementNode(element, node).NodeHeader);
-                    foreach (ThemeColor theme in Themes)
-                    {
-                        UserSettings.ColorTheme = theme.ToString();
-                        ThemeManager.SetTheme(theme);
-                        ElementNode.FindElementNode(element, node).IsSelected = true;
-                        BestFitShell.Capture(window, prefix + "-main-" + theme.ToString().ToLowerInvariant());
-                    }
-                    ThemeManager.SetTheme(ThemeColor.Light);
-                }
-                finally
-                {
-                    BestFitShell.Close(window);
-                    ReleaseExample();
-                }
-            });
-        }
+                UserSettings.ColorTheme = theme.ToString();
+                ThemeManager.SetTheme(theme);
+                ElementNode.FindElementNode(element, node).IsSelected = true;
+                BestFitShell.Capture(window, prefix + "-main-" + theme.ToString().ToLowerInvariant());
+            }
+            ThemeManager.SetTheme(ThemeColor.Light);
+        }, capture: true);
 
-        // Lets the example go, which the shell's project otherwise keeps until the next test opens another
-        // (BestFitShell.Close leaves it open), and collects it.
-        private static void ReleaseExample()
+        /// <summary>
+        /// Lets the example go, which the shell's project otherwise keeps until the next test opens another
+        /// (<see cref="BestFitShell.Close"/> leaves it open), and collects it.
+        /// </summary>
+        [TestCleanup]
+        public void ReleaseExample() => HeadlessSession.Run(() =>
         {
             BestFitProject.GetInstance().Close();
             GC.Collect();
             GC.WaitForPendingFinalizers();
             GC.Collect();
-        }
+        });
 
         // Raises the button's Click, not a pointer press (porting guide, section 7), and lets the shell respond.
         private static void Click(Button button)
