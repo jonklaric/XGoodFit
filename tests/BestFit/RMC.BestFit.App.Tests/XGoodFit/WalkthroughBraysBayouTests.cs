@@ -50,9 +50,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                     AssertRecords(Records(view), 90, 1929, 2024, 0, 0, 1, 0, name);
                     Assert.AreEqual(unit, Shown(properties.UnitLabel), name + ": the unit label");
                     SelectTab(view, "Threshold Data");
-                    string[] window = Row(view.ThresholdDataGrid, 0);
-                    Assert.AreEqual("1930|1935|" + threshold + "|0", string.Join("|", window), name + ": the gap's window");
-                    Assert.AreEqual(6, 1935 - 1930 + 1 - int.Parse(window[3]), name + ": the years below the threshold");
+                    Assert.AreEqual("1930|1935|" + threshold + "|0", string.Join("|", Row(view.ThresholdDataGrid, 0)), name + ": the gap's window");
+                    Assert.AreEqual(6, ((RMC.BestFit.Models.ThresholdData)view.Element.DataFrame.ThresholdSeries[0]).NumberBelow, name + ": the years below the threshold");
                     Example.CloseDocuments();
                 }
             });

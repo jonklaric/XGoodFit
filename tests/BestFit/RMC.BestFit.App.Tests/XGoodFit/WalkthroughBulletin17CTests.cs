@@ -91,10 +91,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                     if (result.Name == "Example #1")
                     {
                         SelectTab(view, "Kernel Density");
-                        var combo = view.KernelDensityControl.ParameterComboBox;
-                        combo.SelectedItem = combo.Items.Cast<object>().Single(i => i.ToString() == "Mean (of log) (µ)");
-                        SharedControlsTesting.Settle();
-                        Assert.AreEqual("Mean (of log) (µ)", combo.SelectedItem.ToString(), "Kernel Density's parameter");
+                        SelectParameter(view.KernelDensityControl.ParameterComboBox, view.KernelDensityControl.Plot, "Mean (of log) (µ)");
                     }
                     Example.CloseDocuments();
                 }

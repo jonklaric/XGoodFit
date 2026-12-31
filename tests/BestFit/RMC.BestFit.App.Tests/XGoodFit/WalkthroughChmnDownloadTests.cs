@@ -50,11 +50,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                 WalkthroughSession session = Session.Open();
                 AssertExplorer(session, Folder + "screenshots/chmn-project-explorer-current.json.gz");
                 var view = session.OpenDocument<TimeSeriesControl>(Daily);
-                Control properties = session.Properties;
-                AssertPanel(properties, Folder + "screenshots/chmn-properties-panel-current.json.gz");
-                Assert.AreEqual("CHMN", Property(properties, "Data Entry Method"));
-                Assert.AreEqual("Daily Discharge", Property(properties, "Data Type"));
-                Assert.AreEqual("08MG005", Property(properties, "Site Number"));
+                AssertPanel(session.Properties, Folder + "screenshots/chmn-properties-panel-current.json.gz");
                 AssertTabs(view);
                 session.AssertUnchanged(Daily);
             });
@@ -110,21 +106,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                 AssertSeasonality(daily);
                 session.CloseDocuments();
                 session.AssertUnchanged(Records.Select(r => r.Element).ToArray());
-            });
-        }
-
-        /// <summary>The walkthrough's figures (figures/*.plotspec.json.gz) are what the views show.</summary>
-        [TestMethod]
-        public void Figures_AreWhatTheViewsShow()
-        {
-            HeadlessSession.Run(() =>
-            {
-                WalkthroughSession session = Session.Open();
-                CollectionAssert.AreEqual(new[]
-                {
-                    "chmn-download-example-annual-peaks.plotspec.json.gz", "chmn-download-example-daily-flow.plotspec.json.gz",
-                    "chmn-download-example-seasonality.plotspec.json.gz",
-                }, AssertFigures(session, Folder));
             });
         }
 

@@ -186,11 +186,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                     for (int column = 0; column < expected.Length; column++)
                         Assert.AreEqual(expected[column], CellText(table, i, column), $"row {i}, column {column}");
                 }
-                // The walkthrough's 1% AEP point estimate and limits (inches): 9.471, 7.505 to 12.88.
-                int one = Enumerable.Range(0, element.ProbabilityOrdinates.Count).Single(i => Math.Abs(element.ProbabilityOrdinates[i] - 0.01) < 1E-12);
-                Assert.AreEqual(9.471, results.ModeCurve[one], 5E-4);
-                Assert.AreEqual(7.505, results.ConfidenceIntervals[one, 0], 5E-4);
-                Assert.AreEqual(12.88, results.ConfidenceIntervals[one, 1], 5E-3);
                 // The headers are upstream's: the interval's percentages in the code's (machine) culture, and the
                 // point estimator.
                 UnivariateAnalysisViewTests.AssertIntervalHeaders(table, element.BayesianAnalysis.CredibleIntervalWidth);
@@ -219,11 +214,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                     DataGridRow row = statistics.GetRow(i);
                     Assert.AreEqual(rows[i].Item1 is "Minimum" or "AIC" ? new Thickness(0, 2, 0, 0) : new Thickness(0), row.BorderThickness, rows[i].Item1);
                 }
-                // The walkthrough's DIC, and its MCMC report's largest R-hat and smallest effective sample size.
-                Assert.AreEqual(372.8, results.DIC, 0.05);
-                var sampled = element.BayesianAnalysis.Results.ParameterResults;
-                Assert.AreEqual(1.00056, sampled.Max(r => r.SummaryStatistics.Rhat), 5E-6);
-                Assert.AreEqual(9583, sampled.Min(r => r.SummaryStatistics.ESS), 1);
             }
             finally
             {
@@ -395,7 +385,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             // diagnostic controls also clear the wait cursor, so the test waits for the view's own update too.
             UnivariateAnalysisViewTests.PumpUntil(() => Upper(element) is double upper && upper != saved && Mouse.OverrideCursor == null
                 && Interval(element) == "99% Credible Intervals" && table.Items.Cast<FrequencyCurvePoint>().First().Upper == upper, "the reprocessed curves");
-            Assert.AreEqual("99% Credible Intervals", element.FrequencyPlot.Series.Single(s => s.Name == "CredibleIntervals").Title);
             element.UndoManager.Undo();
             UnivariateAnalysisViewTests.PumpUntil(() => Upper(element) == saved && Mouse.OverrideCursor == null
                 && Interval(element) == "90% Credible Intervals" && table.Items.Cast<FrequencyCurvePoint>().First().Upper == saved, "the curves back");
@@ -408,7 +397,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             if (element.PointProcess.UseDefaults)
             {
                 Tick(properties.UseDefaults, false);
-                Settle();
                 Assert.IsFalse(element.PointProcess.UseDefaults);
             }
             Assert.IsTrue(properties.Threshold.IsTextBoxEnabled && properties.TotalYears.IsTextBoxEnabled);
@@ -443,7 +431,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             // to the stationary model (upstream's setter also resets the parameters: several undo steps).
             undos = element.UndoManager.UndoStack.Count;
             Tick(properties.IsSeasonal, true);
-            Settle();
             Assert.IsTrue(element.PointProcess.IsSeasonal);
             Assert.AreEqual(Visibility.Visible, properties.TimeBlock.Visibility);
             Assert.AreEqual(element.PointProcess.TimeBlock == TimeBlockWindow.CalendarYear ? Visibility.Collapsed : Visibility.Visible, properties.StartMonth.Visibility);

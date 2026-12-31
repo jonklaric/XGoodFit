@@ -259,33 +259,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         }
 
         [STATestMethod]
-        public void PropertiesPanels_ShowEachSourcesSettings_AsRmcBestFitDid()
-        {
-            UseAppResources(ThemeColor.Light);
-            foreach (var shot in NativeProperties)
-            {
-                var element = Element<TimeSeriesElement>(OpenProject(shot.Example), shot.Element);
-                var properties = new TimeSeriesPropertiesControl { Element = element };
-                Window window = Host(properties, 650, 576);
-                JsonElement native = NativePlot(NativeScreenshot(shot.Example, shot.Name + "-current.json.gz"));
-
-                // The texts RMC-BestFit showed, in order (a combo box's text is its item's text block). The dates
-                // show in this machine's time zone: they're compared with the element's, in WPF's binding culture.
-                var expected = native.GetProperty("configuration").GetProperty("visibleControls").EnumerateArray()
-                    .Where(c => c.GetProperty("type").GetString() != "ComboBox")
-                    .Select(c => c.GetProperty("text").GetString())
-                    .ToList();
-                expected[expected.IndexOf("Created On") + 1] = UsDate(element.CreationDate);
-                expected[expected.IndexOf("Last Modified") + 1] = UsDate(element.LastModified);
-                var actual = VisibleTexts(properties);
-                Assert.AreEqual(string.Join(" | ", expected), string.Join(" | ", actual), shot.Name);
-                Assert.AreEqual(element.EntryMethod == TimeSeriesElement.TimeSeriesEntryMethod.HECDSS ? "Import" : "Download",
-                    properties.ProcessDataButtonText.Text);
-                window.Close();
-            }
-        }
-
-        [STATestMethod]
         public void PropertiesPanel_ShowsTheFieldsOfTheEntryMethod_AsUpstream()
         {
             UseAppResources(ThemeColor.Light);
@@ -304,6 +277,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
 
             Assert.AreEqual("Manual Entry", ((TimeSeriesEntryMethodItem)entry.SelectedItem).DisplayName);
             Assert.AreEqual("TimeIntervalSelector,StartDateTime", Shown());
+            Assert.AreEqual(UsDate(element.CreationDate), WalkthroughTesting.Property(properties, "Created On"));
+            Assert.AreEqual(UsDate(element.LastModified), WalkthroughTesting.Property(properties, "Last Modified"));
 
             // Each source shows its own settings and data types; the element picks the source's first type
             // (RMC.BestFit.UI's EntryMethod).
@@ -488,51 +463,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         }
 
         [STATestMethod]
-        public void PathnameButton_OpensTheSelector_AndImportReadsTheChosenSeries()
-        {
-            UseAppResources(ThemeColor.Light);
-            var project = OpenProject(Dss);
-            var element = Element<TimeSeriesElement>(project, "Grapevine Dam - Inflow");
-            var stored = element.TimeSeries.Select(o => (o.Index, o.Value)).ToList();
-            string dss = Path.Combine(Path.GetDirectoryName(project.FullFileName), "dss-example-data.dss");
-            File.Copy(Example("1-time-series-data/5-hec-dss-import/dss-example-data.dss"), dss);
-            var properties = new TimeSeriesPropertiesControl { Element = element };
-            Host(properties, 650, 600);
-
-            // The stored file name is the author's: the button does nothing until the file exists, as upstream.
-            var browse = properties.HECDSSPathname.GetVisualDescendants().OfType<Button>().Single();
-            ClickButton(browse);
-            element.HECDSSFullFilename = dss;
-            element.HECDSSDataPathname = "";
-            Settle();
-            using (WhenOpened<DSSPathSelectorWindow>(selector =>
-            {
-                selector.BPartComboBox.SelectedItem = "GRAPEVINE INFLOW";
-                selector.CPartComboBox.SelectedItem = "FLOW";
-                selector.MyDataGrid.SelectedItem = selector.MyDataGrid.Items.Cast<object>().Single();
-                selector.SetPathButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-            }))
-            {
-                ClickButton(browse);
-            }
-            Assert.AreEqual("//GRAPEVINE INFLOW/FLOW//1Hour/RUN:2007_MAR-JUL/", element.HECDSSDataPathname);
-
-            // Import reads the series from the file: the example's stored series is that path's data.
-            WithUiContext(() =>
-            {
-                ClickButton(properties.ProcessDataButton);
-                for (int i = 0; i < 200 && !properties.ProcessDataButton.IsEnabled; i++)
-                {
-                    System.Threading.Thread.Sleep(50);
-                    Settle();
-                }
-            });
-            Assert.IsTrue(properties.ProcessDataButton.IsEnabled, "the import finished");
-            Assert.IsNull(WpfCompat.Input.Mouse.OverrideCursor);
-            CollectionAssert.AreEqual(stored, element.TimeSeries.Select(o => (o.Index, o.Value)).ToList());
-        }
-
-        [STATestMethod]
         [TestCategory("External")]
         public void Download_ReplacesTheSeriesWithTheProvidersRecord_AndTheViewFollows()
         {
@@ -589,12 +519,15 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             Assert.IsTrue(box.IsEnabled, "it has data");
             Click(window, Centre(window, box));
             Assert.IsTrue(item.IsChecked);
-            Assert.AreEqual(2, plot.Series.Count);
+            CollectionAssert.AreEqual(new[] { "Grapevine Dam - Inflow", "Grapevine Dam - Outflow" }, plot.Series.Select(s => s.Title).ToArray());
             Assert.AreSame(item.TimeSeriesLine, plot.Series[1]);
-            Assert.AreEqual("Grapevine Dam - Outflow", item.TimeSeriesLine.Title);
             Assert.AreSame(outflow.TimeSeries, item.TimeSeriesLine.ItemsSource);
             Assert.AreEqual(Color(GeneralMethods.RandomColorsLongList[4]), item.TimeSeriesLine.Color, "the first of the list's colours from the fifth that no line has");
             Assert.AreEqual(outflow.TimeSeries.Count, Member<IEnumerable<DataPoint>>(item.TimeSeriesLine.InternalSeries, "ActualPoints").Count());
+            Click(window, Centre(window, box));
+            Click(window, Centre(window, box));
+            foreach (var element in new[] { inflow, outflow })
+                Assert.IsFalse(element.IsDirty || element.UndoManager.CanUndo, element.Name + ": an overlay changes nothing in the elements");
 
             // New data for the alternative refreshes its line; a redraw of the element's plot keeps it.
             outflow.TimeSeries = new TimeSeries(TimeInterval.OneHour, outflow.TimeSeries[0].Index, outflow.TimeSeries.Select(o => o.Value * 2).ToArray());

@@ -154,19 +154,12 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                     ShowTab(view, "Bivariate Response");
                     var grid = view.BivariateDataGrid;
                     CollectionAssert.AreEqual(y.Select(v => v.ToString(CultureInfo.InvariantCulture)).ToList(), grid.Columns.Select(c => c.Header as string).ToList(), scenario.Cfa);
-                    var cells = new List<double>();
                     for (int i = 0; i < x.Length; i++)
                     {
                         Assert.AreEqual(x[i].ToString(CultureInfo.InvariantCulture), grid.GetRow(i).Header as string, scenario.Cfa + ": row " + i);
                         for (int j = 0; j < y.Length; j++)
-                        {
-                            double cell = UsNumber(CellText(grid, i, j));
-                            Assert.AreEqual(x[i] + y[j], cell, $"{scenario.Cfa}: cell {i}, {j}");
-                            cells.Add(cell);
-                        }
+                            Assert.AreEqual(x[i] + y[j], UsNumber(CellText(grid, i, j)), $"{scenario.Cfa}: cell {i}, {j}");
                     }
-                    Assert.AreEqual(87, cells.Min());
-                    Assert.AreEqual(273, cells.Max());
 
                     // The saved rows: AEP at a fixed response, with its probability bounds.
                     CopyPasteDataGrid table = Results(view);

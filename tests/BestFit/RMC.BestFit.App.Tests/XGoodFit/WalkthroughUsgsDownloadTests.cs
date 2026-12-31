@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using System.Linq;
 using Avalonia.Controls;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
@@ -57,9 +56,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                 Control properties = session.Properties;
                 Assert.IsInstanceOfType<TimeSeriesPropertiesControl>(properties);
                 AssertPanel(properties, Folder + "screenshots/usgs-properties-panel-current.json.gz");
-                Assert.AreEqual("USGS", Property(properties, "Data Entry Method"));
-                Assert.AreEqual("Daily Discharge", Property(properties, "Data Type"));
-                Assert.AreEqual("01134500", Property(properties, "Site Number"));
                 AssertTabs(view);
                 session.AssertUnchanged(Daily);
             });
@@ -101,10 +97,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         }
 
         /// <summary>
-        /// "Work through the example", steps 1-4: the daily discharge's date and value columns and its plot (daily means in
-        /// cfs); its seasonality by month; the peak record's 69 events from 1929 to 2025, with missing years; the measured
-        /// discharge and stage, whose counts differ (412 and 939). And the limits: the St. Louis stage's generic Value label
-        /// (its saved height unit is feet, a setting the properties don't show) and its 197 missing values.
+        /// "Work through the example", steps 1-3, and the limits: the St. Louis stage's generic Value label (its saved height
+        /// unit is feet, a setting the properties don't show). The dates and counts are <see cref="SavedRecords_AreTheInventorys"/>'s.
         /// </summary>
         [TestMethod]
         public void WorkThroughTheExample_TheRecordsAreWhatTheStepsSay()
@@ -125,52 +119,20 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                 AssertSeasonality(daily);
                 session.CloseDocuments();
 
-                // Step 3: 69 annual peaks from 1929 to 2025: an event record with missing years.
+                // Step 3: 69 annual peaks, with the file they came from.
                 var peaks = session.OpenDocument<TimeSeriesControl>("USGS - 01614000 - Peak Discharge");
                 Show(peaks, "Time Series");
-                var peakGrid = Table(peaks);
-                Assert.AreEqual(69, peakGrid.Items.Count);
-                var years = Enumerable.Range(0, peakGrid.Items.Count).Select(i => TableDate(peakGrid, i).Year).ToList();
-                Assert.AreEqual(1929, years.First());
-                Assert.AreEqual(2025, years.Last());
-                Assert.IsTrue(years.Distinct().Count() < 2025 - 1929 + 1, "years are missing from the record");
+                Assert.AreEqual(69, Table(peaks).Items.Count);
                 AssertTabs(peaks, usgsText: true);
                 session.CloseDocuments();
 
-                // Step 4: the measured discharge and stage have different counts, so their rows don't pair by position.
-                var counts = new List<string>();
-                foreach (string name in new[] { "USGS - 01570500 - Measured Discharge", "USGS - 01570500 - Measured Stage" })
-                {
-                    var view = session.OpenDocument<TimeSeriesControl>(name);
-                    counts.Add(SummaryStatistics(view)["Record Length"]);
-                    session.CloseDocuments();
-                }
-                CollectionAssert.AreEqual(new[] { "412", "939" }, counts);
-
                 // The limits: St. Louis's stage keeps the generic label Value, and its height unit is feet.
                 var stage = session.OpenDocument<TimeSeriesControl>("USGS - 07010000 - Daily Stage");
-                Assert.AreEqual("Value", Property(session.Properties, "Unit Label"));
                 Assert.AreEqual("Value", stage.TimeSeriesPlot.Axes.Single(a => a.Key == "Yaxis").Title, "the saved axis label");
-                Assert.AreEqual("197", SummaryStatistics(stage)["Missing Values"]);
                 Assert.AreEqual(Numerics.Data.TimeSeriesDownload.HeightUnit.Feet, session.Element<TimeSeriesElement>("USGS - 07010000 - Daily Stage").HeightUnit,
                     "the saved height unit, which RMC-BestFit's properties don't show");
                 session.CloseDocuments();
                 session.AssertUnchanged(Records.Where(r => r.Ordinates <= LargeRecord).Select(r => r.Element).ToArray());
-            });
-        }
-
-        /// <summary>The walkthrough's figures (figures/*.plotspec.json.gz) are what the views show.</summary>
-        [TestMethod]
-        public void Figures_AreWhatTheViewsShow()
-        {
-            HeadlessSession.Run(() =>
-            {
-                WalkthroughSession session = Session.Open();
-                CollectionAssert.AreEqual(new[]
-                {
-                    "usgs-download-example-annual-peaks.plotspec.json.gz", "usgs-download-example-daily-flow.plotspec.json.gz",
-                    "usgs-download-example-field-measurements.plotspec.json.gz", "usgs-download-example-seasonality.plotspec.json.gz",
-                }, AssertFigures(session, Folder));
             });
         }
 

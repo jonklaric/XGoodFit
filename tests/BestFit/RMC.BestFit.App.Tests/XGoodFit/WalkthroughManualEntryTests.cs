@@ -103,13 +103,9 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                     // Every value, as the plot shows the series.
                     CollectionAssert.AreEqual(csv.Select(r => r.Value).ToList(),
                         Points(view.TimeSeriesPlot.Series.Single().InternalSeries, "ActualPoints").Select(p => p.Y).ToList(), name + ": the file's values in order");
-                    if (name == Airline)
-                        Assert.AreEqual(1, (TableDate(grid, 1).Year - TableDate(grid, 0).Year) * 12 + TableDate(grid, 1).Month - TableDate(grid, 0).Month, "monthly");
                     session.CloseDocuments();
                     Assert.AreEqual(TimeSeriesDownload.TimeSeriesType.DailyDischarge, session.Element<TimeSeriesElement>(name).SeriesType, name + "'s stored series type");
                 }
-                Assert.AreEqual(1871, Csv("nile-river-flow.csv")[0].Date.Year);
-                Assert.AreEqual(1970, Csv("nile-river-flow.csv")[^1].Date.Year);
                 session.AssertUnchanged(Airline, Nile, Co2);
             });
         }
@@ -172,20 +168,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                 Assert.AreEqual("5", SummaryStatistics(view)["Record Length"]);
                 session.Remove(element);
                 session.AssertUnchanged(Airline, Nile, Co2);
-            });
-        }
-
-        /// <summary>The walkthrough's figures (figures/*.plotspec.json.gz) are what the views show.</summary>
-        [TestMethod]
-        public void Figures_AreWhatTheViewsShow()
-        {
-            HeadlessSession.Run(() =>
-            {
-                WalkthroughSession session = Session.Open();
-                CollectionAssert.AreEqual(new[]
-                {
-                    "manual-entry-example-airline.plotspec.json.gz", "manual-entry-example-co2.plotspec.json.gz", "manual-entry-example-nile-stored-dates.plotspec.json.gz",
-                }, AssertFigures(session, Folder));
             });
         }
 

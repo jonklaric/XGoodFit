@@ -31,18 +31,18 @@ Class `WalkthroughUsgsDownloadTests`.
 | Claim | Test |
 |---|---|
 | Project Explorer capture: Time Series Data with the eight records, every collection expanded (`usgs-project-explorer-current`) | `FindTheControls_TheExplorerPropertiesAndTabsAreTheWalkthroughs` |
-| Properties capture of USGS - 01134500 - Daily Discharge (`usgs-properties-panel-current`): Data Entry Method = USGS, Data Type = Daily Discharge, Site Number = 01134500, Download | same; TSD `PropertiesPanels_ShowEachSourcesSettings_AsRmcBestFitDid` (hosted panel) |
+| Properties capture of USGS - 01134500 - Daily Discharge (`usgs-properties-panel-current`): Data Entry Method = USGS, Data Type = Daily Discharge, Site Number = 01134500, Download | same |
 | The Time Series tab holds the Time Series Data grid and plot, Summary Statistics beside the grid; Seasonality, ACF and PACF tabs on the left | `FindTheControls_…` (`AssertTabs`) |
 | "New Time Series..." on Time Series Data, a name, then Properties (Data Entry Method = USGS, site number, series type) and Download | `NewSource_IsSetUpForADownload`; the download itself `NewSource_Downloads` (External) |
 | Inventory: units, first and last dates, ordinates and missing values of the six records up to 200,000 ordinates (daily discharge, St. Louis stage with 197 missing, measured discharge 412 and stage 939, peak discharge and stage 69 each) | `SavedRecords_AreTheInventorys` |
 | Inventory of the two instantaneous records (1,272,826 and 723,856 ordinates); step 5, their within-day timestamps | `LargestRecords_AreTheInventorys` (Large) |
 | Step 1: daily means in cfs, date and value columns, chronological plot | `WorkThroughTheExample_TheRecordsAreWhatTheStepsSay` |
 | Step 2: Seasonality Plot groups the observations by month, with month names | same (`AssertSeasonality`) |
-| Step 3: Peak Discharge, 69 observations 1929-2025, years missing; its USGS Text File tab | same; TSD `UsgsTextTab_ShowsTheDownloadedText_ForPeakSeriesOnly` |
-| Step 4: Measured Discharge and Stage have different counts (412, 939) | same |
-| Limits: St. Louis stage's generic "Value" label and 197 missing values; its height unit is feet | same; the height unit is checked on the element: RMC-BestFit's properties have no Height Unit row |
+| Step 3: Peak Discharge, 69 observations 1929-2025, years missing; its USGS Text File tab | same; `SavedRecords_AreTheInventorys` (the years); TSD `UsgsTextTab_ShowsTheDownloadedText_ForPeakSeriesOnly` |
+| Step 4: Measured Discharge and Stage have different counts (412, 939) | `SavedRecords_AreTheInventorys` |
+| Limits: St. Louis stage's generic "Value" label and 197 missing values; its height unit is feet | `SavedRecords_AreTheInventorys`; the plot's label and the height unit `WorkThroughTheExample_TheRecordsAreWhatTheStepsSay` (on the element: RMC-BestFit's properties have no Height Unit row) |
 | Figures 1-4 and the instantaneous plot: native exports (`*-native.json.gz`) | TSD `Plots_DrawTheStoredSeries_AsRmcBestFitDid`; the instantaneous one TSD `LargestRecords_DrawAsRmcBestFitDid_AndShowingThemChangesNothing` (Large) |
-| Figures 1-4: the walkthrough's plot data (`figures/*.plotspec.json.gz`) | `Figures_AreWhatTheViewsShow` |
+| Figures 1-4: the walkthrough's plot data (`figures/*.plotspec.json.gz`) | TSD `Plots_DrawTheStoredSeries_AsRmcBestFitDid`: the exports hold the same data |
 | Steps 5-6 advice, "Check your understanding" | not checkable (interpretation) |
 
 ## 1-time-series-data/2-ghcn-download/ghcn-download-example.md
@@ -57,7 +57,7 @@ Class `WalkthroughGhcnDownloadTests`.
 | Source-unit finding: 38 nonzero snowfall values, NOAA's SNOW divided by 254; 445 mm on 1975-01-29 saved as 1.752 in, the source being 17.52 in | same (the upstream conversion the walkthrough documents; XGoodFit shows the same saved values) |
 | Step 4: a new GHCN source with an 11-character station, the variable and depth unit, then Download | `NewSource_IsSetUpForADownload`; `NewSource_Downloads` (External) |
 | Figures 1-3, native exports | TSD `Plots_DrawTheStoredSeries_AsRmcBestFitDid` |
-| Figures 1-3, plot data | `Figures_AreWhatTheViewsShow` |
+| Figures 1-3, plot data | TSD `Plots_DrawTheStoredSeries_AsRmcBestFitDid`: the exports hold the same data |
 | Step 5 and the advice | not checkable (a link; interpretation) |
 
 ## 1-time-series-data/3-chmn-download/chmn-download-example.md
@@ -73,7 +73,7 @@ Class `WalkthroughChmnDownloadTests`.
 | Step 5: daily discharge seasonality by month | same |
 | Step 6: a new CHMN source, then Download | `NewSource_IsSetUpForADownload`; `NewSource_Downloads` (External) |
 | Figures 1-3 and the instantaneous plot, native exports | TSD `Plots_DrawTheStoredSeries_AsRmcBestFitDid` |
-| Figures 1-3, plot data | `Figures_AreWhatTheViewsShow` |
+| Figures 1-3, plot data | TSD `Plots_DrawTheStoredSeries_AsRmcBestFitDid`: the exports hold the same data |
 | Steps 1-2 interpretation (m³/s, datum), "Check your understanding" | the units are the inventory's; the rest not checkable |
 
 ## 1-time-series-data/4-abom-download/abom-download-example.md
@@ -102,7 +102,7 @@ Class `WalkthroughHecDssImportTests`.
 | "Check your understanding": both pathnames are FLOW at 1Hour | same |
 | Limits: maximum inflow about 34,118 cfs, release 1,382 cfs | same (Summary Statistics' Maximum) |
 | Steps 3-5: browse to the supplied DSS file, the HEC-DSS Pathname Selector (capture `hec-dss-path-selector-current`: its title, 199 records, the inflow record's dated pathname), Set Path with each element's pathname, Import; the dates, hourly spacing, units and ordinates are the inventory's | `Import_FromTheSuppliedFile_GivesTheSavedRecords`; the selector's filters also TSD `DssPathSelector_ListsTheFilesPaths_AndGivesTheDatelessPath` |
-| Step 5: Alternative Time Series' plus control, the outflow overlaid and removed | `AlternativeTimeSeries_OverlayTheOutflow_AndClearingItRemovesIt`; TSD `AlternativeTimeSeries_AreAddedRemovedAndRefreshed` |
+| Step 5: Alternative Time Series' plus control, the outflow overlaid and removed | TSD `AlternativeTimeSeries_AreAddedRemovedAndRefreshed` |
 | Figure 1 and the comparison, native exports | TSD `Plots_DrawTheStoredSeries_AsRmcBestFitDid` |
 | Figures 1-2, plot data | `Figures_AreWhatTheViewsShow` |
 | What a water balance would need, and the other interpretation | not checkable (interpretation) |
@@ -119,7 +119,7 @@ Class `WalkthroughManualEntryTests`.
 | Step 5: Time Series, Seasonality Plot and ACF Plot views | `Views_ShowTheTimeSeriesSeasonalityAndAcf` |
 | Step 2 and "Check your understanding": a new element, interval and first date set, five pasted values get monthly dates | `NewManualEntry_FiveMonthlyValues_GetTheirDates` |
 | Figures 1-3 and the ACF plot, native exports | TSD `Plots_DrawTheStoredSeries_AsRmcBestFitDid` |
-| Figures 1-3, plot data | `Figures_AreWhatTheViewsShow` |
+| Figures 1-3, plot data | TSD `Plots_DrawTheStoredSeries_AsRmcBestFitDid`: the exports hold the same data |
 
 ## 2-input-data/1-block-maximum/usgs-block-max-example.md
 
@@ -133,7 +133,7 @@ Class `WalkthroughBlockMaximumTests`.
 | Step 4: "an October event belongs to the following water year" | **differs**: see Discrepancies; `SavedSamples_AreTheWalkthroughs` checks what RMC-BestFit and XGoodFit show |
 | Step 5: 16 of the 80 paired magnitudes differ | `TheTwoSamples_DifferIn16Years` (paired in order and by water year) |
 | Step 6 and the figures, native exports | IDV `Plot_HasTheNativeScreenshotsData` |
-| Figures, plot data | `Figures_AreWhatTheViewsShow` |
+| Figures, plot data | IDV `Plot_HasTheNativeScreenshotsData`: the exports hold the same data |
 | Step 7: a new input with the source, maximum and water year; Process | `RepeatTheExtraction_OnANewInput_GivesTheSavedSample` |
 
 ## 2-input-data/2-usgs-peak-discharge/usgs-peak-download-example.md
@@ -145,7 +145,7 @@ Class `WalkthroughUsgsPeakDischargeTests`.
 | Explorer capture (two inputs, no time series) and properties capture; Data Entry Method = USGS Peak Discharge, Site Number = 01134500, the Multiple Grubbs-Beck Test on; the generic Value label on both plots | `FindTheControls_TheExplorerAndPropertiesAreTheWalkthroughs` |
 | Saved samples: Moose 79 rows 1947-2025, 0 flags, 0 cfs; Orestimba 94 rows 1932-2025, 47 flags, 1,270 cfs; the flags stay in the exact series (no threshold series); zero magnitudes can't show on the log axis | `SavedSamples_AreTheWalkthroughs` |
 | Figures, native exports | IDV `Plot_HasTheNativeScreenshotsData` |
-| Figures, plot data | `Figures_AreWhatTheViewsShow` |
+| Figures, plot data | IDV `Plot_HasTheNativeScreenshotsData`: the exports hold the same data |
 | Step 7: a new input, the station number, Download | `NewDownload_IsSetUp`; `NewDownload_DownloadsThePeaks` (External) |
 
 ## 2-input-data/3-peaks-over-threshold/ghcn-peaks-over-threshold-example.md
@@ -172,7 +172,7 @@ Class `WalkthroughUsgsPeaksOverThresholdTests`.
 | 78 events indexed 1937-2025 (89 years), several sharing a year; the POT Diagnostics' three plots | `SavedSample_AndItsDiagnostics_AreTheWalkthroughs` |
 | "Saved Lambda 0.8764044944 (78 / 89)", "explicit source-exposure field absent" | **differs**: see Discrepancies; the test checks the shipped file's 78 / 95 |
 | Chronology, frequency, mean residual life, modified scale and shape, native exports | IDV `Plot_HasTheNativeScreenshotsData` |
-| Figures (chronology, frequency, mean residual life, shape), plot data | `Figures_AreWhatTheViewsShow` |
+| Figures (chronology, frequency, mean residual life, shape), plot data | IDV `Plot_HasTheNativeScreenshotsData`: the exports hold the same data |
 
 ## 5-bivariate-distribution-analysis/1-bivariate-distributions/bivariate-distribution-examples.md
 
@@ -199,7 +199,7 @@ Class `WalkthroughSumTwoNormalsTests`.
 |---|---|
 | Nine inputs (X, Y, X+Y per scenario) of 100 exact values indexed 1-100 | `Inputs_Are100ExactValuesEach` |
 | Scenario table: X and Y means and SDs, fitted rho, the marginals' and copulas' inputs | `MarginalsAndCopulas_HaveTheSavedParameters` |
-| Scenario table's bins (20, 50, 50); 7x7 grids of X+Y on the walkthrough's ordinates, 87-273; steps 2-5 (tabs, General and Output properties, 95% and 90% intervals); the CFA rows; no MCMC run of its own; the wrappers' zero DIC | `CoincidentFrequencyAnalyses_AreTheWalkthroughs`; the rows' data also CFV `ResultsTables_ShowTheProbabilitiesAndStatistics_InUsFormats`, the near-zero grid CFV `ResponseGrid_ShowsTheSurface_AndEditsWriteToTheElement_WithUndo` |
+| Scenario table's bins (20, 50, 50); 7x7 grids of X+Y on the walkthrough's ordinates, 87-273; steps 2-5 (tabs, General and Output properties, 95% and 90% intervals); the CFA rows; no MCMC run of its own; the wrappers' zero DIC | `CoincidentFrequencyAnalyses_AreTheWalkthroughs`; the near-zero grid also CFV `ResponseGrid_ShowsTheSurface_AndEditsWriteToTheElement_WithUndo` |
 | Saved diagnostics (nine fits) | `SavedDiagnostics_AreTheWalkthroughs` |
 | Normal Copula - Rho = 0.0's scatter export; the negative and positive scatter figures | `CopulaScatters_AreRmcBestFitsAndTheFigures` |
 | The three response figures and the near-zero export | CFV `FrequencyPlot_EqualsRmcBestFitsExports_AndTheWalkthroughsFigures` |

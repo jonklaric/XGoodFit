@@ -49,7 +49,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             Example.Run(() =>
             {
                 CollectionAssert.AreEqual(Results.Select(r => r.Name).ToArray(), Example.Elements<B17CAnalysis>().Select(e => e.Name).ToArray(), "the fits");
-                Assert.AreNotEqual(Results[0].Point, Results[2].Point, "the uncertain years change the fit");
                 foreach (GmmResult expected in Results)
                 {
                     var element = Example.Element<B17CAnalysis>(expected.Name);
@@ -59,10 +58,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                     if (expected.Name == "B17C - LPIII - No Extension")
                     {
                         SelectTab(view, "Kernel Density");
-                        var combo = view.KernelDensityControl.ParameterComboBox;
-                        combo.SelectedItem = combo.Items.Cast<object>().Single(i => i.ToString() == "B17C Mean (of log) (µ)");
-                        SharedControlsTesting.Settle();
-                        Assert.AreEqual("B17C Mean (of log) (µ)", combo.SelectedItem.ToString(), "Kernel Density's parameter");
+                        SelectParameter(view.KernelDensityControl.ParameterComboBox, view.KernelDensityControl.Plot, "B17C Mean (of log) (µ)");
                     }
                     Example.CloseDocuments();
                 }

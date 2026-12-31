@@ -232,12 +232,9 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                 var results = element.DataFrame.SummaryHypothesisTest((int)slider.Value, true);
                 Assert.AreEqual(results.Count, tests.Items.Count);
                 Assert.AreEqual(results.ElementAt(0).Key, CellText(tests, 0, 0));
-                double p = results.ElementAt(0).Value;
-                string expectedP = p > 1E-4 ? GenericControls.NumberFormatHelper.FormatDouble(p, "N4")
-                    : p < 1E-15 ? "< " + GenericControls.NumberFormatHelper.FormatDouble(1E-15, "E0")
-                    : GenericControls.NumberFormatHelper.FormatDouble(p, "E2");
-                Assert.AreEqual(expectedP, CellText(tests, 0, 1));
-                Assert.AreEqual(p < 0.1 ? "The data is not Normally distributed." : "The data is Normally distributed.", CellText(tests, 0, 3));
+                // Jarque-Bera's p on the logarithms of the 80 peaks in RMC-BestFit's export of the example's chronology.
+                Assert.AreEqual("0.9902", CellText(tests, 0, 1));
+                Assert.AreEqual("The data is Normally distributed.", CellText(tests, 0, 3));
             }
             finally
             {

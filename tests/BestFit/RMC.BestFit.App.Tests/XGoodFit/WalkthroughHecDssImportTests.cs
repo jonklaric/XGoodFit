@@ -16,9 +16,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
     /// <summary>
     /// XGoodFit addition: the HEC-DSS import walkthrough (examples/1-time-series-data/5-hec-dss-import/hec-dss-import-example.md)
     /// followed through the main window: the explorer and properties, the two hydrographs' inventory and steps, the import
-    /// from the supplied DSS file (browse to it, the HEC-DSS Pathname Selector, Set Path, Import), the Alternative Time Series
-    /// overlay, the figures and the maxima. The native plot exports are TimeSeriesDataTests'. See
-    /// docs/walkthrough-coverage/time-series-input-bivariate.md.
+    /// from the supplied DSS file (browse to it, the HEC-DSS Pathname Selector, Set Path, Import), the figures and the
+    /// maxima. The native plot exports are TimeSeriesDataTests'. See docs/walkthrough-coverage/time-series-input-bivariate.md.
     /// </summary>
     [TestClass]
     [DoNotParallelize]
@@ -59,14 +58,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                 WalkthroughSession session = Open();
                 AssertExplorer(session, Folder + "screenshots/hec-dss-project-explorer-current.json.gz");
                 var view = session.OpenDocument<TimeSeriesControl>(Inflow);
-                var properties = (TimeSeriesPropertiesControl)session.Properties;
-                AssertPanel(properties, Folder + "screenshots/hec-dss-properties-panel-current.json.gz");
-                Assert.AreEqual("HEC-DSS", Property(properties, "Data Entry Method"));
-                Assert.AreEqual(InflowPath, Property(properties, "DSS Pathname"));
-                StringAssert.EndsWith(Property(properties, "DSS Filename").Replace('\\', '/'), "/dss-example-data.dss", "the author's path to the supplied file");
-                Assert.AreEqual("...", Browse(properties.HECDSSFilename).Content as string ?? ((TextBlock)Browse(properties.HECDSSFilename).Content).Text);
-                Assert.IsNotNull(Browse(properties.HECDSSPathname));
-                Assert.AreEqual("Import", properties.ProcessDataButtonText.Text);
+                AssertPanel(session.Properties, Folder + "screenshots/hec-dss-properties-panel-current.json.gz");
                 AssertTabs(view);
                 session.AssertUnchanged(Inflow);
             });
@@ -103,8 +95,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                 CollectionAssert.AreEqual(times[0], times[1], "the outflow's timestamps are the inflow's");
                 Assert.AreEqual(2785, times[0].Count);
                 CollectionAssert.AreEqual(new[] { InflowPath, ReleasePath }, paths);
-                foreach (string path in paths)
-                    StringAssert.Contains(path, "/FLOW//1Hour/", "FLOW at a one-hour interval");
                 AssertRounded(34118, maxima[0], 0, "the maximum inflow");
                 AssertRounded(1382, maxima[1], 0, "the maximum release");
                 session.AssertUnchanged(Inflow, Outflow);
@@ -134,6 +124,10 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                         var stored = element.TimeSeries.Select(o => (o.Index, o.Value)).ToList();
                         session.OpenDocument<TimeSeriesControl>(element);
                         var properties = (TimeSeriesPropertiesControl)session.Properties;
+
+                        // The author's file isn't here: the pathname's button does nothing, as upstream's.
+                        Click(Browse(properties.HECDSSPathname));
+                        Assert.AreEqual(0, session.Dialogs.Count, "no selector without a file");
 
                         // Step 3: browse to the supplied file.
                         WalkthroughFilePicker.Instance.OpenPath = dss;
@@ -167,16 +161,14 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                         Assert.AreEqual(dss, file, "the selector reads the chosen file");
                         Assert.AreEqual(selectorCapture.Rows, rows, "the file's records");
                         if (part == "GRAPEVINE INFLOW")
-                        {
                             Assert.AreEqual(selectorCapture.DisplayedPath, shownPath, "the selected record, with its dates, as the capture shows it");
-                            Assert.AreEqual(selectorCapture.SelectedPath, path);
-                        }
                         Assert.AreEqual(path, Property(properties, "DSS Pathname"), record.Element);
 
                         // Step 5: Import; the record is the inventory's.
                         Click(properties.ProcessDataButton);
                         BestFitShell.WaitUntil(() => properties.ProcessDataButton.IsEnabled, TimeSpan.FromMinutes(1), "the import");
                         BestFitShell.Frame();
+                        Assert.IsNull(WpfCompat.Input.Mouse.OverrideCursor, "the wait cursor is gone");
                         CollectionAssert.AreEqual(stored, element.TimeSeries.Select(o => (o.Index, o.Value)).ToList(), record.Element + ": the import gives the saved record");
                         // The shell asks about the changed element (its document's title has a *): save the working copy.
                         session.CloseDocuments(save: "Save");
@@ -193,41 +185,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                     // The import changed the shared copy: the next test opens the example again.
                     Session.Close();
                 }
-            });
-        }
-
-        /// <summary>
-        /// Step 5's comparison: with the inflow shown, the plus control expands Alternative Time Series above the plot;
-        /// checking the outflow overlays its hydrograph (its own line, the outflow's points), and clearing it removes it.
-        /// </summary>
-        [TestMethod]
-        public void AlternativeTimeSeries_OverlayTheOutflow_AndClearingItRemovesIt()
-        {
-            HeadlessSession.Run(() =>
-            {
-                WalkthroughSession session = Open();
-                var view = session.OpenDocument<TimeSeriesControl>(Inflow);
-                Show(view, "Time Series");
-                Assert.IsFalse(view.AlternativeTimeSeriesSelector.IsVisible, "collapsed at first");
-                view.ShowAlternativesToggleButton.IsChecked = true;
-                BestFitShell.Frame();
-                Assert.IsTrue(view.AlternativeTimeSeriesSelector.IsEffectivelyVisible, "the plus control expands the list");
-                var list = view.AlternativeTimeSeriesSelector.AlternativeListBox;
-                CollectionAssert.AreEqual(new[] { Outflow }, list.Items.Cast<TimeSeriesAlternativeItem>().Select(i => i.Alternative.Name).ToList());
-                var box = list.GetVisualDescendants().OfType<CheckBox>().Single();
-                box.IsChecked = true;
-                BestFitShell.Frame();
-                var plot = view.TimeSeriesPlot;
-                CollectionAssert.AreEqual(new[] { Inflow, Outflow }, plot.Series.Select(s => s.Title).ToList(), "the outflow is overlaid");
-                var outflow = session.Element<TimeSeriesElement>(Outflow);
-                CollectionAssert.AreEqual(outflow.TimeSeries.Select(o => o.Value).ToList(),
-                    Points(plot.Series[1].InternalSeries, "ActualPoints").Select(p => p.Y).ToList(), "the outflow's hydrograph");
-                box.IsChecked = false;
-                BestFitShell.Frame();
-                CollectionAssert.AreEqual(new[] { Inflow }, plot.Series.Select(s => s.Title).ToList(), "clearing the box removes the overlay");
-                view.ShowAlternativesToggleButton.IsChecked = false;
-                session.CloseDocuments();
-                session.AssertUnchanged(Inflow, Outflow);
             });
         }
 
@@ -255,13 +212,11 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                 Title = configuration.GetProperty("dialogTitle").GetString();
                 Rows = configuration.GetProperty("catalogRows").GetInt32();
                 DisplayedPath = configuration.GetProperty("dssDisplayedPath").GetString();
-                SelectedPath = configuration.GetProperty("dssSelectedPath").GetString();
             }
 
             public string Title { get; }
             public int Rows { get; }
             public string DisplayedPath { get; }
-            public string SelectedPath { get; }
         }
     }
 }

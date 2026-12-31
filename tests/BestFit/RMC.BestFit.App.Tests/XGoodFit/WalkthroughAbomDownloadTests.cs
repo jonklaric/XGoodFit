@@ -52,12 +52,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                 AssertExplorer(session, Folder + "screenshots/abom-project-explorer-current.json.gz");
                 Assert.AreEqual(6, session.Project.ElementCollections.OfType<TimeSeriesCollection>().Single().Count, "the six records, and no manual test element");
                 var view = session.OpenDocument<TimeSeriesControl>(Precipitation);
-                Control properties = session.Properties;
-                AssertPanel(properties, Folder + "screenshots/abom-properties-panel-current.json.gz");
-                Assert.AreEqual("ABOM", Property(properties, "Data Entry Method"));
-                Assert.AreEqual("Daily Precipitation", Property(properties, "Data Type"));
-                Assert.AreEqual("410730", Property(properties, "Site Number"));
-                Assert.AreEqual("Millimeters", Property(properties, "Depth Unit"));
+                AssertPanel(session.Properties, Folder + "screenshots/abom-properties-panel-current.json.gz");
                 AssertTabs(view);
                 session.AssertUnchanged(Precipitation);
             });

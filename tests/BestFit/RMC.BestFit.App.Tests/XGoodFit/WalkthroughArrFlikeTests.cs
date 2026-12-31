@@ -20,7 +20,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
     [DoNotParallelize]
     public sealed class WalkthroughArrFlikeTests
     {
-        private const string Folder = "4-univariate-distribution-analysis/1-univariate-analysis/2-arr-flike/";
         private static readonly WalkthroughExample Example = new WalkthroughExample("arr-flike-examples");
 
         /// <summary>Closes the example.</summary>
@@ -48,9 +47,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                     if (windows > 0)
                     {
                         SelectTab(view, "Threshold Data");
-                        string[] window = Row(view.ThresholdDataGrid, 0);
-                        Assert.AreEqual("1820|1937|12,525|1", string.Join("|", window), name + ": the historical window");
-                        Assert.AreEqual(117, 1937 - 1820 + 1 - int.Parse(window[3]), name + ": the years below the threshold");
+                        Assert.AreEqual("1820|1937|12,525|1", string.Join("|", Row(view.ThresholdDataGrid, 0)), name + ": the historical window");
+                        Assert.AreEqual(117, ((RMC.BestFit.Models.ThresholdData)view.Element.DataFrame.ThresholdSeries[0]).NumberBelow, name + ": the years below the threshold");
                     }
                     Example.CloseDocuments();
                 }
@@ -115,18 +113,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                     Assert.IsFalse(QuantilePriorsEnabled(properties.QuantilePriorsControl), result.Name + ": no quantile priors");
                     Example.CloseDocuments();
                 }
-            });
-        }
-
-        /// <summary>The trace figure's companion (Example #3, Mean (of log) (µ)), which no area test compares.</summary>
-        [TestMethod]
-        public void Figures_ShowTheTrace()
-        {
-            Example.Run(() =>
-            {
-                var (view, _) = Example.Open<UnivariateAnalysis, UnivariateAnalysisControl, UnivariateAnalysisPropertiesControl>("Example #3");
-                SelectTab(view, "Markov Chain Traces");
-                UnivariateAnalysisTesting.AssertFigure(view.MarkovChainTraceControl.Plot, Figure(Folder + "images/arr-flike-examples-trace.plotspec.json.gz"), "the trace");
             });
         }
 

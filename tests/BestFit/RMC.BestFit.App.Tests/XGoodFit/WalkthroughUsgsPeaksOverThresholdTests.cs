@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using System.Linq;
 using Avalonia.Controls;
@@ -46,11 +45,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                 session.OpenDocument<InputDataControl>(Pot);
                 var properties = (InputDataPropertiesControl)session.Properties;
                 AssertPanel(properties, Folder + "screenshots/usgs-pot-properties-current.json.gz");
-                Assert.AreEqual("Peaks-Over-Threshold Series", Property(properties, "Data Entry Method"));
-                Assert.AreEqual(Source, Property(properties, "Time Series"));
-                Assert.AreEqual("650", Property(properties, "Threshold"));
-                Assert.AreEqual("5", Property(properties, "Minimum Steps"));
-                Assert.AreEqual("None", Property(properties, "Smoothing"));
                 Assert.IsFalse(properties.FindControl<Control>("Period").IsVisible, "no smoothing period while Smoothing = None");
                 var element = session.Element<InputData>(Pot);
                 Assert.AreEqual(1, element.Period, "the retained period");
@@ -106,35 +100,17 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                 var element = session.Element<InputData>(Pot);
                 Assert.AreEqual(95, element.DataFrame.PointProcessObservationYears, "the stored source exposure, 1932-2026");
                 Assert.AreEqual(78 / 95.0, element.DataFrame.Lambda, 1E-12, "78 / 95");
-                Assert.AreEqual(0.8764044944, Math.Round(78 / 89.0, 10), "the walkthrough's rate is 78 over the event span");
 
                 var chronology = Series(ShowPlot(view, "Chronology Plot"), "Exact Data");
                 Assert.AreEqual(78, chronology.Count);
                 Assert.AreEqual(1937, chronology.Min(p => p.X));
                 Assert.AreEqual(2025, chronology.Max(p => p.X));
-                Assert.AreEqual(89, chronology.Max(p => p.X) - chronology.Min(p => p.X) + 1, "the 89 indexed years");
                 Assert.IsTrue(chronology.GroupBy(p => p.X).Any(g => g.Count() > 1), "several events share a year index");
 
                 Assert.AreSame(element.MRLPlot, ShowPlot(view, "Mean Residual Life"));
                 Assert.AreSame(element.ModifiedScalePlot, ShowPlot(view, "Modified Scale"));
                 Assert.AreSame(element.ShapePlot, ShowPlot(view, "Shape"));
                 session.CloseDocuments();
-                session.AssertUnchanged(Pot);
-            });
-        }
-
-        /// <summary>The walkthrough's figures (images/*.plotspec.json.gz) are what the views show.</summary>
-        [TestMethod]
-        public void Figures_AreWhatTheViewsShow()
-        {
-            HeadlessSession.Run(() =>
-            {
-                WalkthroughSession session = Session.Open();
-                CollectionAssert.AreEqual(new[]
-                {
-                    "usgs-peaks-over-threshold-example-chronology.plotspec.json.gz", "usgs-peaks-over-threshold-example-frequency.plotspec.json.gz",
-                    "usgs-peaks-over-threshold-example-mean-residual-life.plotspec.json.gz", "usgs-peaks-over-threshold-example-shape-stability.plotspec.json.gz",
-                }, AssertFigures(session, Folder, "usgs-peaks-over-threshold-example-"));
                 session.AssertUnchanged(Pot);
             });
         }

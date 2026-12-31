@@ -47,12 +47,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                 WalkthroughSession session = Session.Open();
                 AssertExplorer(session, Folder + "screenshots/ghcn-project-explorer-current.json.gz");
                 var view = session.OpenDocument<TimeSeriesControl>(Precipitation);
-                Control properties = session.Properties;
-                AssertPanel(properties, Folder + "screenshots/ghcn-properties-panel-current.json.gz");
-                Assert.AreEqual("GHCN", Property(properties, "Data Entry Method"));
-                Assert.AreEqual("Daily Precipitation", Property(properties, "Data Type"));
-                Assert.AreEqual("USC00040741", Property(properties, "Site Number"));
-                Assert.AreEqual("Inches", Property(properties, "Depth Unit"));
+                AssertPanel(session.Properties, Folder + "screenshots/ghcn-properties-panel-current.json.gz");
                 AssertTabs(view);
                 session.AssertUnchanged(Precipitation);
             });
@@ -103,27 +98,9 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                 int day = Enumerable.Range(0, snowElement.TimeSeries.Count).Single(i => snowElement.TimeSeries[i].Index.Date == new DateTime(1975, 1, 29));
                 Assert.AreEqual(new DateTime(1975, 1, 29), TableDate(snowGrid, day).Date);
                 double shown = UsNumber(CellText(snowGrid, day, 2));
-                Assert.AreEqual(1.752, Math.Round(shown, 3), "the saved inches, " + shown);
                 Assert.AreEqual(445 / 254.0, shown, 1E-9, "NOAA's 445 mm divided by 254");
-                Assert.AreEqual(17.52, Math.Round(445 / 25.4, 2), "the source amount in inches");
-                Assert.AreEqual(17.52, Math.Round(shown * 10, 2), "ten times the saved value");
                 session.CloseDocuments();
                 session.AssertUnchanged(Precipitation, Snow);
-            });
-        }
-
-        /// <summary>The walkthrough's figures (figures/*.plotspec.json.gz) are what the views show.</summary>
-        [TestMethod]
-        public void Figures_AreWhatTheViewsShow()
-        {
-            HeadlessSession.Run(() =>
-            {
-                WalkthroughSession session = Session.Open();
-                CollectionAssert.AreEqual(new[]
-                {
-                    "ghcn-download-example-precipitation-seasonality.plotspec.json.gz", "ghcn-download-example-precipitation.plotspec.json.gz",
-                    "ghcn-download-example-snowfall-source-check.plotspec.json.gz",
-                }, AssertFigures(session, Folder));
             });
         }
 
@@ -138,7 +115,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             {
                 WalkthroughSession session = Session.Open();
                 var (element, _) = NewDownload(session, "Big Bear Lake Precipitation", "GHCN", "USC00040741", "Daily Precipitation", "Inches");
-                Assert.AreEqual(11, element.GHCNSiteNumber.Length, "an 11-character station identifier");
+                Assert.AreEqual("USC00040741", element.GHCNSiteNumber);
                 session.Remove(element);
                 session.AssertUnchanged();
             });

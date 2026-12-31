@@ -65,9 +65,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                         // "The saved perception window spans 1600–1950 at 300 m³/s, with 348 events below and zero
                         // additional unentered events above": the 351 years less the three entered intervals.
                         SelectTab(view, "Threshold Data");
-                        string[] window = Row(view.ThresholdDataGrid, 0);
-                        Assert.AreEqual("1600|1950|300|0", string.Join("|", window), name + ": the window");
-                        Assert.AreEqual(348, 1950 - 1600 + 1 - intervals - int.Parse(window[3]), name + ": the years below the threshold");
+                        Assert.AreEqual("1600|1950|300|0", string.Join("|", Row(view.ThresholdDataGrid, 0)), name + ": the window");
+                        Assert.AreEqual(348, ((RMC.BestFit.Models.ThresholdData)view.Element.DataFrame.ThresholdSeries[0]).NumberBelow, name + ": the years below the threshold");
                     }
                     Example.CloseDocuments();
                 }

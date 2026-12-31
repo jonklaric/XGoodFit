@@ -387,11 +387,9 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             // As upstream's binding: the titles that are the input data's labels follow them.
             element.InputData.UnitLabel = "Peak flow (m3/s)";
             Assert.AreEqual("Peak flow (m3/s)", frequency.Title);
-            if (chronologyY.Title == "Peak flow (m3/s)" || chronologyX.Title == element.InputData.IndexLabel)
-            {
-                element.InputData.IndexLabel = "Water year";
-                Assert.AreEqual("Water year", chronologyX.Title);
-            }
+            Assert.AreEqual("Peak flow (m3/s)", chronologyY.Title);
+            element.InputData.IndexLabel = "Water year";
+            Assert.AreEqual("Water year", chronologyX.Title);
 
             // A title the user typed stays, whatever the label (PlotAxisTitleDefaults).
             frequency.Title = "Annual peak discharge";
@@ -514,6 +512,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         [DataRow(ArrFlike)]
         [DataRow(BraysBayou)]
         [DataRow(OcFisher)]
+        [DataRow(Viglione)]
         public void ShowingTheViews_ChangesNothingInTheElement(string example)
         {
             UseAppResources(ThemeColor.Light);
@@ -526,6 +525,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                 Watch(element, changes);
                 Watch(element.UnivariateDistribution, changes);
                 foreach (var parameter in element.UnivariateDistribution.Parameters) Watch(parameter, changes);
+                foreach (var quantile in element.UnivariateDistribution.QuantilePriors) Watch(quantile, changes);
                 Watch(element.BayesianAnalysis, changes);
                 Watch(element.InputData, changes);
 

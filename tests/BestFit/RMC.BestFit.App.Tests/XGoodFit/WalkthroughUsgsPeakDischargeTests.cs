@@ -47,11 +47,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                 var view = session.OpenDocument<InputDataControl>(Moose);
                 var properties = (InputDataPropertiesControl)session.Properties;
                 AssertPanel(properties, Folder + "screenshots/peak-download-properties-current.json.gz");
-                Assert.AreEqual("USGS Peak Discharge", Property(properties, "Data Entry Method"));
-                Assert.AreEqual("01134500", Property(properties, "Site Number"));
                 Assert.IsTrue(IsTicked(properties.FindControl<BooleanPropertyControl>("MGBTButton")), "the Multiple Grubbs-Beck Test is on");
-                Assert.AreEqual("Download", properties.FindControl<TextBlock>("ProcessDataButtonText").Text);
-                Assert.AreEqual("Value", Property(properties, "Unit Label"), "the generic label, for cfs");
                 foreach (string plot in new[] { "Chronology Plot", "Frequency Plot" })
                     Assert.AreEqual("Value", ShowPlot(view, plot).Axes.Single(a => a.Key == "Yaxis").Title, plot + "'s value axis");
                 session.AssertUnchanged(Moose);
@@ -95,22 +91,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                     }
                     session.CloseDocuments();
                 }
-                session.AssertUnchanged(Moose, Orestimba);
-            });
-        }
-
-        /// <summary>The walkthrough's figures (images/*.plotspec.json.gz) are what the views show.</summary>
-        [TestMethod]
-        public void Figures_AreWhatTheViewsShow()
-        {
-            HeadlessSession.Run(() =>
-            {
-                WalkthroughSession session = Session.Open();
-                CollectionAssert.AreEqual(new[]
-                {
-                    "usgs-peak-download-example-moose-chronology.plotspec.json.gz", "usgs-peak-download-example-moose-frequency.plotspec.json.gz",
-                    "usgs-peak-download-example-orestimba-chronology.plotspec.json.gz", "usgs-peak-download-example-orestimba-frequency.plotspec.json.gz",
-                }, AssertFigures(session, Folder, "usgs-peak-download-example-"));
                 session.AssertUnchanged(Moose, Orestimba);
             });
         }

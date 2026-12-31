@@ -365,7 +365,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
 
                     var grid = batch.FindControl<CopyPasteDataGrid>("MyDataGrid")!;
                     var rows = ((IEnumerable<BatchRunItemViewModel>)grid.ItemsSource).ToList();
-                    Assert.IsTrue(rows.Count > 0);
                     Assert.IsFalse(batch.FindControl<Button>("SimulateButton")!.IsEnabled, "nothing selected yet");
 
                     // Select the first B17C analysis and estimate it.
@@ -414,7 +413,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                 {
                     (window, MainProjectNode node, _) = BestFitShell.Open(null);
                     List<MenuItem> items = node.HelpMenuItems.ToList();
-                    Assert.AreEqual(6, items.Count);
                     CollectionAssert.AreEqual(new[] { "RMC-BestFit User Guide", "RMC-BestFit Technical Reference", "RMC-BestFit Example Projects", null, "RMC-BestFit Terms & Conditions for Use", "About " + ApplicationAttributes.Title },
                         items.Select(item => item.Header as string).ToArray());
                     List<object> helpMenu = window.FindControl<MenuItem>("HelpMenu")!.Items.Cast<object>().ToList();
@@ -455,7 +453,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                     {
                         BestFitShell.Click(items[4]);
                     }
-                    Assert.IsNotNull(terms);
                     Assert.IsFalse(terms.ShowButtons, "a read-only view, without the agreement buttons");
                     Assert.IsTrue(linksEnabled, "the citation link can be clicked; the document stays read-only");
                     Assert.AreEqual("RMC-BestFit License and Citation", firstParagraph);
@@ -473,7 +470,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                     {
                         BestFitShell.Click(items[5]);
                     }
-                    Assert.IsNotNull(about);
                     Assert.AreSame(Application.Current.FindResource("BestFit"), about.SoftwareImage);
                     Assert.AreEqual(ApplicationAttributes.Title, about.SoftwareName);
                     Assert.AreEqual("About " + ApplicationAttributes.Title, title);

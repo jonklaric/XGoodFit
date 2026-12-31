@@ -40,14 +40,12 @@ namespace RMC.BestFit.App.Tests
         {
             var options = BestFitApplication.CreateUpdateOptions();
             SemanticVersion version = SemanticVersion.Parse(XGoodFitVersion);
-            string[] repository = new Uri(global::XGoodFit.Platform.ProductInfo.UpdateRepository).AbsolutePath.Trim('/').Split('/');
 
             string informationalVersion = typeof(BestFitApplication).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()!.InformationalVersion;
             Assert.AreEqual(SemanticVersion.Parse(informationalVersion).ToString(), options.CurrentVersion.ToString());
             Assert.IsTrue(options.RequireSha256Checksum);
-            Assert.AreEqual(repository[0], options.GitHubOwner);
-            Assert.AreEqual(repository[1], options.GitHubRepo);
-            Assert.AreEqual("https://github.com/jonklaric/XGoodFit", global::XGoodFit.Platform.ProductInfo.UpdateRepository);
+            Assert.AreEqual("jonklaric", options.GitHubOwner);
+            Assert.AreEqual("XGoodFit", options.GitHubRepo);
             Assert.AreEqual(version.IsPreRelease, options.IncludePreReleases);
         }
 
@@ -75,14 +73,5 @@ namespace RMC.BestFit.App.Tests
         /// </summary>
         private static string XGoodFitVersion =>
             typeof(ReleaseMetadataTests).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()!.InformationalVersion.Split('+')[0];
-
-        /// <summary>
-        /// XGoodFit addition: the release version is a three-part SemVer version, as upstream's 2.0.1 is.
-        /// </summary>
-        [TestMethod]
-        public void ReleaseVersion_IsSemanticVersion()
-        {
-            Assert.IsTrue(SemanticVersion.TryParse(XGoodFitVersion, out _), XGoodFitVersion);
-        }
     }
 }

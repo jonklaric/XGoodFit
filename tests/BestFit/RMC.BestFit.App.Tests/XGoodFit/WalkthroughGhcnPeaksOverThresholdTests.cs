@@ -32,8 +32,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         /// <summary>
         /// "Find the controls" and step 2: the explorer (the walkthrough's capture), and the input's properties (the capture
         /// of the panel): Data Entry Method = Peaks-Over-Threshold Series, Time Series = GHCN-USC00040741-Precipitation, the
-        /// 1.0 inch Threshold, 5 Minimum Steps and Smoothing = None (its retained Period of 2 is inactive: no Period row). The
-        /// saved name is GHCN's.
+        /// 1.0 inch Threshold, 5 Minimum Steps and Smoothing = None (its retained Period of 2 is inactive: no Period row).
         /// </summary>
         [TestMethod]
         public void FindTheControls_TheExplorerAndPropertiesAreTheWalkthroughs()
@@ -45,16 +44,10 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                 session.OpenDocument<InputDataControl>(Pot);
                 var properties = (InputDataPropertiesControl)session.Properties;
                 AssertPanel(properties, Folder + "screenshots/ghcn-pot-properties-current.json.gz");
-                Assert.AreEqual("Peaks-Over-Threshold Series", Property(properties, "Data Entry Method"));
-                Assert.AreEqual(Source, Property(properties, "Time Series"));
-                Assert.AreEqual(1.0, UsNumber(Property(properties, "Threshold")), "the threshold, in inches");
-                Assert.AreEqual("5", Property(properties, "Minimum Steps"));
-                Assert.AreEqual("None", Property(properties, "Smoothing"));
                 Assert.IsFalse(properties.FindControl<Control>("Period").IsVisible, "no smoothing period while Smoothing = None");
                 var element = session.Element<InputData>(Pot);
                 Assert.AreEqual(2, element.Period, "the retained, inactive period");
                 Assert.AreEqual(SmoothingFunctionType.None, element.SmoothingFunction);
-                Assert.IsTrue(Pot.StartsWith("GHCN-"), "GHCN, not GHCH");
                 session.AssertUnchanged(Pot);
             });
         }
@@ -94,13 +87,11 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                 var element = session.Element<InputData>(Pot);
                 Assert.AreEqual(67, element.DataFrame.PointProcessObservationYears, "the stored exposure");
                 Assert.AreEqual(233 / 67.0, element.DataFrame.Lambda, 1E-12, "233 / 67");
-                Assert.AreEqual(3.4776119403, System.Math.Round(233 / 67.0, 10));
 
                 var chronology = Series(ShowPlot(view, "Chronology Plot"), "Exact Data");
                 Assert.AreEqual(233, chronology.Count);
                 Assert.AreEqual(1960, chronology.Min(p => p.X));
                 Assert.AreEqual(2026, chronology.Max(p => p.X));
-                Assert.AreEqual(2026 - 1960 + 1, 67, "the inclusive span of the indexes");
                 Assert.IsTrue(chronology.GroupBy(p => p.X).Any(g => g.Count() > 1), "several events in one year");
 
                 Assert.IsTrue(Tab(MainTabs(view), "POT Diagnostics").IsVisible, "POT Diagnostics on the left");

@@ -118,8 +118,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                 AssertRounded(UsNumber(fit.Dic), ReportValue(report, "DIC:"), decimals, fit.Name + ": the report's DIC");
                 var (rows, _, header) = Summary(view);
                 Assert.AreEqual("Posterior " + fit.Point, header, fit.Name + ": the point parameters");
-                if (rows.TryGetValue("DIC", out string dic))
-                    AssertRounded(UsNumber(fit.Dic), dic, decimals, fit.Name + ": DIC");
+                AssertRounded(UsNumber(fit.Dic), rows["DIC"], decimals, fit.Name + ": DIC");
             }
             finally
             {

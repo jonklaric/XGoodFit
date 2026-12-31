@@ -93,15 +93,11 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                 var expected = new[] { ("-2980", "1018", oldest, 3999), ("1019", "1869", middle, 850), ("1870", "1922", gap, 52), ("1931", "1935", gap, 5) }
                     .Skip(4 - windows).ToArray();
                 Assert.AreEqual(windows, windowRows.Count, name + ": the windows");
-                int[] entered = intervalRows.Select(r => int.Parse(r[0], System.Globalization.CultureInfo.InvariantCulture)).ToArray();
                 for (int i = 0; i < windows; i++)
                 {
                     var (start, end, threshold, below) = expected[i];
-                    string[] row = windowRows[i];
-                    Assert.AreEqual($"{start}|{end}|{threshold}|0", string.Join("|", row), name + ": a window");
-                    // The years below a threshold: the window's years less the events entered in it and those above.
-                    int first = int.Parse(start, System.Globalization.CultureInfo.InvariantCulture), last = int.Parse(end, System.Globalization.CultureInfo.InvariantCulture);
-                    Assert.AreEqual(below, last - first + 1 - entered.Count(year => year >= first && year <= last) - int.Parse(row[3], System.Globalization.CultureInfo.InvariantCulture),
+                    Assert.AreEqual($"{start}|{end}|{threshold}|0", string.Join("|", windowRows[i]), name + ": a window");
+                    Assert.AreEqual(below, ((RMC.BestFit.Models.ThresholdData)view.Element.DataFrame.ThresholdSeries[i]).NumberBelow,
                         $"{name}: the years below the {start}-{end} window's threshold");
                 }
                 example.CloseDocuments();
@@ -162,10 +158,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                 if (expected.Name == "Systematic" && example == Imperial)
                 {
                     SelectTab(view, "Kernel Density");
-                    var combo = view.KernelDensityControl.ParameterComboBox;
-                    combo.SelectedItem = combo.Items.Cast<object>().Single(i => i.ToString() == "B17C Mean (of log) (µ)");
-                    SharedControlsTesting.Settle();
-                    Assert.AreEqual("B17C Mean (of log) (µ)", combo.SelectedItem.ToString(), "Kernel Density's parameter");
+                    SelectParameter(view.KernelDensityControl.ParameterComboBox, view.KernelDensityControl.Plot, "B17C Mean (of log) (µ)");
                 }
                 example.CloseDocuments();
             }

@@ -41,9 +41,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                 AssertRecords(Records(view), 106, 1916, 2021, 0, 0, 1, 0, Input);
                 Assert.AreEqual("Flow (cms)", Shown(properties.UnitLabel), "the unit label");
                 SelectTab(view, "Threshold Data");
-                string[] window = Row(view.ThresholdDataGrid, 0);
-                Assert.AreEqual("1853|1915|1,150|1", string.Join("|", window), "the historical window");
-                Assert.AreEqual(62, 1915 - 1853 + 1 - int.Parse(window[3]), "the years below the threshold");
+                Assert.AreEqual("1853|1915|1,150|1", string.Join("|", Row(view.ThresholdDataGrid, 0)), "the historical window");
+                Assert.AreEqual(62, ((RMC.BestFit.Models.ThresholdData)view.Element.DataFrame.ThresholdSeries[0]).NumberBelow, "the years below the threshold");
             });
         }
 

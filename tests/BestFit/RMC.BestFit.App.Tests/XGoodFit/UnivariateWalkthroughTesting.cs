@@ -610,19 +610,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         /// </summary>
         internal static void SelectParameter(BayesianView view, string parameter, string mean, string median, string lower, string upper)
         {
-            foreach (var (tab, combo) in new (string, ComboBox)[]
-            {
-                ("Kernel Density", view.Density.ParameterComboBox), ("Markov Chain Traces", view.Trace.ParameterComboBox),
-                ("Autocorrelation", view.Autocorrelation.ParameterComboBox),
-            })
-            {
-                SelectTab(view.View, tab);
-                object item = combo.Items.Cast<object>().SingleOrDefault(i => i.ToString() == parameter);
-                Assert.IsNotNull(item, $"{tab}'s Select Parameter offers {parameter}: " + string.Join(", ", combo.Items.Cast<object>()));
-                combo.SelectedItem = item;
-                SharedControlsTesting.Settle();
-                Assert.AreEqual(parameter, combo.SelectedItem?.ToString(), tab + ": the parameter");
-            }
+            SelectParameter(view, parameter);
             SelectTab(view.View, "Kernel Density");
             // Rhat, ESS, Mean, Std Dev, lower limit, median, upper limit.
             string[] density = Row(view.Density.KDEDataGrid, 0);
@@ -636,20 +624,27 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         /// <summary>"Use Select Parameter to choose <paramref name="parameter"/>", for walkthroughs without a parameter summary.</summary>
         internal static void SelectParameter(BayesianView view, string parameter)
         {
-            foreach (var (tab, combo) in new (string, ComboBox)[]
-            {
-                ("Kernel Density", view.Density.ParameterComboBox), ("Markov Chain Traces", view.Trace.ParameterComboBox),
-                ("Autocorrelation", view.Autocorrelation.ParameterComboBox),
-            })
-            {
-                SelectTab(view.View, tab);
-                object item = combo.Items.Cast<object>().SingleOrDefault(i => i.ToString() == parameter);
-                Assert.IsNotNull(item, $"{tab}'s Select Parameter offers {parameter}: " + string.Join(", ", combo.Items.Cast<object>()));
-                combo.SelectedItem = item;
-                SharedControlsTesting.Settle();
-                Assert.AreEqual(parameter, combo.SelectedItem?.ToString(), tab + ": the parameter");
-            }
+            SelectTab(view.View, "Kernel Density");
+            SelectParameter(view.Density.ParameterComboBox, view.Density.Plot, parameter);
+            SelectTab(view.View, "Markov Chain Traces");
+            SelectParameter(view.Trace.ParameterComboBox, view.Trace.Plot, parameter);
+            SelectTab(view.View, "Autocorrelation");
+            SelectParameter(view.Autocorrelation.ParameterComboBox, view.Autocorrelation.Plot, parameter);
             SelectTab(view.View, "Distribution Results");
+        }
+
+        /// <summary>
+        /// Chooses another parameter in a plot's Select Parameter first (the walkthroughs' is often the one shown already),
+        /// then <paramref name="parameter"/>: the plot's title names each.
+        /// </summary>
+        internal static void SelectParameter(ComboBox combo, OxyPlot.Wpf.Plot plot, string parameter)
+        {
+            foreach (string choice in new[] { combo.Items.Cast<string>().First(p => p != parameter), parameter })
+            {
+                combo.SelectedItem = choice;
+                SharedControlsTesting.Settle();
+                StringAssert.EndsWith(plot.Title, " of " + choice);
+            }
         }
 
         /// <summary>

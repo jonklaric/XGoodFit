@@ -20,9 +20,9 @@ namespace RMC.BestFit.App.Tests.GUI.Support
     /// a direct reference to the WinExe assembly metadata.
     /// <para>
     /// XGoodFit port: the audit reads the port (src/BestFit/RMC.BestFit.App). It sets WpfCompat's
-    /// Mouse.OverrideCursor, which windows show at once, so it has no Mouse.UpdateCursor() call: the
-    /// checks for that call check instead that the cursor is set before the work, and two tests run the
-    /// helpers and look at the cursor the windows show. Avalonia's dispatcher Post is WPF's BeginInvoke.
+    /// Mouse.OverrideCursor, which windows show at once, so it has no Mouse.UpdateCursor() call: instead
+    /// of checking for it, two tests run the helpers and look at the cursor the windows show before and
+    /// during the work. Avalonia's dispatcher Post is WPF's BeginInvoke.
     /// </para>
     /// </remarks>
     [TestClass]
@@ -38,8 +38,6 @@ namespace RMC.BestFit.App.Tests.GUI.Support
             string method = ExtractMethodSource(source, "RunWithVisibleWaitCursor");
 
             StringAssert.Contains(method, "Mouse.OverrideCursor = Cursors.Wait;");
-            Assert.IsTrue(method.IndexOf("Mouse.OverrideCursor = Cursors.Wait;", StringComparison.Ordinal) < method.IndexOf("action();", StringComparison.Ordinal),
-                "The wait cursor is set before the work starts.");
             StringAssert.Contains(method, "action();");
         }
 
@@ -94,8 +92,6 @@ namespace RMC.BestFit.App.Tests.GUI.Support
             string method = ExtractMethodSource(source, "RunWithVisibleWaitCursorAsync");
 
             StringAssert.Contains(method, "Mouse.OverrideCursor = Cursors.Wait;");
-            Assert.IsTrue(method.IndexOf("Mouse.OverrideCursor = Cursors.Wait;", StringComparison.Ordinal) < method.IndexOf("await dispatcher.InvokeAsync(", StringComparison.Ordinal),
-                "The wait cursor is set before the helper yields.");
             StringAssert.Contains(method, "await dispatcher.InvokeAsync(() => { }, DispatcherPriority.Background);");
             StringAssert.Contains(method, "await action();");
         }

@@ -47,7 +47,7 @@ examples and gives no results, settings or figures: nothing to check. Its one-da
 | Units: m³/s, and the label Value the 1951–2005 inputs retain | `Inputs_HoldTheWalkthroughsRecords` |
 | Step 1: the 2002 flood in the 1951–2005 record | `Inputs_HoldTheWalkthroughsRecords` |
 | Intervals 180–300 (1655), 240–400 (1803), 202.5–337.5 (1829) | `Inputs_HoldTheWalkthroughsRecords` |
-| Window 1600–1950 at 300 m³/s, 348 below, none above | `Inputs_HoldTheWalkthroughsRecords` (the grid shows start, end, threshold and number above; the years below are the window's years less the entered events and those above) |
+| Window 1600–1950 at 300 m³/s, 348 below, none above | `Inputs_HoldTheWalkthroughsRecords` (the grid shows start, end, threshold and number above; the years below are the element's) |
 | The models are GEV (not LP3) | `Analyses_ShowTheSavedResultsAndSettings` |
 | Step 3: Posterior Mode for 1951–2005, Posterior Mean for 1951–2001 | `Analyses_ShowTheSavedResultsAndSettings` |
 | Step 5: the three-prior fit's 95% interval and 1,200/2,400 warmup/iterations; 90% and 1,750/3,500 for the other eight | `Analyses_ShowTheSavedResultsAndSettings` |
@@ -76,7 +76,7 @@ examples and gives no results, settings or figures: nothing to check. Its one-da
 | Results table (five rows) and the saved settings (DE-MCzs, 6/30, seed, 10,000, 1,750/3,500, Jeffreys) | `Analyses_ShowTheSavedResultsAndSettings` |
 | Example #3's parameter summaries; Select Parameter: Mean (of log) (µ) | `FirstAnalysis_ReportsTheParameterSummaries` |
 | Step 3: Example #5's skew prior Normal(0, 0.30), default flat priors off; the others default | `Example5_HasTheRegionalSkewPrior` |
-| Figure: trace companion | `Figures_ShowTheTrace` |
+| Figure: trace companion | Area: UAV |
 | Figures: Examples 3, 4, 5, 6a, 6b frequency; native frequency, kernel density, trace, autocorrelation | Area: UAV |
 
 ## Bulletin 17C datasets: Bayesian fits and a GMM comparison

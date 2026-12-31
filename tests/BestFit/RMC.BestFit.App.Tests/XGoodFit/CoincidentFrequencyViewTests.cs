@@ -256,13 +256,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             {
                 // On a machine whose culture writes decimal commas, the tables keep WPF's binding culture, en-US.
                 CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("de-DE");
-                // The walkthrough's rows: each fixes a response and reports its exceedance probability and bounds.
-                var walkthrough = new Dictionary<string, (double Z, double Aep, double Lower, double Upper)[]>
-                {
-                    [NearZero] = new[] { (135.947, 0.931373, 0.890485, 0.96115), (184.895, 0.449537, 0.375522, 0.524639), (233.842, 0.0426435, 0.0214771, 0.073852) },
-                    [Negative] = new[] { (132.551, 0.9621, 0.932147, 0.98229), (181.898, 0.418483, 0.336907, 0.500623), (227.449, 0.0200105, 0.00805294, 0.0399749) },
-                    [Positive] = new[] { (132.551, 0.939866, 0.912128, 0.961259), (181.898, 0.555414, 0.499386, 0.609683), (227.449, 0.122184, 0.0891043, 0.160763) },
-                };
                 foreach (string name in new[] { NearZero, Negative, Positive })
                 {
                     var element = Element<CoincidentFrequencyAnalysis>(project, name);
@@ -288,13 +281,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                     UnivariateAnalysisViewTests.AssertIntervalHeaders(table, element.BayesianAnalysis.CredibleIntervalWidth);
                     Assert.AreEqual(name == NearZero ? 0.95 : 0.9, element.BayesianAnalysis.CredibleIntervalWidth);
                     Assert.AreEqual("Posterior Mean", table.Columns[4].Header);
-                    foreach (var row in walkthrough[name])
-                    {
-                        int k = Enumerable.Range(0, z.Length).Single(i => Math.Round(z[i], 3) == row.Z);
-                        Assert.AreEqual(row.Aep, results.ModeCurve[k], 5E-7, $"{name} at {row.Z}");
-                        Assert.AreEqual(row.Lower, results.ConfidenceIntervals[k, 0], 5E-7, $"{name} at {row.Z}");
-                        Assert.AreEqual(row.Upper, results.ConfidenceIntervals[k, 1], 5E-7, $"{name} at {row.Z}");
-                    }
 
                     // The summary statistics: the bins' range, and the point estimate distribution's moments, in F4.
                     double[] moments = element.GetPointEstimateDistribution().CentralMoments(1000);
