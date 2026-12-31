@@ -101,23 +101,17 @@ internal static class PlotTesting
         return centre;
     }
 
-    /// <summary>Drags with <paramref name="button"/> from <paramref name="from"/> to <paramref name="to"/>, in window coordinates.</summary>
-    public static void Drag(Window window, Point from, Point to, MouseButton button = MouseButton.Left)
+    /// <summary>Drags with the left button from <paramref name="from"/> to <paramref name="to"/>, in window coordinates.</summary>
+    public static void Drag(Window window, Point from, Point to)
     {
-        RawInputModifiers held = button switch
-        {
-            MouseButton.Right => RawInputModifiers.RightMouseButton,
-            MouseButton.Middle => RawInputModifiers.MiddleMouseButton,
-            _ => RawInputModifiers.LeftMouseButton,
-        };
         window.MouseMove(from);
-        window.MouseDown(from, button);
+        window.MouseDown(from, MouseButton.Left);
         for (int step = 1; step <= 5; step++)
         {
-            window.MouseMove(from + (to - from) * step / 5, held);
+            window.MouseMove(from + (to - from) * step / 5, RawInputModifiers.LeftMouseButton);
             Dispatcher.UIThread.RunJobs();
         }
-        window.MouseUp(to, button);
+        window.MouseUp(to, MouseButton.Left);
         Settle();
     }
 
@@ -210,8 +204,7 @@ internal static class PlotTesting
     /// A window as the demo's: the plot with its toolbar on the right, and the properties control in a
     /// 280-pixel column beside them.
     /// </summary>
-    public static (Window Window, Wpf.Plot Plot, OxyPlotToolbar Toolbar, OxyPlotPropertiesControl Properties) ShowDemo(
-        Wpf.Plot? plot = null, double width = 1100, double height = 600)
+    public static (Window Window, Wpf.Plot Plot, OxyPlotToolbar Toolbar, OxyPlotPropertiesControl Properties) ShowDemo(Wpf.Plot? plot = null)
     {
         plot ??= LinePlot();
         var toolbar = new OxyPlotToolbar
@@ -226,7 +219,7 @@ internal static class PlotTesting
         Grid.SetColumn(properties, 1);
         var plotHost = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), Children = { plot, toolbar } };
         var root = new Grid { ColumnDefinitions = new ColumnDefinitions("*,280"), Children = { plotHost, properties } };
-        Window window = Show(root, width, height);
+        Window window = Show(root);
         return (window, plot, toolbar, properties);
     }
 }

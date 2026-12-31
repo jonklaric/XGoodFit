@@ -2,7 +2,6 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Input;
-using Avalonia.Interactivity;
 using OxyPlot;
 using static OxyPlotControls.Tests.PlotTesting;
 using Wpf = OxyPlot.Wpf;

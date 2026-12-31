@@ -1,5 +1,4 @@
 using System.ComponentModel;
-using System.Xml.Linq;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
@@ -71,10 +70,8 @@ public sealed class EditorTests
     // The editor of a type whose Title is title, among a control's logical descendants (the expanders'
     // and tabs' content is there even while it isn't shown).
     private static T Editor<T>(Control within, string title) where T : Control =>
-        within.GetLogicalDescendants().OfType<T>().First(c => (string?)c.GetValue(PropertyControlTitle(c)) == title);
-
-    private static AvaloniaProperty PropertyControlTitle(Control control) =>
-        AvaloniaPropertyRegistry.Instance.FindRegistered(control, "Title")!;
+        within.GetLogicalDescendants().OfType<T>()
+            .First(c => (string?)c.GetValue(AvaloniaPropertyRegistry.Instance.FindRegistered(c, "Title")!) == title);
 
     private static Wpf.Plot AnnotatedPlot()
     {

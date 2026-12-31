@@ -1,6 +1,5 @@
 using System.Collections;
 using System.Collections.Specialized;
-using OxyPlot.Wpf;
 
 namespace OxyPlot.Wpf.Tests;
 
@@ -11,7 +10,6 @@ namespace OxyPlot.Wpf.Tests;
 [TestClass]
 public sealed class ItemsSourceTests
 {
-    // A collection that notifies changes but isn't a list, as RMC-BestFit's DataSeries (an IList<Data>).
     private sealed class NotifyingPoints : IEnumerable<DataPoint>, INotifyCollectionChanged
     {
         private readonly List<DataPoint> _points = new();

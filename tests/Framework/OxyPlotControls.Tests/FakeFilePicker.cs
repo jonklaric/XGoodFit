@@ -15,8 +15,8 @@ namespace OxyPlotControls.Tests;
 /// A window's <c>StorageProvider</c> asks Avalonia's locator for an <see cref="IStorageProviderFactory"/>
 /// before it falls back to the platform's (the headless platform's picks nothing). The locator isn't in
 /// Avalonia's reference assemblies, and its storage interfaces can't be implemented in user code, so the
-/// factory is registered through reflection and the provider and file are dispatch proxies. Windows
-/// keep the provider they get first, so the picker is installed before the tests show any window.
+/// factory is registered through reflection and the provider and file are dispatch proxies. A window
+/// keeps the provider it gets first, so the picker must be registered before the window's first file dialog.
 /// </remarks>
 internal sealed class FakeFilePicker : IStorageProviderFactory
 {
