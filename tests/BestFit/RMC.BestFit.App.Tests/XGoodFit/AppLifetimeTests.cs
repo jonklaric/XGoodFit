@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Data.SQLite;
 using System.IO;
 using System.Linq;
@@ -128,20 +129,25 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             }
             MainWindow window = RMC_BestFit.App.CreateMainWindow();
             lifetime.MainWindow = window;
-            string question = null;
+            string blank = BestFitProject.GetInstance().FullFileName;
+            var questions = new List<string>();
             using (Window.WindowOpenedEvent.AddClassHandler<MessageBoxWindow>((box, _) => Dispatcher.UIThread.Post(() =>
             {
-                question = box.FindControl<TextBlock>("MessageText")!.Text;
+                questions.Add(box.FindControl<TextBlock>("MessageText")!.Text);
+                // macOS also asks the application to open the file its command line names.
+                if (questions.Count == 1) RMC_BestFit.App.OpenFiles(window, new FileOpenEventArgs([file], FileOpenSource.Activation));
                 BestFitShell.ClickButton(box, "OK");
             }, DispatcherPriority.Background)))
             {
                 RMC_BestFit.App.OpenFiles(window, new FileOpenEventArgs([file], FileOpenSource.CommandLine));
             }
 
-            StringAssert.StartsWith(question, "You are opening a project created with version 1.0");
+            StringAssert.StartsWith(questions.Single(), "You are opening a project created with version 1.0");
             BestFitProject project = BestFitProject.GetInstance();
             Assert.AreEqual(file, project.FullFileName);
             Assert.AreNotEqual(0, project.ElementCollections.Sum(collection => collection.Count));
+            File.Delete(blank);
+            window.Show(); // so that it's closed after the test
         });
 
         [TestMethod]

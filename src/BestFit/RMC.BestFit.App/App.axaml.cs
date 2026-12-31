@@ -146,7 +146,8 @@ namespace RMC_BestFit
         internal static void OpenFiles(FrameworkUI.MainWindow mainWindow, FileOpenEventArgs request)
         {
             string fullFileName = request.Paths.LastOrDefault(path => path.EndsWith(FrameworkUI.ShellPublicVariables.SoftwareExtension, StringComparison.OrdinalIgnoreCase));
-            if (fullFileName == null) return;
+            // macOS also sends the file its command line names, which a version 1.0 project's question may be about.
+            if (fullFileName == null || fullFileName == mainWindow.ProjectNode.Project.FullFileName) return;
             // macOS opens files in the running application, where Windows starts another copy. A run works on the
             // open project, and so may what a dialog was opened for.
             if (FrameworkUI.ShellPublicVariables.SimulationInProgress || FrameworkUI.ShellPublicVariables.CompactionInProgress || Modal.IsWaiting)
