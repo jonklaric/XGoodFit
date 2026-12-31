@@ -62,6 +62,11 @@
                         <Style Selector="DataGridRowHeader">
                             <Setter Property="Theme" Value="{DynamicResource Right_RowHeaderStyle}"/>
                         </Style>
+                        <!-- XGoodFit port: the brushes upstream's SetCellValidation gives an invalid cell. -->
+                        <Style Selector="DataGridCell.invalid">
+                            <Setter Property="Background" Value="{DynamicResource DataGrid.Cell.Error.Background}"/>
+                            <Setter Property="BorderBrush" Value="{DynamicResource DataGrid.Cell.Error.Border}"/>
+                        </Style>
                     </cntrls:CopyPasteDataGrid.Styles>
                 </cntrls:CopyPasteDataGrid>
             </TabItem>

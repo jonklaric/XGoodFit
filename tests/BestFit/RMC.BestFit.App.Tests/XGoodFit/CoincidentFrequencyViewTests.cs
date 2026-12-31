@@ -188,6 +188,30 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             Assert.AreEqual("104", CompositeAnalysisViewTests.CellText(grid, 0, 1));
         }
 
+        [STATestMethod]
+        public void ACorrectedResponseCell_IsNotFlaggedAgain_ByAThemeSwitch()
+        {
+            UseAppResources(ThemeColor.Light);
+            var element = Element<CoincidentFrequencyAnalysis>(OpenProject(SumOfNormals), NearZero);
+            var grid = Host(new CoincidentFrequencyControl { Element = element }).BivariateDataGrid;
+
+            Edit(grid, 2, 3, "300");
+            grid.SelectedCells = new[] { new DataGridCellInfo(grid.Items[2], grid.Columns[3], 2, 3, true) };
+            ThemeManager.SetTheme(ThemeColor.Dark);
+            Settle();
+            DataGridCell cell = grid.GetCell(2, 3);
+            Assert.IsTrue(cell.Classes.Contains(":selected"));
+            Assert.IsTrue(IsFlagged(grid, 2, 3), "the error look wins over the selection's and follows the theme");
+            Assert.AreEqual(Application.Current.FindResource("DataGrid.Cell.Error.Border"), cell.BorderBrush);
+
+            Edit(grid, 2, 3, "170");
+            ThemeManager.SetTheme(ThemeColor.Light);
+            Settle();
+            Assert.IsFalse(IsFlagged(grid, 2, 3));
+            Assert.IsFalse(IsFlagged(grid, 3, 3), "the next X row's, which was flagged with it");
+            Assert.AreNotEqual(Application.Current.FindResource("DataGrid.Cell.Error.Border"), cell.BorderBrush);
+        }
+
         /// <summary>
         /// On a comma-decimal machine: Enter in a response cell nobody typed in keeps the results, and a typed
         /// value is read as the cells show theirs, with a point.

@@ -197,7 +197,7 @@ Templates and themes:
 | `System.Windows.Point` as plot items | Avalonia's `Point` (the same X and Y) |
 | A grid column's `Visibility` | `IsVisible`: a column isn't a visual, so WpfCompat's `Visibility` doesn't reach it |
 | A code-built `Style` with `new DataTrigger { Binding, Value }` | a `ControlTheme` with a setter of NumericControls' `DataTrigger.BindingProperty` and a nested `new Style(x => x.Nesting().PropertyEquals(DataTrigger.BindingProperty, value))` (see `CompositeAnalysisPropertiesControl.SetDataGridStyle`) |
-| `SetResourceReference(P, k)`, then `ClearValue(P)` | dispose the reference's binding first: `BindingOperations.GetBindingExpressionBase(o, P)?.Dispose()` |
+| `SetResourceReference(P, k)`, then `ClearValue(P)` | a class on the element and a style that sets the resource (see `CoincidentFrequencyControl`'s `DataGridCell.invalid`), or dispose what `SetResourceReference` returned: `GetBindingExpressionBase` doesn't find its binding, and can return the theme's |
 | `LiveSortingProperties.Add(p)`, where p is the sort property | drop it: WpfCompat's view sorts live by its sort descriptions' properties |
 | Grid rows found with `ItemContainerGenerator.ContainerFromIndex`, without scrolling | the realized `DataGridRow` with that `Index` among the visual descendants (`CopyPasteDataGrid.GetRow` scrolls) |
 

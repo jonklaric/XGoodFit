@@ -1044,31 +1044,20 @@ namespace RMC_BestFit
         /// </remarks>
         private static void SetCellValidation(DataGridCell cell, ResponseGridCellValidationResult validation)
         {
-            // XGoodFit port: Background, BorderBrush, BorderThickness and Padding are TemplatedControl's, and a
-            // tool tip is ToolTip.Tip. A resource reference is a binding, which Avalonia's ClearValue leaves in
-            // place: it goes first (ClearResourceReference).
+            // XGoodFit port: BorderThickness and Padding are TemplatedControl's, and a tool tip is ToolTip.Tip. The
+            // grid's style gives an invalid cell its brushes: Avalonia's ClearValue leaves resource references in place.
+            cell.Classes.Set("invalid", !validation.IsValid);
             if (!validation.IsValid)
             {
-                cell.SetResourceReference(TemplatedControl.BackgroundProperty, "DataGrid.Cell.Error.Background");
-                cell.SetResourceReference(TemplatedControl.BorderBrushProperty, "DataGrid.Cell.Error.Border");
                 cell.BorderThickness = new Thickness(1.0);
                 cell.ToolTip = validation.ToolTip;
                 return;
             }
 
             cell.ClearValue(TemplatedControl.BorderThicknessProperty);
-            ClearResourceReference(cell, TemplatedControl.BorderBrushProperty);
-            ClearResourceReference(cell, TemplatedControl.BackgroundProperty);
             cell.ClearValue(TemplatedControl.PaddingProperty);
             cell.ClearValue(Control.MarginProperty);
             cell.ClearValue(ToolTip.TipProperty);
-        }
-
-        // XGoodFit port: WPF's ClearValue of a property set by a resource reference, which is a binding in Avalonia.
-        private static void ClearResourceReference(DataGridCell cell, AvaloniaProperty property)
-        {
-            BindingOperations.GetBindingExpressionBase(cell, property)?.Dispose();
-            cell.ClearValue(property);
         }
 
         /// <summary>
