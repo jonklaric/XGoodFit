@@ -1,3 +1,4 @@
+using System.Globalization;
 using Avalonia.Media;
 using BestFitFileCompat;
 using FrameworkInterfaces;
@@ -101,7 +102,8 @@ public class ChangedFileTests
     /// <summary>
     /// Whether a value that differed after reopening is one upstream doesn't save, so that RMC-BestFit loses
     /// it too: the fractions of a second of a date stamped in this session (dates are stored as
-    /// <c>DateTime.ToString()</c>, to the second), and what the case lists.
+    /// <c>DateTime.ToString()</c>, to the second); how much later the project's LastModified is than its file's, as
+    /// a save writes it and then stamps it again for each collection it saves; and what the case lists.
     /// </summary>
     private static bool IsNotSavedUpstream(string detail, ChangedCase change)
     {
@@ -110,8 +112,15 @@ public class ChangedFileTests
         if ((path.EndsWith("/CreationDate", StringComparison.Ordinal) || path.EndsWith("/LastModified", StringComparison.Ordinal)) &&
             values.Length == 2 && values[0].Length > 19 && values[1].Length > 19 && values[0][..19] == values[1][..19])
             return true;
+        if (path == "Project/LastModified" && values.Length == 2 && Date(values[0]) is { } stamped && Date(values[1]) is { } written &&
+            stamped >= written && stamped - written < TimeSpan.FromMinutes(1))
+            return true;
         return change.Unsaved.Any(suffix => path.EndsWith("/" + suffix, StringComparison.Ordinal));
     }
+
+    // The date in a state's value ("2026-12-30T19:17:36.0743730Z Local"), or null.
+    private static DateTime? Date(string value) =>
+        DateTime.TryParse(value.Split(' ')[0], CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out DateTime date) ? date : null;
 
     [ClassCleanup]
     public static void DeleteWorkRoot()
