@@ -1,18 +1,15 @@
 using System;
 using System.ComponentModel;
-using System.Runtime.CompilerServices;
 using Avalonia;
-using Avalonia.Data;
 using WpfCompat;
+using WpfCompat.Data;
 using Wpf = OxyPlot.Wpf;
 
 // XGoodFit port of upstream's Extensions.cs:
 // - Dependency objects and properties are Avalonia objects and properties. An axis's tool tip is
 //   Avalonia's ToolTip.Tip, which WpfCompat gives back as the axis's ToolTip.
-// - Avalonia doesn't give back the binding behind a binding expression, so CopyBinding can't set the
-//   same binding on the other object. It binds the other object's property to the original object's
-//   instead, one way, and keeps the original object (and so its own binding) alive as long as the other
-//   lives: the copy follows the original's source, as a copied one-way binding does in WPF.
+// - Avalonia doesn't give back the binding of a property, so CopyBinding copies those set through
+//   WpfCompat's WpfBindingOperations (the axis titles', the only bindings of the plots' axes).
 // - BindingConvertor isn't ported: it served WPF's XamlWriter (a binding expression's ParentBinding as
 //   a markup extension), which Avalonia has no counterpart to, and nothing uses it.
 
@@ -39,9 +36,6 @@ namespace OxyPlotControls
             return baseType.GetFirstAbstractBaseType();
         }
 
-        // XGoodFit port: the objects whose bindings were copied, kept alive by the objects they were copied to.
-        private static readonly ConditionalWeakTable<AvaloniaObject, List<AvaloniaObject>> CopiedBindingSources = new();
-
         /// <summary>
         /// Copies a binding from one dependency object to another.
         /// </summary>
@@ -52,13 +46,11 @@ namespace OxyPlotControls
         public static bool CopyBinding(this AvaloniaObject fromTarget, AvaloniaObject toTarget, AvaloniaProperty dp)
         {
             if (fromTarget == null || toTarget == null || dp == null) return false;
-            var te = BindingOperations.GetBindingExpressionBase(fromTarget, dp);
+            var te = WpfBindingOperations.GetBinding(fromTarget, dp);
             if (te == null) return false;
             try
             {
-                // XGoodFit port: follow the original object's value (see the file's notes).
-                toTarget.Bind(dp, fromTarget.GetObservable(dp));
-                CopiedBindingSources.GetOrCreateValue(toTarget).Add(fromTarget);
+                WpfBindingOperations.SetBinding(toTarget, dp, te);
                 return true;
             }
             catch
@@ -75,7 +67,7 @@ namespace OxyPlotControls
         /// <returns>True if the property has a binding; otherwise, false.</returns>
         public static bool IsBound(this AvaloniaObject target, AvaloniaProperty dp)
         {
-            return BindingOperations.GetBindingExpressionBase(target, dp) != null;
+            return WpfBindingOperations.GetBinding(target, dp) != null;
         }
 
         /// <summary>

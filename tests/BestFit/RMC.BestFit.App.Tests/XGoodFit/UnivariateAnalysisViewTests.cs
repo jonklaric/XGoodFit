@@ -18,6 +18,7 @@ using RMC.BestFit.UI;
 using RMC_BestFit;
 using RMC.BestFit.Models.TrendFunctions.Support;
 using Numerics.Distributions;
+using OxyPlotControls;
 using WpfCompat;
 using WpfCompat.Input;
 using static RMC.BestFit.App.Tests.XGoodFit.SharedControlsTesting;
@@ -396,6 +397,29 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             frequency.Title = "Annual peak discharge";
             element.InputData.UnitLabel = "Discharge (m3/s)";
             Assert.AreEqual("Annual peak discharge", frequency.Title);
+        }
+
+        [STATestMethod]
+        public void FrequencyPlotsTitle_FollowsTheLabelUntilEdited_AfterAxisTypeChanges()
+        {
+            UseAppResources(ThemeColor.Light);
+            var element = Element<UnivariateAnalysis>(OpenProject(BraysBayou), "NSFFA - Linear");
+            Host(new UnivariateAnalysisControl { Element = element });
+            Wpf.Axis logarithmic = element.FrequencyPlot.Axes.Single(a => a.Key == "Yaxis");
+            // What the axis editor's type box does, twice.
+            Wpf.Axis linear = AxisControl.ConvertAxisToLinearAxis(logarithmic);
+            element.FrequencyPlot.ReplaceAxis(logarithmic, linear);
+            Wpf.Axis axis = AxisControl.ConvertAxisToLogarithmicAxis(linear);
+            element.FrequencyPlot.ReplaceAxis(linear, axis);
+
+            element.InputData.UnitLabel = "Peak flow (m3/s)";
+            Assert.AreEqual("Peak flow (m3/s)", axis.Title);
+
+            int steps = element.UndoManager.UndoStack.Count;
+            axis.Title = "Annual peak discharge";
+            element.InputData.UnitLabel = "Discharge (m3/s)";
+            Assert.AreEqual("Annual peak discharge", axis.Title);
+            Assert.AreEqual(steps + 1, element.UndoManager.UndoStack.Count, "the edit is one undo step");
         }
 
         [STATestMethod]

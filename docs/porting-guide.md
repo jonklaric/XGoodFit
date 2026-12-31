@@ -305,9 +305,9 @@ Watch for others when porting:
 - **A local value doesn't clear a one-way binding:** in WPF, setting a property that has a one-way
   binding clears the binding; Avalonia keeps it, and the next source change overwrites the value.
   The value set is held by the binding, so disposing the binding afterwards resets it to the default.
-  Where upstream relies on an edit detaching a binding (axis titles bound to data labels), let the
-  binding's converter return `BindingOperations.DoNothing` once something else has set the target
-  (see `PlotAxisTitleDefaults.TitleBinding` in RMC.BestFit.UI).
+  Where upstream relies on an edit detaching a binding, or copies one with
+  `BindingOperations.GetBinding` (axis titles bound to data labels), use `WpfBindingOperations` in
+  WpfCompat.Data.
 - **Singletons that hold Avalonia objects:** an Avalonia object belongs to the thread that makes it,
   where WPF's frozen brushes belonged to none. Make such objects on first use by the UI rather than in
   a static initializer that any thread may run first (see FrameworkInterfaces' `Messenger`).
