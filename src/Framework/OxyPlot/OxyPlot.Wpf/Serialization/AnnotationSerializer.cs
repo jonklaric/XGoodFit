@@ -29,11 +29,7 @@ namespace OxyPlot.Wpf.Serialization
     /// Line, Polyline, and Function annotations.
     /// </summary>
     /// <remarks>
-    /// XGoodFit port: the XML must be exactly what the WPF fork writes and reads, as .bestfit files
-    /// carry it between both apps. Values whose text Avalonia writes differently use WPF's forms,
-    /// from WpfCompat: colours through <c>ToWpfString()</c> (WPF's <c>Color.ToString()</c>, which
-    /// Avalonia's differs from, also where a colour was passed as an object), and brushes, thicknesses,
-    /// font weights and font families through WpfCompat's converters, which keep WPF's names.
+    /// XGoodFit port: values keep WPF's text forms (see <see cref="PlotSerializer"/>).
     /// The text alignments are Avalonia's, whose names are WPF's.
     /// </remarks>
     public static class AnnotationSerializer
