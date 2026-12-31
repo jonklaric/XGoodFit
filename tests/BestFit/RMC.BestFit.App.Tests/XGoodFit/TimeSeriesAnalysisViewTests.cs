@@ -372,8 +372,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             UnivariateAnalysisViewTests.PumpUntil(() => Upper(element) is double upper && upper != saved && Mouse.OverrideCursor == null
                 && Interval(element) == "99% Credible Intervals — Training" && table.Items.Cast<FrequencyCurvePoint>().Last().Upper == upper, "the reprocessed curves");
             element.UndoManager.Undo();
-            UnivariateAnalysisViewTests.PumpUntil(() => Upper(element) == saved && Mouse.OverrideCursor == null
-                && Interval(element) == "90% Credible Intervals — Training" && table.Items.Cast<FrequencyCurvePoint>().Last().Upper == saved, "the curves back");
+            UnivariateAnalysisViewTests.PumpUntil(() => UnivariateAnalysisViewTests.IsBackAt(Upper(element), saved) && Mouse.OverrideCursor == null
+                && Interval(element) == "90% Credible Intervals — Training" && UnivariateAnalysisViewTests.IsBackAt(table.Items.Cast<FrequencyCurvePoint>().Last().Upper, saved), "the curves back");
             UnivariateAnalysisViewTests.AssertIntervalHeaders(table, 0.9);
 
             // A shorter forecast: the element reprocesses the curves, which end sooner; undo restores the forecast.

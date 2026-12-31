@@ -63,7 +63,7 @@
 
 **Guiding principles**
 1. **Port, don't redesign.** Keep file, class, member and namespace names identical. Re-type, don't restructure: avoid MVVM extraction, renames and "improvements" (they can come later as separate, reviewable changes). Upstream deltas then map 1:1 onto the port.
-2. **Leave the model library untouched.** Build `RMC.BestFit` and `RMC.Numerics` 2.2.0 from the vendored upstream source. Numerics' tag `v2.2.0` is the exact source of the NuGet package upstream uses; the root `Directory.Build.rsp` turns on RMC-BestFit's own `UseLocalRmcNumerics` switch.
+2. **Leave the model library untouched.** Build `RMC.BestFit` and `RMC.Numerics` from the vendored upstream source (Numerics was 2.2.0, the version RMC-BestFit 2.0.1 uses, until D16 moved it to 2.3.0); the root `Directory.Build.rsp` turns on RMC-BestFit's own `UseLocalRmcNumerics` switch.
 3. **Data compatibility is non-negotiable.** Both apps must produce the same SQLite content and the **same plot-settings XML**.
 4. **Look-alike over native look.** Reproduce the VS2013 themes. Accept only unavoidable OS differences: font rasterization, and the Linux title bar.
 5. **Use an OSS-only dependency stack** (MIT, OFL or public domain) with pinned versions. Wrap third-party controls behind the framework's existing APIs so they can be swapped.
@@ -206,7 +206,7 @@ crossplatformrmcbestfit/
 │  ├─ README.md              # cites each original repo, commit, version and licence
 │  ├─ RMC-BestFit/           # 2.0.1 @ bfce2dd    (model lib + reference WPF sources)
 │  ├─ WPF-Framework/         # 1.0.5 @ 7f897e1    (portable libs + reference WPF sources)
-│  ├─ Numerics/              # v2.2.0 @ 7e8e8d1   (RMC.Numerics, built from source)
+│  ├─ Numerics/              # v2.3.0 @ f97fb00   (RMC.Numerics, built from source)
 │  ├─ hec-dss/               # 7-JA-7 @ 1da5976   (HEC-DSS C library, built per RID with CMake)
 │  ├─ hec-dss-dotnet/        # 2.0.3 @ f8f576f    (Hec.Dss .NET wrapper and its tests)
 │  └─ zlib/                  # v1.3.1 @ 51b7f2a   (the version hec-dss 7-JA-7 builds with)
@@ -435,7 +435,8 @@ Sizes are relative, for one developer with AI-assisted porting: S ≈ ≤2 wk, M
 - **On arm64, RMC.Numerics' bit-for-bit tests differ from the x64 references (R9).** On GitHub's macOS arm64 runner, three Numerics tests that assert exact equality fail:
   - two NUTS sampler draws differ at the 13th significant digit (`0.06320733141719788` vs `0.06320733141716985`);
   - one Weibull constraint differs at the 16th (`6.684491850934669` vs `6.684491850934662`).
-  - This is ordinary cross-architecture floating-point behaviour, not a port defect. The model's 3,546 tolerance-based tests pass on arm64. `scripts/run-upstream-tests.sh` skips those three tests on arm64, and the Phase 9 reproducibility report must quantify the differences.
+  - Numerics 2.3.0 adds two more. A Gaussian mixture's mean differs in its last digit. L-BFGS-B takes the same iterations and evaluations to the same optimum, to 2e-13, or 2.5e-10 where it estimates its gradient.
+  - This is ordinary cross-architecture floating-point behaviour, not a port defect. The model's 3,546 tolerance-based tests pass on arm64. `scripts/run-upstream-tests.sh` skips those five tests on arm64, and the Phase 9 reproducibility report must quantify the differences.
 - **Numerics' live-service tests are excluded**, as in upstream's own CI (`TestCategory!=LiveServiceIntegration`). They download from USGS and other services, and one failed in CI when USGS returned HTTP 503.
 - **One Numerics allocation test is excluded.** `OutsideSupport_AllocatesOnlyBoundsEnumeration` asserts an exact number of bytes allocated, which varies with the runtime's background JIT work; it failed once on a Linux CI runner (6,408 vs 6,400). It measures allocation behaviour, not results.
 - **Upstream's OxyPlot tests can't run outside Windows.** The test assembly requires an STA thread, and elsewhere NUnit silently runs nothing.
@@ -807,6 +808,12 @@ USACE is actively developing BestFit (2.0.1 shipped recently).
 | D13 | Dates in project files | A fixed format for now: what RMC-BestFit writes on a US machine (`M/d/yyyy h:mm:ss tt`, UTC) | Project and element dates load and save the same in every culture; choosing an import's date format comes after the port (§13) |
 | D14 | Icon | An XGoodFit logo broadly like RMC-BestFit's, with an X: distinct, and cross-platform | Replaces the stand-in icon in the packages and the window |
 | D15 | Upstream issues | Keep collecting them in `IssuesToRaise/`; the user contacts USACE/HEC-RMC about how to report them | Nothing is posted upstream |
+
+### 12.3 Decision of 2026-12-31
+
+| # | Decision | Answer | What it changes |
+|---|---|---|---|
+| D16 | Numerics 2.3.0 before RMC-BestFit uses it | Yes | Fixes wrong Bulletin 17C results near zero skew and the dates of some water-year peaks, and downloads USGS data from the service that replaces the one retiring on 2027-02-22. Results can differ from RMC-BestFit 2.0.1's, which uses 2.2.0: [differences](differences-from-rmc-bestfit.md#numerics-230) |
 
 ---
 

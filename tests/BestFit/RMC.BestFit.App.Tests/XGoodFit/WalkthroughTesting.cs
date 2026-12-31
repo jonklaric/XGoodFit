@@ -545,7 +545,10 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                 Wpf.Series shown = Shown(title);
                 bool area = series.GetProperty("kind").GetString() is "area" or "band";
                 var x = series.GetProperty("x").EnumerateArray().Select(v => v.ValueKind == JsonValueKind.String ? DateNumber(v) : v.GetDouble()).ToList();
-                AssertPoints(x, series.GetProperty(area ? "yLower" : "y"), Points(shown.InternalSeries, "ActualPoints"), label + ": " + title);
+                // The figures were exported with Numerics 2.2.0, which solved for a copula's simulated points to 1e-8;
+                // 2.3.0 solves for them exactly.
+                double tolerance = title == "Simulated Data" ? 1E-8 : 0;
+                AssertPoints(x, series.GetProperty(area ? "yLower" : "y"), Points(shown.InternalSeries, "ActualPoints"), label + ": " + title, tolerance);
                 if (area)
                     AssertPoints(x, series.GetProperty("yUpper"), Points(shown.InternalSeries, "ActualPoints2"), label + ": " + title + "'s upper line");
             }
@@ -560,13 +563,13 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         private static double DateNumber(JsonElement value) =>
             OxyPlot.Axes.DateTimeAxis.ToDouble(DateTime.Parse(value.GetString(), CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind));
 
-        private static void AssertPoints(List<double> x, JsonElement y, List<(double X, double Y)> actual, string label)
+        private static void AssertPoints(List<double> x, JsonElement y, List<(double X, double Y)> actual, string label, double tolerance = 0)
         {
             Assert.AreEqual(x.Count, actual.Count, label + ": the number of points");
             for (int i = 0; i < actual.Count; i++)
             {
-                UnivariateAnalysisTesting.AssertClose(x[i], actual[i].X, $"{label} {i}.X");
-                UnivariateAnalysisTesting.AssertClose(y[i].ValueKind == JsonValueKind.Number ? y[i].GetDouble() : double.NaN, actual[i].Y, $"{label} {i}.Y");
+                UnivariateAnalysisTesting.AssertClose(x[i], actual[i].X, $"{label} {i}.X", tolerance);
+                UnivariateAnalysisTesting.AssertClose(y[i].ValueKind == JsonValueKind.Number ? y[i].GetDouble() : double.NaN, actual[i].Y, $"{label} {i}.Y", tolerance);
             }
         }
 

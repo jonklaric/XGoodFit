@@ -228,7 +228,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                 Assert.AreEqual("99% Credible Intervals", element.FrequencyPlot.Series.Single(s => s.Name == "CredibleIntervals").Title);
                 element.UndoManager.Undo();
                 AssertIntervalHeaders(table, 0.9);
-                PumpUntil(() => Upper(element) == saved && Mouse.OverrideCursor == null
+                PumpUntil(() => IsBackAt(Upper(element), saved) && Mouse.OverrideCursor == null
                     && CellText(table, 0, 1) == string.Format(Us, value, saved), "the curves back");
                 Assert.AreEqual(string.Format(Us, value, saved), CellText(table, 0, 1));
             }
@@ -574,6 +574,13 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         // A summary statistic as the table shows it: upstream's F4, through its N/A converter.
         internal static string Statistic(double value) =>
             double.IsNaN(value) ? "N/A" : double.IsPositiveInfinity(value) ? "+∞" : double.IsNegativeInfinity(value) ? "-∞" : value.ToString("F4", Us);
+
+        /// <summary>Whether a reprocessed value is the one the project was saved with.</summary>
+        /// <remarks>
+        /// Not bit for bit: the example projects were saved with Numerics 2.2.0, whose root finder stopped at slightly
+        /// different points from 2.3.0's, which moves a mixture's reprocessed curves by up to about 1e-12 of their value.
+        /// </remarks>
+        internal static bool IsBackAt(double? value, double saved) => value is double v && Math.Abs(v - saved) <= 1e-9 * Math.Abs(saved);
 
         /// <summary>Runs the dispatcher until a condition holds, as background reprocessing finishes.</summary>
         internal static void PumpUntil(Func<bool> condition, string what)

@@ -89,4 +89,4 @@ A regression test for RMC-BestFit: estimate "Systematic + Historical + QPen" fro
 
 ## How XGoodFit handles it
 
-XGoodFit builds Numerics 2.2.0 from source, unchanged, because RMC-BestFit 2.0.1 uses that version. So its Bulletin 17C fits are the same as RMC-BestFit's on Windows, and on macOS x64 one of the example's fits ends at the wrong answer ([`docs/reproducibility.md`](https://github.com/jonklaric/XGoodFit/blob/main/docs/reproducibility.md)).
+Fixed in XGoodFit on 2026-12-31, by building Numerics 2.3.0 from source, unchanged ([`docs/differences-from-rmc-bestfit.md`](https://github.com/jonklaric/XGoodFit/blob/main/docs/differences-from-rmc-bestfit.md#numerics-230), which also says how far the examples' results moved). Before that it built 2.2.0, as RMC-BestFit 2.0.1 does: its Bulletin 17C fits were RMC-BestFit's on Windows, and on macOS x64 one of the example's fits ended at the wrong answer.

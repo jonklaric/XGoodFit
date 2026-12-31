@@ -397,8 +397,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                 && Interval(element) == "99% Credible Intervals" && table.Items.Cast<FrequencyCurvePoint>().First().Upper == upper, "the reprocessed curves");
             Assert.AreEqual("99% Credible Intervals", element.FrequencyPlot.Series.Single(s => s.Name == "CredibleIntervals").Title);
             element.UndoManager.Undo();
-            UnivariateAnalysisViewTests.PumpUntil(() => Upper(element) == saved && Mouse.OverrideCursor == null
-                && Interval(element) == "90% Credible Intervals" && table.Items.Cast<FrequencyCurvePoint>().First().Upper == saved, "the curves back");
+            UnivariateAnalysisViewTests.PumpUntil(() => UnivariateAnalysisViewTests.IsBackAt(Upper(element), saved) && Mouse.OverrideCursor == null
+                && Interval(element) == "90% Credible Intervals" && UnivariateAnalysisViewTests.IsBackAt(table.Items.Cast<FrequencyCurvePoint>().First().Upper, saved), "the curves back");
             UnivariateAnalysisViewTests.AssertIntervalHeaders(table, 0.9);
             Select(properties.General_TabItem);
 

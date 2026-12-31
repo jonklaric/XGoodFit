@@ -119,8 +119,9 @@ Other commands of the tool help when something differs:
 - `describe <examples> <folder>` describes the examples as they are, without RMC-BestFit: comparing that
   with this folder shows what saving changes.
 
-The tool builds RMC.Numerics from the vendored source, like the rest of XGoodFit. To build it with
-upstream's NuGet package instead (the same output, checked on 2026-10-30):
+The tool builds RMC.Numerics from the vendored source, like the rest of XGoodFit, so that a difference
+points to the port and not to the library. To build it with the package that RMC-BestFit 2.0.1 itself
+uses instead (Numerics 2.2.0, where XGoodFit has 2.3.0):
 
 ```sh
 dotnet build tools/BestFitFileCompat.Wpf -c Release -p:UseLocalRmcNumerics=false -restoreProperty:UseLocalRmcNumerics=false --artifacts-path artifacts/filecompat-nuget

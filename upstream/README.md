@@ -13,7 +13,7 @@ can be vendored again and its changes ported one by one ([migration plan §10](.
 |---|---|---|---|---|---|
 | [`RMC-BestFit`](RMC-BestFit) | [USACE-RMC/RMC-BestFit](https://github.com/USACE-RMC/RMC-BestFit) | [`bfce2dd`](https://github.com/USACE-RMC/RMC-BestFit/tree/bfce2ddbebb8d75e6cf6e21c4fef8ecfb5058269) | 2.0.1 | [0BSD](RMC-BestFit/LICENSE) | `src`, `docs`, `tools/PlotReferenceExporter`, `verification` (the oracle data that upstream's Verification suite checks against, and the R and Python scripts that made it) and the root files |
 | [`WPF-Framework`](WPF-Framework) | [USACE-RMC/WPF-Framework](https://github.com/USACE-RMC/WPF-Framework) | [`7f897e1`](https://github.com/USACE-RMC/WPF-Framework/tree/7f897e107db4a25cca29127ce9d564898c5fde93) | 1.0.5 | [0BSD](WPF-Framework/LICENSE); it includes OxyPlot (MIT) and AvalonDock (Ms-PL), see its [THIRD_PARTY_LICENSES.md](WPF-Framework/THIRD_PARTY_LICENSES.md) | Everything |
-| [`Numerics`](Numerics) | [USACE-RMC/Numerics](https://github.com/USACE-RMC/Numerics) | [`7e8e8d1`](https://github.com/USACE-RMC/Numerics/tree/v2.2.0) (tag `v2.2.0`) | 2.2.0 | [0BSD](Numerics/LICENSE) | `Numerics`, `Test_Numerics`, `docs` and the root files, except the instructions for AI coding agents (`AGENTS.md`, `CLAUDE.md`) |
+| [`Numerics`](Numerics) | [USACE-RMC/Numerics](https://github.com/USACE-RMC/Numerics) | [`f97fb00`](https://github.com/USACE-RMC/Numerics/tree/v2.3.0) (tag `v2.3.0`) | 2.3.0 | [0BSD](Numerics/LICENSE) | `Numerics`, `Test_Numerics`, `docs` and the root files, except the instructions for AI coding agents (`AGENTS.md`, `CLAUDE.md`) |
 | [`hec-dss`](hec-dss) | [HydrologicEngineeringCenter/hec-dss](https://github.com/HydrologicEngineeringCenter/hec-dss) | [`1da5976`](https://github.com/HydrologicEngineeringCenter/hec-dss/tree/7-JA-7) (tag `7-JA-7`) | 7-JA-7 | [MIT](hec-dss/LICENSE.md) | `deps`, `heclib`, `test` and the root files, except a prebuilt tool (`DssVersion.exe`) and the Visual Studio solution and project files of HEC's old Windows build, which CMake replaces |
 | [`hec-dss-dotnet`](hec-dss-dotnet) | [HydrologicEngineeringCenter/hec-dss-dotnet](https://github.com/HydrologicEngineeringCenter/hec-dss-dotnet) | [`f8f576f`](https://github.com/HydrologicEngineeringCenter/hec-dss-dotnet/tree/f8f576ff98b524a4a6b5a2f17735adf5f144b9fd) | 2.0.3 | None stated. Treated as MIT, like HEC-DSS, pending confirmation from HEC | `dotnet/Hec.Dss`, `dotnet/DotNetTests` and the root files |
 | [`zlib`](zlib) | [madler/zlib](https://github.com/madler/zlib) | [`51b7f2a`](https://github.com/madler/zlib/tree/v1.3.1) (tag `v1.3.1`) | 1.3.1 | [zlib](zlib/LICENSE) | Everything except the optional `contrib` extras |
@@ -38,16 +38,18 @@ Please cite the original projects when you use or describe this work:
 - **WPF Framework:** Smith, C. H., et al. *WPF Framework* (version 1.0.5). U.S. Army Corps of
   Engineers, Risk Management Center. See [`WPF-Framework/CITATION.cff`](WPF-Framework/CITATION.cff).
 - **Numerics:** Smith, C. H., et al. *Numerics: A .NET Library for Numerical Computing, Statistical
-  Analysis, and Risk Assessment* (version 2.2.0). U.S. Army Corps of Engineers, Risk Management
+  Analysis, and Risk Assessment* (version 2.3.0). U.S. Army Corps of Engineers, Risk Management
   Center. See [`Numerics/CITATION.cff`](Numerics/CITATION.cff).
 - **HEC-DSS:** U.S. Army Corps of Engineers, Hydrologic Engineering Center,
   <https://www.hec.usace.army.mil/software/hec-dss/>.
 
 ## Notes on the choice of versions
 
-- **Numerics 2.2.0** is the exact source of the `RMC.Numerics` 2.2.0 NuGet package that RMC-BestFit
-  2.0.1 uses; the package records this commit. XGoodFit builds it from source instead of downloading
-  the package (`Directory.Build.rsp` sets RMC-BestFit's own `UseLocalRmcNumerics` switch).
+- **Numerics 2.3.0** is newer than the 2.2.0 that RMC-BestFit 2.0.1 uses. It fixes wrong Bulletin 17C
+  results near zero skew and wrong dates of some water-year peaks
+  ([differences from RMC-BestFit](../docs/differences-from-rmc-bestfit.md)). XGoodFit builds it from
+  source instead of downloading the package (`Directory.Build.rsp` sets RMC-BestFit's own
+  `UseLocalRmcNumerics` switch).
 - **HEC-DSS 7-JA-7** is the newest release. It builds with CMake and needs no Fortran. The .NET
   wrapper (2.0.3) was written for the older 7-IU-6 library, and five of its native declarations no
   longer match, so XGoodFit will compile the wrapper with a corrected copy of that one file. See the
