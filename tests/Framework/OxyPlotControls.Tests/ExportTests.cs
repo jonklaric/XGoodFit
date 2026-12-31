@@ -61,6 +61,22 @@ public sealed class ExportTests
     }
 
     [TestMethod]
+    public void SaveImage_SuggestsANameWindowsAccepts()
+    {
+        HeadlessSession.Run(() =>
+        {
+            var (window, plot, toolbar, _) = ShowDemo();
+            plot.Title = "Flow: 2020";
+            Settle();
+
+            var (_, suggested) = SaveImage(window, toolbar, TempFile("plot.png"), sizeIndex: 0, reportTheme: false);
+
+            Assert.AreEqual("Flow_ 2020", suggested);
+            window.Close();
+        });
+    }
+
+    [TestMethod]
     public void SaveImage_WritesAnSvgOfTheChosenSize()
     {
         HeadlessSession.Run(() =>

@@ -228,6 +228,26 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             }
         }
 
+        /// <summary>
+        /// A name with a character that Windows refuses in file names is invalid on every OS, and a project that has
+        /// one still opens with its results, as on Windows.
+        /// </summary>
+        [STATestMethod]
+        public void ANameWindowsRefuses_IsInvalid_AndItsProjectStillOpens()
+        {
+            using var opened = ViewTesting.Open(Viglione);
+            var element = opened.Elements<FittingAnalysis>().First();
+            Assert.IsTrue(element.IsValid);
+            element.Name = "Flow: 2020";
+            Assert.IsFalse(element.IsValid);
+
+            opened.Project.Save();
+            using var again = new ViewTesting.OpenedProject(opened.Project.FullFileName);
+            var reopened = again.Element<FittingAnalysis>("Flow: 2020");
+            Assert.IsTrue(reopened.IsEstimated);
+            Assert.IsFalse(reopened.IsValid);
+        }
+
         // A number as upstream's grid columns show it (DoubleToNAConverter, then the format).
         private static string Formatted(double value, string format, IFormatProvider culture) =>
             double.IsNaN(value) ? "N/A" : double.IsPositiveInfinity(value) ? "+∞" : double.IsNegativeInfinity(value) ? "-∞" : value.ToString(format, culture);

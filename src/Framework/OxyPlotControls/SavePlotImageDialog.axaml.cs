@@ -547,7 +547,7 @@ namespace OxyPlotControls
         private static string GetDefaultFileName(string? plotTitle)
         {
             string source = string.IsNullOrWhiteSpace(plotTitle) ? "plot" : plotTitle.Trim();
-            char[] invalidCharacters = Path.GetInvalidFileNameChars();
+            char[] invalidCharacters = FileNames.InvalidCharacters; // XGoodFit port: Windows' on every OS
             var fileName = new char[source.Length];
 
             for (int i = 0; i < source.Length; i++)

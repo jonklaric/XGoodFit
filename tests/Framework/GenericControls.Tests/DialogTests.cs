@@ -216,6 +216,16 @@ public sealed class DialogTests
     }
 
     [TestMethod]
+    public void NameTextBox_RejectsWhatWindowsRefusesInFileNames()
+    {
+        HeadlessSession.Run(() =>
+        {
+            foreach (char c in "\"<>|:*?\\/\t")
+                Assert.IsFalse(new NameTextBox { Text = "Flow" + c + "2020" }.IsValid, c.ToString());
+        });
+    }
+
+    [TestMethod]
     public void Resources_HaveTheOptionArraysAndIcons()
     {
         HeadlessSession.Run(() =>
