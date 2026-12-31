@@ -123,7 +123,8 @@ analysis's rerun that takes longer and lists it as skipped; none does. `compare 
 others are compared with (default XGoodFit's `win-x64`).
 
 In CI, the [Reproducibility workflow](../.github/workflows/reproducibility.yml) runs every Monday and by hand (Actions,
-Reproducibility, Run workflow; its `only` input passes `--only`). It reruns the examples with XGoodFit on windows-latest,
+Reproducibility, Run workflow; its `only` input passes `--only`). A Monday on which nothing the results depend on
+has changed since the last run is skipped, but for the month's first, which catches a change in .NET or the runners. It reruns the examples with XGoodFit on windows-latest,
 ubuntu-latest, macos-latest (arm64) and macos-15-intel (x64, GitHub's last Intel image, until the macOS 15 images
 retire in 2027), and with RMC-BestFit 2.0.1 on windows-latest, and runs the verification suite on the same four OSes.
 The report's summary and notable cases are in the run's summary, and all of it, with every run's JSON, in the

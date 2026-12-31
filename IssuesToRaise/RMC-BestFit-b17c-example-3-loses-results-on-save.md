@@ -4,7 +4,7 @@
 
 **Type:** data loss · **Severity:** medium
 
-**Verification:** verified by reading the source, and reproduced with upstream's own code: XGoodFit's file-compatibility reference tool builds `RMC.BestFit.UI` 2.0.1 from this commit (against the `RMC.Wpf.Framework.*` 1.0.5 packages), opens the example and calls the element's `Save()`. The before/after values below come from that run and from the example file itself.
+**Verification:** verified by reading the source, and reproduced with upstream's own code: XGoodFit's file-compatibility reference tool builds `RMC.BestFit.UI` 2.0.1 from this commit (against the `RMC.Wpf.Framework.*` 1.0.5 packages), opens the example and calls the element's `Save()`. The before/after values below come from that run and from the example file itself. Reproduced again on 2026-12-31 in upstream's own application, built from this commit and hosted off-screen, with the same lengths. Also seen by hand in the running application on 2026-12-31: no fitted curve or statistics before or after saving, and the error "The input DataFrame is null." gone after it.
 
 ## Summary
 
@@ -20,13 +20,15 @@ One Bulletin 17C analysis in the shipped Bayesian examples, "B17C Example #3", w
    -- B17C Example #3 | 2207 | 352882 | 0 | 0 | 9/13/2025 9:49:13 PM
    ```
    The project row says `SoftwareVersion` 2.0.1, but this element's row was last written on 13 September 2025. Its settings are in the older `UnivariateDistribution` and `GMM` columns.
-2. Open the project in RMC-BestFit 2.0.1 and select "B17C Example #3". **Expected:** the fitted analysis with its 84 observations and results. **Actual:** an empty distribution, sample size 0, the analysis invalid, no results, although its input data "Example #3" exists and is valid.
+2. Open the project in RMC-BestFit 2.0.1 and select "B17C Example #3". **Expected:** the fitted analysis with its 84 observations and results. **Actual:** an empty distribution, sample size 0, the analysis invalid, no results (the frequency plot shows the observations without a fitted curve), although its input data "Example #3" exists and is valid.
 3. Change anything in that analysis (its description, say) and use File > Save, which saves edited elements. Reopen.
    **Actual:** the analysis is now valid with 84 observations (the default `Bulletin17CDistribution` that was saved is combined with the input data), but its results are gone:
    ```sql
-   -- B17C Example #3 | 0 | 0 | 1598 | 1205 | ...
+   -- B17C Example #3 | 0 | 0 | 1592 | 1205 | ...
    ```
-   The estimation has to be run again, with default settings rather than the ones in the old `UnivariateDistribution` column. The legacy columns (that one, `GMM`, `UncertaintyAnalysisResults`) are left as they were.
+   The estimation has to be run again, with default settings rather than the ones in the old `UnivariateDistribution` column.
+
+What the reference run recorded for that row after saving (table `<Bulletin 17C>`, columns in table order): `AnalysisResults` `''`, `MCMCResults` a 0-byte blob, `Bulletin17CDistribution` 1,598 bytes (1,592 characters), `AnalysisXml` 1,205 bytes. The legacy columns (`UnivariateDistribution`, `GMM`, `UncertaintyAnalysisResults`) are left as they were. Reopening the saved file differs from opening the original in exactly three properties of this analysis: `Bulletin17CDistribution/DataFrame`, `Bulletin17CDistribution/SampleSize` and `IsValid`.
 
 ## Why this is an issue and not intended behaviour
 

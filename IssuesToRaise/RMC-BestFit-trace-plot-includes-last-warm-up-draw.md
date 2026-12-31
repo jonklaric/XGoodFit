@@ -4,7 +4,7 @@
 
 **Type:** user interface (off by one) · **Severity:** low
 
-**Verification:** verified by reading the source; not run.
+**Verification:** reproduced on 2026-12-31 in upstream's own application, built from this commit and hosted off-screen, on a shipped analysis with 3,500 iterations and 1,750 warm-up iterations: each chain's trace had 1,751 draws, the first of them draw 1,749 (counted from 0).
 
 ## Summary
 

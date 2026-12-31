@@ -4,7 +4,7 @@
 
 **Type:** user interface · **Severity:** low
 
-**Verification:** language rule reproduced; the effect in the application verified by reading. A small C# program with the same type shape (an interface with a default member, a base class that doesn't declare it, one class that lists only the base class and one that also lists a derived interface) printed `null` for the first through the interface and the key for the second. Not checked in the running application.
+**Verification:** language rule reproduced; the effect in the application verified by reading. A small C# program with the same type shape (an interface with a default member, a base class that doesn't declare it, one class that lists only the base class and one that also lists a derived interface) printed `null` for the first through the interface and the key for the second. On 2026-12-31 the same was seen on upstream's compiled elements: of the twelve types, only these three give `null` through `IElement`. The effect on an Input Data document's tab was reproduced in upstream's own application, built from this commit and hosted off-screen. Also seen the same day by hand in the running application, from Dark to Light: of four open tabs, only the Univariate Analysis one changed its icon.
 
 ## Summary
 
@@ -24,10 +24,10 @@ Console.WriteLine(a.ElementImageResourceKey ?? "null");   // null
 Console.WriteLine(b.ElementImageResourceKey ?? "null");   // UnivariateAnalysisIcon
 ```
 
-In the application, by reading:
+In the application:
 
-- The project explorer gives these three element types a fixed image instead of a resource reference, which the property's documentation says is what makes the icon follow the theme.
-- When the theme changes, the main window re-resolves the icons of open document tabs, but skips elements whose key is `null`, so open Time Series, Input Data and Fitting Analysis tabs keep the icon they were opened with.
+- When the theme changes, the main window re-resolves the icons of open document tabs, but skips elements whose key is `null`. So open Time Series, Input Data and Fitting Analysis tabs keep the icon they were opened with. In the test, a change from Light to Dark gave an open Univariate Analysis tab its dark icon and left an open Input Data tab with the light one.
+- The project explorer gives these three element types a fixed image instead of a resource reference, which the property's documentation says is what makes the icon follow the theme. In the test the explorer's Input Data icon did change with the theme all the same, for a reason I didn't find, so the visible effect may be limited to the tabs.
 
 The element tests don't catch it because they read the property on the concrete type, for example `Assert.AreEqual("InputDataIcon", id.ElementImageResourceKey)`, which calls the class's own property rather than `IElement`'s.
 

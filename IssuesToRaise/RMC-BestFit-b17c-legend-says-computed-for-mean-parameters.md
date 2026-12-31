@@ -4,7 +4,7 @@
 
 **Type:** user interface · **Severity:** low
 
-**Verification:** verified by reading the source; not run.
+**Verification:** reproduced on 2026-12-31 in upstream's own application, built from this commit and hosted off-screen. Also seen the same day by hand in the running application.
 
 ## Summary
 
@@ -14,7 +14,7 @@ A Bulletin 17C analysis offers two point estimators, **Computed** (the GMM estim
 
 1. Open "Example #1" in `examples/4-univariate-distribution-analysis/2-bulletin-17C-analysis/1-bulletin17C-examples/bulletin-17c-examples.bestfit`.
 2. In **Properties > Options**, set **Point Estimator** to **Mean Parameters**.
-3. Expected: the frequency plot's legend names the solid curve "Mean Parameters", as the frequency curve table's column and the summary statistics column do. Actual, by reading: the legend still says "Computed".
+3. Expected: the frequency plot's legend names the solid curve "Mean Parameters", as the frequency curve table's column and the summary statistics column do. Actual: the curve moves to the mean parameters' values and the table's column says "Mean Parameters", but the legend still says "Computed".
 
 The title is set only when the series is first created. The series is then found by name and reused, so a title saved with the plot also persists.
 

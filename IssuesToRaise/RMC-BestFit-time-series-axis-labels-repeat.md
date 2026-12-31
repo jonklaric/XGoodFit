@@ -1,28 +1,35 @@
-# Time series plots repeat axis labels for small values and short records
+# Time series plots repeat axis labels for small values and short records, and show only one or two dates for a record of one or two years
 
 **Target:** [USACE-RMC/RMC-BestFit](https://github.com/USACE-RMC/RMC-BestFit), `src/RMC.BestFit.App/GUI/TimeSeriesData/TimeSeries/TimeSeriesControl.xaml.cs` and `src/RMC.BestFit.UI/Elements/TimeSeriesData/TimeSeriesElement.cs`. Found in 2.0.1 at commit [`bfce2dd`](https://github.com/USACE-RMC/RMC-BestFit/tree/bfce2ddbebb8d75e6cf6e21c4fef8ecfb5058269), still `main` on 2026-10-31.
 
 **Type:** user interface · **Severity:** low
 
-**Verification:** verified by reading the source, and by upstream's own plot exporter, which corrects both cases. The label strings below are .NET's output for these formats; the tick positions OxyPlot picks weren't checked.
+**Verification:** reproduced on 2026-12-31 in upstream's own time series view, built from this commit and laid out off-screen at several widths; the labels below are the ones the axes gave. Upstream's own plot exporter corrects both cases. Also seen the same day by hand in the running application: with the Project Explorer and Properties panes closed, the HEC-DSS example's date axis showed Mar-2007 three times, Apr-2007 and May-2007 four times each and Jun-2007 five times, and a series with a maximum of 1.5 had `0, 0, 1, 1, 1, 1, 1` on its Y axis. With both panes open the plots were small enough for neither to repeat.
 
 ## Summary
 
-The time series and seasonality plots fix the Y axis format at `"N0"`, so values below about 10 get integer labels that repeat. Their date axis switches to `"MMM-yyyy"` for any record from 90 days to 4 years long, so when ticks are less than a month apart the month repeats. RMC-BestFit's `tools/PlotReferenceExporter` detects both and corrects them before exporting the examples' figures, so the figures don't show what users see.
+The time series and seasonality plots fix the Y axis format at `"N0"`, so when the ticks are less than 1 apart their integer labels repeat. The time series plot's date axis switches to `"MMM-yyyy"` for any record from 90 days to 4 years long, so when ticks are less than a month apart the month repeats. That happens for records of about three to seven months, the more so the wider the plot. For one or two years it goes the other way: OxyPlot puts one tick at each new year, so only one or two dates are shown. RMC-BestFit's `tools/PlotReferenceExporter` detects both and corrects them before exporting the examples' figures, so the figures don't show what users see.
 
 ## Details and how to reproduce
 
-- **Y axis.** For daily precipitation in inches, or any series whose values stay below about 10, OxyPlot's ticks are fractional (0, 0.2, 0.4, …). Formatted with `"N0"` they read:
+- **Y axis.** For a series whose largest value is about 2 or less, such as daily precipitation in inches at many sites, OxyPlot's ticks are fractional (0, 0.2, 0.4, …). A series with a maximum of 1.5 showed:
   ```
-  0, 0, 0, 1, 1, 1, 1, 1, 2
+  time series plot:  0, 0, 0, 1, 1, 1, 1, 1
+  seasonality plot:  0, 0, 0, 0, 0
   ```
-- **Date axis.** For a record of 90 days to about a year, ticks are often days or weeks apart. Weekly ticks formatted with `"MMM-yyyy"` read:
-  ```
-  Mar-2007, Mar-2007, Apr-2007, Apr-2007, Apr-2007, Apr-2007, Apr-2007, May-2007, May-2007
-  ```
-  The HEC-DSS example (16 March to 10 July 2007, 116 days) falls in this range.
+  In the shipped `ghcn-download-example.bestfit`, "GHCN - USC00046685 - Daily Snow" (maximum 1.75 in) shows `0, 0, 1, 2`. The daily precipitation beside it (maximum 9.43 in) is fine: `0, 2, 4, 6, 8`.
+- **Date axis.** Whether months repeat depends on the record's length and the plot's width:
 
-Expected: labels that tell the ticks apart. Actual: repeated labels, which also hide where the ticks fall.
+  | Record | Labels repeat when the plot is | Example |
+  |---|---|---|
+  | 95 days | about 600 px wide or more | `Mar-2007, Mar-2007, Apr-2007, Apr-2007, May-2007, May-2007, Jun-2007` |
+  | 116 days (the HEC-DSS example, 16 March to 10 July 2007) | 904 px wide, not at 604 px | `Mar-2007, Mar-2007, Apr-2007, Apr-2007, May-2007, May-2007, Jun-2007, Jun-2007, Jul-2007` |
+  | 150 days | 904 px wide, not at 604 px | `Mar-2007, Mar-2007, Apr-2007, Apr-2007, …, Aug-2007` |
+  | 200 days | 1,404 px wide, not at 904 px | `Mar-2007, Mar-2007, Apr-2007, Apr-2007, …, Sept-2007` |
+  | 365 days | never (300 to 2,100 px): only one label | `Jan-2008` |
+  | 730 days | never: only two labels | `Jan-2008, Jan-2009` |
+
+Expected: enough labels, which tell the ticks apart. Actual: repeated labels, which also hide where the ticks fall, or almost none.
 
 ## Why this is an issue and not intended behaviour
 

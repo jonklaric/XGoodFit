@@ -4,7 +4,7 @@
 
 **Type:** user interface · **Severity:** low
 
-**Verification:** verified by reading the source; not run. XGoodFit's port of the panel found it: its bindings fail the same way.
+**Verification:** reproduced on 2026-12-31 in upstream's own application, built from this commit and hosted off-screen, in both grids. XGoodFit's port of the panel found it: its bindings fail the same way. Also seen the same day by hand in the running application, with a parameter penalty's MSE of 0 and of -1. The Message Window does report them.
 
 ## Summary
 
@@ -14,7 +14,7 @@ The Bulletin 17C properties panel has two penalty grids, **Parameter Information
 
 1. Open a Bulletin 17C analysis, for example "Example #1" in `examples/4-univariate-distribution-analysis/2-bulletin-17C-analysis/1-bulletin17C-examples/bulletin-17c-examples.bestfit`.
 2. In **Parameter Information**, enable a row and type 0 (or -1) in its **MSE** cell.
-3. Expected: the cell turns red, with "MSE must be greater than zero" as its tool tip. Actual, by reading: the cell looks normal. A binding error for `IsMSEValid` is logged.
+3. Expected: the cell turns red, with "MSE must be greater than zero" as its tool tip. Actual: the cell looks the same as before and has no tool tip. A binding error for `IsMSEValid` is logged.
 
 The value is still caught elsewhere: `Bulletin17CDistribution.Validate()` adds each penalty's `Validate()` message to the element's messages. So the Message Window reports it, but the grid doesn't show which cell is wrong.
 

@@ -1,6 +1,6 @@
 # Distribution Fitting's maximum-likelihood fits stop short of the maximum, so their parameters are only good to about 1e-4
 
-**Target:** [USACE-RMC/RMC-BestFit](https://github.com/USACE-RMC/RMC-BestFit), `RMC.BestFit` (`Analyses/DistributionFitting/FittingAnalysis.cs`), with [USACE-RMC/Numerics](https://github.com/USACE-RMC/Numerics)' `DifferentialEvolution`. Found in RMC-BestFit 2.0.1 at commit [`bfce2dd`](https://github.com/USACE-RMC/RMC-BestFit/tree/bfce2ddbebb8d75e6cf6e21c4fef8ecfb5058269) and Numerics 2.2.0 at [`7e8e8d1`](https://github.com/USACE-RMC/Numerics/tree/v2.2.0), both still `main` on 2026-10-31.
+**Target:** [USACE-RMC/RMC-BestFit](https://github.com/USACE-RMC/RMC-BestFit), `RMC.BestFit` (`Analyses/DistributionFitting/FittingAnalysis.cs`), with [USACE-RMC/Numerics](https://github.com/USACE-RMC/Numerics)' `DifferentialEvolution`. Found in RMC-BestFit 2.0.1 at commit [`bfce2dd`](https://github.com/USACE-RMC/RMC-BestFit/tree/bfce2ddbebb8d75e6cf6e21c4fef8ecfb5058269) and Numerics 2.2.0 at [`7e8e8d1`](https://github.com/USACE-RMC/Numerics/tree/v2.2.0). RMC-BestFit's was still `main` on 2026-12-31. Numerics [2.3.0](https://github.com/USACE-RMC/Numerics/tree/v2.3.0) (2026-11-10) doesn't change it: with it, the fits are the same.
 
 **Type:** wrong result (numerical precision) · **Severity:** low
 
@@ -20,7 +20,7 @@ The example `4-univariate-distribution-analysis/1-univariate-analysis/1-informat
 | RMC-BestFit 2.0.1, estimated again | 1.7006208271 | 0.2159278613 | 159.5674 | 533.3565 | 476.8657502 |
 | Saved in the example (an earlier build) | 1.7006396514 | 0.2159012116 | 159.5515 | 533.2240 | 476.8657497 |
 
-All three agree on the log-likelihood (AIC) to 1e-9, but 2.0.1's σ is 7.6e-5 from the closed form, and its quantiles 6e-5 to 1.5e-4. The Log-Pearson Type III fit of the same data moves more between the saved fit and 2.0.1's: skew −0.10578 against −0.10549 (0.28%), and the 1e-6 AEP flow 442.85 against 443.09, at the same AIC to 1e-9. Of the example's four fitting analyses, three differ between the saved fits and 2.0.1's in this way (the Log-Normal and Log-Pearson III candidates); the fourth, and all the Exponential fits, are identical. 2.0.1's fits are the same on Windows and Linux to the last bit, so it's the search's stopping point that varies, not the machine.
+All three agree on the log-likelihood (AIC) to 7e-7 (2e-9 relative), but 2.0.1's σ is 7.6e-5 from the closed form, and its quantiles 6e-5 to 1.5e-4. The Log-Pearson Type III fit of the same data moves more between the saved fit and 2.0.1's: skew −0.10578 against −0.10549 (0.28%), and the 1e-6 AEP flow 442.85 against 443.09, at the same AIC to 2e-7. Of the example's four fitting analyses, three differ between the saved fits and 2.0.1's in this way (the Log-Normal and Log-Pearson III candidates); the fourth, and all the Exponential fits, are identical. 2.0.1's fits are the same on Windows and Linux to the last bit, so it's the search's stopping point that varies, not the machine.
 
 ## Why this is an issue and not intended behaviour
 

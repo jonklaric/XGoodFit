@@ -4,7 +4,7 @@
 
 **Type:** user interface · **Severity:** low
 
-**Verification:** verified by reading the source and the example project (opened read-only with SQLite); not run in the application.
+**Verification:** reproduced on 2026-12-31 in upstream's own application, built from this commit and hosted off-screen, on the example project. Also seen the same day by hand in the running application. **Import**, beside it, does say that the file doesn't exist.
 
 ## Summary
 
@@ -13,8 +13,8 @@ The "…" button beside **DSS Pathname** opens the pathname selector only if the
 ## Details and how to reproduce
 
 1. Open `examples/1-time-series-data/5-hec-dss-import/hec-dss-import-example.bestfit` on any machine other than its author's.
-2. Select **Grapevine Dam - Inflow** and click "…" beside **DSS Pathname**. Expected: the pathname selector opens, or a message says the DSS file can't be found. Actual, by reading: nothing happens.
-3. Click **Import**. Actual, by reading: "The selected DSS file does not exist."
+2. Select **Grapevine Dam - Inflow** and click "…" beside **DSS Pathname**. Expected: the pathname selector opens, or a message says the DSS file can't be found. Actual: nothing happens. (With the file present, the selector opens.)
+3. Click **Import**. Actual: an error, "The selected DSS file does not exist."
 
 The project's two time series store:
 

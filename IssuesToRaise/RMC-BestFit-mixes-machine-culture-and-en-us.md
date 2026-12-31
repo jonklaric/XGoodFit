@@ -4,7 +4,7 @@
 
 **Type:** user interface · **Severity:** medium (some of the consequences linked below are wrong results)
 
-**Verification:** verified by reading the source. The chart and bound-field mismatch was observed on an en-AU Windows machine. The value-corrupting consequences were reproduced in WPF (see the linked issues).
+**Verification:** reproduced on 2026-12-31 in upstream's own application, built from this commit and hosted off-screen, under English (Australia) and German (Germany). Also seen the same day by hand in the running application under English (Australia): with a manual time series' Start Date set to `10/01/2000`, the table beside it began on `1/10/2000`. The value-corrupting consequences were reproduced in WPF (see the linked issues).
 
 ## Summary
 
@@ -12,11 +12,22 @@ RMC-BestFit doesn't override `FrameworkElement.LanguageProperty`, so every WPF b
 
 ## Details and how to reproduce
 
-On Windows with regional format English (Australia), open an example with a time series: the chart's date axis shows `1/01/2011` while the bound fields show `1/1/2011`. With German (Germany) the differences become wrong values:
+On Windows with regional format English (Australia), open an example with a time series: the data table shows 1 January 1947 as `1/01/1947 12:00 AM`, in the machine's format, while the properties panel's Created On and Last Modified, which are bound, show dates as `2/5/2026 5:21:05 AM`, in en-US. A day and month can't be told apart between the two.
+
+With German (Germany) numbers differ too. In the Time Series view:
+
+| Where | Shows |
+|---|---|
+| Chart's Y axis | `500, 1.000, 1.500, 2.000, …` |
+| Seasonality chart's months | `Okt`, `Dez` |
+| Data table's dates | `01.01.1947 00:00` |
+| Summary statistics, which are bound | `29,050`, `153.8082` |
+
+So a full stop is a thousands separator in the chart and a decimal point in the table beside it. Some of the differences become wrong values:
 
 - the input data's split-index slider and the time-series analysis's "Training time steps" read back their own formatted text as a different number ([WPF-Framework-numericupdown-numericslider-misread-values-on-comma-decimal-machines.md](WPF-Framework-numericupdown-numericslider-misread-values-on-comma-decimal-machines.md));
 - the time-series editor shows `1234.5` but reads an edit to `1234.6` as 12346 ([WPF-Framework-timeseriestable-values-shown-en-us-but-parsed-in-machine-culture.md](WPF-Framework-timeseriestable-values-shown-en-us-but-parsed-in-machine-culture.md));
-- the input data's hypothesis-test p-values are formatted by code-behind with the machine's culture, giving `0,5000` ([`InputDataControl.xaml.cs` lines 3636-3645](https://github.com/USACE-RMC/RMC-BestFit/blob/bfce2ddbebb8d75e6cf6e21c4fef8ecfb5058269/src/RMC.BestFit.App/GUI/InputData/InputDataControl.xaml.cs#L3636-L3645)), while result columns bound with `StringFormat` elsewhere in the app show `0.5000`.
+- the input data's hypothesis-test p-values are formatted by code-behind with the machine's culture, giving `0,8975` ([`InputDataControl.xaml.cs` lines 3636-3645](https://github.com/USACE-RMC/RMC-BestFit/blob/bfce2ddbebb8d75e6cf6e21c4fef8ecfb5058269/src/RMC.BestFit.App/GUI/InputData/InputDataControl.xaml.cs#L3636-L3645)), while result columns bound with `StringFormat` elsewhere in the app show a decimal point.
 
 ## Why this is an issue and not intended behaviour
 

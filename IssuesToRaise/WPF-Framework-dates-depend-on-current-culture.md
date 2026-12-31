@@ -4,7 +4,7 @@
 
 **Type:** data loss · **Severity:** high
 
-**Verification:** reproduced. A console program compiled upstream's `Tools.cs` unchanged and round-tripped dates stored in RMC-BestFit's examples under en-US, en-AU (Windows' own en-AU settings) and de-DE. XGoodFit's file-compatibility reference tool, which runs RMC-BestFit 2.0.1's own `RMC.BestFit.UI` against the 1.0.5 packages, gives the same result when run with `--culture en-AU`.
+**Verification:** reproduced. A console program compiled upstream's `Tools.cs` unchanged and round-tripped dates stored in RMC-BestFit's examples under en-US, en-AU (Windows' own en-AU settings) and de-DE. XGoodFit's file-compatibility reference tool, which runs RMC-BestFit 2.0.1's own `RMC.BestFit.UI` against the 1.0.5 packages, gives the same result when run with `--culture en-AU`. On 2026-12-31 it was reproduced in RMC-BestFit 2.0.1's own application on an en-AU machine, by saving an example and reading the file back.
 
 ## Summary
 
@@ -33,9 +33,9 @@ foreach (var s in stored)
 
 Moving files between machines fails the same way. A date saved on a de-DE machine as `26.03.2026 14:00:00` reads as `null` on an en-US machine, and `01.03.2026 14:00:00` reads as 3 January.
 
-How much of RMC-BestFit's shipped data is affected: of the 730 `CreationDate`/`LastModified` values in the 32 example projects (`examples/`, read-only with SQLite), **487 have a day above 12**, so they can't be parsed day-first and are lost on the first save. **230 have a day of 12 or less** different from the month, so they are read with day and month swapped. Only 13 survive.
+How much of RMC-BestFit's shipped data is affected: of the 730 `CreationDate`/`LastModified` values in the 32 example projects (`examples/`, read-only with SQLite), **487 have a day above 12**, so they can't be parsed day-first and are lost the first time their element, or the project's own row, is saved. (Saving a project writes only what was changed; the other rows keep their text.) **230 have a day of 12 or less** different from the month, so they are read with day and month swapped. Only 13 survive.
 
-In RMC-BestFit the dates appear in each element's and the project's properties ("Created On", "Last Modified"). After a save on an en-AU machine, reopening shows `1/1/0001 12:00:00 AM` for most of them.
+In RMC-BestFit the dates appear in each element's and the project's properties ("Created On", "Last Modified"). On an en-AU machine most of them show `1/1/0001 12:00:00 AM` as soon as the project is opened, and after a save that is what the file holds (`1/01/0001 12:00:00 AM`).
 
 ## Why this is an issue and not intended behaviour
 

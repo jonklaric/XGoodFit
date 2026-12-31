@@ -4,7 +4,7 @@
 
 **Type:** bug (memory leak; stale list) · **Severity:** low
 
-**Verification:** verified by reading the source. The second problem was also seen in XGoodFit's port of the Rating Curve panel, which keeps upstream's code: a test unloads and reloads the panel, adds a time series to the project, and finds it missing from the panel's list ([`RatingCurveAnalysisViewTests.cs` lines 414-423](https://github.com/jonklaric/XGoodFit/blob/149b96b320911b89c8b64cc786b3a4d1828896e6/tests/BestFit/RMC.BestFit.App.Tests/XGoodFit/RatingCurveAnalysisViewTests.cs#L414-L423)).
+**Verification:** reproduced on 2026-12-31 in upstream's own application, built from this commit and hosted off-screen. The first: the five panels, given an element and then null without being loaded, stayed subscribed, and the other six didn't. The second: seen for five of the eight panels (Rating Curve, Fitting Analysis, Point Process, Mixture and Bulletin 17C) after a real theme change; the other three were read. It was also seen in XGoodFit's port of the Rating Curve panel, which keeps upstream's code: a test unloads and reloads the panel, adds a time series to the project, and finds it missing from the panel's list ([`RatingCurveAnalysisViewTests.cs` lines 414-423](https://github.com/jonklaric/XGoodFit/blob/149b96b320911b89c8b64cc786b3a4d1828896e6/tests/BestFit/RMC.BestFit.App.Tests/XGoodFit/RatingCurveAnalysisViewTests.cs#L414-L423)).
 
 Related: [Closed document views stay subscribed to their elements](RMC-BestFit-views-not-released-after-close-or-replace.md), the same kind of leak in the document views.
 
@@ -24,9 +24,9 @@ The second problem, in the Rating Curve panel:
 1. Select a rating curve analysis, so its properties show.
 2. Change the theme (**Tools > Options...**), which re-templates the docked panel; upstream's own `AnalysisSourceSelectionLifecycleTests` says "The actual AvalonDock template replacement must unload the panel."
 3. Import a new time series.
-4. Expected: it's listed under **Stage Data** and **Discharge Data**. Actual, by reading and in XGoodFit's port: it isn't, until another element is selected and this one again.
+4. Expected: it's listed under **Stage Data** and **Discharge Data**. Actual: it isn't, until another element is selected and this one again. (Without the theme change it is.)
 
-The first: a panel that never loads. `MainWindow.OpenProperties` calls `PropertiesClosed` on the previous panel, setting its `Element` to null, whatever its state. A panel replaced before WPF raises its `Loaded` event (for example by a second selection, or a plot's properties request, in the same dispatcher turn), or probably one placed in the Properties pane while the pane is closed or auto-hidden, keeps its handlers. A memory profiler, or a `WeakReference` to such a panel after a forced collection, would show it.
+The first: a panel that never loads. `MainWindow.OpenProperties` calls `PropertiesClosed` on the previous panel, setting its `Element` to null, whatever its state. A panel replaced before WPF raises its `Loaded` event (for example by a second selection, or a plot's properties request, in the same dispatcher turn), or one placed in the Properties pane while the pane is closed or auto-hidden, keeps its handlers. In the test, switching between documents ten times left 9 more panels subscribed when the pane was hidden, 9 when it was auto-hidden, 9 when the switches came without a pause, and none when each panel was given time to load.
 
 | Panel | Returns on null before unsubscribing (1) | Subscribes again on Loaded (2) |
 |---|---|---|

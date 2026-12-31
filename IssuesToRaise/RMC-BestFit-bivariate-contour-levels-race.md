@@ -4,7 +4,9 @@
 
 **Type:** bug (race condition) · **Severity:** low
 
-**Verification:** reproduced with the same loop shape. A small program ran the loop below (`n = 100`, the same captured `minf`/`maxf` updates) 2,000 times over a fixed 100 × 100 grid on a 16-thread machine: `maxf` was wrong in 1,090 runs. Its loop body is cheaper than the real one (which evaluates three log-densities per cell), so the real loop races less often, but it can still lose updates. XGoodFit's porting agents reported two runs of the same analysis giving different maxima (−7.3069 and −7.3127); I didn't reproduce that.
+**Verification:** reproduced on 2026-12-31 in upstream's own application, built from this commit and hosted off-screen. The view redrew the shipped "AMH Copula" analysis 4,000 times, and the top contour level was compared with the grid's own maximum. It was too low in 2,827 redraws (71%) in one run and in 2,141 (54%) in another, on a 16-thread machine under different loads.
+
+It was first reproduced with the same loop shape. A small program ran the loop below (`n = 100`, the same captured `minf`/`maxf` updates) 2,000 times over a fixed 100 × 100 grid on a 16-thread machine: `maxf` was wrong in 1,090 runs. XGoodFit's porting agents reported two runs of the same analysis giving different maxima (−7.3069 and −7.3127); I didn't reproduce that.
 
 ## Summary
 
@@ -26,7 +28,17 @@ Parallel.For(0, n, (int i) =>
 // maxf != the true maximum in 1,090 of 2,000 runs
 ```
 
-Expected: the same contour levels on every redraw of the same model. Actual: the top level, and in rare cases the lowest one (its decade is derived from `maxf`), can vary.
+Expected: the same contour levels on every redraw of the same model. Actual: the top level varies. The most frequent results of one run of 4,000 redraws, where the grid's maximum was −7.68323:
+
+| Top level drawn | Redraws |
+|---|---|
+| −7.68659 | 1,422 |
+| −7.68323 (right) | 1,173 |
+| −7.68709 | 461 |
+| −7.68664 | 425 |
+| −7.69383 | 167 |
+
+The difference is small, 0.011 at most in log density in these runs, so the top contour moves slightly. The lowest level was the same every time; it would change only if a lost update moved `maxf` across a decade.
 
 ## Why this is an issue and not intended behaviour
 

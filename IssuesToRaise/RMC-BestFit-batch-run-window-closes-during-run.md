@@ -4,7 +4,7 @@
 
 **Type:** bug · **Severity:** medium
 
-**Verification:** command routing reproduced; the rest verified by reading. A small WPF program with the same two classes (a `MetroWindow` that binds `SystemCommands.CloseWindowCommand` to a virtual `OnCloseWindow`, and a subclass that adds a second binding to a `new` method) executed the command on the subclass: only the base class's handler ran. Not checked in the running application.
+**Verification:** command routing reproduced; the rest verified by reading. A small WPF program with the same two classes (a `MetroWindow` that binds `SystemCommands.CloseWindowCommand` to a virtual `OnCloseWindow`, and a subclass that adds a second binding to a `new` method) executed the command on the subclass: only the base class's handler ran. On 2026-12-31 the whole sequence was reproduced in upstream's own application, built from this commit and hosted off-screen, with a batch of ten analyses. Also seen the same day by hand in the running application: the title bar's button closed the window during a run, and the processor stayed busy afterwards.
 
 ## Summary
 
@@ -14,7 +14,7 @@
 
 1. Open the batch run window, select several analyses and start the run.
 2. Click the window's close button, or press Alt+F4.
-3. Expected: the window stays open while the run is in progress (as `OnCloseWindow`'s comment says), or closing it cancels the run. Actual, by reading and from the program below: the window closes; the run continues; Cancel and Escape, the only ways to stop it, were in the closed window.
+3. Expected: the window stays open while the run is in progress (as `OnCloseWindow`'s comment says), or closing it cancels the run. Actual: the window closes, with the title bar's button and with Alt+F4 alike; the run continues; Cancel and Escape, the only ways to stop it, were in the closed window. In the test the run went on for another 39 s until all ten analyses were estimated, and closing a document during that time did nothing, without a message.
 
 The program:
 
