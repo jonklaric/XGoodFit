@@ -198,7 +198,6 @@ namespace FrameworkUI
 
         #region Members
 
-        // XGoodFit port: no _avalonDockThemeDictionary: the dock theme is the docking manager's Theme.
         /// <summary>
         /// Layout anchorable for the project explorer dock.
         /// </summary>
@@ -1408,9 +1407,8 @@ namespace FrameworkUI
 
         /// <summary>
         /// XGoodFit port: Dock.Avalonia.AvalonDock keeps a closed document's content among the docking manager's
-        /// logical children, so every closed view (with what it holds) stayed in memory for the window's life. WPF's
-        /// AvalonDock holds them through weak references (its DockingManager.cs, line 805). The package's own removal,
-        /// which it doesn't make public, lets the content go; FrameworkUI.Tests' MainWindowTests checks that it does.
+        /// logical children, and so in memory; its own removal, which isn't public, lets the content go
+        /// (IssuesToRaise/Dock-Avalonia-AvalonDock-replaced-content-stays-logical-child.md).
         /// </summary>
         /// <param name="content">The closed document's content.</param>
         private void ReleaseClosedContent(object? content)
@@ -3050,19 +3048,7 @@ namespace FrameworkUI
         /// <summary>
         /// Sets up what upstream's XAML sets up besides the window's elements.
         /// </summary>
-        /// <remarks>
-        /// XGoodFit addition:
-        /// <list type="bullet">
-        /// <item><description>The fields of the XAML layout's named anchorables.</description></item>
-        /// <item><description>Window.CommandBindings: WpfCompat's routed command bindings.</description></item>
-        /// <item><description>Window.InputBindings: Avalonia's key bindings for the same commands, with the
-        /// platform's command key for Control (Cmd on macOS).</description></item>
-        /// <item><description>The DragEnter, DragOver, Drop, Closing and Closed handlers.</description></item>
-        /// <item><description>The Project, Tools and Help menus' CompositeCollections.</description></item>
-        /// <item><description>The undo and redo lists' PreviewMouseMove, MouseLeave and
-        /// PreviewMouseLeftButtonUp handlers, and Undo All's and Redo All's MouseLeftButtonUp.</description></item>
-        /// </list>
-        /// </remarks>
+        /// <remarks>XGoodFit addition: see the class remarks, and MainWindow.axaml's note on the anchorables.</remarks>
         private void InitializeBindingsAndHandlers()
         {
             var anchorables = MainDock.Layout.Descendents().OfType<LayoutAnchorable>().ToList();
@@ -3134,11 +3120,8 @@ namespace FrameworkUI
         /// A menu's items around those of a menu item collection: what upstream's CompositeCollections did.
         /// </summary>
         /// <remarks>
-        /// XGoodFit addition. Avalonia has no CompositeCollection. Upstream's Project, Tools and Help menus
-        /// list fixed items around a CollectionContainer for one of the window's menu item collections. Here
-        /// the menu holds the fixed items, and this inserts the collection's items before a given item (or
-        /// at the end), following the collection's changes. As upstream, the collections are the
-        /// properties' default instances, shared by every main window; a closed window lets go of them.
+        /// XGoodFit addition: the menu holds the fixed items, and this inserts the collection's before a given
+        /// item (or at the end) and follows its changes. As upstream, every main window shares the collections.
         /// </remarks>
         private sealed class CompositeMenuItems
         {
