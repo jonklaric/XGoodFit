@@ -105,6 +105,39 @@ public sealed class DialogTests
     }
 
     [TestMethod]
+    public void MessageBox_ClosedByTheWindowManager_AnswersAsTheCloseButton()
+    {
+        HeadlessSession.Run(() =>
+        {
+            UseAppResources();
+            foreach (var (buttons, answer) in new[]
+            {
+                (MessageBoxButton.OK, MessageBoxResult.OK),
+                (MessageBoxButton.OKCancel, MessageBoxResult.Cancel),
+                (MessageBoxButton.YesNoCancel, MessageBoxResult.Cancel),
+            })
+            {
+                using (WhenOpened<MessageBoxWindow>(window => window.Close()))
+                {
+                    Assert.AreEqual(answer, MessageBox.Show("Save?", "Save", buttons));
+                }
+            }
+
+            bool stillOpen = false;
+            using (WhenOpened<MessageBoxWindow>(window =>
+            {
+                window.Close();
+                stillOpen = window.IsVisible;
+                if (stillOpen) Click(ButtonWithContent(window, "Yes"));
+            }))
+            {
+                MessageBox.Show("Continue?", "Continue", MessageBoxButton.YesNo);
+            }
+            Assert.IsTrue(stillOpen, "Yes/No waits for an answer");
+        });
+    }
+
+    [TestMethod]
     public void MessageBox_DontShowAgain_StoresTheChoice_AndThenReturnsTheDefault()
     {
         HeadlessSession.Run(() =>
