@@ -135,10 +135,7 @@ namespace RMC_BestFit
             // If the file is opened from the command line, then open from file
             // XGoodFit port: FileOpenRequests reads the command line as upstream did here, and adds the files macOS's
             // Finder opens. As upstream, a command-line file that another copy has open ends this copy.
-            if (_fileOpenRequests != null)
-            {
-                _fileOpenRequests.FilesOpened += (_, request) => OpenFiles(mainWindow, request);
-            }
+            _fileOpenRequests.FilesOpened += (_, request) => OpenFiles(mainWindow, request);
 
             mainWindow.Show();
         }
