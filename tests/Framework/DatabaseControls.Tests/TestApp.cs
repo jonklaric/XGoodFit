@@ -2,20 +2,18 @@ using Avalonia;
 using Avalonia.Headless;
 using Avalonia.Markup.Xaml.Styling;
 using Avalonia.Themes.Simple;
+using DatabaseControls;
 using Themes;
 
-[assembly: DoNotParallelize]
-
-namespace DatabaseControls.Tests;
+namespace XGoodFit.Testing;
 
 /// <summary>
-/// The headless Avalonia application the tests run in (see Themes.Tests), with the resources RMC-BestFit's
+/// The headless Avalonia application the tests run in, with the resources RMC-BestFit's
 /// App.xaml merges for these controls: GenericControls', OxyPlotControls' and DatabaseControls' themes,
 /// then the theme palettes and control themes that ThemeService adds after them.
 /// </summary>
 public sealed class TestApp : Application
 {
-    /// <inheritdoc/>
     public override void Initialize()
     {
         Styles.Add(new SimpleTheme());
@@ -32,36 +30,13 @@ public sealed class TestApp : Application
         {
             Resources.MergedDictionaries.Add(new ResourceInclude(new Uri("avares://DatabaseControls.Tests")) { Source = new Uri(theme) });
         }
+        ThemeService.Instance.Initialize(Theme.Light);
     }
 
-    /// <summary>Builds the headless application.</summary>
     public static AppBuilder BuildAvaloniaApp() =>
         AppBuilder.Configure<TestApp>()
             .UseSkia()
             .UseHarfBuzz()
             .UseThemeFonts()
             .UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false });
-}
-
-/// <summary>Hosts one headless Avalonia session for the test assembly (see Themes.Tests).</summary>
-[TestClass]
-public static class HeadlessSession
-{
-    private static HeadlessUnitTestSession? _session;
-
-    /// <summary>Starts the session and the theme service.</summary>
-    [AssemblyInitialize]
-    public static void Start(TestContext context)
-    {
-        _session = HeadlessUnitTestSession.StartNew(typeof(TestApp), AvaloniaTestIsolationLevel.PerAssembly);
-        Run(() => ThemeService.Instance.Initialize(Theme.Light));
-    }
-
-    /// <summary>Stops the session.</summary>
-    [AssemblyCleanup]
-    public static void Stop() => _session?.Dispose();
-
-    /// <summary>Runs an action on the Avalonia UI thread and waits for it.</summary>
-    public static void Run(Action action) =>
-        _session!.Dispatch(action, CancellationToken.None).GetAwaiter().GetResult();
 }

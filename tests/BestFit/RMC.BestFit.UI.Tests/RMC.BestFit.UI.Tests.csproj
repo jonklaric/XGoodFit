@@ -5,7 +5,7 @@
     Avalonia port. Every upstream test file compiles unchanged (Directory.Build.targets). The changes:
     - [STATestMethod]: upstream ran the tests that make plots on STA threads, as WPF requires. Avalonia
       objects that use the application belong to its UI thread, so this project's
-      STATestMethodAttribute runs those tests there, in a headless Avalonia session (HeadlessSession.cs).
+      STATestMethodAttribute runs those tests there, in a headless Avalonia session (tests/Shared/HeadlessSession.cs).
       It is declared in the RMC.BestFit.UI.Tests namespace, which the test files' own namespaces search
       before MSTest's, so the test files need no change.
     - CoreInfrastructure/PublicApiBaseline.txt: upstream's public API baseline, with the element and
@@ -35,6 +35,12 @@
     -->
     <TestingPlatformCommandLineArguments>$(TestingPlatformCommandLineArguments) --filter TestCategory!=External</TestingPlatformCommandLineArguments>
   </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="$(RepositoryRoot)tests/Shared/HeadlessSession.cs" Link="Shared/HeadlessSession.cs" />
+    <Compile Include="$(RepositoryRoot)tests/Framework/OxyPlot.Wpf.Tests/TestApp.cs" Link="Shared/TestApp.cs" />
+    <Using Include="XGoodFit.Testing" />
+  </ItemGroup>
 
   <ItemGroup>
     <!-- As upstream: the shared MSTest settings (method-level parallelism) and API snapshot helper. -->

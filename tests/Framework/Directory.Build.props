@@ -16,4 +16,12 @@
     <PackageReference Include="Avalonia.Themes.Simple" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- The headless session, and the application it hosts unless the project has its own TestApp.cs. -->
+    <Compile Include="$(RepositoryRoot)tests/Shared/*.cs" LinkBase="Shared" />
+    <Compile Remove="$(RepositoryRoot)tests/Shared/TestApp.cs" Condition="Exists('$(MSBuildProjectDirectory)/TestApp.cs')" />
+    <Using Include="XGoodFit.Testing" />
+    <AssemblyAttribute Include="Microsoft.VisualStudio.TestTools.UnitTesting.DoNotParallelize" />
+  </ItemGroup>
+
 </Project>

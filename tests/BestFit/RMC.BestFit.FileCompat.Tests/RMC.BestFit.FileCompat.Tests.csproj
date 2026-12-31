@@ -38,6 +38,12 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Compile Include="$(RepositoryRoot)tests/Shared/HeadlessSession.cs" Link="Shared/HeadlessSession.cs" />
+    <Compile Include="$(RepositoryRoot)tests/Framework/OxyPlot.Wpf.Tests/TestApp.cs" Link="Shared/TestApp.cs" />
+    <Using Include="XGoodFit.Testing" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="../../../src/BestFit/RMC.BestFit.UI/RMC.BestFit.UI.csproj" />
     <ProjectReference Include="../../../tools/Reproducibility/Reproducibility.csproj" />
   </ItemGroup>

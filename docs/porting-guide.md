@@ -525,9 +525,9 @@ Watch for others when porting:
   the natives and two of its tests need the example projects. So before `dotnet test`, run
   `native/build-hecdss.sh` and `scripts/fetch-sample-data.sh RMC-BestFit dss-test-data`, as CI does. To compare with an upstream release, load its
   binaries in their own `AssemblyLoadContext` (see `tests/Hec.Dss.Tests`).
-- **Tests:** each ported project gets a headless MSTest project in `tests/`, copying
-  `HeadlessSession.cs` from an existing one. Test what a screenshot can't show: commands, state, layout
-  rules.
+- **Tests:** each ported project gets a headless MSTest project in `tests/`, which links
+  `tests/Shared/HeadlessSession.cs` (those in `tests/Framework` do by themselves). Test what a screenshot can't
+  show: commands, state, layout rules.
 - **File compatibility:** `tests/BestFit/RMC.BestFit.FileCompat.Tests` opens and saves every example
   project with the port and compares each saved file, cell by cell, with what upstream's WPF
   RMC-BestFit saves. CI's file-matrix job then opens the port's files in RMC-BestFit: a change to what the
