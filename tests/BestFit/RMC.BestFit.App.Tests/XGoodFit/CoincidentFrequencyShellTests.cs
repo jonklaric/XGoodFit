@@ -148,7 +148,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                 finally
                 {
                     BestFitShell.Close(window);
-                    Release();
                 }
             });
         }
