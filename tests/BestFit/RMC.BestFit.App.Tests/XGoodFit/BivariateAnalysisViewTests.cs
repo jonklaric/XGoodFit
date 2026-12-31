@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.ComponentModel;
 using System.Globalization;
 using System.Linq;
 using System.Text.Json;
@@ -20,6 +19,7 @@ using RMC.BestFit.UI;
 using RMC_BestFit;
 using WpfCompat.Media.Media3D;
 using static RMC.BestFit.App.Tests.XGoodFit.SharedControlsTesting;
+using static RMC.BestFit.App.Tests.XGoodFit.UnivariateAnalysisTesting;
 using Wpf = OxyPlot.Wpf;
 
 namespace RMC.BestFit.App.Tests.XGoodFit
@@ -36,31 +36,14 @@ namespace RMC.BestFit.App.Tests.XGoodFit
     /// </remarks>
     [TestClass]
     [DoNotParallelize]
-    public sealed class BivariateAnalysisViewTests
+    public sealed class BivariateAnalysisViewTests : AnalysisViewTestBase
     {
         internal const string Examples = "5-bivariate-distribution-analysis/1-bivariate-distributions/bivariate-distribution-examples.bestfit";
         internal static readonly string[] Copulas = { "AMH Copula", "Clayton Copula", "Frank Copula", "Gumbel Copula", "Joe Copula", "Normal Copula" };
         private const string Shots = "5-bivariate-distribution-analysis/1-bivariate-distributions/screenshots/amh-";
         private const string Figures = "5-bivariate-distribution-analysis/1-bivariate-distributions/images/bivariate-distribution-examples-";
 
-        private static readonly CultureInfo Us = CultureInfo.GetCultureInfo("en-US");
 
-        private readonly List<Window> _windows = new List<Window>();
-        private readonly List<BestFitProject> _projects = new List<BestFitProject>();
-
-        /// <summary>
-        /// Closes the windows and projects a test opened, and lets go of them (MSTest keeps the test class's instance), and
-        /// removes the application's resources.
-        /// </summary>
-        [TestCleanup]
-        public void Cleanup()
-        {
-            foreach (var window in _windows) window.Close();
-            _windows.Clear();
-            foreach (var project in _projects) Close(project);
-            _projects.Clear();
-            ReleaseAppResources();
-        }
 
         [STATestMethod]
         public void CopulaPlot_DrawsTheSavedFits_AsRmcBestFitDid()
@@ -169,7 +152,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             // Upstream asks the inner X-Y Plot tab first, which stays selected under the other outer tabs.
             Select(view.KernelDensityTabItem);
             Assert.AreSame(amh.CopulaPlot, view.GetCurrentPlot(), "upstream's order of tests");
-            Select(InnerTab(view, 1));
+            Select(TabularResults(view.CopulaResultsTabItem));
             foreach (var (tab, expected, shown) in tabs)
             {
                 Select(tab);
@@ -224,7 +207,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                 UserSettings.DefaultValueDigits = 2;
                 CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("de-DE");
                 var view = Host(new BivariateAnalysisControl { Element = amh });
-                Select(InnerTab(view, 1));
+                Select(TabularResults(view.CopulaResultsTabItem));
 
                 // One row per X-Y ordinate: the ordinate, then the joint results in scientific notation.
                 var results = amh.AnalysisResults;
@@ -416,7 +399,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             view.AxisTypeComboBox.IsDropDownOpen = false;
 
             // A diagnostic plot's toolbar asks for its plot's properties through the view.
-            Select(InnerTab(view, 1));
+            Select(TabularResults(view.CopulaResultsTabItem));
             Select(view.HistogramTabItem);
             var properties = view.HistogramControl.PlotToolbar.FindControl<Button>("PropertiesButton");
             Click(window, HitPoint(window, properties));
@@ -434,12 +417,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             {
                 var element = Element<BivariateAnalysis>(project, name);
                 var changes = new List<string>();
-                Watch(element, changes);
-                Watch(element.BivariateDistribution, changes);
-                foreach (var parameter in element.BivariateDistribution.Parameters) Watch(parameter, changes);
-                Watch(element.BayesianAnalysis, changes);
-                Watch(element.MarginalX, changes);
-                Watch(element.MarginalY, changes);
+                Watch(changes, element, element.BivariateDistribution, element.BayesianAnalysis, element.MarginalX, element.MarginalY);
+                foreach (var parameter in element.BivariateDistribution.Parameters) Watch(changes, parameter);
                 element.XYOrdinates.CollectionChanged += (sender, e) => changes.Add("XYOrdinates." + e.Action);
 
                 // The view, on each of its tabs and plot settings.
@@ -454,7 +433,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                         Settle();
                     }
                 }
-                Select(InnerTab(view, 1));
+                Select(TabularResults(view.CopulaResultsTabItem));
                 foreach (TabItem tab in ((TabControl)view.DistributionResultsTabItem.Parent).Items.Cast<TabItem>())
                     Select(tab);
                 Select(view.DistributionResultsTabItem);
@@ -484,46 +463,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             }
         }
 
-        // Takes the content out of its window, as the shell does when a document closes, then closes the window:
-        // the test application's own window theme would otherwise give the plots on hidden tabs a new font as the
-        // window closes.
-        private static void CloseDocument(Window window)
-        {
-            ((Border)window.Content).Child = null;
-            Settle();
-            window.Close();
-        }
-
-        private BestFitProject OpenProject(string relative)
-        {
-            var project = Open(relative);
-            _projects.Add(project);
-            return project;
-        }
-
-        private T Host<T>(T control, double width = 1300, double height = 850) where T : Control
-        {
-            _windows.Add(Show(control, width, height));
-            return control;
-        }
-
-        /// <summary>Selects a tab, as a click on its header does, and lets the view update.</summary>
-        internal static void Select(TabItem tab)
-        {
-            ((TabControl)tab.Parent).SelectedItem = tab;
-            Settle();
-        }
-
-        /// <summary>The Distribution Results tab's inner tabs: X-Y Plot (0) and Tabular Results (1).</summary>
-        internal static TabItem InnerTab(BivariateAnalysisControl view, int index) =>
-            ((TabControl)view.CopulaResultsTabItem.Parent).Items.Cast<TabItem>().ElementAt(index);
-
         private static ComboBox MarginalBox(ContentPropertyControl property) => (ComboBox)((Border)property.InnerContent).Child;
-
-        // Upstream builds the formats with Environment.NewLine, and a series keeps a saved format that differs only
-        // in its line breaks (OxyPlot.Wpf's Series), so off Windows a series read from a project keeps its CRLFs.
-        private static void AssertTrackerFormat(string expected, Wpf.Series series) =>
-            Assert.AreEqual(expected.Replace("\r\n", "\n"), series.TrackerFormatString?.Replace("\r\n", "\n"), series.Name);
 
         private static Wpf.ScatterPointSeries Scatter(Wpf.Plot plot, string name) =>
             plot.Series.OfType<Wpf.ScatterPointSeries>().Single(s => s.Name == name);
@@ -607,37 +547,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             }
         }
 
-        // The plot's title, and its axes' titles, formats and ranges, as RMC-BestFit's export recorded them.
-        internal static void AssertPlot(JsonElement native, Wpf.Plot plot)
-        {
-            Assert.AreEqual(native.GetProperty("title").GetString(), plot.Title);
-            foreach (JsonElement axis in native.GetProperty("axes").EnumerateArray())
-            {
-                string position = axis.GetProperty("position").GetString();
-                var actual = plot.ActualModel.Axes.Single(a => a.Position.ToString() == position);
-                double minimum = axis.GetProperty("ActualMinimum").GetDouble();
-                double maximum = axis.GetProperty("ActualMaximum").GetDouble();
-                double tolerance = (maximum - minimum) * 1E-9;
-                Assert.AreEqual(axis.GetProperty("Title").GetString(), actual.Title, position);
-                if (axis.TryGetProperty("StringFormat", out JsonElement format) && format.ValueKind == JsonValueKind.String)
-                    Assert.AreEqual(format.GetString(), actual.StringFormat, position);
-                Assert.AreEqual(minimum, actual.ActualMinimum, tolerance, position);
-                Assert.AreEqual(maximum, actual.ActualMaximum, tolerance, position);
-            }
-        }
-
         // Doubles the desktop wrote with the same .NET code: equal but for the last bits of another OS's maths.
         private static double Tolerance(double value) => Math.Max(1E-12, Math.Abs(value) * 1E-9);
 
-        private static void Watch(object source, List<string> changes)
-        {
-            if (source is INotifyPropertyChanged notifier)
-                notifier.PropertyChanged += (sender, e) => changes.Add(sender.GetType().Name + "." + e.PropertyName);
-        }
-
-        private static string Hex(Color color) => $"#{color.A:x2}{color.R:x2}{color.G:x2}{color.B:x2}";
-
-        private static string CellText(GenericControls.CopyPasteDataGrid grid, int row, int column) =>
-            (grid.GetCell(row, column)?.Content as TextBlock)?.Text;
     }
 }

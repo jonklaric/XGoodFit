@@ -1,7 +1,5 @@
 using System;
 using System.Collections;
-using System.Collections.Generic;
-using System.ComponentModel;
 using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -86,15 +84,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             }
             using var drawn = JsonDocument.Parse(node.ToJsonString());
             UnivariateAnalysisTesting.AssertFigure(plot, drawn.RootElement.Clone(), label);
-        }
-
-        /// <summary>Records the property changes of the objects given, as "Type.Property".</summary>
-        /// <param name="sources">The objects; those that don't notify are skipped.</param>
-        internal static void Watch(List<string> changes, params object[] sources)
-        {
-            foreach (object source in sources)
-                if (source is INotifyPropertyChanged notifier)
-                    notifier.PropertyChanged += (sender, e) => changes.Add(sender.GetType().Name + "." + e.PropertyName);
         }
     }
 

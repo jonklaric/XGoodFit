@@ -15,6 +15,7 @@ using OxyPlotControls;
 using RMC.BestFit.UI;
 using RMC_BestFit;
 using WpfCompat;
+using static RMC.BestFit.App.Tests.XGoodFit.UnivariateAnalysisTesting;
 
 namespace RMC.BestFit.App.Tests.XGoodFit
 {
@@ -57,14 +58,14 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                     Assert.AreSame(amh, Shown<BivariateAnalysisPropertiesControl>(window).Element);
 
                     // A diagnostic plot's toolbar shows its plot's properties.
-                    BivariateAnalysisViewTests.Select(view.KernelDensityTabItem);
+                    Select(view.KernelDensityTabItem);
                     Click(view.KernelDensityControl.PlotToolbar.FindControl<Button>("PropertiesButton"));
                     Assert.AreSame(amh.BayesianPlots.KernelDensityPlot, Shown<OxyPlotPropertiesControl>(window).Plot);
 
                     // Every tab, then the document closes: the analysis is as it was.
-                    BivariateAnalysisViewTests.Select(BivariateAnalysisViewTests.InnerTab(view, 1));
+                    Select(TabularResults(view.CopulaResultsTabItem));
                     foreach (TabItem tab in ((TabControl)view.DistributionResultsTabItem.Parent).Items.Cast<TabItem>())
-                        BivariateAnalysisViewTests.Select(tab);
+                        Select(tab);
                     // An unsaved analysis would be asked about: close the question, and fail below.
                     using (BestFitShell.WhenOpened<Window>(dialog => dialog.Close()))
                         Documents(window).Single(d => d.Content == view).Close();
@@ -123,7 +124,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                     Assert.AreNotSame(savedResults, amh.AnalysisResults, "a new run");
                     Assert.AreEqual(savedDic, amh.AnalysisResults.DIC, Math.Abs(savedDic) * 1E-9, "the saved seed's fit");
                     BestFitShell.Frame();
-                    BivariateAnalysisViewTests.Select(BivariateAnalysisViewTests.InnerTab(view, 1));
+                    Select(TabularResults(view.CopulaResultsTabItem));
                     var dic = view.SummaryStatisticsTable.Items.Cast<SummaryStatistic>().Single(s => s.Name == "DIC");
                     Assert.AreEqual(amh.AnalysisResults.DIC, dic.Value);
                     BestFitShell.Frame();

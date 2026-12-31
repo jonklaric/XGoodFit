@@ -54,15 +54,15 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                     Capture(window, "coincident-frequency" + suffix);
                     CoincidentFrequencyViewTests.Select(view, 2);
                     Capture(window, "coincident-tables" + suffix);
-                    CompositeAnalysisViewTests.CloseDocument(window);
+                    CloseDocument(window);
 
                     // The properties panel, on each tab, as the shell's properties pane shows it.
                     var properties = new CoincidentFrequencyPropertiesControl { Element = element };
                     window = Show(properties, 420, 1000);
                     Capture(window, "coincident-properties-general" + suffix);
-                    BivariateAnalysisViewTests.Select(properties.Output_TabItem);
+                    UnivariateAnalysisTesting.Select(properties.Output_TabItem);
                     Capture(window, "coincident-properties-output" + suffix);
-                    CompositeAnalysisViewTests.CloseDocument(window);
+                    CloseDocument(window);
                     properties.Element = null;
                 }
             }

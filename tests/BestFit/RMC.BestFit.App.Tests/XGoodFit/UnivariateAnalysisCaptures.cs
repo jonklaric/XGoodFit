@@ -51,7 +51,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                     var view = new UnivariateAnalysisControl { Element = element };
                     Window window = Show(view, 1185, 760);
                     Capture(window, "univariate-frequency" + suffix);
-                    Select(UnivariateAnalysisViewTests.TabularResults(view));
+                    Select(TabularResults(view.FrequencyResultsTabItem));
                     Capture(window, "univariate-tables" + suffix);
                     Select(view.KernelDensityTabItem);
                     Capture(window, "univariate-kernel-density" + suffix);
@@ -63,7 +63,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                     Capture(window, "univariate-parameter-sets" + suffix);
                     Select(view.MCMCReportTabItem);
                     Capture(window, "univariate-mcmc-report" + suffix);
-                    UnivariateAnalysisViewTests.CloseDocument(window);
+                    CloseDocument(window);
 
                     // The properties panel, on each tab, as the shell's properties pane shows it.
                     var properties = new UnivariateAnalysisPropertiesControl { Element = element };
@@ -73,7 +73,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                     Capture(window, "univariate-properties-options" + suffix);
                     Select(properties.Output_TabItem);
                     Capture(window, "univariate-properties-output" + suffix);
-                    UnivariateAnalysisViewTests.CloseDocument(window);
+                    CloseDocument(window);
                     properties.Element = null;
                     view.Element = null;
                 }
@@ -97,12 +97,12 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                     Settle();
                     Capture(window, "univariate-frequency-alternative" + suffix);
                     foreach (var item in view.AlternativeSelector.AnalysisList) item.IsChecked = false;
-                    UnivariateAnalysisViewTests.CloseDocument(window);
+                    CloseDocument(window);
                     var properties = new UnivariateAnalysisPropertiesControl { Element = element };
                     window = Show(properties, 420, 1000);
                     Select(properties.Options_TabItem);
                     Capture(window, "univariate-properties-options-nonstationary" + suffix);
-                    UnivariateAnalysisViewTests.CloseDocument(window);
+                    CloseDocument(window);
                     properties.Element = null;
                     view.Element = null;
                 }
@@ -138,14 +138,14 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                     Capture(window, "b17c-influence" + suffix);
                     Select(view.GMMReportTabItem);
                     Capture(window, "b17c-gmm-report" + suffix);
-                    UnivariateAnalysisViewTests.CloseDocument(window);
+                    CloseDocument(window);
 
                     var properties = new B17CAnalysisPropertiesControl { Element = element };
                     window = Show(properties, 420, 1000);
                     Capture(window, "b17c-properties-general" + suffix);
                     Select(properties.Options_TabItem);
                     Capture(window, "b17c-properties-options" + suffix);
-                    UnivariateAnalysisViewTests.CloseDocument(window);
+                    CloseDocument(window);
                     properties.Element = null;
                     view.Element = null;
                 }

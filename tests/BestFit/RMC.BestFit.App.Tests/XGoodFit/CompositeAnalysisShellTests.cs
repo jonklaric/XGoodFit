@@ -15,6 +15,7 @@ using OxyPlotControls;
 using RMC.BestFit.UI;
 using RMC_BestFit;
 using WpfCompat;
+using static RMC.BestFit.App.Tests.XGoodFit.UnivariateAnalysisTesting;
 
 namespace RMC.BestFit.App.Tests.XGoodFit
 {
@@ -101,8 +102,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                             Assert.AreSame(composite, Shown<CompositeAnalysisPropertiesControl>(window).Element);
 
                             // Both tabs, then the document closes: the analysis is as it was.
-                            BivariateAnalysisViewTests.Select(CompositeAnalysisViewTests.Tab(view, 1));
-                            BivariateAnalysisViewTests.Select(CompositeAnalysisViewTests.Tab(view, 0));
+                            Select(CompositeAnalysisViewTests.Tab(view, 1));
+                            Select(CompositeAnalysisViewTests.Tab(view, 0));
                             // An unsaved analysis would be asked about: close the question, and fail below.
                             using (BestFitShell.WhenOpened<Window>(dialog => dialog.Close()))
                                 Documents(window).Single(d => d.Content == view).Close();

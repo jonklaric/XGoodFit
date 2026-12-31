@@ -205,5 +205,9 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             ((TabControl)tab.Parent).SelectedItem = tab;
             SharedControlsTesting.Settle();
         }
+
+        /// <summary>The Tabular Results tab beside an analysis view's plot tab.</summary>
+        internal static TabItem TabularResults(TabItem plotTab) =>
+            ((TabControl)plotTab.Parent).Items.Cast<TabItem>().Single(t => (string)t.Header == "Tabular Results");
     }
 }

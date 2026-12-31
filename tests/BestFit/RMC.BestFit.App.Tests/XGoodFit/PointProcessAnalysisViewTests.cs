@@ -30,25 +30,13 @@ namespace RMC.BestFit.App.Tests.XGoodFit
     /// <remarks>The plots are compared with RMC-BestFit's native exports and the walkthrough's figures.</remarks>
     [TestClass]
     [DoNotParallelize]
-    public sealed class PointProcessAnalysisViewTests
+    public sealed class PointProcessAnalysisViewTests : AnalysisViewTestBase
     {
         private static readonly SharedExample Shared = new SharedExample(PointProcessExample);
-        private static readonly CultureInfo Us = CultureInfo.GetCultureInfo("en-US");
 
-        private readonly List<Window> _windows = new List<Window>();
-        private readonly List<BestFitProject> _projects = new List<BestFitProject>();
 
         [ClassCleanup(ClassCleanupBehavior.EndOfClass)]
         public static void CloseExample() => Shared.Close();
-
-        /// <summary>Closes the windows and the projects a test opened, and removes the application's resources.</summary>
-        [TestCleanup]
-        public void Cleanup()
-        {
-            foreach (var window in _windows) window.Close();
-            foreach (var project in _projects) Close(project);
-            ReleaseAppResources();
-        }
 
         /// <summary>
         /// The fits RMC-BestFit exported or drew for the walkthrough: the views show what the desktop did, point for point.
@@ -84,7 +72,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                     }
                     finally
                     {
-                        UnivariateAnalysisViewTests.CloseDocument(shown);
+                        CloseDocument(shown);
                         univariate.Element = null;
                     }
                     continue;
@@ -136,7 +124,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                 }
                 finally
                 {
-                    UnivariateAnalysisViewTests.CloseDocument(window);
+                    CloseDocument(window);
                     view.Element = null;
                 }
             }
@@ -157,7 +145,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                 UserSettings.DefaultValueDigits = 2;
                 CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("de-DE");
                 var view = Host(new PointProcessAnalysisControl { Element = element });
-                Select(TabularResults(view));
+                Select(TabularResults(view.FrequencyResultsTabItem));
 
                 // One row per probability ordinate: the probability, then the curves in the user's value format.
                 var results = element.AnalysisResults;
@@ -313,7 +301,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             Assert.IsFalse(element.UndoManager.CanUndo, "comparing records nothing");
 
             // A diagnostic plot's toolbar asks for its plot's properties through the view.
-            Select(TabularResults(view));
+            Select(TabularResults(view.FrequencyResultsTabItem));
             Select(view.HistogramTabItem);
             Assert.AreSame(view.HistogramControl.Plot, view.GetCurrentPlot());
             Click(window, HitPoint(window, view.HistogramControl.PlotToolbar.FindControl<Button>("PropertiesButton")));
@@ -362,7 +350,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
 
             // A new credible interval: the table's headers at once, and the curves once the element has reprocessed
             // them (on a worker thread, as upstream's model layer does), with the wait cursor until then.
-            Select(TabularResults(view));
+            Select(TabularResults(view.FrequencyResultsTabItem));
             var table = view.FrequencyCurveTable;
             double saved = element.AnalysisResults.ConfidenceIntervals[0, 1];
             Select(properties.Output_TabItem);
@@ -498,7 +486,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                     views.Add(view);
                     Window window = Show(view, 1300, 850);
                     view.ShowFilterToggleButton.IsChecked = true;
-                    Select(TabularResults(view));
+                    Select(TabularResults(view.FrequencyResultsTabItem));
                     if (document == 0)
                     {
                         foreach (TabItem tab in ((TabControl)view.DistributionResultsTabItem.Parent).Items.Cast<TabItem>())
@@ -506,7 +494,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                         Select(view.DistributionResultsTabItem);
                     }
                     Select(view.FrequencyResultsTabItem);
-                    UnivariateAnalysisViewTests.CloseDocument(window);
+                    CloseDocument(window);
                 }
                 var second = views[1];
                 Assert.AreSame(element.FrequencyPlot, second.FrequencyPlotHost.Content, name);
@@ -527,7 +515,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                     Select(properties.Options_TabItem);
                     Select(properties.Output_TabItem);
                     Select(properties.General_TabItem);
-                    UnivariateAnalysisViewTests.CloseDocument(window);
+                    CloseDocument(window);
                     properties.Element = null;
                 }
 
@@ -545,24 +533,5 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         private static double? Upper(PointProcessAnalysis element) =>
             element.AnalysisResults?.ConfidenceIntervals is double[,] intervals && intervals.GetLength(0) > 0 ? intervals[0, 1] : null;
 
-        /// <summary>The Distribution Results tab's Tabular Results tab.</summary>
-        internal static TabItem TabularResults(PointProcessAnalysisControl view) =>
-            ((TabControl)view.FrequencyResultsTabItem.Parent).Items.Cast<TabItem>().Single(t => (string)t.Header == "Tabular Results");
-
-        private BestFitProject OpenProject(string relative)
-        {
-            var project = Open(relative);
-            _projects.Add(project);
-            return project;
-        }
-
-        private T Host<T>(T control, double width = 1300, double height = 850) where T : Control
-        {
-            _windows.Add(Show(control, width, height));
-            return control;
-        }
-
-        private static string CellText(CopyPasteDataGrid grid, int row, int column) =>
-            (grid.GetCell(row, column)?.Content as TextBlock)?.Text;
     }
 }

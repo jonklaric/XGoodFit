@@ -182,6 +182,18 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             return window;
         }
 
+        /// <summary>
+        /// Takes the content out of a window <see cref="Show"/> made, as the shell does when a document closes, then
+        /// closes the window: the test application's own window theme would otherwise give the plots on hidden tabs a new
+        /// font as the window closes.
+        /// </summary>
+        public static void CloseDocument(Window window)
+        {
+            if (window.Content is Border border) border.Child = null;
+            Settle();
+            window.Close();
+        }
+
         /// <summary>Runs the dispatcher's jobs and renders, twice: layout, posted work and the rendered scene are done.</summary>
         public static void Settle()
         {

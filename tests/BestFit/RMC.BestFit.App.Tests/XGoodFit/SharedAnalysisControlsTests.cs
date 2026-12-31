@@ -1,7 +1,6 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
-using System.Globalization;
 using System.Linq;
 using System.Text.Json;
 using Avalonia;
@@ -10,7 +9,6 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Templates;
 using Avalonia.Headless;
 using Avalonia.Input;
-using Avalonia.Media;
 using Avalonia.VisualTree;
 using FrameworkInterfaces;
 using FrameworkUI;
@@ -42,7 +40,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
     /// </remarks>
     [TestClass]
     [DoNotParallelize]
-    public sealed class SharedAnalysisControlsTests
+    public sealed class SharedAnalysisControlsTests : AnalysisViewTestBase
     {
         internal const string Viglione = "4-univariate-distribution-analysis/1-univariate-analysis/1-information-expansion/viglione-et-al-2013.bestfit";
         internal const string ViglioneElement = "MCMC - Systematic (1951-2001)";
@@ -54,24 +52,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         private const string ViglioneShots = "4-univariate-distribution-analysis/1-univariate-analysis/1-information-expansion/screenshots/viglione-et-al-2013-";
         private const string MixtureShots = "4-univariate-distribution-analysis/4-mixture-analysis/screenshots/mixture-";
 
-        private static readonly CultureInfo Us = CultureInfo.GetCultureInfo("en-US");
 
-        private readonly List<Window> _windows = new List<Window>();
-        private readonly List<BestFitProject> _projects = new List<BestFitProject>();
-
-        /// <summary>
-        /// Closes the windows and projects a test opened, and lets go of them (MSTest keeps the test class's instance), and
-        /// removes the application's resources.
-        /// </summary>
-        [TestCleanup]
-        public void Cleanup()
-        {
-            foreach (var window in _windows) window.Close();
-            _windows.Clear();
-            foreach (var project in _projects) Close(project);
-            _projects.Clear();
-            ReleaseAppResources();
-        }
 
         [STATestMethod]
         public void DiagnosticPlots_DrawTheStoredResults_AsRmcBestFitDid()
@@ -433,7 +414,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                 ItemsSource = new[] { new TabItem { Header = "Summary", Content = new TextBlock() }, new TabItem { Header = "Markov Chain Traces", Content = trace } },
                 SelectedIndex = 0,
             };
-            _windows.Add(Show(tabs, 1000, 650));
+            Host(tabs, 1000, 650);
             // The project's saved plot settings hold the chains' series, without their data.
             Assert.IsTrue(plots.MarkovChainTracePlot.Series.All(s => s.ItemsSource == null), "nothing is drawn while the tab is hidden");
 
@@ -478,53 +459,16 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             Assert.IsFalse(histogram.PlotClicked);
         }
 
-        private BestFitProject OpenProject(string relative)
-        {
-            var project = Open(relative);
-            _projects.Add(project);
-            return project;
-        }
-
-        private Window Host(Control control, double width, double height)
-        {
-            var window = Show(control, width, height);
-            _windows.Add(window);
-            return window;
-        }
-
         // The analysis views' order: the element's plot is set with its bridges suspended, then the analysis.
         private T Host<T>(IElement element, T control, Action<T> setPlot, Action<T> setAnalysis) where T : Control
         {
             using (Suspend(element)) setPlot(control);
             setAnalysis(control);
-            Host(control, 1000, 650);
-            return control;
+            return Host(control, 1000, 650);
         }
 
         private static IDisposable Suspend(object element) =>
             (IDisposable)element.GetType().GetMethod("SuspendPlotBridges").Invoke(element, null);
-
-        // The plot's title, and its axes' titles and ranges, as RMC-BestFit's export recorded them.
-        private static void AssertPlot(JsonElement native, Wpf.Plot plot)
-        {
-            Assert.AreEqual(native.GetProperty("title").GetString(), plot.Title);
-            foreach (JsonElement axis in native.GetProperty("axes").EnumerateArray())
-            {
-                string position = axis.GetProperty("position").GetString();
-                var actual = plot.ActualModel.Axes.Single(a => a.Position.ToString() == position);
-                double minimum = axis.GetProperty("ActualMinimum").GetDouble();
-                double maximum = axis.GetProperty("ActualMaximum").GetDouble();
-                double tolerance = (maximum - minimum) * 1E-9;
-                Assert.AreEqual(axis.GetProperty("Title").GetString(), actual.Title, position);
-                Assert.AreEqual(minimum, actual.ActualMinimum, tolerance, position);
-                Assert.AreEqual(maximum, actual.ActualMaximum, tolerance, position);
-            }
-        }
-
-        private static string Hex(Color color) => $"#{color.A:x2}{color.R:x2}{color.G:x2}{color.B:x2}";
-
-        private static string CellText(GenericControls.CopyPasteDataGrid grid, int row, int column) =>
-            (grid.GetCell(row, column)?.Content as TextBlock)?.Text;
 
         private static string ToggleText(GenericControls.CopyPasteDataGrid grid, int row) =>
             grid.GetCell(row, 1).GetVisualDescendants().OfType<ToggleButton>().Single().GetVisualDescendants().OfType<TextBlock>().Single().Text;

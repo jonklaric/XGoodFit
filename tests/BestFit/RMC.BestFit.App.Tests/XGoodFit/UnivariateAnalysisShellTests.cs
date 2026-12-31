@@ -229,7 +229,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                     for (int i = 0; i < mode.Length; i++)
                         UnivariateAnalysisTesting.AssertClose(mode[i], results.ModeCurve[i], "the point estimate's curve at " + i);
                     BestFitShell.Frame();
-                    UnivariateAnalysisTesting.Select(UnivariateAnalysisViewTests.TabularResults(view));
+                    UnivariateAnalysisTesting.Select(UnivariateAnalysisTesting.TabularResults(view.FrequencyResultsTabItem));
                     var statistic = view.SummaryStatisticsTable.Items.Cast<SummaryStatistic>().Single(s => s.Name == "DIC");
                     Assert.AreEqual(results.DIC, statistic.Value);
                     BestFitShell.Frame();

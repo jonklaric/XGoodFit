@@ -63,7 +63,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                     var view = new PointProcessAnalysisControl { Element = element };
                     Window window = Show(view, 1185, 760);
                     Capture(window, "point-process-frequency" + suffix);
-                    Select(PointProcessAnalysisViewTests.TabularResults(view));
+                    Select(TabularResults(view.FrequencyResultsTabItem));
                     Capture(window, "point-process-tables" + suffix);
                     Select(view.KernelDensityTabItem);
                     Capture(window, "point-process-kernel-density" + suffix);
@@ -73,7 +73,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                     Capture(window, "point-process-autocorrelation" + suffix);
                     Select(view.MCMCReportTabItem);
                     Capture(window, "point-process-mcmc-report" + suffix);
-                    UnivariateAnalysisViewTests.CloseDocument(window);
+                    CloseDocument(window);
                     view.Element = null;
 
                     var properties = new PointProcessAnalysisPropertiesControl { Element = element };
@@ -83,7 +83,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                     Capture(window, "point-process-properties-options" + suffix);
                     Select(properties.Output_TabItem);
                     Capture(window, "point-process-properties-output" + suffix);
-                    UnivariateAnalysisViewTests.CloseDocument(window);
+                    CloseDocument(window);
                     properties.Element = null;
 
                     // The two-season fit: its seasons' curves (the walkthrough's figure), and its block year.
@@ -91,12 +91,12 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                     view = new PointProcessAnalysisControl { Element = seasonal };
                     window = Show(view, 1185, 760);
                     Capture(window, "point-process-seasonal-frequency" + suffix);
-                    UnivariateAnalysisViewTests.CloseDocument(window);
+                    CloseDocument(window);
                     view.Element = null;
                     properties = new PointProcessAnalysisPropertiesControl { Element = seasonal };
                     window = Show(properties, 420, 1000);
                     Capture(window, "point-process-properties-seasonal" + suffix);
-                    UnivariateAnalysisViewTests.CloseDocument(window);
+                    CloseDocument(window);
                     properties.Element = null;
                 }
             }
@@ -125,7 +125,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                     var view = new MixtureAnalysisControl { Element = element };
                     Window window = Show(view, 1185, 760);
                     Capture(window, "mixture-frequency" + suffix);
-                    Select(MixtureAnalysisViewTests.TabularResults(view));
+                    Select(TabularResults(view.FrequencyResultsTabItem));
                     Capture(window, "mixture-tables" + suffix);
                     Select(view.KernelDensityTabItem);
                     Capture(window, "mixture-kernel-density" + suffix);
@@ -133,7 +133,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                     Capture(window, "mixture-trace" + suffix);
                     Select(view.ParameterSetsTabItem);
                     Capture(window, "mixture-parameter-sets" + suffix);
-                    UnivariateAnalysisViewTests.CloseDocument(window);
+                    CloseDocument(window);
                     view.Element = null;
 
                     // The panel with its component grid, on each tab.
@@ -144,7 +144,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                     Capture(window, "mixture-properties-options" + suffix);
                     Select(properties.Output_TabItem);
                     Capture(window, "mixture-properties-output" + suffix);
-                    UnivariateAnalysisViewTests.CloseDocument(window);
+                    CloseDocument(window);
                     properties.Element = null;
 
                     // The zero-inflated fit (its zeros on the saved linear axis, and its zero weight), and the
@@ -153,9 +153,9 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                     view = new MixtureAnalysisControl { Element = zero };
                     window = Show(view, 1185, 760);
                     Capture(window, "mixture-zero-inflated-frequency" + suffix);
-                    Select(MixtureAnalysisViewTests.TabularResults(view));
+                    Select(TabularResults(view.FrequencyResultsTabItem));
                     Capture(window, "mixture-zero-inflated-tables" + suffix);
-                    UnivariateAnalysisViewTests.CloseDocument(window);
+                    CloseDocument(window);
                     view.Element = null;
                     var three = Element<MixtureAnalysis>(project, ThreeNormals);
                     view = new MixtureAnalysisControl { Element = three };
@@ -165,7 +165,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                     Settle();
                     Capture(window, "mixture-three-normals-alternative" + suffix);
                     foreach (var item in view.AlternativeSelector.AnalysisList) item.IsChecked = false;
-                    UnivariateAnalysisViewTests.CloseDocument(window);
+                    CloseDocument(window);
                     view.Element = null;
                 }
             }

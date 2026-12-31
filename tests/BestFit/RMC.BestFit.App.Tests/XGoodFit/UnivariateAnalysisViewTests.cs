@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.ComponentModel;
 using System.Globalization;
 using System.Linq;
 using Avalonia;
@@ -34,7 +33,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
     /// </remarks>
     [TestClass]
     [DoNotParallelize]
-    public sealed class UnivariateAnalysisViewTests
+    public sealed class UnivariateAnalysisViewTests : AnalysisViewTestBase
     {
         private const string Examples = UnivariateAnalysisTesting.Folder + "1-univariate-analysis/";
         internal const string Viglione = Examples + "1-information-expansion/viglione-et-al-2013.bestfit";
@@ -45,27 +44,12 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         internal const string OcFisher = Examples + "5-nonstationary-ffa/nsffa-oc-fisher-dam.bestfit";
         internal const string Synthetic = Examples + "5-nonstationary-ffa/nsffa-synthetic-data.bestfit";
 
-        private static readonly CultureInfo Us = CultureInfo.GetCultureInfo("en-US");
 
         // Walkthrough figures that don't show the saved results RMC-BestFit shows: the Moose River figure (and the
         // walkthrough's table) has a 1% AEP of 5,231.9 cfs, where the saved AnalysisResults that RMC-BestFit 2.0.1
         // shows, and exports (screenshots/bulletin-17c-bayesian-frequency), have 4,806.6.
         private static readonly HashSet<string> InconsistentFigures = new HashSet<string> { "bulletin-17c-bayesian-examples-moose.plotspec.json.gz" };
 
-        private readonly List<Window> _windows = new List<Window>();
-        private readonly List<BestFitProject> _projects = new List<BestFitProject>();
-
-        [TestCleanup]
-        public void Cleanup()
-        {
-            foreach (var window in _windows) window.Close();
-            _windows.Clear();
-            foreach (var project in _projects) Close(project);
-            _projects.Clear();
-            // The closed projects' views and plots go before the next test opens another (ReleaseAppResources collects
-            // them), and the lists let go of them: MSTest keeps the test class's instance.
-            ReleaseAppResources();
-        }
 
         /// <summary>
         /// Each of an example's Bayesian fits that RMC-BestFit exported or drew for its walkthrough: the view shows
@@ -160,7 +144,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                 UserSettings.DefaultValueDigits = 2;
                 CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("de-DE");
                 var view = Host(new UnivariateAnalysisControl { Element = element });
-                Select(TabularResults(view));
+                Select(TabularResults(view.FrequencyResultsTabItem));
 
                 // One row per probability ordinate: the probability, then the curves in the user's value format.
                 var results = element.AnalysisResults;
@@ -449,7 +433,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             // Frequency Plot tab first, which stays selected under the other outer tabs.
             Select(view.HistogramTabItem);
             Assert.AreSame(element.FrequencyPlot, view.GetCurrentPlot(), "upstream's order of tests");
-            Select(TabularResults(view));
+            Select(TabularResults(view.FrequencyResultsTabItem));
             Select(view.HistogramTabItem);
             Assert.AreSame(view.HistogramControl.Plot, view.GetCurrentPlot());
             Click(window, HitPoint(window, view.HistogramControl.PlotToolbar.FindControl<Button>("PropertiesButton")));
@@ -515,12 +499,9 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             {
                 string name = element.Name;
                 var changes = new List<string>();
-                Watch(element, changes);
-                Watch(element.UnivariateDistribution, changes);
-                foreach (var parameter in element.UnivariateDistribution.Parameters) Watch(parameter, changes);
-                foreach (var quantile in element.UnivariateDistribution.QuantilePriors) Watch(quantile, changes);
-                Watch(element.BayesianAnalysis, changes);
-                Watch(element.InputData, changes);
+                Watch(changes, element, element.UnivariateDistribution, element.BayesianAnalysis, element.InputData);
+                foreach (var parameter in element.UnivariateDistribution.Parameters) Watch(changes, parameter);
+                foreach (var quantile in element.UnivariateDistribution.QuantilePriors) Watch(changes, quantile);
 
                 // Two documents of the element, the first still holding it when the second opens, as upstream's
                 // MainProjectNode leaves a closed one: the second takes the plots.
@@ -576,10 +557,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         private static double? Upper(UnivariateAnalysis element) =>
             element.AnalysisResults?.ConfidenceIntervals is double[,] intervals && intervals.GetLength(0) > 0 ? intervals[0, 1] : null;
 
-        /// <summary>The Distribution Results tab's Tabular Results tab.</summary>
-        internal static TabItem TabularResults(UnivariateAnalysisControl view) =>
-            ((TabControl)view.FrequencyResultsTabItem.Parent).Items.Cast<TabItem>().Single(t => (string)t.Header == "Tabular Results");
-
         // The interval columns' headers, as upstream writes them: the percentages in the current culture.
         internal static void AssertIntervalHeaders(CopyPasteDataGrid table, double width)
         {
@@ -605,36 +582,5 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             Settle();
         }
 
-        // Takes the content out of its window, as the shell does when a document closes, then closes the window:
-        // the test application's own window theme would otherwise give the plots on hidden tabs a new font as the
-        // window closes.
-        internal static void CloseDocument(Window window)
-        {
-            ((Border)window.Content).Child = null;
-            Settle();
-            window.Close();
-        }
-
-        private BestFitProject OpenProject(string relative)
-        {
-            var project = Open(relative);
-            _projects.Add(project);
-            return project;
-        }
-
-        private T Host<T>(T control, double width = 1300, double height = 850) where T : Control
-        {
-            _windows.Add(Show(control, width, height));
-            return control;
-        }
-
-        private static void Watch(object source, List<string> changes)
-        {
-            if (source is INotifyPropertyChanged notifier)
-                notifier.PropertyChanged += (sender, e) => changes.Add(sender.GetType().Name + "." + e.PropertyName);
-        }
-
-        private static string CellText(CopyPasteDataGrid grid, int row, int column) =>
-            (grid.GetCell(row, column)?.Content as TextBlock)?.Text;
     }
 }

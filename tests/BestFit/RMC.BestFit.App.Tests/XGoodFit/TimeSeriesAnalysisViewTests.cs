@@ -36,26 +36,14 @@ namespace RMC.BestFit.App.Tests.XGoodFit
     /// </remarks>
     [TestClass]
     [DoNotParallelize]
-    public sealed class TimeSeriesAnalysisViewTests
+    public sealed class TimeSeriesAnalysisViewTests : AnalysisViewTestBase
     {
         private static readonly SharedExample Classic = new SharedExample(ClassicSeries);
-        private static readonly CultureInfo Us = CultureInfo.GetCultureInfo("en-US");
 
-        private readonly List<Window> _windows = new List<Window>();
-        private readonly List<BestFitProject> _projects = new List<BestFitProject>();
 
         /// <summary>Closes the shared example.</summary>
         [ClassCleanup(ClassCleanupBehavior.EndOfClass)]
         public static void CloseExample() => Classic.Close();
-
-        /// <summary>Closes the windows and the projects a test opened, and removes the application's resources.</summary>
-        [TestCleanup]
-        public void Cleanup()
-        {
-            foreach (var window in _windows) window.Close();
-            foreach (var project in _projects) Close(project);
-            ReleaseAppResources();
-        }
 
         /// <summary>
         /// The models RMC-BestFit exported or drew for the walkthroughs: the views show what the desktop did, point for
@@ -108,7 +96,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                         }
                         finally
                         {
-                            UnivariateAnalysisViewTests.CloseDocument(window);
+                            CloseDocument(window);
                             view.Element = null;
                         }
                     }
@@ -141,7 +129,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                 UserSettings.DefaultValueDigits = 2;
                 CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("de-DE");
                 var view = Host(new TimeSeriesAnalysisControl { Element = element });
-                Select(TabularResults(view));
+                Select(TabularResults(view.PlotTabItem));
 
                 // One row per time step: the date, then the values in the user's value format.
                 var results = element.AnalysisResults;
@@ -273,7 +261,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             // A residual tab's plot is the current plot once the results show their table (upstream's order, as the
             // Rating Curve view's: IssuesToRaise/RMC-BestFit-current-plot-ignores-diagnostic-tabs.md).
             Assert.AreSame(element.TimeSeriesPlot, view.GetCurrentPlot());
-            Select(TabularResults(view));
+            Select(TabularResults(view.PlotTabItem));
             Select(view.ResidualsTabItem);
             foreach (var (tab, plot, plotToolbar) in new[]
             {
@@ -356,7 +344,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
 
             // A new credible interval: the table's headers at once, and the curves once the element has reprocessed
             // them (on a worker thread, as upstream's model layer does), with the wait cursor until then.
-            Select(TabularResults(view));
+            Select(TabularResults(view.PlotTabItem));
             var table = view.TimeSeriesTable;
             double saved = Upper(element).Value;
             element.BayesianAnalysis.CredibleIntervalWidth = 0.99;
@@ -498,7 +486,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                     views.Add(view);
                     Window window = Show(view, 1300, 850);
                     view.ShowFilterToggleButton.IsChecked = true;
-                    Select(TabularResults(view));
+                    Select(TabularResults(view.PlotTabItem));
                     if (document == 0)
                     {
                         foreach (TabItem tab in ((TabControl)view.ResultsTabItem.Parent).Items.Cast<TabItem>())
@@ -511,7 +499,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                         Select(view.ResultsTabItem);
                     }
                     Select(view.PlotTabItem);
-                    UnivariateAnalysisViewTests.CloseDocument(window);
+                    CloseDocument(window);
                 }
                 var second = views[1];
                 Assert.AreSame(element.TimeSeriesPlot, second.TimeSeriesPlotHost.Content, name);
@@ -537,7 +525,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                     Select(properties.Options_TabItem);
                     Select(properties.Output_TabItem);
                     Select(properties.General_TabItem);
-                    UnivariateAnalysisViewTests.CloseDocument(window);
+                    CloseDocument(window);
                     properties.Element = null;
                 }
 
@@ -608,24 +596,5 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         private static double? Upper(TimeSeriesAnalysis element) =>
             element.AnalysisResults?.ConfidenceIntervals is double[,] intervals && intervals.GetLength(0) > 0 ? intervals[intervals.GetLength(0) - 1, 2] : null;
 
-        /// <summary>The Time Series Results tab's Tabular Results tab.</summary>
-        internal static TabItem TabularResults(TimeSeriesAnalysisControl view) =>
-            ((TabControl)view.PlotTabItem.Parent).Items.Cast<TabItem>().Single(t => (string)t.Header == "Tabular Results");
-
-        private BestFitProject OpenProject(string relative)
-        {
-            var project = Open(relative);
-            _projects.Add(project);
-            return project;
-        }
-
-        private T Host<T>(T control, double width = 1300, double height = 850) where T : Control
-        {
-            _windows.Add(Show(control, width, height));
-            return control;
-        }
-
-        private static string CellText(CopyPasteDataGrid grid, int row, int column) =>
-            (grid.GetCell(row, column)?.Content as TextBlock)?.Text;
     }
 }

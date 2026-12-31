@@ -1,10 +1,6 @@
-using System;
-using System.Collections;
 using System.Collections.Generic;
-using System.ComponentModel;
 using System.Globalization;
 using System.Linq;
-using System.Reflection;
 using System.Text.Json;
 using Avalonia;
 using Avalonia.Controls;
@@ -16,7 +12,6 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 using OxyPlot;
 using RMC.BestFit.UI;
 using RMC_BestFit;
-using WpfCompat.Input;
 using static RMC.BestFit.App.Tests.XGoodFit.SharedControlsTesting;
 using static RMC.BestFit.App.Tests.XGoodFit.UnivariateAnalysisTesting;
 using Wpf = OxyPlot.Wpf;
@@ -31,7 +26,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
     /// <remarks>The plots are compared with RMC-BestFit's native exports and the walkthroughs' figures.</remarks>
     [TestClass]
     [DoNotParallelize]
-    public sealed class CoincidentFrequencyViewTests
+    public sealed class CoincidentFrequencyViewTests : AnalysisViewTestBase
     {
         internal const string Folder = "5-bivariate-distribution-analysis/2-coincident-frequency/";
         internal const string SumOfNormals = Folder + "sum-two-normals.bestfit";
@@ -41,20 +36,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         internal const string Positive = "CFA - Rho = +0.5";
         internal const string Conditional = "CFA - Normal - Conditional";
 
-        private static readonly CultureInfo Us = CultureInfo.GetCultureInfo("en-US");
 
-        private readonly List<Window> _windows = new List<Window>();
-        private readonly List<BestFitProject> _projects = new List<BestFitProject>();
-
-        /// <summary>Closes the windows and projects a test opened, and removes the application's resources.</summary>
-        [TestCleanup]
-        public void Cleanup()
-        {
-            foreach (var window in _windows) CompositeAnalysisViewTests.CloseDocument(window);
-            foreach (var project in _projects) Close(project);
-            ReleaseAppResources();
-            Mouse.OverrideCursor = null;
-        }
 
         /// <summary>
         /// Each analysis's frequency plot that RMC-BestFit exported or drew for its walkthrough: the probabilities at
@@ -91,7 +73,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                     compared++;
                 }
                 foreach (var series in element.FrequencyPlot.Series)
-                    CompositeAnalysisViewTests.AssertTrackerFormat(series.Name == "ExactData" ? CompositeAnalysisViewTests.DataTracker : CompositeAnalysisViewTests.CurveTracker, series);
+                    AssertTrackerFormat(series.Name == "ExactData" ? CompositeAnalysisViewTests.DataTracker : CompositeAnalysisViewTests.CurveTracker, series);
                 // The export was made from a factory-reset plot: the saved plot keeps the annotation its user drew,
                 // Waimea's levee line, as RMC-BestFit shows it.
                 if (element.Name == Conditional)
@@ -126,7 +108,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                 for (int j = 0; j < y.Count; j++)
                 {
                     Assert.AreEqual(x[i] + y[j], element.BivariateResponse[i, j]);
-                    Assert.AreEqual((x[i] + y[j]).ToString("G", Us), CompositeAnalysisViewTests.CellText(grid, i, j), $"cell {i}, {j}");
+                    Assert.AreEqual((x[i] + y[j]).ToString("G", Us), CellText(grid, i, j), $"cell {i}, {j}");
                     Assert.IsFalse(IsFlagged(grid, i, j), $"cell {i}, {j} is valid");
                 }
             }
@@ -134,12 +116,12 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             // An edit writes the cell to the element's response, which records it for undo; undo rebuilds the grid.
             Edit(grid, 2, 3, "171");
             Assert.AreEqual(171, element.BivariateResponse[2, 3]);
-            Assert.AreEqual("171", CompositeAnalysisViewTests.CellText(grid, 2, 3));
+            Assert.AreEqual("171", CellText(grid, 2, 3));
             Assert.IsTrue(element.UndoManager.CanUndo);
             element.UndoManager.Undo();
             Settle();
             Assert.AreEqual(170, element.BivariateResponse[2, 3]);
-            Assert.AreEqual("170", CompositeAnalysisViewTests.CellText(grid, 2, 3));
+            Assert.AreEqual("170", CellText(grid, 2, 3));
 
             // A value that breaks the surface's strict increase flags the cell and the neighbours it disagrees with,
             // with upstream's tool tips; a valid value takes the flags off again.
@@ -169,13 +151,13 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             Settle();
             Assert.AreEqual(88, element.BivariateResponse[0, 0]);
             Assert.AreEqual(105, element.BivariateResponse[0, 1]);
-            Assert.AreEqual("88", CompositeAnalysisViewTests.CellText(grid, 0, 0));
-            Assert.AreEqual("105", CompositeAnalysisViewTests.CellText(grid, 0, 1));
+            Assert.AreEqual("88", CellText(grid, 0, 0));
+            Assert.AreEqual("105", CellText(grid, 0, 1));
             Assert.AreEqual(undos + 1, element.UndoManager.UndoStack.Count, "one undo for the paste");
             element.UndoManager.Undo();
             Settle();
             Assert.AreEqual(87, element.BivariateResponse[0, 0]);
-            Assert.AreEqual("104", CompositeAnalysisViewTests.CellText(grid, 0, 1));
+            Assert.AreEqual("104", CellText(grid, 0, 1));
         }
 
         [STATestMethod]
@@ -233,7 +215,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
 
             EditAndEnter("170.5");
             Assert.AreEqual(170.5, element.BivariateResponse[2, 3]);
-            Assert.AreEqual("170.5", CompositeAnalysisViewTests.CellText(grid, 2, 3));
+            Assert.AreEqual("170.5", CellText(grid, 2, 3));
         }
 
         [STATestMethod]
@@ -266,7 +248,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                             results.MeanCurve[k].ToString("E4", Us), results.ModeCurve[k].ToString("E4", Us),
                         };
                         for (int column = 0; column < expected.Length; column++)
-                            Assert.AreEqual(expected[column], CompositeAnalysisViewTests.CellText(table, k, column), $"{name}: row {k}, column {column}");
+                            Assert.AreEqual(expected[column], CellText(table, k, column), $"{name}: row {k}, column {column}");
                     }
                     UnivariateAnalysisViewTests.AssertIntervalHeaders(table, element.BayesianAnalysis.CredibleIntervalWidth);
                     Assert.AreEqual(name == NearZero ? 0.95 : 0.9, element.BayesianAnalysis.CredibleIntervalWidth);
@@ -283,8 +265,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                     Assert.AreEqual(rows.Length, statistics.Items.Count);
                     for (int i = 0; i < rows.Length; i++)
                     {
-                        Assert.AreEqual(rows[i].Name, CompositeAnalysisViewTests.CellText(statistics, i, 0));
-                        Assert.AreEqual(UnivariateAnalysisViewTests.Statistic(rows[i].Value), CompositeAnalysisViewTests.CellText(statistics, i, 1), $"{name}: {rows[i].Name}");
+                        Assert.AreEqual(rows[i].Name, CellText(statistics, i, 0));
+                        Assert.AreEqual(UnivariateAnalysisViewTests.Statistic(rows[i].Value), CellText(statistics, i, 1), $"{name}: {rows[i].Name}");
                     }
                 }
             }
@@ -343,7 +325,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             Assert.AreEqual("65", view.BivariateDataGrid.GetRow(0).Header);
 
             // Output: the credible interval, point estimator and response bins.
-            BivariateAnalysisViewTests.Select(properties.Output_TabItem);
+            UnivariateAnalysisTesting.Select(properties.Output_TabItem);
             var interval = (ComboBox)properties.CredibleInterval.InnerContent;
             Assert.AreEqual(0.95, interval.SelectedValue);
             interval.SelectedItem = properties.CredibleIntervalItems.Single(i => i.Value == 0.99);
@@ -359,7 +341,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             element.UndoManager.Undo();
             Assert.AreEqual(20, element.NumberOfBins);
             Assert.AreEqual(20, bins.Value);
-            BivariateAnalysisViewTests.Select(properties.General_TabItem);
+            UnivariateAnalysisTesting.Select(properties.General_TabItem);
 
             // The input data: none is a valid choice, and the plot's observed data go.
             InputData data = element.InputData;
@@ -459,10 +441,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             {
                 var element = Element<CoincidentFrequencyAnalysis>(project, name);
                 var changes = new List<string>();
-                Watch(element, changes);
-                Watch(element.BayesianAnalysis, changes);
-                Watch(element.InputData, changes);
-                Watch(element.BivariateAnalysis, changes);
+                Watch(changes, element, element.BayesianAnalysis, element.InputData, element.BivariateAnalysis);
                 element.XValues.CollectionChanged += (sender, e) => changes.Add("XValues." + e.Action);
                 element.YValues.CollectionChanged += (sender, e) => changes.Add("YValues." + e.Action);
 
@@ -482,17 +461,17 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                     Select(view, 2);
                     Select(view, 0);
                     if (document == 0) CompositeAnalysisViewTests.ChangeThemes();
-                    CompositeAnalysisViewTests.CloseDocument(window);
+                    CloseDocument(window);
                 }
                 Assert.AreSame(element.FrequencyPlot, views[1].FrequencyPlotHost.Content, name);
 
                 // The properties panel, on each of its tabs, and in each theme.
                 var properties = new CoincidentFrequencyPropertiesControl { Element = element };
                 Window panel = Show(properties, 420, 1100);
-                BivariateAnalysisViewTests.Select(properties.Output_TabItem);
-                BivariateAnalysisViewTests.Select(properties.General_TabItem);
+                UnivariateAnalysisTesting.Select(properties.Output_TabItem);
+                UnivariateAnalysisTesting.Select(properties.General_TabItem);
                 CompositeAnalysisViewTests.ChangeThemes();
-                CompositeAnalysisViewTests.CloseDocument(panel);
+                CloseDocument(panel);
                 properties.Element = null;
 
                 Assert.AreEqual(0, changes.Count, $"{name}: showing the views changed " + string.Join(", ", changes));
@@ -518,12 +497,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         // Whether a response cell has upstream's error look (its background is the theme's error background).
         private static bool IsFlagged(GenericControls.CopyPasteDataGrid grid, int row, int column) =>
             Equals(grid.GetCell(row, column).Background, Application.Current.FindResource("DataGrid.Cell.Error.Background"));
-
-        private static void Watch(object source, List<string> changes)
-        {
-            if (source is INotifyPropertyChanged notifier)
-                notifier.PropertyChanged += (sender, e) => changes.Add(sender.GetType().Name + "." + e.PropertyName);
-        }
 
         // RMC-BestFit's native export of a plot: its series by name, with their titles and points. The exports were
         // made from factory-reset plots: their styling, and the annotations a user added, aren't compared.
@@ -559,7 +532,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
 
         /// <summary>Selects one of the view's tabs: Bivariate Response (0), Frequency Plot (1), Tabular Results (2).</summary>
         internal static void Select(CoincidentFrequencyControl view, int index) =>
-            BivariateAnalysisViewTests.Select(((TabControl)((Panel)view.Content).Children[0]).Items.Cast<TabItem>().ElementAt(index));
+            UnivariateAnalysisTesting.Select(((TabControl)((Panel)view.Content).Children[0]).Items.Cast<TabItem>().ElementAt(index));
 
         /// <summary>
         /// Checks a plot against a walkthrough's figure of it: each series by title, with its points. The interval is
@@ -594,32 +567,5 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             }
         }
 
-        // The (X, Y) of a core series' points: data points or scatter points, from a property that may be protected.
-        private static List<(double X, double Y)> Points(object series, string property)
-        {
-            PropertyInfo info = null;
-            for (Type type = series.GetType(); type != null && info == null; type = type.BaseType)
-                info = type.GetProperty(property, BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly);
-            Assert.IsNotNull(info, series.GetType().Name + " has no " + property);
-            return ((IEnumerable)info.GetValue(series)).Cast<object>().Select(point => point switch
-            {
-                DataPoint p => (p.X, p.Y),
-                OxyPlot.Series.ScatterPoint p => (p.X, p.Y),
-                _ => throw new AssertFailedException("Unexpected point type " + point.GetType().Name),
-            }).ToList();
-        }
-
-        private BestFitProject OpenProject(string relative)
-        {
-            var project = Open(relative);
-            _projects.Add(project);
-            return project;
-        }
-
-        private T Host<T>(T control, double width = 1300, double height = 850) where T : Control
-        {
-            _windows.Add(Show(control, width, height));
-            return control;
-        }
     }
 }

@@ -4,6 +4,7 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 using RMC.BestFit.UI;
 using RMC_BestFit;
 using static RMC.BestFit.App.Tests.XGoodFit.SharedControlsTesting;
+using static RMC.BestFit.App.Tests.XGoodFit.UnivariateAnalysisTesting;
 
 namespace RMC.BestFit.App.Tests.XGoodFit
 {
@@ -51,15 +52,15 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                     Settle();
                     Capture(window, "bivariate-xy-scatter-probability" + suffix);
                     view.AxisTypeComboBox.SelectedIndex = 0;
-                    BivariateAnalysisViewTests.Select(BivariateAnalysisViewTests.InnerTab(view, 1));
+                    Select(TabularResults(view.CopulaResultsTabItem));
                     Capture(window, "bivariate-tables" + suffix);
-                    BivariateAnalysisViewTests.Select(view.KernelDensityTabItem);
+                    Select(view.KernelDensityTabItem);
                     Capture(window, "bivariate-kernel-density" + suffix);
-                    BivariateAnalysisViewTests.Select(view.MarkovChainTabItem);
+                    Select(view.MarkovChainTabItem);
                     Capture(window, "bivariate-trace" + suffix);
-                    BivariateAnalysisViewTests.Select(view.ParameterSetsTabItem);
+                    Select(view.ParameterSetsTabItem);
                     Capture(window, "bivariate-parameter-sets" + suffix);
-                    BivariateAnalysisViewTests.Select(view.MCMCReportTabItem);
+                    Select(view.MCMCReportTabItem);
                     Capture(window, "bivariate-mcmc-report" + suffix);
                     window.Close();
 
@@ -78,9 +79,9 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                     var properties = new BivariateAnalysisPropertiesControl { Element = amh };
                     window = Show(properties, 420, 1000);
                     Capture(window, "bivariate-properties-general" + suffix);
-                    BivariateAnalysisViewTests.Select(properties.Options_TabItem);
+                    Select(properties.Options_TabItem);
                     Capture(window, "bivariate-properties-options" + suffix);
-                    BivariateAnalysisViewTests.Select(properties.Output_TabItem);
+                    Select(properties.Output_TabItem);
                     Capture(window, "bivariate-properties-output" + suffix);
                     window.Close();
                     properties.Element = null;

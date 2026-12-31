@@ -4,6 +4,7 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 using RMC.BestFit.UI;
 using RMC_BestFit;
 using static RMC.BestFit.App.Tests.XGoodFit.SharedControlsTesting;
+using static RMC.BestFit.App.Tests.XGoodFit.UnivariateAnalysisTesting;
 
 namespace RMC.BestFit.App.Tests.XGoodFit
 {
@@ -54,29 +55,29 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                     Settle();
                     Capture(window, "composite-frequency-alternatives" + suffix);
                     view.ShowFilterToggleButton.IsChecked = false;
-                    BivariateAnalysisViewTests.Select(CompositeAnalysisViewTests.Tab(view, 1));
+                    Select(CompositeAnalysisViewTests.Tab(view, 1));
                     Capture(window, "composite-tables" + suffix);
-                    BivariateAnalysisViewTests.Select(CompositeAnalysisViewTests.Tab(view, 0));
-                    CompositeAnalysisViewTests.CloseDocument(window);
+                    Select(CompositeAnalysisViewTests.Tab(view, 0));
+                    CloseDocument(window);
 
                     var mixture = Element<CompositeAnalysis>(project, CompositeAnalysisViewTests.Mixture);
                     window = Show(new CompositeAnalysisControl { Element = mixture }, 1185, 760);
                     Capture(window, "composite-mixture-frequency" + suffix);
-                    CompositeAnalysisViewTests.CloseDocument(window);
+                    CloseDocument(window);
 
                     // The properties panel, on each tab, as the shell's properties pane shows it: the competing-risks
                     // composite's options, and the mixture's weights.
                     var properties = new CompositeAnalysisPropertiesControl { Element = competing };
                     window = Show(properties, 420, 1000);
                     Capture(window, "composite-properties-general" + suffix);
-                    BivariateAnalysisViewTests.Select(properties.Options_TabItem);
+                    Select(properties.Options_TabItem);
                     Capture(window, "composite-properties-options" + suffix);
-                    CompositeAnalysisViewTests.CloseDocument(window);
+                    CloseDocument(window);
                     properties.Element = null;
                     properties = new CompositeAnalysisPropertiesControl { Element = mixture };
                     window = Show(properties, 420, 1000);
                     Capture(window, "composite-properties-mixture" + suffix);
-                    CompositeAnalysisViewTests.CloseDocument(window);
+                    CloseDocument(window);
                     properties.Element = null;
                 }
             }

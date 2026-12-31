@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.ComponentModel;
 using System.Globalization;
 using System.Linq;
 using Avalonia;
@@ -12,7 +11,6 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 using RMC.BestFit.Estimation;
 using RMC.BestFit.UI;
 using RMC_BestFit;
-using WpfCompat.Input;
 using static RMC.BestFit.App.Tests.XGoodFit.SharedControlsTesting;
 using static RMC.BestFit.App.Tests.XGoodFit.UnivariateAnalysisTesting;
 using ModelAnalyses = RMC.BestFit.Analyses;
@@ -27,26 +25,13 @@ namespace RMC.BestFit.App.Tests.XGoodFit
     /// <remarks>The plots are compared with RMC-BestFit's native exports and the walkthrough's figures.</remarks>
     [TestClass]
     [DoNotParallelize]
-    public sealed class CompositeAnalysisViewTests
+    public sealed class CompositeAnalysisViewTests : AnalysisViewTestBase
     {
         internal const string Example = Folder + "5-composite-analysis/mixed-population-examples.bestfit";
         internal const string Competing = "Competing Flood Types";
         internal const string Mixture = "Mixture of Flood Types";
 
-        private static readonly CultureInfo Us = CultureInfo.GetCultureInfo("en-US");
 
-        private readonly List<Window> _windows = new List<Window>();
-        private readonly List<BestFitProject> _projects = new List<BestFitProject>();
-
-        /// <summary>Closes the windows and projects a test opened, and removes the application's resources.</summary>
-        [TestCleanup]
-        public void Cleanup()
-        {
-            foreach (var window in _windows) CloseDocument(window);
-            foreach (var project in _projects) Close(project);
-            ReleaseAppResources();
-            Mouse.OverrideCursor = null;
-        }
 
         /// <summary>
         /// Both composites' frequency plots: the competing-risks maximum as RMC-BestFit exported it, and both as the
@@ -101,7 +86,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                 UserSettings.DefaultValueDigits = 2;
                 CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("de-DE");
                 var view = Host(new CompositeAnalysisControl { Element = element });
-                BivariateAnalysisViewTests.Select(Tab(view, 1));
+                Select(Tab(view, 1));
 
                 // One row per probability ordinate: the probability, then the curves in the user's value format.
                 var results = element.AnalysisResults;
@@ -266,7 +251,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             Assert.AreNotEqual("Snow and rain floods", element.Description);
 
             // Options: the credible interval and point estimator.
-            BivariateAnalysisViewTests.Select(properties.Options_TabItem);
+            Select(properties.Options_TabItem);
             var interval = (ComboBox)properties.CredibleInterval.InnerContent;
             Assert.AreEqual(0.9, interval.SelectedValue);
             interval.SelectedItem = properties.CredibleIntervalItems.Single(i => i.Value == 0.99);
@@ -276,7 +261,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             Assert.AreEqual(0.9, element.BayesianAnalysis.CredibleIntervalWidth);
             Assert.AreEqual(0.9, interval.SelectedValue);
             Assert.AreSame(element.ProbabilityOrdinates, properties.ProbabilityOrdinatesControl.ProbabilityOrdinates);
-            BivariateAnalysisViewTests.Select(properties.General_TabItem);
+            Select(properties.General_TabItem);
 
             // The input data last: none is a valid choice (the plot's observed data go).
             InputData data = element.InputData;
@@ -443,10 +428,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                 string name = element.Name;
                 bool estimated = element.IsEstimated;
                 var changes = new List<string>();
-                Watch(element, changes);
-                Watch(element.BayesianAnalysis, changes);
-                Watch(element.InputData, changes);
-                foreach (var component in element.Analyses) Watch(component, changes);
+                Watch(changes, element, element.BayesianAnalysis, element.InputData);
+                foreach (var component in element.Analyses) Watch(changes, component);
                 element.Analyses.CollectionChanged += (sender, e) => changes.Add("Analyses." + e.Action);
 
                 // Two documents of the element, the first still holding it when the second opens, as upstream's
@@ -461,8 +444,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                     view.SubDistCheckbox.IsChecked = false;
                     Settle();
                     view.SubDistCheckbox.IsChecked = true;
-                    BivariateAnalysisViewTests.Select(Tab(view, 1));
-                    BivariateAnalysisViewTests.Select(Tab(view, 0));
+                    Select(Tab(view, 1));
+                    Select(Tab(view, 0));
                     if (document == 0) ChangeThemes();
                     CloseDocument(window);
                 }
@@ -471,8 +454,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                 // The properties panel, on each of its tabs, and in each theme.
                 var properties = new CompositeAnalysisPropertiesControl { Element = element };
                 Window panel = Show(properties, 420, 1100);
-                BivariateAnalysisViewTests.Select(properties.Options_TabItem);
-                BivariateAnalysisViewTests.Select(properties.General_TabItem);
+                Select(properties.Options_TabItem);
+                Select(properties.General_TabItem);
                 ChangeThemes();
                 CloseDocument(panel);
                 properties.Element = null;
@@ -500,11 +483,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         internal static string CurveTracker => "{0}" + Environment.NewLine + "{1}: {2}" + Environment.NewLine + "{3}: {4:" + UserSettings.ValueStringFormat + "}";
         internal static string DataTracker => "{0}" + Environment.NewLine + "{1}: {2:0.000000000}" + Environment.NewLine + "{3}: {4:" + UserSettings.ValueStringFormat + "}";
 
-        // A series keeps a saved format that differs only in its line breaks (OxyPlot.Wpf's Series), so off Windows a
-        // series read from a project keeps its CRLFs: compare line by line.
-        internal static void AssertTrackerFormat(string expected, Wpf.Series series) =>
-            Assert.AreEqual(expected.Replace("\r\n", "\n"), series.TrackerFormatString?.Replace("\r\n", "\n"), series.Name);
-
         // The view's tabs: Frequency Plot (0) and Tabular Results (1).
         internal static TabItem Tab(CompositeAnalysisControl view, int index) =>
             ((TabControl)((Panel)view.Content).Children[0]).Items.Cast<TabItem>().ElementAt(index);
@@ -513,36 +491,5 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         private static ComboBox Component(GenericControls.CopyPasteDataGrid grid, int row) =>
             (ComboBox)((Grid)grid.GetCell(row, 0).Content).Children[0];
 
-        private static void Watch(object source, List<string> changes)
-        {
-            if (source is INotifyPropertyChanged notifier)
-                notifier.PropertyChanged += (sender, e) => changes.Add(sender.GetType().Name + "." + e.PropertyName);
-        }
-
-        internal static string CellText(GenericControls.CopyPasteDataGrid grid, int row, int column) =>
-            (grid.GetCell(row, column)?.Content as TextBlock)?.Text;
-
-        private BestFitProject OpenProject(string relative)
-        {
-            var project = Open(relative);
-            _projects.Add(project);
-            return project;
-        }
-
-        private T Host<T>(T control, double width = 1300, double height = 850) where T : Control
-        {
-            _windows.Add(Show(control, width, height));
-            return control;
-        }
-
-        // Takes the content out of its window, as the shell does when a document closes, then closes the window:
-        // the test application's own window theme would otherwise give the plots on hidden tabs a new font as the
-        // window closes.
-        internal static void CloseDocument(Window window)
-        {
-            if (window.Content is Border border) border.Child = null;
-            Settle();
-            window.Close();
-        }
     }
 }
