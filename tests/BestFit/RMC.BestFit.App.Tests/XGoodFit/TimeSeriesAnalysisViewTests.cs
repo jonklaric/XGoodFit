@@ -40,7 +40,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
     {
         private static readonly SharedExample Classic = new SharedExample(ClassicSeries);
 
-
         /// <summary>Closes the shared example.</summary>
         [ClassCleanup(ClassCleanupBehavior.EndOfClass)]
         public static void CloseExample() => Classic.Close();
@@ -120,84 +119,57 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         {
             UseAppResources(ThemeColor.Light);
             var element = Element<TimeSeriesAnalysis>(Classic.Project, Nile);
-            CultureInfo culture = CultureInfo.CurrentCulture;
-            string valueFormat = UserSettings.ValueStringFormat;
-            try
-            {
-                // The application's default settings (two decimal places), on a machine whose culture writes decimal
-                // commas and day-first dates: the tables keep WPF's binding culture, en-US.
-                UserSettings.DefaultValueDigits = 2;
-                CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("de-DE");
-                var view = Host(new TimeSeriesAnalysisControl { Element = element });
-                Select(TabularResults(view.PlotTabItem));
+            using var machine = new GermanMachine();
+            var view = Host(new TimeSeriesAnalysisControl { Element = element });
+            Select(TabularResults(view.PlotTabItem));
 
-                // One row per time step: the date, then the values in the user's value format.
-                var results = element.AnalysisResults;
-                var table = view.TimeSeriesTable;
-                string value = "{0:" + UserSettings.ValueStringFormat + "}";
-                var dates = TimeSeriesResultTimeline.CreateDates(element.ARIMAX.TimeSeries, results.MeanCurve.Length);
-                Assert.AreEqual(100, results.MeanCurve.Length, "the 100 years, with no forecast");
-                Assert.AreEqual(results.MeanCurve.Length, table.Items.Count);
-                for (int i = 0; i < results.MeanCurve.Length; i++)
+            // One row per time step: the date, then the values in the user's value format.
+            var results = element.AnalysisResults;
+            var table = view.TimeSeriesTable;
+            var dates = TimeSeriesResultTimeline.CreateDates(element.ARIMAX.TimeSeries, results.MeanCurve.Length);
+            Assert.AreEqual(100, results.MeanCurve.Length, "the 100 years, with no forecast");
+            Assert.AreEqual(results.MeanCurve.Length, table.Items.Count);
+            for (int i = 0; i < results.MeanCurve.Length; i++)
+                AssertRow(element.Name, table, i, dates[i].ToString(Us),
+                    Value(results.ConfidenceIntervals[i, 2]), Value(results.ConfidenceIntervals[i, 1]),
+                    Value(results.MeanCurve[i]), Value(i < results.ModeCurve.Length ? results.ModeCurve[i] : double.NaN));
+            // ICU's en-US time format on Linux and macOS puts a narrow no-break space (U+202F) before AM.
+            Assert.AreEqual("1/1/1897 12:00:00 AM", CellText(table, 0, 0).Replace((char)0x202F, ' '), "a US date");
+            AssertIntervalHeaders(table, element.BayesianAnalysis.CredibleIntervalWidth);
+            Assert.AreEqual("Date Time", table.Columns[0].Header);
+            Assert.AreEqual("Posterior Mean", table.Columns[4].Header);
+
+            // The summary statistics: the model's parameters with their significance codes (the posterior's mass
+            // beyond zero, but the error scale's), and the fit's criteria, with a rule above AIC; the codes' legend.
+            var statistics = view.SummaryStatisticsTable;
+            var model = element.ARIMAX;
+            var output = element.BayesianAnalysis.Results.Output;
+            var rows = model.Parameters.Select((p, i) => (p.DisplayName, p.Value, Code: i < model.Parameters.Count - 1 ? Code(output.Select(set => set.Values[i]).ToArray()) : ""))
+                .Concat(new[]
                 {
-                    string[] expected =
-                    {
-                        dates[i].ToString(Us),
-                        string.Format(Us, value, results.ConfidenceIntervals[i, 2]), string.Format(Us, value, results.ConfidenceIntervals[i, 1]),
-                        string.Format(Us, value, results.MeanCurve[i]), string.Format(Us, value, i < results.ModeCurve.Length ? results.ModeCurve[i] : double.NaN),
-                    };
-                    for (int column = 0; column < expected.Length; column++)
-                        Assert.AreEqual(expected[column], CellText(table, i, column), $"row {i}, column {column}");
-                }
-                // ICU's en-US time format on Linux and macOS puts a narrow no-break space (U+202F) before AM.
-                Assert.AreEqual("1/1/1897 12:00:00 AM", CellText(table, 0, 0).Replace((char)0x202F, ' '), "a US date");
-                UnivariateAnalysisViewTests.AssertIntervalHeaders(table, element.BayesianAnalysis.CredibleIntervalWidth);
-                Assert.AreEqual("Date Time", table.Columns[0].Header);
-                Assert.AreEqual("Posterior Mean", table.Columns[4].Header);
+                    ("AIC", results.AIC, ""), ("BIC", results.BIC, ""), ("DIC", results.DIC, ""),
+                    ("WAIC", element.BayesianAnalysis.WAIC, ""), ("LOO-CV", element.BayesianAnalysis.LOOIC, ""), ("RMSE", results.RMSE, ""),
+                }).ToList();
+            Assert.AreEqual("Posterior Mean", statistics.Columns[1].Header);
+            Assert.AreEqual("Signif.", statistics.Columns[2].Header);
+            AssertStatistics(element.Name, statistics, rows.Select(r => (r.Item1, r.Item2)).ToList(), "AIC");
+            for (int i = 0; i < rows.Count; i++)
+                Assert.AreEqual(rows[i].Item3, CellText(statistics, i, 2) ?? "", rows[i].Item1 + "'s code");
+            Assert.IsTrue(view.GetVisualDescendants().OfType<TextBlock>().Any(t => t.Text == "Significance codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1"));
+            // The walkthrough's DIC and RMSE, and its MCMC report's largest R-hat and smallest effective sample size.
+            Assert.AreEqual(1016.319, results.DIC, 5E-4);
+            Assert.AreEqual(156.318, results.RMSE, 5E-4);
+            var sampled = element.BayesianAnalysis.Results.ParameterResults;
+            Assert.AreEqual(1.00041, sampled.Max(r => r.SummaryStatistics.Rhat), 5E-6);
+            Assert.AreEqual(6166, sampled.Min(r => r.SummaryStatistics.ESS), 1);
+            view.Element = null;
 
-                // The summary statistics: the model's parameters with their significance codes (the posterior's mass
-                // beyond zero, but the error scale's), and the fit's criteria, with a rule above AIC; the codes' legend.
-                var statistics = view.SummaryStatisticsTable;
-                var model = element.ARIMAX;
-                var output = element.BayesianAnalysis.Results.Output;
-                var rows = model.Parameters.Select((p, i) => (p.DisplayName, p.Value, Code: i < model.Parameters.Count - 1 ? Code(output.Select(set => set.Values[i]).ToArray()) : ""))
-                    .Concat(new[]
-                    {
-                        ("AIC", results.AIC, ""), ("BIC", results.BIC, ""), ("DIC", results.DIC, ""),
-                        ("WAIC", element.BayesianAnalysis.WAIC, ""), ("LOO-CV", element.BayesianAnalysis.LOOIC, ""), ("RMSE", results.RMSE, ""),
-                    }).ToList();
-                Assert.AreEqual(rows.Count, statistics.Items.Count);
-                Assert.AreEqual("Posterior Mean", statistics.Columns[1].Header);
-                Assert.AreEqual("Signif.", statistics.Columns[2].Header);
-                for (int i = 0; i < rows.Count; i++)
-                {
-                    Assert.AreEqual(rows[i].Item1, CellText(statistics, i, 0));
-                    Assert.AreEqual(UnivariateAnalysisViewTests.Statistic(rows[i].Item2), CellText(statistics, i, 1), rows[i].Item1);
-                    Assert.AreEqual(rows[i].Item3, CellText(statistics, i, 2) ?? "", rows[i].Item1 + "'s code");
-                    DataGridRow row = statistics.GetRow(i);
-                    Assert.AreEqual(rows[i].Item1 == "AIC" ? new Thickness(0, 2, 0, 0) : new Thickness(0), row.BorderThickness, rows[i].Item1);
-                }
-                Assert.IsTrue(view.GetVisualDescendants().OfType<TextBlock>().Any(t => t.Text == "Significance codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1"));
-                // The walkthrough's DIC and RMSE, and its MCMC report's largest R-hat and smallest effective sample size.
-                Assert.AreEqual(1016.319, results.DIC, 5E-4);
-                Assert.AreEqual(156.318, results.RMSE, 5E-4);
-                var sampled = element.BayesianAnalysis.Results.ParameterResults;
-                Assert.AreEqual(1.00041, sampled.Max(r => r.SummaryStatistics.Rhat), 5E-6);
-                Assert.AreEqual(6166, sampled.Min(r => r.SummaryStatistics.ESS), 1);
-                view.Element = null;
-
-                // The airline passengers' fit was re-run after the walkthrough was written (see the figures' test).
-                var airline = Element<TimeSeriesAnalysis>(Classic.Project, Airline);
-                Assert.AreEqual(115, airline.TrainingTimeSteps);
-                Assert.IsTrue(airline.UseDefaultTrainingSteps);
-                Assert.AreEqual(1048.945, airline.AnalysisResults.DIC, 5E-4);
-                Assert.AreEqual(24.206, airline.AnalysisResults.RMSE, 5E-4);
-            }
-            finally
-            {
-                CultureInfo.CurrentCulture = culture;
-                UserSettings.ValueStringFormat = valueFormat;
-            }
+            // The airline passengers' fit was re-run after the walkthrough was written (see the figures' test).
+            var airline = Element<TimeSeriesAnalysis>(Classic.Project, Airline);
+            Assert.AreEqual(115, airline.TrainingTimeSteps);
+            Assert.IsTrue(airline.UseDefaultTrainingSteps);
+            Assert.AreEqual(1048.945, airline.AnalysisResults.DIC, 5E-4);
+            Assert.AreEqual(24.206, airline.AnalysisResults.RMSE, 5E-4);
         }
 
         [STATestMethod]
@@ -213,16 +185,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             var called = new List<Wpf.Plot>();
             view.PlotPropertiesCalled += (plot, open, expander, selected) => called.Add(plot);
 
-            Click(window, Centre(window, element.TimeSeriesPlot));
-            Assert.AreEqual((true, false, element.TimeSeriesPlot), clicks.Last());
-            Assert.IsTrue(view.PlotClicked);
-            Point toolbar = HitPoint(window, view.PlotToolbar);
-            window.MouseMove(toolbar);
-            window.MouseDown(toolbar, MouseButton.Left);
-            window.MouseUp(new Point(1, 1), MouseButton.Left);
-            Settle();
-            Assert.AreEqual((false, true, element.TimeSeriesPlot), clicks.Last());
-            Assert.IsFalse(view.PlotClicked);
+            AssertPreviewClicks(window, element.TimeSeriesPlot, view.PlotToolbar, () => view.PlotClicked, clicks);
 
             // The label beside the toggle button shows and hides the alternatives, as the button does.
             Assert.IsFalse(view.AlternativeSelector.IsVisible);
@@ -342,30 +305,20 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             Assert.AreEqual(element.CovariateExtension, extension.SelectedValue);
             Assert.AreEqual("Block Bootstrap", ((CovariateExtensionItem)extension.SelectedItem).DisplayName);
 
-            // A new credible interval: the table's headers at once, and the curves once the element has reprocessed
-            // them (on a worker thread, as upstream's model layer does), with the wait cursor until then.
             Select(TabularResults(view.PlotTabItem));
             var table = view.TimeSeriesTable;
-            double saved = Upper(element).Value;
-            element.BayesianAnalysis.CredibleIntervalWidth = 0.99;
-            UnivariateAnalysisViewTests.AssertIntervalHeaders(table, 0.99);
-            UnivariateAnalysisViewTests.PumpUntil(() => Upper(element) is double upper && upper != saved && Mouse.OverrideCursor == null
-                && Interval(element) == "99% Credible Intervals — Training" && table.Items.Cast<FrequencyCurvePoint>().Last().Upper == upper, "the reprocessed curves");
-            element.UndoManager.Undo();
-            UnivariateAnalysisViewTests.PumpUntil(() => Upper(element) == saved && Mouse.OverrideCursor == null
-                && Interval(element) == "90% Credible Intervals — Training" && table.Items.Cast<FrequencyCurvePoint>().Last().Upper == saved, "the curves back");
-            UnivariateAnalysisViewTests.AssertIntervalHeaders(table, 0.9);
+            AssertCredibleIntervalChanges(element, element.TimeSeriesPlot, table);
 
             // A shorter forecast: the element reprocesses the curves, which end sooner; undo restores the forecast.
             int rows = table.Items.Count;
             Assert.AreEqual(count + 30, rows, "the series and its 30 forecast steps");
             forecast.Value = 10;
             Assert.AreEqual(10, element.ForecastSteps);
-            UnivariateAnalysisViewTests.PumpUntil(() => element.AnalysisResults?.MeanCurve?.Length == count + 10 && Mouse.OverrideCursor == null
-                && table.Items.Count == count + 10, "the curves with 10 forecast steps");
+            BestFitShell.WaitUntil(() => element.AnalysisResults?.MeanCurve?.Length == count + 10 && Mouse.OverrideCursor == null
+                && table.Items.Count == count + 10, TimeSpan.FromSeconds(60), "the curves with 10 forecast steps");
             element.UndoManager.Undo();
-            UnivariateAnalysisViewTests.PumpUntil(() => element.AnalysisResults?.MeanCurve?.Length == count + 30 && Mouse.OverrideCursor == null
-                && table.Items.Count == count + 30, "the curves with 30 forecast steps again");
+            BestFitShell.WaitUntil(() => element.AnalysisResults?.MeanCurve?.Length == count + 30 && Mouse.OverrideCursor == null
+                && table.Items.Count == count + 30, TimeSpan.FromSeconds(60), "the curves with 30 forecast steps again");
             Assert.AreEqual(30, forecast.Value);
 
             // A manual training window: the validation steps follow it, and it clears the fit (as upstream's model);
@@ -433,15 +386,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
 
             // The series last: another clears the fit's results, as upstream's element does; undo gives the saved series
             // back.
-            TimeSeriesElement series = element.TimeSeriesData;
-            var another = listed.First(i => i != series);
-            data.SelectedItem = another;
-            Settle();
-            Assert.AreSame(another, element.TimeSeriesData);
-            element.UndoManager.Undo();
-            Settle();
-            Assert.AreSame(series, element.TimeSeriesData);
-            Assert.AreSame(series, data.SelectedItem);
+            AssertInputChanges(element, data, listed.First(i => i != element.TimeSeriesData), () => element.TimeSeriesData);
 
             // The panel lists a series added to the project, and still does once it has unloaded (in WPF a theme change
             // re-templates the docked panel; in XGoodFit taking it out of its pane and back in does) and loaded again:
@@ -508,24 +453,13 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                 Assert.AreSame(element.ResidualQQPlot, second.ResidualQQPlotHost.Content, name);
                 Assert.AreSame(element.ResidualACFPlot, second.ResidualACFPlotHost.Content, name);
                 Assert.AreSame(element.ResidualPACFPlot, second.ResidualPACFPlotHost.Content, name);
-                var plots = element.BayesianPlots;
-                Assert.AreSame(plots.KernelDensityPlot, second.KernelDensityControl.PlotHost.Content, name);
-                Assert.AreSame(plots.HistogramPlot, second.HistogramControl.PlotHost.Content, name);
-                Assert.AreSame(plots.BivariateHeatMapPlot, second.BivariateHeatMapControl.PlotHost.Content, name);
-                Assert.AreSame(plots.MeanLikelihoodPlot, second.MeanLikelihoodControl.PlotHost.Content, name);
-                Assert.AreSame(plots.AutocorrelationPlot, second.AutocorrelationControl.PlotHost.Content, name);
-                Assert.AreSame(plots.MarkovChainTracePlot, second.MarkovChainTraceControl.PlotHost.Content, name);
-                Assert.AreSame(plots.InfluenceDiagnosticsPlot, second.InfluenceDiagnosticsControl.PlotHost.Content, name);
+                AssertHostsDiagnosticPlots(name, second, element.BayesianPlots);
 
                 // The properties panel, on each of its tabs, shown twice.
                 for (int panel = 0; panel < 2; panel++)
                 {
                     var properties = new TimeSeriesAnalysisPropertiesControl { Element = element };
-                    Window window = Show(properties, 420, 1100);
-                    Select(properties.Options_TabItem);
-                    Select(properties.Output_TabItem);
-                    Select(properties.General_TabItem);
-                    CloseDocument(window);
+                    ShowPanel(properties, properties.Options_TabItem, properties.Output_TabItem, properties.General_TabItem);
                     properties.Element = null;
                 }
 
@@ -564,14 +498,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                     return Residual(view, view.ResidualACFTab, element.ResidualACFPlot);
                 case "time_series_analysis.residual_pacf":
                     return Residual(view, view.ResidualPACFTab, element.ResidualPACFPlot);
-                case "shared_diagnostics.acf":
-                    Select(view.AutocorrelationTabItem);
-                    return view.AutocorrelationControl.Plot;
-                case "shared_diagnostics.trace":
-                    Select(view.MarkovChainTabItem);
-                    return view.MarkovChainTraceControl.Plot;
                 default:
-                    throw new AssertFailedException(file + ": a plot this test doesn't know, " + plotId);
+                    return DiagnosticPlot(view, plotId, file);
             }
         }
 
@@ -588,13 +516,5 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             double p = new KernelDensity(draws).CCDF(0);
             return p > 0.999 || p < 0.001 ? "***" : p > 0.99 || p < 0.01 ? "**" : p > 0.95 || p < 0.05 ? "*" : p > 0.9 || p < 0.1 ? "." : " ";
         }
-
-        // The series plot's training interval title.
-        private static string Interval(TimeSeriesAnalysis element) => element.TimeSeriesPlot.Series.SingleOrDefault(s => s.Name == "TrainingCredibleIntervals")?.Title;
-
-        // The last upper interval value, or null while the element is reprocessing its results.
-        private static double? Upper(TimeSeriesAnalysis element) =>
-            element.AnalysisResults?.ConfidenceIntervals is double[,] intervals && intervals.GetLength(0) > 0 ? intervals[intervals.GetLength(0) - 1, 2] : null;
-
     }
 }

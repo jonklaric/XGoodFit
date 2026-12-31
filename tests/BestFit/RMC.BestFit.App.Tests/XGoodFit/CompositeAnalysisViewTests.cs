@@ -31,8 +31,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         internal const string Competing = "Competing Flood Types";
         internal const string Mixture = "Mixture of Flood Types";
 
-
-
         /// <summary>
         /// Both composites' frequency plots: the competing-risks maximum as RMC-BestFit exported it, and both as the
         /// walkthrough drew them, point for point.
@@ -77,68 +75,34 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         {
             UseAppResources(ThemeColor.Light);
             var element = Element<CompositeAnalysis>(OpenProject(Example), Competing);
-            CultureInfo culture = CultureInfo.CurrentCulture;
-            string valueFormat = UserSettings.ValueStringFormat;
-            try
+            using var machine = new GermanMachine();
+            var view = Host(new CompositeAnalysisControl { Element = element });
+            Select(Tab(view, 1));
+
+            var results = element.AnalysisResults;
+            var table = view.FrequencyCurveTable;
+            AssertFrequencyTable(element, table);
+            Assert.AreEqual(BayesianAnalysis.PointEstimateType.PosteriorMean, element.BayesianAnalysis.PointEstimator);
+            Assert.AreEqual("Posterior Mean", table.Columns[4].Header);
+
+            // The walkthrough's saved 1% AEP flow, 3,429.371, in the user's two decimal places.
+            int one = Enumerable.Range(0, element.ProbabilityOrdinates.Count).Single(i => element.ProbabilityOrdinates[i] == 0.01);
+            Assert.AreEqual("3,429.37", CellText(table, one, 4));
+
+            // The summary statistics: the point estimate distribution's range and moments (the composite's own
+            // distribution has none), in upstream's F4.
+            var distribution = element.GetPointEstimateDistribution();
+            double[] moments = distribution.CentralMoments(1E-6);
+            var rows = new (string Name, double Value)[]
             {
-                // The application's default settings (two decimal places), on a machine whose culture writes
-                // decimal commas: the tables keep WPF's binding culture, en-US.
-                UserSettings.DefaultValueDigits = 2;
-                CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("de-DE");
-                var view = Host(new CompositeAnalysisControl { Element = element });
-                Select(Tab(view, 1));
-
-                // One row per probability ordinate: the probability, then the curves in the user's value format.
-                var results = element.AnalysisResults;
-                var table = view.FrequencyCurveTable;
-                string value = "{0:" + UserSettings.ValueStringFormat + "}";
-                Assert.AreEqual(element.ProbabilityOrdinates.Count, table.Items.Count);
-                for (int i = 0; i < element.ProbabilityOrdinates.Count; i++)
-                {
-                    string[] expected =
-                    {
-                        element.ProbabilityOrdinates[i].ToString(Us),
-                        string.Format(Us, value, results.ConfidenceIntervals[i, 1]), string.Format(Us, value, results.ConfidenceIntervals[i, 0]),
-                        string.Format(Us, value, results.MeanCurve[i]), string.Format(Us, value, results.ModeCurve[i]),
-                    };
-                    for (int column = 0; column < expected.Length; column++)
-                        Assert.AreEqual(expected[column], CellText(table, i, column), $"row {i}, column {column}");
-                }
-                // The headers are upstream's: the interval's percentages in the code's (machine) culture, and the
-                // point estimator.
-                UnivariateAnalysisViewTests.AssertIntervalHeaders(table, element.BayesianAnalysis.CredibleIntervalWidth);
-                Assert.AreEqual(BayesianAnalysis.PointEstimateType.PosteriorMean, element.BayesianAnalysis.PointEstimator);
-                Assert.AreEqual("Posterior Mean", table.Columns[4].Header);
-
-                // The walkthrough's saved 1% AEP flow, 3,429.371, in the user's two decimal places.
-                int one = Enumerable.Range(0, element.ProbabilityOrdinates.Count).Single(i => element.ProbabilityOrdinates[i] == 0.01);
-                Assert.AreEqual("3,429.37", CellText(table, one, 4));
-
-                // The summary statistics: the point estimate distribution's range and moments (the composite's own
-                // distribution has none), in upstream's F4.
-                var distribution = element.GetPointEstimateDistribution();
-                double[] moments = distribution.CentralMoments(1E-6);
-                var rows = new (string Name, double Value)[]
-                {
-                    ("Minimum", distribution.Minimum < -1E12 ? double.NegativeInfinity : distribution.Minimum),
-                    ("Maximum", distribution.Maximum > 1E12 ? double.PositiveInfinity : distribution.Maximum),
-                    ("Mean", moments[0]), ("Std Dev", moments[1]), ("Skewness", moments[2]), ("Kurtosis", moments[3]),
-                };
-                var statistics = view.SummaryStatisticsTable;
-                Assert.AreEqual("Posterior Mean", statistics.Columns[1].Header);
-                Assert.AreEqual(rows.Length, statistics.Items.Count);
-                for (int i = 0; i < rows.Length; i++)
-                {
-                    Assert.AreEqual(rows[i].Name, CellText(statistics, i, 0));
-                    Assert.AreEqual(UnivariateAnalysisViewTests.Statistic(rows[i].Value), CellText(statistics, i, 1), rows[i].Name);
-                }
-                Assert.AreEqual("+∞", CellText(statistics, 1, 1), "the competing maximum's unbounded upper end");
-            }
-            finally
-            {
-                CultureInfo.CurrentCulture = culture;
-                UserSettings.ValueStringFormat = valueFormat;
-            }
+                ("Minimum", distribution.Minimum < -1E12 ? double.NegativeInfinity : distribution.Minimum),
+                ("Maximum", distribution.Maximum > 1E12 ? double.PositiveInfinity : distribution.Maximum),
+                ("Mean", moments[0]), ("Std Dev", moments[1]), ("Skewness", moments[2]), ("Kurtosis", moments[3]),
+            };
+            var statistics = view.SummaryStatisticsTable;
+            Assert.AreEqual("Posterior Mean", statistics.Columns[1].Header);
+            AssertStatistics(element.Name, statistics, rows);
+            Assert.AreEqual("+∞", CellText(statistics, 1, 1), "the competing maximum's unbounded upper end");
         }
 
         [STATestMethod]
@@ -256,7 +220,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             Assert.AreEqual(0.9, interval.SelectedValue);
             interval.SelectedItem = properties.CredibleIntervalItems.Single(i => i.Value == 0.99);
             Assert.AreEqual(0.99, element.BayesianAnalysis.CredibleIntervalWidth);
-            UnivariateAnalysisViewTests.AssertIntervalHeaders(view.FrequencyCurveTable, 0.99);
+            AssertIntervalHeaders(view.FrequencyCurveTable, 0.99);
             element.UndoManager.Undo();
             Assert.AreEqual(0.9, element.BayesianAnalysis.CredibleIntervalWidth);
             Assert.AreEqual(0.9, interval.SelectedValue);
@@ -389,16 +353,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             var called = new List<Wpf.Plot>();
             view.PlotPropertiesCalled += (plot, open, expander, selected) => called.Add(plot);
 
-            Click(window, Centre(window, element.FrequencyPlot));
-            Assert.AreEqual((true, false, element.FrequencyPlot), clicks.Last());
-            Assert.IsTrue(view.PlotClicked);
-
-            Point toolbar = HitPoint(window, view.FrequencyPlotToolbar);
-            window.MouseDown(toolbar, MouseButton.Left);
-            window.MouseUp(new Point(1, 1), MouseButton.Left);
-            Settle();
-            Assert.AreEqual((false, true, element.FrequencyPlot), clicks.Last());
-            Assert.IsFalse(view.PlotClicked);
+            AssertPreviewClicks(window, element.FrequencyPlot, view.FrequencyPlotToolbar, () => view.PlotClicked, clicks);
 
             // The label beside the toggle button shows and hides the alternatives, as the button does.
             Assert.IsFalse(view.AlternativeSelector.IsVisible);
@@ -490,6 +445,5 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         // A components row's combo box: the cell template's grid holds it.
         private static ComboBox Component(GenericControls.CopyPasteDataGrid grid, int row) =>
             (ComboBox)((Grid)grid.GetCell(row, 0).Content).Children[0];
-
     }
 }

@@ -43,8 +43,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         private const string Shots = "5-bivariate-distribution-analysis/1-bivariate-distributions/screenshots/amh-";
         private const string Figures = "5-bivariate-distribution-analysis/1-bivariate-distributions/images/bivariate-distribution-examples-";
 
-
-
         [STATestMethod]
         public void CopulaPlot_DrawsTheSavedFits_AsRmcBestFitDid()
         {
@@ -198,66 +196,34 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         {
             UseAppResources(ThemeColor.Light);
             var amh = Element<BivariateAnalysis>(OpenProject(Examples), "AMH Copula");
-            CultureInfo culture = CultureInfo.CurrentCulture;
-            string valueFormat = UserSettings.ValueStringFormat;
-            try
-            {
-                // The application's default settings (two decimal places), on a machine whose culture writes
-                // decimal commas: the tables keep WPF's binding culture, en-US.
-                UserSettings.DefaultValueDigits = 2;
-                CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("de-DE");
-                var view = Host(new BivariateAnalysisControl { Element = amh });
-                Select(TabularResults(view.CopulaResultsTabItem));
+            using var machine = new GermanMachine();
+            var view = Host(new BivariateAnalysisControl { Element = amh });
+            Select(TabularResults(view.CopulaResultsTabItem));
 
-                // One row per X-Y ordinate: the ordinate, then the joint results in scientific notation.
-                var results = amh.AnalysisResults;
-                var table = view.FrequencyCurveTable;
-                string value = "{0:" + UserSettings.ValueStringFormat + "}";
-                Assert.AreEqual(amh.XYOrdinates.Count, table.Items.Count);
-                for (int i = 0; i < amh.XYOrdinates.Count; i++)
-                {
-                    string[] expected =
-                    {
-                        string.Format(Us, value, amh.XYOrdinates[i].X), string.Format(Us, value, amh.XYOrdinates[i].Y.Mean),
-                        results.ConfidenceIntervals[i, 1].ToString("E4", Us), results.ConfidenceIntervals[i, 0].ToString("E4", Us),
-                        results.MeanCurve[i].ToString("E4", Us), results.ModeCurve[i].ToString("E4", Us),
-                    };
-                    for (int column = 0; column < expected.Length; column++)
-                        Assert.AreEqual(expected[column], CellText(table, i, column), $"row {i}, column {column}");
-                }
-                // The headers are upstream's: the interval's percentages in the code's (machine) culture, and the
-                // point estimator.
-                double alpha = (1 - amh.BayesianAnalysis.CredibleIntervalWidth) / 2;
-                Assert.AreEqual(((1 - alpha) * 100).ToString("F1") + "% CI", table.Columns[2].Header);
-                Assert.AreEqual((alpha * 100).ToString("F1") + "% CI", table.Columns[3].Header);
-                Assert.AreEqual(BayesianAnalysis.PointEstimateType.PosteriorMean, amh.BayesianAnalysis.PointEstimator);
-                Assert.AreEqual("Posterior Mean", table.Columns[5].Header);
+            // One row per X-Y ordinate: the ordinate, then the joint results in scientific notation.
+            var results = amh.AnalysisResults;
+            var table = view.FrequencyCurveTable;
+            Assert.AreEqual(amh.XYOrdinates.Count, table.Items.Count);
+            for (int i = 0; i < amh.XYOrdinates.Count; i++)
+                AssertRow(amh.Name, table, i, Value(amh.XYOrdinates[i].X), Value(amh.XYOrdinates[i].Y.Mean),
+                    results.ConfidenceIntervals[i, 1].ToString("E4", Us), results.ConfidenceIntervals[i, 0].ToString("E4", Us),
+                    results.MeanCurve[i].ToString("E4", Us), results.ModeCurve[i].ToString("E4", Us));
+            AssertIntervalHeaders(table, amh.BayesianAnalysis.CredibleIntervalWidth, upper: 2);
+            Assert.AreEqual(BayesianAnalysis.PointEstimateType.PosteriorMean, amh.BayesianAnalysis.PointEstimator);
+            Assert.AreEqual("Posterior Mean", table.Columns[5].Header);
 
-                // The summary statistics: the copula's parameter, then the fit's criteria, with a rule above AIC.
-                var statistics = view.SummaryStatisticsTable;
-                var parameters = amh.BivariateDistribution.Parameters;
-                var rows = parameters.Select(p => (p.DisplayName, p.Value))
-                    .Concat(new[]
-                    {
-                        ("AIC", results.AIC), ("BIC", results.BIC), ("DIC", results.DIC),
-                        ("WAIC", amh.BayesianAnalysis.WAIC), ("LOO-CV", amh.BayesianAnalysis.LOOIC), ("RMSE", results.RMSE),
-                    }).ToList();
-                Assert.AreEqual(rows.Count, statistics.Items.Count);
-                Assert.AreEqual("Posterior Mean", statistics.Columns[1].Header);
-                for (int i = 0; i < rows.Count; i++)
+            // The summary statistics: the copula's parameter, then the fit's criteria, with a rule above AIC.
+            var statistics = view.SummaryStatisticsTable;
+            var parameters = amh.BivariateDistribution.Parameters;
+            var rows = parameters.Select(p => (p.DisplayName, p.Value))
+                .Concat(new[]
                 {
-                    Assert.AreEqual(rows[i].Item1, CellText(statistics, i, 0));
-                    Assert.AreEqual(double.IsNaN(rows[i].Item2) ? "N/A" : rows[i].Item2.ToString("F4", Us), CellText(statistics, i, 1), rows[i].Item1);
-                    DataGridRow row = statistics.GetRow(i);
-                    Assert.AreEqual(rows[i].Item1 == "AIC" ? new Thickness(0, 2, 0, 0) : new Thickness(0), row.BorderThickness, rows[i].Item1);
-                }
-                Assert.AreEqual(Application.Current.FindResource("EnvironmentWindowText"), statistics.GetRow(parameters.Count).BorderBrush);
-            }
-            finally
-            {
-                CultureInfo.CurrentCulture = culture;
-                UserSettings.ValueStringFormat = valueFormat;
-            }
+                    ("AIC", results.AIC), ("BIC", results.BIC), ("DIC", results.DIC),
+                    ("WAIC", amh.BayesianAnalysis.WAIC), ("LOO-CV", amh.BayesianAnalysis.LOOIC), ("RMSE", results.RMSE),
+                }).ToList();
+            Assert.AreEqual("Posterior Mean", statistics.Columns[1].Header);
+            AssertStatistics(amh.Name, statistics, rows, "AIC");
+            Assert.AreEqual(Application.Current.FindResource("EnvironmentWindowText"), statistics.GetRow(parameters.Count).BorderBrush);
         }
 
         [STATestMethod]
@@ -449,11 +415,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
 
                 // The properties panel, on each of its tabs.
                 var properties = new BivariateAnalysisPropertiesControl { Element = element };
-                window = Show(properties, 420, 1100);
-                Select(properties.Options_TabItem);
-                Select(properties.Output_TabItem);
-                Select(properties.General_TabItem);
-                CloseDocument(window);
+                ShowPanel(properties, properties.Options_TabItem, properties.Output_TabItem, properties.General_TabItem);
                 properties.Element = null;
 
                 Assert.AreEqual(0, changes.Count, $"{name}: showing the views changed " + string.Join(", ", changes));
@@ -549,6 +511,5 @@ namespace RMC.BestFit.App.Tests.XGoodFit
 
         // Doubles the desktop wrote with the same .NET code: equal but for the last bits of another OS's maths.
         private static double Tolerance(double value) => Math.Max(1E-12, Math.Abs(value) * 1E-9);
-
     }
 }

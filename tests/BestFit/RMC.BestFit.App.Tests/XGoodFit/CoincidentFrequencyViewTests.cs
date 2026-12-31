@@ -36,8 +36,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         internal const string Positive = "CFA - Rho = +0.5";
         internal const string Conditional = "CFA - Normal - Conditional";
 
-
-
         /// <summary>
         /// Each analysis's frequency plot that RMC-BestFit exported or drew for its walkthrough: the probabilities at
         /// each response, their interval and the observed sums, point for point.
@@ -223,56 +221,37 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         {
             UseAppResources(ThemeColor.Light);
             var project = OpenProject(SumOfNormals);
-            CultureInfo culture = CultureInfo.CurrentCulture;
-            try
+            // On a machine whose culture writes decimal commas, the tables keep WPF's binding culture, en-US.
+            using var culture = new CultureScope("de-DE");
+            foreach (string name in new[] { NearZero, Negative, Positive })
             {
-                // On a machine whose culture writes decimal commas, the tables keep WPF's binding culture, en-US.
-                CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("de-DE");
-                foreach (string name in new[] { NearZero, Negative, Positive })
+                var element = Element<CoincidentFrequencyAnalysis>(project, name);
+                var view = Host(new CoincidentFrequencyControl { Element = element });
+                Select(view, 2);
+
+                // One row per response bin: the response, then the probabilities in scientific notation.
+                var results = element.AnalysisResults;
+                var z = element.ZOutputValues;
+                var table = view.FrequencyCurveTable;
+                Assert.AreEqual(name == NearZero ? 20 : 50, element.NumberOfBins);
+                Assert.AreEqual(z.Length, table.Items.Count, name);
+                for (int k = 0; k < z.Length; k++)
+                    AssertRow(name, table, k, z[k].ToString(Us),
+                        results.ConfidenceIntervals[k, 1].ToString("E4", Us), results.ConfidenceIntervals[k, 0].ToString("E4", Us),
+                        results.MeanCurve[k].ToString("E4", Us), results.ModeCurve[k].ToString("E4", Us));
+                AssertIntervalHeaders(table, element.BayesianAnalysis.CredibleIntervalWidth);
+                Assert.AreEqual(name == NearZero ? 0.95 : 0.9, element.BayesianAnalysis.CredibleIntervalWidth);
+                Assert.AreEqual("Posterior Mean", table.Columns[4].Header);
+
+                // The summary statistics: the bins' range, and the point estimate distribution's moments, in F4.
+                double[] moments = element.GetPointEstimateDistribution().CentralMoments(1000);
+                var rows = new (string Name, double Value)[]
                 {
-                    var element = Element<CoincidentFrequencyAnalysis>(project, name);
-                    var view = Host(new CoincidentFrequencyControl { Element = element });
-                    Select(view, 2);
-
-                    // One row per response bin: the response, then the probabilities in scientific notation.
-                    var results = element.AnalysisResults;
-                    var z = element.ZOutputValues;
-                    var table = view.FrequencyCurveTable;
-                    Assert.AreEqual(name == NearZero ? 20 : 50, element.NumberOfBins);
-                    Assert.AreEqual(z.Length, table.Items.Count, name);
-                    for (int k = 0; k < z.Length; k++)
-                    {
-                        string[] expected =
-                        {
-                            z[k].ToString(Us), results.ConfidenceIntervals[k, 1].ToString("E4", Us), results.ConfidenceIntervals[k, 0].ToString("E4", Us),
-                            results.MeanCurve[k].ToString("E4", Us), results.ModeCurve[k].ToString("E4", Us),
-                        };
-                        for (int column = 0; column < expected.Length; column++)
-                            Assert.AreEqual(expected[column], CellText(table, k, column), $"{name}: row {k}, column {column}");
-                    }
-                    UnivariateAnalysisViewTests.AssertIntervalHeaders(table, element.BayesianAnalysis.CredibleIntervalWidth);
-                    Assert.AreEqual(name == NearZero ? 0.95 : 0.9, element.BayesianAnalysis.CredibleIntervalWidth);
-                    Assert.AreEqual("Posterior Mean", table.Columns[4].Header);
-
-                    // The summary statistics: the bins' range, and the point estimate distribution's moments, in F4.
-                    double[] moments = element.GetPointEstimateDistribution().CentralMoments(1000);
-                    var rows = new (string Name, double Value)[]
-                    {
-                        ("Minimum", z[0]), ("Maximum", z[^1]), ("Mean", moments[0]), ("Std Dev", moments[1]), ("Skewness", moments[2]), ("Kurtosis", moments[3]),
-                    };
-                    var statistics = view.SummaryStatisticsTable;
-                    Assert.AreEqual("Posterior Mean", statistics.Columns[1].Header);
-                    Assert.AreEqual(rows.Length, statistics.Items.Count);
-                    for (int i = 0; i < rows.Length; i++)
-                    {
-                        Assert.AreEqual(rows[i].Name, CellText(statistics, i, 0));
-                        Assert.AreEqual(UnivariateAnalysisViewTests.Statistic(rows[i].Value), CellText(statistics, i, 1), $"{name}: {rows[i].Name}");
-                    }
-                }
-            }
-            finally
-            {
-                CultureInfo.CurrentCulture = culture;
+                    ("Minimum", z[0]), ("Maximum", z[^1]), ("Mean", moments[0]), ("Std Dev", moments[1]), ("Skewness", moments[2]), ("Kurtosis", moments[3]),
+                };
+                var statistics = view.SummaryStatisticsTable;
+                Assert.AreEqual("Posterior Mean", statistics.Columns[1].Header);
+                AssertStatistics(name, statistics, rows);
             }
         }
 
@@ -330,7 +309,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             Assert.AreEqual(0.95, interval.SelectedValue);
             interval.SelectedItem = properties.CredibleIntervalItems.Single(i => i.Value == 0.99);
             Assert.AreEqual(0.99, element.BayesianAnalysis.CredibleIntervalWidth);
-            UnivariateAnalysisViewTests.AssertIntervalHeaders(view.FrequencyCurveTable, 0.99);
+            AssertIntervalHeaders(view.FrequencyCurveTable, 0.99);
             element.UndoManager.Undo();
             Assert.AreEqual(0.95, element.BayesianAnalysis.CredibleIntervalWidth);
             Assert.AreEqual(0.95, interval.SelectedValue);
@@ -385,15 +364,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             Assert.AreEqual((false, false, (Wpf.Plot)null), clicks.Last());
 
             Select(view, 1);
-            Click(window, Centre(window, element.FrequencyPlot));
-            Assert.AreEqual((true, false, element.FrequencyPlot), clicks.Last());
-            Assert.IsTrue(view.PlotClicked);
-            Point toolbar = HitPoint(window, view.FrequencyPlotToolbar);
-            window.MouseDown(toolbar, MouseButton.Left);
-            window.MouseUp(new Point(1, 1), MouseButton.Left);
-            Settle();
-            Assert.AreEqual((false, true, element.FrequencyPlot), clicks.Last());
-            Assert.IsFalse(view.PlotClicked);
+            AssertPreviewClicks(window, element.FrequencyPlot, view.FrequencyPlotToolbar, () => view.PlotClicked, clicks);
             Click(window, HitPoint(window, view.FrequencyPlotToolbar.FindControl<Button>("PropertiesButton")));
             Assert.AreSame(element.FrequencyPlot, called.Last());
 
@@ -566,6 +537,5 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                 AssertClose(y[i].GetDouble(), points[i].Y, $"{label} {i}.Y");
             }
         }
-
     }
 }

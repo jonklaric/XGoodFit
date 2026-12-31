@@ -446,17 +446,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             var clicks = new List<(bool Plot, bool Toolbar, Wpf.Plot Clicked)>();
             histogram.PreviewControlClicked += (plotClicked, toolbarClicked, plot) => clicks.Add((plotClicked, toolbarClicked, plot));
 
-            Click(window, Centre(window, element.BayesianPlots.HistogramPlot));
-            Assert.AreEqual((true, false, element.BayesianPlots.HistogramPlot), clicks.Single());
-            Assert.IsTrue(histogram.PlotClicked);
-
-            // Pressed on the toolbar, released away from it (so no tool runs).
-            Point toolbar = HitPoint(window, histogram.PlotToolbar);
-            window.MouseDown(toolbar, MouseButton.Left);
-            window.MouseUp(new Point(1, 1), MouseButton.Left);
-            Settle();
-            Assert.AreEqual((false, true, element.BayesianPlots.HistogramPlot), clicks.Last());
-            Assert.IsFalse(histogram.PlotClicked);
+            AssertPreviewClicks(window, element.BayesianPlots.HistogramPlot, histogram.PlotToolbar, () => histogram.PlotClicked, clicks);
+            Assert.AreEqual(2, clicks.Count, "one for each");
         }
 
         // The analysis views' order: the element's plot is set with its bridges suspended, then the analysis.

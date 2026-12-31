@@ -34,8 +34,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         internal const string Blakely = Examples + "2-information-expansion/blakely-mountain-dam-b17c.bestfit";
         internal const string Sinnemahoning = Examples + "3-measurement-errors/sinnemahoning-move3-b17c.bestfit";
 
-
-
         /// <summary>
         /// Each of an example's fits that RMC-BestFit exported or drew for its walkthrough: the view shows what the
         /// desktop did, point for point.
@@ -104,63 +102,33 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         {
             UseAppResources(ThemeColor.Light);
             var element = Element<B17CAnalysis>(OpenProject(Bulletin17C), "Example #1");
-            CultureInfo culture = CultureInfo.CurrentCulture;
-            string valueFormat = UserSettings.ValueStringFormat;
-            try
-            {
-                UserSettings.DefaultValueDigits = 2;
-                CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("de-DE");
-                var view = Host(new B17CAnalysisControl { Element = element });
-                Select(TabularResults(view.FrequencyResultsTabItem));
+            using var machine = new GermanMachine();
+            var view = Host(new B17CAnalysisControl { Element = element });
+            Select(TabularResults(view.FrequencyResultsTabItem));
 
-                var results = element.AnalysisResults;
-                var table = view.FrequencyCurveTable;
-                string value = "{0:" + UserSettings.ValueStringFormat + "}";
-                Assert.AreEqual(element.ProbabilityOrdinates.Count, table.Items.Count);
-                for (int i = 0; i < element.ProbabilityOrdinates.Count; i++)
-                {
-                    string[] expected =
-                    {
-                        element.ProbabilityOrdinates[i].ToString(Us),
-                        string.Format(Us, value, results.ConfidenceIntervals[i, 1]), string.Format(Us, value, results.ConfidenceIntervals[i, 0]),
-                        string.Format(Us, value, results.MeanCurve[i]), string.Format(Us, value, results.ModeCurve[i]),
-                    };
-                    for (int column = 0; column < expected.Length; column++)
-                        Assert.AreEqual(expected[column], CellText(table, i, column), $"row {i}, column {column}");
-                }
-                UnivariateAnalysisViewTests.AssertIntervalHeaders(table, element.BayesianAnalysis.CredibleIntervalWidth);
-                // Upstream's B17C names: the expected probability curve and the computed (or mean) parameters' curve.
-                Assert.AreEqual("Expected Probability", table.Columns[3].Header);
-                Assert.AreEqual(BayesianAnalysis.PointEstimateType.PosteriorMode, element.BayesianAnalysis.PointEstimator);
-                Assert.AreEqual("Computed", table.Columns[4].Header);
+            var results = element.AnalysisResults;
+            var table = view.FrequencyCurveTable;
+            AssertFrequencyTable(element, table);
+            // Upstream's B17C names: the expected probability curve and the computed (or mean) parameters' curve.
+            Assert.AreEqual("Expected Probability", table.Columns[3].Header);
+            Assert.AreEqual(BayesianAnalysis.PointEstimateType.PosteriorMode, element.BayesianAnalysis.PointEstimator);
+            Assert.AreEqual("Computed", table.Columns[4].Header);
 
-                // The parameters, the distribution's moments and the fit's pseudo criteria, with rules above
-                // Minimum and Pseudo AIC.
-                var statistics = view.SummaryStatisticsTable;
-                var distribution = element.Bulletin17CDistribution;
-                var rows = distribution.Parameters.Select(p => (p.DisplayName, p.Value))
-                    .Concat(new[]
-                    {
-                        ("Minimum", distribution.Distribution.Minimum < -1E12 ? double.NegativeInfinity : distribution.Distribution.Minimum),
-                        ("Maximum", distribution.Distribution.Maximum > 1E12 ? double.PositiveInfinity : distribution.Distribution.Maximum),
-                        ("Mean", distribution.Distribution.Mean), ("Std Dev", distribution.Distribution.StandardDeviation),
-                        ("Skewness", distribution.Distribution.Skewness), ("Kurtosis", distribution.Distribution.Kurtosis),
-                        ("Pseudo AIC", results.AIC), ("Pseudo BIC", results.BIC), ("RMSE", results.RMSE),
-                    }).ToList();
-                Assert.AreEqual(rows.Count, statistics.Items.Count);
-                Assert.AreEqual("Computed", statistics.Columns[1].Header);
-                for (int i = 0; i < rows.Count; i++)
+            // The parameters, the distribution's moments and the fit's pseudo criteria, with rules above
+            // Minimum and Pseudo AIC.
+            var statistics = view.SummaryStatisticsTable;
+            var distribution = element.Bulletin17CDistribution;
+            var rows = distribution.Parameters.Select(p => (p.DisplayName, p.Value))
+                .Concat(new[]
                 {
-                    Assert.AreEqual(rows[i].Item1, CellText(statistics, i, 0));
-                    Assert.AreEqual(UnivariateAnalysisViewTests.Statistic(rows[i].Item2), CellText(statistics, i, 1), rows[i].Item1);
-                    Assert.AreEqual(rows[i].Item1 is "Minimum" or "Pseudo AIC" ? new Thickness(0, 2, 0, 0) : new Thickness(0), statistics.GetRow(i).BorderThickness, rows[i].Item1);
-                }
-            }
-            finally
-            {
-                CultureInfo.CurrentCulture = culture;
-                UserSettings.ValueStringFormat = valueFormat;
-            }
+                    ("Minimum", distribution.Distribution.Minimum < -1E12 ? double.NegativeInfinity : distribution.Distribution.Minimum),
+                    ("Maximum", distribution.Distribution.Maximum > 1E12 ? double.PositiveInfinity : distribution.Distribution.Maximum),
+                    ("Mean", distribution.Distribution.Mean), ("Std Dev", distribution.Distribution.StandardDeviation),
+                    ("Skewness", distribution.Distribution.Skewness), ("Kurtosis", distribution.Distribution.Kurtosis),
+                    ("Pseudo AIC", results.AIC), ("Pseudo BIC", results.BIC), ("RMSE", results.RMSE),
+                }).ToList();
+            Assert.AreEqual("Computed", statistics.Columns[1].Header);
+            AssertStatistics(element.Name, statistics, rows, "Minimum", "Pseudo AIC");
         }
 
         [STATestMethod]
@@ -375,10 +343,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                 Assert.AreSame(element.BayesianPlots.InfluenceDiagnosticsPlot, second.InfluenceDiagnosticsControl.PlotHost.Content, name);
 
                 var properties = new B17CAnalysisPropertiesControl { Element = element };
-                Window panel = Show(properties, 420, 1100);
-                Select(properties.Options_TabItem);
-                Select(properties.General_TabItem);
-                CloseDocument(panel);
+                ShowPanel(properties, properties.Options_TabItem, properties.General_TabItem);
                 properties.Element = null;
 
                 Assert.AreEqual(0, changes.Count, $"{name}: showing the views changed " + string.Join(", ", changes));
@@ -391,6 +356,5 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         // A penalty's number as its cell shows it: through upstream's N/A converter, in en-US.
         private static string Numeric(double value) =>
             double.IsNaN(value) ? "N/A" : double.IsPositiveInfinity(value) ? "+∞" : double.IsNegativeInfinity(value) ? "-∞" : value.ToString(Us);
-
     }
 }

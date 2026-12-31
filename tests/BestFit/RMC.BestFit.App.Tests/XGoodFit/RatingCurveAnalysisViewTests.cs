@@ -33,7 +33,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         private static readonly SharedExample Synthetic = new SharedExample(SyntheticRatings);
         private static readonly SharedExample NewMadridExample = new SharedExample(Mississippi);
 
-
         /// <summary>Closes the shared examples.</summary>
         [ClassCleanup(ClassCleanupBehavior.EndOfClass)]
         public static void CloseExamples()
@@ -96,92 +95,63 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         {
             UseAppResources(ThemeColor.Light);
             var element = Element<RatingCurveAnalysis>(NewMadridExample.Project, NewMadrid);
-            CultureInfo culture = CultureInfo.CurrentCulture;
-            string valueFormat = UserSettings.ValueStringFormat;
-            try
-            {
-                // The application's default settings (two decimal places), on a machine whose culture writes decimal
-                // commas: the tables keep WPF's binding culture, en-US.
-                UserSettings.DefaultValueDigits = 2;
-                CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("de-DE");
-                var view = Host(new RatingCurveAnalysisControl { Element = element });
-                Select(TabularResults(view.PlotTabItem));
+            using var machine = new GermanMachine();
+            var view = Host(new RatingCurveAnalysisControl { Element = element });
+            Select(TabularResults(view.PlotTabItem));
 
-                // One row per stage bin: the stage, then the discharges in the user's value format.
-                var results = element.AnalysisResults;
-                var table = view.RatingCurveTable;
-                string value = "{0:" + UserSettings.ValueStringFormat + "}";
-                Assert.AreEqual(element.StageBins, table.Items.Count);
-                for (int i = 0; i < element.StageBins; i++)
-                {
-                    string[] expected =
-                    {
-                        string.Format(Us, value, results.ConfidenceIntervals[i, 0]),
-                        string.Format(Us, value, results.ConfidenceIntervals[i, 2]), string.Format(Us, value, results.ConfidenceIntervals[i, 1]),
-                        string.Format(Us, value, results.MeanCurve[i]), string.Format(Us, value, results.ModeCurve[i]),
-                    };
-                    for (int column = 0; column < expected.Length; column++)
-                        Assert.AreEqual(expected[column], CellText(table, i, column), $"row {i}, column {column}");
-                }
-                // The walkthrough's saved grid, from -10.32 to 45.96 ft, and its best fits and 90% limits (cfs).
-                Assert.AreEqual(-10.32, results.ConfidenceIntervals[0, 0], 1E-9);
-                Assert.AreEqual(45.96, results.ConfidenceIntervals[element.StageBins - 1, 0], 1E-9);
-                foreach (var (stage, best, lower, upper) in new[]
-                {
-                    (-10.32, 98812.152, 89163.094, 107222.979),
-                    (18.104, 549275.844, 503670.856, 600438.657),
-                    (45.96, 1662011.799, 1513008.617, 1812674.396),
-                })
-                {
-                    int i = Enumerable.Range(0, element.StageBins).Single(r => Math.Abs(results.ConfidenceIntervals[r, 0] - stage) < 5E-4);
-                    Assert.AreEqual(best, results.ModeCurve[i], 5E-4, $"the best fit at {stage} ft");
-                    Assert.AreEqual(lower, results.ConfidenceIntervals[i, 1], 5E-4, $"the lower limit at {stage} ft");
-                    Assert.AreEqual(upper, results.ConfidenceIntervals[i, 2], 5E-4, $"the upper limit at {stage} ft");
-                }
-                // The headers are upstream's: the interval's percentages in the code's (machine) culture, and the
-                // point estimator.
-                UnivariateAnalysisViewTests.AssertIntervalHeaders(table, element.BayesianAnalysis.CredibleIntervalWidth);
-                Assert.AreEqual("Stage", table.Columns[0].Header);
-                Assert.AreEqual("Posterior Mode", table.Columns[4].Header);
-
-                // The summary statistics: the rating's parameters and the fit's criteria, with a rule above AIC.
-                var statistics = view.SummaryStatisticsTable;
-                var model = element.RatingCurve;
-                var rows = model.Parameters.Select(p => (p.DisplayName, p.Value))
-                    .Concat(new[]
-                    {
-                        ("AIC", results.AIC), ("BIC", results.BIC), ("DIC", results.DIC),
-                        ("WAIC", element.BayesianAnalysis.WAIC), ("LOO-CV", element.BayesianAnalysis.LOOIC), ("RMSE", results.RMSE),
-                    }).ToList();
-                Assert.AreEqual(rows.Count, statistics.Items.Count);
-                Assert.AreEqual("Posterior Mode", statistics.Columns[1].Header);
-                for (int i = 0; i < rows.Count; i++)
-                {
-                    Assert.AreEqual(rows[i].Item1, CellText(statistics, i, 0));
-                    Assert.AreEqual(UnivariateAnalysisViewTests.Statistic(rows[i].Item2), CellText(statistics, i, 1), rows[i].Item1);
-                    DataGridRow row = statistics.GetRow(i);
-                    Assert.AreEqual(rows[i].Item1 == "AIC" ? new Thickness(0, 2, 0, 0) : new Thickness(0), row.BorderThickness, rows[i].Item1);
-                }
-                // The walkthrough's parameters (the log10 coefficient is stored in log space), DIC and RMSE, and its MCMC
-                // report's largest R-hat and smallest effective sample size.
-                CollectionAssert.AreEqual(new[] { "Zero-Flow Stage (h₁)", "Coefficient (α₁)", "Exponent (β₁)", "Scale (σ)" },
-                    model.Parameters.Select(p => p.DisplayName).ToArray(), "the one-control rating's parameters");
-                Assert.AreEqual(-52.471, model.Parameters[0].Value, 5E-4);
-                Assert.AreEqual(-0.413, model.Parameters[1].Value, 5E-4);
-                Assert.AreEqual(3.328, model.Parameters[2].Value, 5E-4);
-                Assert.AreEqual(0.023, model.Parameters[3].Value, 5E-4);
-                Assert.AreEqual(2233.321, results.DIC, 5E-4);
-                Assert.AreEqual(30328.582, results.RMSE, 5E-4);
-                var sampled = element.BayesianAnalysis.Results.ParameterResults;
-                Assert.AreEqual(1.00019, sampled.Max(r => r.SummaryStatistics.Rhat), 5E-6);
-                Assert.AreEqual(8266, sampled.Min(r => r.SummaryStatistics.ESS), 1);
-                view.Element = null;
-            }
-            finally
+            // One row per stage bin: the stage, then the discharges in the user's value format.
+            var results = element.AnalysisResults;
+            var table = view.RatingCurveTable;
+            Assert.AreEqual(element.StageBins, table.Items.Count);
+            for (int i = 0; i < element.StageBins; i++)
+                AssertRow(element.Name, table, i, Value(results.ConfidenceIntervals[i, 0]),
+                    Value(results.ConfidenceIntervals[i, 2]), Value(results.ConfidenceIntervals[i, 1]), Value(results.MeanCurve[i]), Value(results.ModeCurve[i]));
+            // The walkthrough's saved grid, from -10.32 to 45.96 ft, and its best fits and 90% limits (cfs).
+            Assert.AreEqual(-10.32, results.ConfidenceIntervals[0, 0], 1E-9);
+            Assert.AreEqual(45.96, results.ConfidenceIntervals[element.StageBins - 1, 0], 1E-9);
+            foreach (var (stage, best, lower, upper) in new[]
             {
-                CultureInfo.CurrentCulture = culture;
-                UserSettings.ValueStringFormat = valueFormat;
+                (-10.32, 98812.152, 89163.094, 107222.979),
+                (18.104, 549275.844, 503670.856, 600438.657),
+                (45.96, 1662011.799, 1513008.617, 1812674.396),
+            })
+            {
+                int i = Enumerable.Range(0, element.StageBins).Single(r => Math.Abs(results.ConfidenceIntervals[r, 0] - stage) < 5E-4);
+                Assert.AreEqual(best, results.ModeCurve[i], 5E-4, $"the best fit at {stage} ft");
+                Assert.AreEqual(lower, results.ConfidenceIntervals[i, 1], 5E-4, $"the lower limit at {stage} ft");
+                Assert.AreEqual(upper, results.ConfidenceIntervals[i, 2], 5E-4, $"the upper limit at {stage} ft");
             }
+            // The headers are upstream's: the interval's percentages in the code's (machine) culture, and the
+            // point estimator.
+            AssertIntervalHeaders(table, element.BayesianAnalysis.CredibleIntervalWidth);
+            Assert.AreEqual("Stage", table.Columns[0].Header);
+            Assert.AreEqual("Posterior Mode", table.Columns[4].Header);
+
+            // The summary statistics: the rating's parameters and the fit's criteria, with a rule above AIC.
+            var statistics = view.SummaryStatisticsTable;
+            var model = element.RatingCurve;
+            var rows = model.Parameters.Select(p => (p.DisplayName, p.Value))
+                .Concat(new[]
+                {
+                    ("AIC", results.AIC), ("BIC", results.BIC), ("DIC", results.DIC),
+                    ("WAIC", element.BayesianAnalysis.WAIC), ("LOO-CV", element.BayesianAnalysis.LOOIC), ("RMSE", results.RMSE),
+                }).ToList();
+            Assert.AreEqual("Posterior Mode", statistics.Columns[1].Header);
+            AssertStatistics(element.Name, statistics, rows, "AIC");
+            // The walkthrough's parameters (the log10 coefficient is stored in log space), DIC and RMSE, and its MCMC
+            // report's largest R-hat and smallest effective sample size.
+            CollectionAssert.AreEqual(new[] { "Zero-Flow Stage (h₁)", "Coefficient (α₁)", "Exponent (β₁)", "Scale (σ)" },
+                model.Parameters.Select(p => p.DisplayName).ToArray(), "the one-control rating's parameters");
+            Assert.AreEqual(-52.471, model.Parameters[0].Value, 5E-4);
+            Assert.AreEqual(-0.413, model.Parameters[1].Value, 5E-4);
+            Assert.AreEqual(3.328, model.Parameters[2].Value, 5E-4);
+            Assert.AreEqual(0.023, model.Parameters[3].Value, 5E-4);
+            Assert.AreEqual(2233.321, results.DIC, 5E-4);
+            Assert.AreEqual(30328.582, results.RMSE, 5E-4);
+            var sampled = element.BayesianAnalysis.Results.ParameterResults;
+            Assert.AreEqual(1.00019, sampled.Max(r => r.SummaryStatistics.Rhat), 5E-6);
+            Assert.AreEqual(8266, sampled.Min(r => r.SummaryStatistics.ESS), 1);
+            view.Element = null;
         }
 
         [STATestMethod]
@@ -197,16 +167,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             var called = new List<Wpf.Plot>();
             view.PlotPropertiesCalled += (plot, open, expander, selected) => called.Add(plot);
 
-            Click(window, Centre(window, element.RatingCurvePlot));
-            Assert.AreEqual((true, false, element.RatingCurvePlot), clicks.Last());
-            Assert.IsTrue(view.PlotClicked);
-            Point toolbar = HitPoint(window, view.PlotToolbar);
-            window.MouseMove(toolbar);
-            window.MouseDown(toolbar, MouseButton.Left);
-            window.MouseUp(new Point(1, 1), MouseButton.Left);
-            Settle();
-            Assert.AreEqual((false, true, element.RatingCurvePlot), clicks.Last());
-            Assert.IsFalse(view.PlotClicked);
+            AssertPreviewClicks(window, element.RatingCurvePlot, view.PlotToolbar, () => view.PlotClicked, clicks);
 
             // The label beside the toggle button shows and hides the alternatives, as the button does.
             Assert.IsFalse(view.AlternativeSelector.IsVisible);
@@ -299,21 +260,11 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             element.UndoManager.Undo();
             Assert.AreNotEqual("Two hydraulic controls", element.Description);
 
-            // A new credible interval: the table's headers at once, and the curves once the element has reprocessed
-            // them (on a worker thread, as upstream's model layer does), with the wait cursor until then.
             Select(TabularResults(view.PlotTabItem));
             var table = view.RatingCurveTable;
-            double saved = Upper(element).Value;
+            AssertCredibleIntervalChanges(element, element.RatingCurvePlot, table);
             Select(properties.Output_TabItem);
             Assert.AreSame(element.BayesianAnalysis, properties.BayesianOutputControl.Analysis);
-            element.BayesianAnalysis.CredibleIntervalWidth = 0.99;
-            UnivariateAnalysisViewTests.AssertIntervalHeaders(table, 0.99);
-            UnivariateAnalysisViewTests.PumpUntil(() => Upper(element) is double upper && upper != saved && Mouse.OverrideCursor == null
-                && Interval(element) == "99% Credible Intervals" && table.Items.Cast<FrequencyCurvePoint>().Last().Upper == upper, "the reprocessed curves");
-            element.UndoManager.Undo();
-            UnivariateAnalysisViewTests.PumpUntil(() => Upper(element) == saved && Mouse.OverrideCursor == null
-                && Interval(element) == "90% Credible Intervals" && table.Items.Cast<FrequencyCurvePoint>().Last().Upper == saved, "the curves back");
-            UnivariateAnalysisViewTests.AssertIntervalHeaders(table, 0.9);
 
             // The stage bins are editable once the defaults are off; fewer bins give a shorter table and curves once the
             // element has reprocessed them, and undo gives the saved ones back.
@@ -328,12 +279,12 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             Assert.IsTrue(properties.StageBins.IsTextBoxEnabled && properties.MinStage.IsTextBoxEnabled && properties.MaxStage.IsTextBoxEnabled);
             properties.StageBins.Number = 50;
             Assert.AreEqual(50, element.StageBins);
-            UnivariateAnalysisViewTests.PumpUntil(() => element.AnalysisResults?.ModeCurve?.Length == 50 && Mouse.OverrideCursor == null
-                && table.Items.Count == 50, "the curves on 50 bins");
+            BestFitShell.WaitUntil(() => element.AnalysisResults?.ModeCurve?.Length == 50 && Mouse.OverrideCursor == null
+                && table.Items.Count == 50, TimeSpan.FromSeconds(60), "the curves on 50 bins");
             Assert.AreEqual(50, ((IEnumerable<OxyPlot.DataPoint>)element.RatingCurvePlot.Series.Single(s => s.Name == "PosteriorMode").ItemsSource).Count());
             while (element.UndoManager.UndoStack.Count > undos) element.UndoManager.Undo();
-            UnivariateAnalysisViewTests.PumpUntil(() => element.AnalysisResults?.ModeCurve?.Length == 100 && Mouse.OverrideCursor == null
-                && table.Items.Count == 100, "the curves back on 100 bins");
+            BestFitShell.WaitUntil(() => element.AnalysisResults?.ModeCurve?.Length == 100 && Mouse.OverrideCursor == null
+                && table.Items.Count == 100, TimeSpan.FromSeconds(60), "the curves back on 100 bins");
             Assert.IsTrue(element.UseDefaultStageBins);
             Assert.IsTrue(properties.UseDefaults.IsSelected);
             Assert.AreEqual(100, properties.StageBins.Number);
@@ -378,16 +329,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
 
             // The stage series last: another clears the fit's results, as upstream's element does, and the rating
             // curve's stage axis follows its unit label; undo gives the saved series back.
-            TimeSeriesElement data = element.StageData;
-            var another = listed.First(i => i != data && i != element.DischargeData);
-            stage.SelectedItem = another;
-            Settle();
-            Assert.AreSame(another, element.StageData);
-            Assert.IsFalse(element.IsEstimated);
-            element.UndoManager.Undo();
-            Settle();
-            Assert.AreSame(data, element.StageData);
-            Assert.AreSame(data, stage.SelectedItem);
+            AssertInputChanges(element, stage, listed.First(i => i != element.StageData && i != element.DischargeData), () => element.StageData);
 
             // The panel lists a series added to the project; but once it has unloaded (in WPF a theme change re-templates
             // the docked panel; in XGoodFit taking it out of its pane and back in does) and loaded again, it no longer
@@ -446,24 +388,13 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                     Assert.AreSame(element.ResidualPlot, second.ResidualPlotHost.Content, name);
                     Assert.AreSame(element.ResidualHistogramPlot, second.ResidualHistogramPlotHost.Content, name);
                     Assert.AreSame(element.ResidualQQPlot, second.ResidualQQPlotHost.Content, name);
-                    var plots = element.BayesianPlots;
-                    Assert.AreSame(plots.KernelDensityPlot, second.KernelDensityControl.PlotHost.Content, name);
-                    Assert.AreSame(plots.HistogramPlot, second.HistogramControl.PlotHost.Content, name);
-                    Assert.AreSame(plots.BivariateHeatMapPlot, second.BivariateHeatMapControl.PlotHost.Content, name);
-                    Assert.AreSame(plots.MeanLikelihoodPlot, second.MeanLikelihoodControl.PlotHost.Content, name);
-                    Assert.AreSame(plots.AutocorrelationPlot, second.AutocorrelationControl.PlotHost.Content, name);
-                    Assert.AreSame(plots.MarkovChainTracePlot, second.MarkovChainTraceControl.PlotHost.Content, name);
-                    Assert.AreSame(plots.InfluenceDiagnosticsPlot, second.InfluenceDiagnosticsControl.PlotHost.Content, name);
+                    AssertHostsDiagnosticPlots(name, second, element.BayesianPlots);
 
                     // The properties panel, on each of its tabs, shown twice.
                     for (int panel = 0; panel < 2; panel++)
                     {
                         var properties = new RatingCurveAnalysisPropertiesControl { Element = element };
-                        Window window = Show(properties, 420, 1100);
-                        Select(properties.Options_TabItem);
-                        Select(properties.Output_TabItem);
-                        Select(properties.General_TabItem);
-                        CloseDocument(window);
+                        ShowPanel(properties, properties.Options_TabItem, properties.Output_TabItem, properties.General_TabItem);
                         properties.Element = null;
                     }
 
@@ -496,21 +427,9 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                     Select(view.ResidualsTabItem);
                     Select(view.ResidualQQTab);
                     return view.Element.ResidualQQPlot;
-                case "shared_diagnostics.trace":
-                    Select(view.MarkovChainTabItem);
-                    return view.MarkovChainTraceControl.Plot;
                 default:
-                    throw new AssertFailedException(file + ": a plot this test doesn't know, " + plotId);
+                    return DiagnosticPlot(view, plotId, file);
             }
         }
-
-        // The rating curve plot's interval title.
-        private static string Interval(RatingCurveAnalysis element) => element.RatingCurvePlot.Series.SingleOrDefault(s => s.Name == "CredibleIntervals")?.Title;
-
-        // The upper interval value at the highest stage (the lowest stages are below the zero-flow stage, where both
-        // limits are zero), or null while the element is reprocessing its results.
-        private static double? Upper(RatingCurveAnalysis element) =>
-            element.AnalysisResults?.ConfidenceIntervals is double[,] intervals && intervals.GetLength(0) > 0 ? intervals[intervals.GetLength(0) - 1, 2] : null;
-
     }
 }
