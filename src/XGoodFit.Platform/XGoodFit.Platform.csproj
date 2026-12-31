@@ -5,7 +5,6 @@
     XGoodFit's own code, not a port, and nothing in it is upstream's.
   -->
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>

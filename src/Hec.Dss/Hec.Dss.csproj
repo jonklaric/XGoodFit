@@ -16,7 +16,6 @@
     calls throw DllNotFoundException.
   -->
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
     <UpstreamProjectDir>$(UpstreamRoot)hec-dss-dotnet/dotnet/Hec.Dss/</UpstreamProjectDir>
     <!-- As upstream: no generated assembly attributes, so the assembly version is 0.0.0.0, as in RMC-BestFit's release. -->
     <GenerateAssemblyInfo>false</GenerateAssemblyInfo>

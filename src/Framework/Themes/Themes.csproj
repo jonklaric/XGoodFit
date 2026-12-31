@@ -6,7 +6,6 @@
     copy exists here (Directory.Build.targets).
   -->
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
     <RootNamespace>Themes</RootNamespace>
     <AssemblyName>Themes</AssemblyName>
     <Nullable>disable</Nullable>

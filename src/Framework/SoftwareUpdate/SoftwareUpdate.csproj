@@ -5,7 +5,6 @@
     release types are plain .NET, so every upstream file compiles unchanged.
   -->
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
     <RootNamespace>SoftwareUpdate</RootNamespace>
     <AssemblyName>SoftwareUpdate</AssemblyName>
     <Nullable>enable</Nullable>

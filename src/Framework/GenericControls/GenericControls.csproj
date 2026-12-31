@@ -11,7 +11,6 @@
     File Management/RecentFileList.cs.
   -->
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
     <RootNamespace>GenericControls</RootNamespace>
     <AssemblyName>GenericControls</AssemblyName>
     <Nullable>disable</Nullable>

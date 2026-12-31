@@ -6,7 +6,6 @@
     (Directory.Build.targets). Only the six files that used WPF media types are ported.
   -->
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
     <RootNamespace>FrameworkInterfaces</RootNamespace>
     <AssemblyName>FrameworkInterfaces</AssemblyName>
     <Nullable>enable</Nullable>

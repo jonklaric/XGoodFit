@@ -14,7 +14,6 @@
     - Resources/*.png and *.ico: only XAML that upstream has commented out uses them.
   -->
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
     <RootNamespace>DatabaseControls</RootNamespace>
     <AssemblyName>DatabaseControls</AssemblyName>
     <Nullable>enable</Nullable>

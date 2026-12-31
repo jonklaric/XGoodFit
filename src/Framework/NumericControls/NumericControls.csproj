@@ -21,7 +21,6 @@
     embed OxyPlotControls' toolbar, and the first two its properties control.
   -->
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
     <RootNamespace>NumericControls</RootNamespace>
     <AssemblyName>NumericControls</AssemblyName>
     <Nullable>disable</Nullable>

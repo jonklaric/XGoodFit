@@ -10,7 +10,6 @@
     build of HEC's wrapper with its natives.
   -->
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
     <OutputType>Library</OutputType>
     <RootNamespace>RMC.BestFit.UI</RootNamespace>
     <AssemblyName>RMC.BestFit.UI</AssemblyName>
