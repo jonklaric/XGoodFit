@@ -3,7 +3,6 @@ using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Headless;
 using Avalonia.Input;
-using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.VisualTree;
 using GenericControls;
@@ -48,7 +47,7 @@ public sealed class DistributionSelectorControlTests
         {
             List<UnivariateDistributionBase> defaults = DistributionSelectorControl.DefaultDistributions;
             Assert.IsFalse(defaults.Any(d => d.Type is UnivariateDistributionType.Empirical or UnivariateDistributionType.KernelDensity or UnivariateDistributionType.UserDefined));
-            Assert.IsTrue(defaults.Count > 20);
+            Assert.AreEqual(38, defaults.Count);
 
             var (window, selector) = ShowSelector();
             var combo = Combo(selector);

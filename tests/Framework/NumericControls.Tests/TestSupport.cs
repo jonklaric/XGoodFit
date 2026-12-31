@@ -56,7 +56,6 @@ internal static class TestSupport
     public static void Settle()
     {
         Dispatcher.UIThread.RunJobs();
-        Dispatcher.UIThread.RunJobs();
     }
 
     /// <summary>Selects the cells (row, column display index) of <paramref name="grid"/>.</summary>
@@ -78,7 +77,6 @@ internal static class TestSupport
         grid.GetVisualDescendants().OfType<DataGridCell>()
             .Single(c => c.OwningRow is { } r && r.IsVisible && r.Index == row && c.OwningColumn?.DisplayIndex == column && grid.Columns.Contains(c.OwningColumn));
 
-    /// <summary>The text a cell shows.</summary>
     public static string CellText(DataGrid grid, int row, int column) =>
         Cell(grid, row, column).GetVisualDescendants().OfType<TextBlock>().FirstOrDefault()?.Text ?? "";
 
@@ -98,23 +96,19 @@ internal static class TestSupport
         }
     }
 
-    /// <summary>Presses and releases a key.</summary>
-    public static void Press(this Window window, Key key, RawInputModifiers modifiers = RawInputModifiers.None)
+    public static void Press(this Window window, Key key)
     {
-        window.KeyPress(key, modifiers, PhysicalKey.None, null);
-        window.KeyRelease(key, modifiers, PhysicalKey.None, null);
+        window.KeyPress(key, RawInputModifiers.None, PhysicalKey.None, null);
+        window.KeyRelease(key, RawInputModifiers.None, PhysicalKey.None, null);
         Settle();
     }
 
-    /// <summary>A point of a visual, in its window's coordinates.</summary>
-    public static Point PointOf(this Window window, Visual visual, Point point) => visual.TranslatePoint(point, window)!.Value;
-
     /// <summary>Clicks the left button at a point of a visual (its centre by default).</summary>
-    public static void ClickAt(this Window window, Visual visual, Point? point = null, MouseButton button = MouseButton.Left)
+    public static void ClickAt(this Window window, Visual visual, Point? point = null)
     {
-        Point at = window.PointOf(visual, point ?? new Point(visual.Bounds.Width / 2, visual.Bounds.Height / 2));
-        window.MouseDown(at, button);
-        window.MouseUp(at, button);
+        Point at = visual.TranslatePoint(point ?? new Point(visual.Bounds.Width / 2, visual.Bounds.Height / 2), window)!.Value;
+        window.MouseDown(at, MouseButton.Left);
+        window.MouseUp(at, MouseButton.Left);
         Settle();
     }
 
