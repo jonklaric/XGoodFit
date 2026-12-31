@@ -103,7 +103,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         /// </summary>
         internal static void AssertNativeTimeSeries(WalkthroughSession session, string folder, string capture)
         {
-            JsonElement native = Data(folder + "screenshots/" + capture);
+            JsonElement native = SharedControlsTesting.NativePlot(folder + "screenshots/" + capture);
             var view = session.OpenDocument<TimeSeriesControl>(native.GetProperty("element").GetString());
             try
             {

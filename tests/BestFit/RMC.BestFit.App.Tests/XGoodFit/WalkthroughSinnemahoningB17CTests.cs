@@ -64,7 +64,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             {
                 var input = Example.Element<InputData>("Sinnemahoning - MOVE.3 - With Errors");
                 Example.Open<InputDataControl, InputDataPropertiesControl>(input);
-                UnivariateAnalysisTesting.AssertFigure(input.ChronologyPlot, Figure(Folder + "images/sinnemahoning-move3-b17c-uncertain-chronology.plotspec.json.gz"), "the chronology");
+                UnivariateAnalysisTesting.AssertFigure(input.ChronologyPlot, SharedControlsTesting.NativePlot(Folder + "images/sinnemahoning-move3-b17c-uncertain-chronology.plotspec.json.gz"), "the chronology");
             });
         }
 

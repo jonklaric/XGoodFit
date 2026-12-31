@@ -252,7 +252,11 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             Screenshots.Save(window, name + ".png");
         }
 
-        /// <summary>A native RMC-BestFit plot export's capture data (screenshots/*.json.gz beside an example).</summary>
+        /// <summary>
+        /// The data of a native RMC-BestFit plot export, a walkthrough's capture (screenshots/*.json.gz beside an example)
+        /// or its figure (images/ or figures/*.plotspec.json.gz).
+        /// </summary>
+        /// <param name="relative">The file's path under the examples folder.</param>
         public static JsonElement NativePlot(string relative)
         {
             string path = Example(relative);

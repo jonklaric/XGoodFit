@@ -313,22 +313,13 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         /// <summary>The walkthroughs' (and XGoodFit's bound fields') formats: en-US (decision D8).</summary>
         internal static readonly CultureInfo Us = CultureInfo.GetCultureInfo("en-US");
 
-        /// <summary>A capture or figure beside an example: its data, from the .json.gz file under the examples folder.</summary>
-        /// <param name="relative">The file's path under the examples folder.</param>
-        internal static JsonElement Data(string relative)
-        {
-            using var stream = new GZipStream(File.OpenRead(SharedControlsTesting.Example(relative)), CompressionMode.Decompress);
-            using var document = JsonDocument.Parse(stream);
-            return document.RootElement.Clone();
-        }
-
         /// <summary>
         /// The explorer shows what RMC-BestFit's explorer showed in a walkthrough's capture of it
         /// (screenshots/*-project-explorer-current.json.gz): every collection expanded, its elements in order.
         /// </summary>
         internal static void AssertExplorer(WalkthroughSession session, string capture)
         {
-            JsonElement data = Data(capture);
+            JsonElement data = SharedControlsTesting.NativePlot(capture);
             JsonElement configuration = data.GetProperty("configuration");
             Assert.AreEqual(session.Node.ChildNodes.Count, configuration.GetProperty("expandedFolders").GetArrayLength(), "every collection is expanded in the capture");
             var expected = configuration.GetProperty("visibleControls").EnumerateArray().Select(c => c.GetProperty("text").GetString()).ToList();
@@ -344,7 +335,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         /// </summary>
         internal static void AssertPanel(Control panel, string capture)
         {
-            JsonElement data = Data(capture);
+            JsonElement data = SharedControlsTesting.NativePlot(capture);
             var expected = data.GetProperty("configuration").GetProperty("visibleControls").EnumerateArray()
                 .Where(c => c.GetProperty("type").GetString() != "ComboBox")
                 .Select(c => c.GetProperty("text").GetString())
@@ -510,7 +501,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             foreach (string path in Directory.GetFiles(Path.Combine(SharedControlsTesting.ExamplesFolder, folder), prefix + "*.plotspec.json.gz").OrderBy(f => f, StringComparer.Ordinal))
             {
                 string file = Path.GetFileName(path);
-                JsonElement figure = Data(folder + file);
+                JsonElement figure = SharedControlsTesting.NativePlot(folder + file);
                 var view = session.OpenDocument<TView>(figure.GetProperty("source").GetProperty("id").GetString());
                 try
                 {

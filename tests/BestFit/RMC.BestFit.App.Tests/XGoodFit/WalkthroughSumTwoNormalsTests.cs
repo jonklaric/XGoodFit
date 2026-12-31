@@ -214,8 +214,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                     Assert.AreEqual("Scatter Plot", ((ComboBoxItem)view.PlotTypeComboBox.SelectedItem).Content);
                     Assert.AreEqual("Value", ((ComboBoxItem)view.AxisTypeComboBox.SelectedItem).Content);
                     var plot = view.GetCurrentPlot();
-                    if (native != null) NativeCaptures.AssertPlotMatches(plot, Data(Folder + native), 1E-9);
-                    if (figure != null) AssertFigureData(plot, Data(Folder + figure), figure);
+                    if (native != null) NativeCaptures.AssertPlotMatches(plot, SharedControlsTesting.NativePlot(Folder + native), 1E-9);
+                    if (figure != null) AssertFigureData(plot, SharedControlsTesting.NativePlot(Folder + figure), figure);
                     session.CloseDocuments();
                 }
                 session.AssertUnchanged(Scenarios.Select(s => s.Copula).ToArray());

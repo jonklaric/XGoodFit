@@ -149,7 +149,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                 var b17c = Example.Element<B17CAnalysis>("B17C Example #3");
                 var (view, properties) = Example.Open<B17CAnalysisControl, B17CAnalysisPropertiesControl>(b17c);
                 Assert.IsFalse(b17c.IsEstimated, "the legacy fit isn't loaded");
-                var figure = Figure(Folder + "images/bulletin-17c-bayesian-examples-back-creek-gmm.plotspec.json.gz");
+                var figure = SharedControlsTesting.NativePlot(Folder + "images/bulletin-17c-bayesian-examples-back-creek-gmm.plotspec.json.gz");
                 foreach (string title in new[] { "Exact Data", "Low Outlier Data" })
                     AssertSeries(b17c.FrequencyPlot, figure, title, "B17C Example #3");
                 foreach (string curve in new[] { "90% Confidence Intervals", "Expected Probability", "Computed" })
@@ -195,7 +195,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             {
                 var input = Example.Element<InputData>("Example #7");
                 Example.Open<InputDataControl, InputDataPropertiesControl>(input);
-                UnivariateAnalysisTesting.AssertFigure(input.ChronologyPlot, Figure(Folder + "images/bulletin-17c-bayesian-examples-american-chronology.plotspec.json.gz"), "the chronology");
+                UnivariateAnalysisTesting.AssertFigure(input.ChronologyPlot, SharedControlsTesting.NativePlot(Folder + "images/bulletin-17c-bayesian-examples-american-chronology.plotspec.json.gz"), "the chronology");
             });
         }
 

@@ -111,7 +111,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                 CollectionAssert.AreEqual(new[] { "NSFFA - Linear - Logistic", "NSFFA - Logistic - Logistic", "NSFFA - Step - Logistic" }, rows.Select(r => r[0]).ToArray(), "the components");
                 foreach (var (row, weight) in rows.Zip(new[] { "0.000156752", "0.029356226", "0.970487022" }))
                     AssertAgrees(weight, row[1], row[0] + "'s DIC weight");
-                UnivariateAnalysisTesting.AssertFigure(average.FrequencyPlot, Figure(Folder + "images/nsffa-brays-bayou-texas-model-average.plotspec.json.gz"), "the model average");
+                UnivariateAnalysisTesting.AssertFigure(average.FrequencyPlot, SharedControlsTesting.NativePlot(Folder + "images/nsffa-brays-bayou-texas-model-average.plotspec.json.gz"), "the model average");
             });
         }
 
@@ -123,7 +123,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             {
                 var input = Example.Element<InputData>(Metric);
                 Example.Open<InputDataControl, InputDataPropertiesControl>(input);
-                UnivariateAnalysisTesting.AssertFigure(input.ChronologyPlot, Figure(Folder + "images/nsffa-brays-bayou-texas-input-chronology.plotspec.json.gz"), "the chronology");
+                UnivariateAnalysisTesting.AssertFigure(input.ChronologyPlot, SharedControlsTesting.NativePlot(Folder + "images/nsffa-brays-bayou-texas-input-chronology.plotspec.json.gz"), "the chronology");
             });
         }
 

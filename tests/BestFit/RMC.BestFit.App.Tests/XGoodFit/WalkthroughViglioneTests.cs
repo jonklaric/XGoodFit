@@ -160,12 +160,12 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             {
                 var input = Example.Element<InputData>("Systematic (1951-2001) + Temporal Expansion");
                 Example.Open<InputDataControl, InputDataPropertiesControl>(input);
-                UnivariateAnalysisTesting.AssertFigure(input.ChronologyPlot, Figure(Folder + "images/viglione-et-al-2013-historical-chronology.plotspec.json.gz"), "the chronology");
+                UnivariateAnalysisTesting.AssertFigure(input.ChronologyPlot, SharedControlsTesting.NativePlot(Folder + "images/viglione-et-al-2013-historical-chronology.plotspec.json.gz"), "the chronology");
                 Example.CloseDocuments();
 
                 var (view, _) = Example.Open<UnivariateAnalysis, UnivariateAnalysisControl, UnivariateAnalysisPropertiesControl>("MCMC - Systematic (1951-2001)");
                 SelectTab(view, "Markov Chain Traces");
-                UnivariateAnalysisTesting.AssertFigure(view.MarkovChainTraceControl.Plot, Figure(Folder + "images/viglione-et-al-2013-trace.plotspec.json.gz"), "the trace");
+                UnivariateAnalysisTesting.AssertFigure(view.MarkovChainTraceControl.Plot, SharedControlsTesting.NativePlot(Folder + "images/viglione-et-al-2013-trace.plotspec.json.gz"), "the trace");
             });
         }
 

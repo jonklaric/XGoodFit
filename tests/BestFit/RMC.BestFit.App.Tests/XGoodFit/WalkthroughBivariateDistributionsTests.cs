@@ -235,7 +235,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                 WalkthroughSession session = Session.Open();
                 foreach (string family in Families)
                 {
-                    JsonElement figure = Data(Folder + "images/bivariate-distribution-examples-" + family.ToLowerInvariant() + "-cdf.plotspec.json.gz");
+                    JsonElement figure = SharedControlsTesting.NativePlot(Folder + "images/bivariate-distribution-examples-" + family.ToLowerInvariant() + "-cdf.plotspec.json.gz");
                     var view = session.OpenDocument<BivariateAnalysisControl>(family + " Copula");
                     SelectTab(view, "Distribution Results");
                     SelectTab(view, "X-Y Plot");
@@ -246,7 +246,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                 }
                 var normal = session.OpenDocument<BivariateAnalysisControl>("Normal Copula");
                 SelectTab(normal, "Markov Chain Traces");
-                AssertFigureData(normal.MarkovChainTraceControl.Plot, Data(Folder + "images/bivariate-distribution-examples-normal-trace.plotspec.json.gz"), "normal-trace");
+                AssertFigureData(normal.MarkovChainTraceControl.Plot, SharedControlsTesting.NativePlot(Folder + "images/bivariate-distribution-examples-normal-trace.plotspec.json.gz"), "normal-trace");
                 session.CloseDocuments();
                 session.AssertUnchanged(Copulas.Select(c => c.Name).ToArray());
             });

@@ -166,12 +166,12 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             {
                 var input = Example.Element<InputData>("Example #7 - Data");
                 Example.Open<InputDataControl, InputDataPropertiesControl>(input);
-                UnivariateAnalysisTesting.AssertFigure(input.ChronologyPlot, Figure(Folder + "images/bulletin-17c-examples-american-chronology.plotspec.json.gz"), "the chronology");
+                UnivariateAnalysisTesting.AssertFigure(input.ChronologyPlot, SharedControlsTesting.NativePlot(Folder + "images/bulletin-17c-examples-american-chronology.plotspec.json.gz"), "the chronology");
                 Example.CloseDocuments();
 
                 var (view, _) = Example.Open<B17CAnalysis, B17CAnalysisControl, B17CAnalysisPropertiesControl>("Example #1");
                 SelectTab(view, "Histogram");
-                AssertBars(view.HistogramControl.Plot, Figure(Folder + "images/bulletin-17c-examples-parameter-ensemble.plotspec.json.gz"), "the ensemble histogram", "Posterior Histogram");
+                AssertBars(view.HistogramControl.Plot, SharedControlsTesting.NativePlot(Folder + "images/bulletin-17c-examples-parameter-ensemble.plotspec.json.gz"), "the ensemble histogram", "Posterior Histogram");
             });
         }
 

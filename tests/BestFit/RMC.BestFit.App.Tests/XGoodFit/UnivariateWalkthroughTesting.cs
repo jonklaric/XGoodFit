@@ -745,14 +745,5 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             ((OxyPlot.IPlotModel)plot.ActualModel).Update(true);
             return plot.Series.Where(s => s.Title == title).Sum(s => UnivariateAnalysisTesting.Points(s.InternalSeries, "ActualPoints").Count);
         }
-
-        /// <summary>The walkthrough figure's data (an images/*.plotspec.json.gz or screenshots/*.json.gz under the examples folder).</summary>
-        internal static JsonElement Figure(string relative)
-        {
-            string path = SharedControlsTesting.Example(relative);
-            using var stream = new GZipStream(File.OpenRead(path), CompressionMode.Decompress);
-            using var document = JsonDocument.Parse(stream);
-            return document.RootElement.Clone();
-        }
     }
 }

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Text.Json;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.VisualTree;
@@ -109,7 +110,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                 try
                 {
                     WalkthroughSession session = Open();
-                    JsonCapture selectorCapture = new JsonCapture(Data(Folder + "screenshots/hec-dss-path-selector-current.json.gz"));
+                    JsonElement selectorCapture = SharedControlsTesting.NativePlot(Folder + "screenshots/hec-dss-path-selector-current.json.gz").GetProperty("configuration");
                     string dss = Path.Combine(BestFitShell.Folder, "dss-example-data.dss");
                     File.Copy(SharedControlsTesting.Example(Folder + "dss-example-data.dss"), dss, overwrite: true);
                     foreach (var (record, path, part) in new[] { (Records[0], InflowPath, "GRAPEVINE INFLOW"), (Records[1], ReleasePath, "GRAPEVINE LAKE-RELEASE") })
@@ -151,11 +152,11 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                             Click(Browse(properties.HECDSSPathname));
                             BestFitShell.WaitUntil(() => selector != null && !selector.IsVisible, TimeSpan.FromSeconds(30), "the selector to close");
                         }
-                        Assert.AreEqual(selectorCapture.Title, title);
+                        Assert.AreEqual(selectorCapture.GetProperty("dialogTitle").GetString(), title);
                         Assert.AreEqual(dss, file, "the selector reads the chosen file");
-                        Assert.AreEqual(selectorCapture.Rows, rows, "the file's records");
+                        Assert.AreEqual(selectorCapture.GetProperty("catalogRows").GetInt32(), rows, "the file's records");
                         if (part == "GRAPEVINE INFLOW")
-                            Assert.AreEqual(selectorCapture.DisplayedPath, shownPath, "the selected record, with its dates, as the capture shows it");
+                            Assert.AreEqual(selectorCapture.GetProperty("dssDisplayedPath").GetString(), shownPath, "the selected record, with its dates, as the capture shows it");
                         Assert.AreEqual(path, Property(properties, "DSS Pathname"), record.Element);
 
                         // Step 5: Import; the record is the inventory's.
@@ -196,21 +197,5 @@ namespace RMC.BestFit.App.Tests.XGoodFit
 
         // The ... button of a properties row.
         private static Button Browse(Control row) => row.GetVisualDescendants().OfType<Button>().Single(b => b.IsEffectivelyVisible);
-
-        // The walkthrough's capture of the pathname selector.
-        private sealed class JsonCapture
-        {
-            public JsonCapture(System.Text.Json.JsonElement data)
-            {
-                System.Text.Json.JsonElement configuration = data.GetProperty("configuration");
-                Title = configuration.GetProperty("dialogTitle").GetString();
-                Rows = configuration.GetProperty("catalogRows").GetInt32();
-                DisplayedPath = configuration.GetProperty("dssDisplayedPath").GetString();
-            }
-
-            public string Title { get; }
-            public int Rows { get; }
-            public string DisplayedPath { get; }
-        }
     }
 }

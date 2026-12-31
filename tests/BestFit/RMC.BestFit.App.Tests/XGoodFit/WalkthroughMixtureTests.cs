@@ -124,7 +124,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                 var input = Example.Element<InputData>(ZeroInflatedData);
                 var (view, _) = Example.Open<InputDataControl, InputDataPropertiesControl>(input);
                 SelectTab(view, "Histogram Plot");
-                AssertBars(input.HistogramPlot, Figure(Folder + "images/mixture-distribution-examples-zero-input-histogram.plotspec.json.gz"), "the histogram");
+                AssertBars(input.HistogramPlot, SharedControlsTesting.NativePlot(Folder + "images/mixture-distribution-examples-zero-input-histogram.plotspec.json.gz"), "the histogram");
             });
         }
 

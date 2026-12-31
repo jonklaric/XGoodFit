@@ -163,13 +163,13 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             {
                 var input = Imperial.Element<InputData>(Paleo);
                 Imperial.Open<InputDataControl, InputDataPropertiesControl>(input);
-                UnivariateAnalysisTesting.AssertFigure(input.ChronologyPlot, Figure(Folder + "images/blakely-mountain-dam-b17c-paleo-chronology.plotspec.json.gz"), "the chronology");
+                UnivariateAnalysisTesting.AssertFigure(input.ChronologyPlot, SharedControlsTesting.NativePlot(Folder + "images/blakely-mountain-dam-b17c-paleo-chronology.plotspec.json.gz"), "the chronology");
             });
             Metric.Run(() =>
             {
                 var final = Metric.Element<B17CAnalysis>("Systematic + Historical + Paleo + Reg Skew + QPen");
                 Metric.Open<B17CAnalysisControl, B17CAnalysisPropertiesControl>(final);
-                UnivariateAnalysisTesting.AssertFigure(final.FrequencyPlot, Figure(Folder + "Case Study/images/blakely-mountain-dam-b17c-metric-penalty-frequency.plotspec.json.gz"), "the metric fit");
+                UnivariateAnalysisTesting.AssertFigure(final.FrequencyPlot, SharedControlsTesting.NativePlot(Folder + "Case Study/images/blakely-mountain-dam-b17c-metric-penalty-frequency.plotspec.json.gz"), "the metric fit");
             });
         }
 

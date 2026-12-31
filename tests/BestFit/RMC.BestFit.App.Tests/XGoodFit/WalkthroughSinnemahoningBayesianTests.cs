@@ -108,12 +108,12 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             {
                 var input = Example.Element<InputData>(WithErrors);
                 Example.Open<InputDataControl, InputDataPropertiesControl>(input);
-                UnivariateAnalysisTesting.AssertFigure(input.ChronologyPlot, Figure(Folder + "images/sinnemahoning-move3-bayesian-uncertain-chronology.plotspec.json.gz"), "the chronology");
+                UnivariateAnalysisTesting.AssertFigure(input.ChronologyPlot, SharedControlsTesting.NativePlot(Folder + "images/sinnemahoning-move3-bayesian-uncertain-chronology.plotspec.json.gz"), "the chronology");
                 Example.CloseDocuments();
 
                 var (view, _) = Example.Open<UnivariateAnalysis, UnivariateAnalysisControl, UnivariateAnalysisPropertiesControl>("LPIII - With Errors");
                 SelectTab(view, "Markov Chain Traces");
-                UnivariateAnalysisTesting.AssertFigure(view.MarkovChainTraceControl.Plot, Figure(Folder + "images/sinnemahoning-move3-bayesian-trace.plotspec.json.gz"), "the trace");
+                UnivariateAnalysisTesting.AssertFigure(view.MarkovChainTraceControl.Plot, SharedControlsTesting.NativePlot(Folder + "images/sinnemahoning-move3-bayesian-trace.plotspec.json.gz"), "the trace");
             });
         }
 

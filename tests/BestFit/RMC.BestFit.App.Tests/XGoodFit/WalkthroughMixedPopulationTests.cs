@@ -134,13 +134,13 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             {
                 var input = Example.Element<InputData>("Full POR - Annual Max Series");
                 Example.Open<InputDataControl, InputDataPropertiesControl>(input);
-                UnivariateAnalysisTesting.AssertFigure(input.ChronologyPlot, Figure(Folder + "images/mixed-population-examples-full-maximum-chronology.plotspec.json.gz"), "the chronology");
+                UnivariateAnalysisTesting.AssertFigure(input.ChronologyPlot, SharedControlsTesting.NativePlot(Folder + "images/mixed-population-examples-full-maximum-chronology.plotspec.json.gz"), "the chronology");
                 Example.CloseDocuments();
                 foreach (var (name, figure) in new[] { ("Full POR Snow Driven", "snow-component"), ("Full POR Rainfall Driven", "rain-component") })
                 {
                     var fit = Example.Element<UnivariateAnalysis>(name);
                     Example.Open<UnivariateAnalysisControl, UnivariateAnalysisPropertiesControl>(fit);
-                    UnivariateAnalysisTesting.AssertFigure(fit.FrequencyPlot, Figure(Folder + $"images/mixed-population-examples-{figure}.plotspec.json.gz"), name);
+                    UnivariateAnalysisTesting.AssertFigure(fit.FrequencyPlot, SharedControlsTesting.NativePlot(Folder + $"images/mixed-population-examples-{figure}.plotspec.json.gz"), name);
                     Example.CloseDocuments();
                 }
             });

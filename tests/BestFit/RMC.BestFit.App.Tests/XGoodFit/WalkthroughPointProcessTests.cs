@@ -180,9 +180,9 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             {
                 var input = Example.Element<InputData>("USC00040741 - POT");
                 var (view, _) = Example.Open<InputDataControl, InputDataPropertiesControl>(input);
-                UnivariateAnalysisTesting.AssertFigure(input.ChronologyPlot, Figure(Folder + "images/point-process-examples-big-bear-pot-chronology.plotspec.json.gz"), "the chronology");
+                UnivariateAnalysisTesting.AssertFigure(input.ChronologyPlot, SharedControlsTesting.NativePlot(Folder + "images/point-process-examples-big-bear-pot-chronology.plotspec.json.gz"), "the chronology");
                 SelectTab(view, "Seasonality Plot");
-                AssertSeasonality(input.SeasonalityPlot, Figure(Folder + "images/point-process-examples-big-bear-seasonality.plotspec.json.gz"));
+                AssertSeasonality(input.SeasonalityPlot, SharedControlsTesting.NativePlot(Folder + "images/point-process-examples-big-bear-seasonality.plotspec.json.gz"));
             });
         }
 

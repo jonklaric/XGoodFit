@@ -350,7 +350,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             {
                 WalkthroughSession session = Session.Open();
                 var input = session.OpenDocument<InputDataControl>(Waimea);
-                AssertFigureData(WalkthroughInputDataTesting.ShowPlot(input, "Chronology Plot"), Data(Folder + "images/waimea-river-stage-frequency-waimea-chronology.plotspec.json.gz"), "waimea-chronology");
+                AssertFigureData(WalkthroughInputDataTesting.ShowPlot(input, "Chronology Plot"), SharedControlsTesting.NativePlot(Folder + "images/waimea-river-stage-frequency-waimea-chronology.plotspec.json.gz"), "waimea-chronology");
                 session.CloseDocuments();
 
                 foreach (var (name, figure) in new[] { (XMarginal, "waimea-priors"), (ConditionalY, "makaweli-conditional") })
@@ -358,17 +358,17 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                     var view = session.OpenDocument<UnivariateAnalysisControl>(name);
                     SelectTab(view, "Distribution Results");
                     SelectTab(view, "Frequency Plot");
-                    AssertFigureData(view.GetCurrentPlot(), Data(Folder + "images/waimea-river-stage-frequency-" + figure + ".plotspec.json.gz"), figure);
+                    AssertFigureData(view.GetCurrentPlot(), SharedControlsTesting.NativePlot(Folder + "images/waimea-river-stage-frequency-" + figure + ".plotspec.json.gz"), figure);
                     session.CloseDocuments();
                 }
 
                 var copula = session.OpenDocument<BivariateAnalysisControl>("Normal Copula - Conditional");
                 SelectTab(copula, "Distribution Results");
                 SelectTab(copula, "X-Y Plot");
-                NativeCaptures.AssertPlotMatches(copula.GetCurrentPlot(), Data(Folder + "screenshots/waimea-conditional-scatter.json.gz"), 1E-9);
+                NativeCaptures.AssertPlotMatches(copula.GetCurrentPlot(), SharedControlsTesting.NativePlot(Folder + "screenshots/waimea-conditional-scatter.json.gz"), 1E-9);
                 copula.AxisTypeComboBox.SelectedItem = copula.AxisTypeComboBox.Items.OfType<ComboBoxItem>().Single(i => i.Content as string == "Probability");
                 BestFitShell.Frame();
-                AssertFigureData(copula.GetCurrentPlot(), Data(Folder + "images/waimea-river-stage-frequency-conditional-cdf.plotspec.json.gz"), "conditional-cdf");
+                AssertFigureData(copula.GetCurrentPlot(), SharedControlsTesting.NativePlot(Folder + "images/waimea-river-stage-frequency-conditional-cdf.plotspec.json.gz"), "conditional-cdf");
                 copula.AxisTypeComboBox.SelectedItem = copula.AxisTypeComboBox.Items.OfType<ComboBoxItem>().Single(i => i.Content as string == "Value");
                 session.CloseDocuments();
                 session.AssertUnchanged(Waimea, XMarginal, ConditionalY, "Normal Copula - Conditional");

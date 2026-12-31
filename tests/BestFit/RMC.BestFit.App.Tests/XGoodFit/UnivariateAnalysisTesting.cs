@@ -32,7 +32,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             string folder = Path.Combine(Path.GetDirectoryName(path), "screenshots");
             foreach (string file in Directory.GetFiles(folder, "*.json.gz").OrderBy(f => f, StringComparer.Ordinal))
             {
-                JsonElement capture = Read(file);
+                JsonElement capture = SharedControlsTesting.NativePlot(file);
                 string project = capture.GetProperty("project").GetString().Replace('\\', '/');
                 if (project.EndsWith("/" + Path.GetFileName(path), StringComparison.Ordinal))
                     yield return (Path.GetFileName(file), capture);
@@ -47,18 +47,11 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             string folder = Path.Combine(Path.GetDirectoryName(path), "images");
             foreach (string file in Directory.GetFiles(folder, "*.plotspec.json.gz").OrderBy(f => f, StringComparer.Ordinal))
             {
-                JsonElement figure = Read(file);
+                JsonElement figure = SharedControlsTesting.NativePlot(file);
                 string project = figure.GetProperty("desktopSource").GetProperty("project").GetString();
                 if (project.EndsWith("/" + Path.GetFileName(path), StringComparison.Ordinal))
                     yield return (Path.GetFileName(file), figure);
             }
-        }
-
-        private static JsonElement Read(string file)
-        {
-            using var stream = new GZipStream(File.OpenRead(file), CompressionMode.Decompress);
-            using var document = JsonDocument.Parse(stream);
-            return document.RootElement.Clone();
         }
 
         /// <summary>
