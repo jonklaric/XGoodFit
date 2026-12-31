@@ -122,7 +122,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                             }
                             BestFitShell.Frame();
                             batch.FindControl<Button>("SimulateButton")!.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
-                            BestFitShell.WaitUntil(() => summary.Text.StartsWith("Batch run finished", StringComparison.Ordinal), TimeSpan.FromMinutes(3), "the batch run");
+                            BestFitShell.WaitUntil(() => summary.Text.StartsWith("Batch run finished", StringComparison.Ordinal), BestFitShell.RunLimit, "the batch run");
                             ran = true;
                         }
                         BestFitShell.Capture(batch, "bootstrap-batch-run-finished-" + suffix);

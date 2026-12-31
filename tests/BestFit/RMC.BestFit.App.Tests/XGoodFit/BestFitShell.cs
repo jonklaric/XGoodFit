@@ -366,6 +366,12 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             Dispatcher.UIThread.RunJobs();
         }
 
+        /// <summary>
+        /// How long an analysis may run before a test takes it for hung. Not a measure of speed: scripts/run-app-tests.sh
+        /// runs several test processes at once, and an analysis shares the processors with them.
+        /// </summary>
+        public static readonly TimeSpan RunLimit = TimeSpan.FromMinutes(10);
+
         /// <summary>Runs the dispatcher until <paramref name="condition"/> holds, or fails after <paramref name="timeout"/>.</summary>
         public static void WaitUntil(Func<bool> condition, TimeSpan timeout, string what)
         {

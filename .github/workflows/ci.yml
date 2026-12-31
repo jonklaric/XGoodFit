@@ -22,9 +22,8 @@ jobs:
   portable:
     name: Portable layer (${{ matrix.name }})
     runs-on: ${{ matrix.os }}
-    # The App tests (tests/BestFit/RMC.BestFit.App.Tests) take most of this, the macOS runner longest:
-    # 120 minutes until they're made lighter.
-    timeout-minutes: 120
+    # About three times what it takes: a hung job shouldn't hold a runner for long.
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
@@ -71,14 +70,14 @@ jobs:
         env:
           XGOODFIT_REQUIRE_HECDSS: '1'
 
-      # The application's view tests (RMC.BestFit.App.Tests), each of XGoodFit's test classes in its
-      # own process: in one process they need more memory than the runners have.
+      # The application's view tests (RMC.BestFit.App.Tests), in batches of a few test classes, as many at
+      # once as the runner has processors and memory for.
       - name: App tests
         if: ${{ !cancelled() }}
         shell: bash
         run: bash scripts/run-app-tests.sh Release
 
-      # Each class's full output, for failures the step's summary doesn't explain.
+      # Each process's full output, for failures the step's summary doesn't explain.
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
