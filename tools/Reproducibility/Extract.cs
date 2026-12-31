@@ -38,8 +38,10 @@ public static class Extract
                 B17C(b17c, values);
                 break;
             case IAnalysisElement analysis:
-                // Every analysis kind but Bulletin 17C and fitting estimates by MCMC.
-                method = Bayesian(analysis.BayesianAnalysis);
+                // A composite and a coincident frequency analysis have no chains of their own: they resample their sources'.
+                method = analysis is CompositeAnalysis or CoincidentFrequencyAnalysis
+                    ? $"resampling of its sources' posteriors, seed {analysis.BayesianAnalysis.PRNGSeed}, {analysis.BayesianAnalysis.PointEstimator}"
+                    : Bayesian(analysis.BayesianAnalysis);
                 if (analysis is IUnivariate univariate)
                     PointEstimate(univariate, MC, values);
                 Curves(analysis, analysis.AnalysisResults, MC, MC, values);

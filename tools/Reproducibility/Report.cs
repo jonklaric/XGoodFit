@@ -23,6 +23,7 @@ public sealed class Report
     private readonly IReadOnlyList<string> _platforms;
     private readonly string _baseline;
     private readonly string? _reference;
+    private readonly string? _port;
     private readonly Dictionary<string, RunFile[]> _runs;
     private readonly List<string> _keys;
     private readonly Dictionary<(string Key, string Platform), AnalysisRecord> _records = new();
@@ -35,6 +36,8 @@ public sealed class Report
         _baseline = baseline ?? (_platforms.Contains("win-x64") ? "win-x64" : _platforms[0]);
         if (!_platforms.Contains(_baseline)) throw new ArgumentException($"No run from the baseline platform {_baseline}.");
         _reference = _platforms.FirstOrDefault(p => p.Contains(" RMC-BestFit", StringComparison.Ordinal));
+        // XGoodFit's run on the platform of RMC-BestFit's, whichever run is the baseline.
+        _port = _platforms.FirstOrDefault(p => p == _reference?.Split(' ')[0]);
 
         // Runs split with --only add up; an analysis run twice on one platform keeps its first record.
         foreach (var (platform, runs) in _runs)
@@ -103,15 +106,15 @@ public sealed class Report
         foreach (string platform in _platforms.Where(p => p != _baseline))
             md.AppendLine(SummaryRow($"{platform} vs {_baseline}", rows.Select(r => r.VsBaseline.GetValueOrDefault(platform)).ToList()));
         md.AppendLine();
-        if (_reference != null)
+        if (_reference != null && _port != null)
         {
-            var port = rows.Select(r => r.VsBaseline.GetValueOrDefault(_reference)).Where(c => c != null).ToList();
+            var port = rows.Select(r => r.PortVsReference).Where(c => c != null).ToList();
             md.AppendLine(port.All(c => c!.Class == ValueClass.Identical)
-                ? $"**XGoodFit and {_reference.Split(' ', 2)[1]} give identical results on {_baseline}:** all {port.Count} analyses compared, bit for bit."
-                : $"**XGoodFit and {_reference.Split(' ', 2)[1]} differ on {_baseline} in {port.Count(c => c!.Class != ValueClass.Identical)} of {port.Count} analyses:** " +
+                ? $"**XGoodFit and {_reference.Split(' ', 2)[1]} give identical results on {_port}:** all {port.Count} analyses compared, bit for bit."
+                : $"**XGoodFit and {_reference.Split(' ', 2)[1]} differ on {_port} in {port.Count(c => c!.Class != ValueClass.Identical)} of {port.Count} analyses:** " +
                   "the port should compute exactly what RMC-BestFit does; see below.");
         }
-        else
+        else if (_reference == null)
         {
             md.AppendLine("No run of RMC-BestFit's own element layer (tools/BestFitFileCompat.Wpf rerun), so differences from the saved results " +
                 "can't be classed *since saved*.");
@@ -329,11 +332,21 @@ public sealed class Report
                 string? known = KnownIssues.For(row.Example, row.Name, platform);
                 row.VsBaseline[platform] = Comparison.Of(Side(baseline.Values, v => v.Rerun), Side(record.Values, v => v.Rerun),
                     d => known != null ? ValueClass.Known : null);
-                // On one platform the port and RMC-BestFit run the same code: any difference is the port's.
-                if (platform == _reference && platform.StartsWith(_baseline + " ", StringComparison.Ordinal) && row.VsBaseline[platform].Largest is { } d)
-                    row.Problems.Add($"{_baseline} differs from {platform}: `{Escape(d.Name)}` {Value(d.Left)} against {Value(d.Right)} ({Number(d.Relative)})");
             }
         }
+
+        // On one platform the port and RMC-BestFit run the same code: any difference is the port's.
+        if (Rerun(_port) is { } port && Rerun(_reference) is { } original)
+        {
+            row.PortVsReference = Comparison.Of(Side(port, v => v.Rerun), Side(original, v => v.Rerun));
+            if (row.PortVsReference.Largest is { } d)
+                row.Problems.Add($"{_port} differs from {_reference}: `{Escape(d.Name)}` {Value(d.Left)} against {Value(d.Right)} ({Number(d.Relative)})");
+        }
+
+        // Every run opens the same file, so an analysis is estimated in all of them or in none.
+        if (records.Values.Select(r => r.Status == AnalysisStatus.NotEstimated).Distinct().Count() > 1)
+            row.Problems.Add("not estimated in the project as read by " +
+                string.Join(", ", records.Where(p => p.Value.Status == AnalysisStatus.NotEstimated).Select(p => p.Key)));
 
         // A rerun on some runs only (the others skipped or failed it) is reported, and a failure is unexplained.
         if (records.Values.Select(r => r.Status).Distinct().Count() > 1)
@@ -342,6 +355,9 @@ public sealed class Report
         row.Class = row.Problems.Count > 0 ? ValueClass.Unexplained
             : row.All().Select(x => x.Comparison.Class).DefaultIfEmpty(ValueClass.Identical).Max();
         return row;
+
+        List<ResultValue>? Rerun(string? platform) =>
+            platform != null && records.TryGetValue(platform, out AnalysisRecord? record) && record.Status == AnalysisStatus.Rerun ? record.Values : null;
     }
 
     private static List<Value> Side(IEnumerable<ResultValue> values, Func<ResultValue, double?> pick) =>
@@ -384,6 +400,7 @@ public sealed class Report
         public Dictionary<string, Comparison> VsSaved { get; } = new();
         public Dictionary<string, string> Known { get; } = new();
         public Dictionary<string, Comparison> VsBaseline { get; } = new();
+        public Comparison? PortVsReference { get; set; }
         public List<string> Problems { get; } = new();
         public ValueClass Class { get; set; }
 
