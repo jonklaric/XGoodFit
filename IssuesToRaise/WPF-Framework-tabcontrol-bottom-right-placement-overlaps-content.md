@@ -1,4 +1,4 @@
-# Themes' TabControl: TabStripPlacement Bottom and Right leave the tabs over the content
+# Themes' TabControl: TabStripPlacement Bottom and Right leave the tabs under the content
 
 **Target:** [USACE-RMC/WPF-Framework](https://github.com/USACE-RMC/WPF-Framework), `src/Themes/Resources/Controls/TabControl.xaml`. Found in 1.0.5 at commit [`7f897e1`](https://github.com/USACE-RMC/WPF-Framework/tree/7f897e107db4a25cca29127ce9d564898c5fde93), still `main` on 2026-10-30.
 
@@ -8,7 +8,7 @@
 
 ## Summary
 
-The template wraps the tab panel (`headerPanel`) in a `Border` (`headerPanelBorder`) that is the grid's child. The `TabStripPlacement` triggers move `headerPanel` with `Grid.Row`/`Grid.Column`, but those attached properties only affect the grid's direct children, so the border never moves. With Bottom, the content is moved to row 0, where the tabs also stay. With Right, the content goes to column 1 and the tabs stay in column 0, the left. Top and Left work only because they match the border's default cell.
+The template wraps the tab panel (`headerPanel`) in a `Border` (`headerPanelBorder`) that is the grid's child. The `TabStripPlacement` triggers move `headerPanel` with `Grid.Row`/`Grid.Column`, but those attached properties only affect the grid's direct children, so the border never moves. With Bottom, the content is moved to row 0, where the tabs also stay. With Right, the content is put in column 0, where the tabs also stay. Top and Left work only because they match the border's default cell.
 
 ## Details and how to reproduce
 
@@ -16,7 +16,7 @@ The template wraps the tab panel (`headerPanel`) in a `Border` (`headerPanelBord
 <TabControl TabStripPlacement="Bottom"> <TabItem Header="One"/> <TabItem Header="Two"/> </TabControl>
 ```
 
-**Expected:** tabs below the content. **Actual:** tabs drawn over the top of the content, and the bottom row empty. With `Right` the tabs appear on the left.
+**Expected:** tabs below the content. **Actual:** the tabs and the content share a cell, the content on top with its opaque background, and the bottom row is empty. With `Right`, the same happens in the left column, and the right one is empty.
 
 ## Why this is an issue and not intended behaviour
 

@@ -53,4 +53,4 @@ No file format is involved.
 
 ## How XGoodFit handles it
 
-XGoodFit (a port of RMC-BestFit to Avalonia) keeps the callback in its FrameworkUI shell port (branch `t3/port-frameworkui-shell`, not yet on `main`). It detaches the shared collections when a window closes and gives test windows their own collections.
+XGoodFit (a port of RMC-BestFit to Avalonia) keeps the callback in its FrameworkUI shell port. It detaches the shared collections when a window closes and gives test windows their own collections.

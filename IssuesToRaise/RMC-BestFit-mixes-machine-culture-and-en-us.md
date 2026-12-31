@@ -44,4 +44,4 @@ Either way, fixing the linked WPF-Framework issues makes the controls safe in an
 
 ## How XGoodFit handles it
 
-XGoodFit (a port of RMC-BestFit to Avalonia) reproduces WPF's behaviour for now: en-US in bound fields through `WpfCompat.FormattingCulture`, with the machine culture elsewhere. The choice of one culture is an open decision (D8) in [`docs/migration-plan.md`](https://github.com/jonklaric/XGoodFit/blob/fcb3902c2937662ed5f1b3869e0ea019e88e3c63/docs/migration-plan.md#L427) ("Chart axes follow the OS culture in the WPF app … while bound fields use en-US").
+XGoodFit (a port of RMC-BestFit to Avalonia) reproduces WPF's behaviour for now: en-US in bound fields through `WpfCompat.FormattingCulture`, with the machine culture elsewhere. It will follow the OS's culture later (decision D8 in [`docs/migration-plan.md`](https://github.com/jonklaric/XGoodFit/blob/149b96b320911b89c8b64cc786b3a4d1828896e6/docs/migration-plan.md#L777)).

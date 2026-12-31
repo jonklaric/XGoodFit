@@ -72,4 +72,4 @@ Fix 1 alone removes this race. None of this changes what's saved.
 
 ## How XGoodFit handles it
 
-XGoodFit fixes this in its port: the project owner decided to fix upstream bugs that lose users' work and to record each change in [`docs/differences-from-rmc-bestfit.md`](../docs/differences-from-rmc-bestfit.md). Until that fix was in, its test script ran `PointEstimatorControlContractTests` in a process of its own with retries, and said why: [`scripts/run-app-tests.sh` lines 92-105](https://github.com/jonklaric/XGoodFit/blob/149b96b320911b89c8b64cc786b3a4d1828896e6/scripts/run-app-tests.sh#L92-L105).
+XGoodFit has the same bug for now. It plans to fix it in its port, as it will other upstream bugs that lose users' work, and to document each such change. Until then its test script runs `PointEstimatorControlContractTests` in a process of its own with retries, and says why: [`scripts/run-app-tests.sh` lines 92-105](https://github.com/jonklaric/XGoodFit/blob/149b96b320911b89c8b64cc786b3a4d1828896e6/scripts/run-app-tests.sh#L92-L105).

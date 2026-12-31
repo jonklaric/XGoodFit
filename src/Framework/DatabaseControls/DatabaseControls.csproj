@@ -3,9 +3,9 @@
   <!--
     Avalonia port of upstream/WPF-Framework/src/DatabaseControls: the TableViewer, which shows and edits a
     DatabaseManager table (RMC-BestFit's parameter sets use it), and the windows it opens: find, the field
-    calculator (also its select-by-attribute mode), the column statistics, and the calculator help. Its
-    files are WPF code, so the project opts in to upstream files (Directory.Build.targets): only the ported
-    copies and the upstream files listed in UpstreamCompileInclude compile.
+    calculator (also its select-by-attribute mode) and the column statistics. Nothing opens the calculator
+    help. The files are WPF code, so the project opts in to upstream files (Directory.Build.targets): only
+    the ported copies and the upstream files listed in UpstreamCompileInclude compile.
 
     Not ported (decision D10):
     - FieldCalculator/ExpressionTextBox.cs, ErrorWindow.xaml(.cs) and ErrorItem.cs: upstream's own project

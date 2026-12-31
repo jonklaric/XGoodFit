@@ -73,4 +73,4 @@ if (e.PropertyName == nameof(WeightedUnivariateAnalysis.UnivariateAnalysis))
 
 ## How XGoodFit handles it
 
-XGoodFit fixes this in its port: the project owner decided to fix upstream bugs that lose users' work and to record each change in [`docs/differences-from-rmc-bestfit.md`](../docs/differences-from-rmc-bestfit.md).
+XGoodFit has the same bug for now. It plans to fix it in its port, as it will other upstream bugs that lose users' work, and to document each such change.

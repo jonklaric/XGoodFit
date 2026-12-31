@@ -12,7 +12,7 @@
 
 ## Details and how to reproduce
 
-Clear `%TEMP%\DatabaseControls_Help`, open a table, then Select by Attribute > Help. **Expected:** four pictures. **Actual:** two broken images (sections "Available fields" and "Functions"). Open the Field Calculator's help once and the images then show in the other page as well.
+Nothing opens the help window yet: `SelectByAttribute.xaml` has only a "Help button placeholder" comment. So clear `%TEMP%\DatabaseControls_Help` and call `new CalculatorHelpWindow("SelectByAttribute").Show()` from code. **Expected:** four pictures. **Actual:** two broken images (sections "Available fields" and "Functions"). Show `new CalculatorHelpWindow()` (the Field Calculator's help) once and the images then show in the other page as well.
 
 ## Why this is an issue and not intended behaviour
 

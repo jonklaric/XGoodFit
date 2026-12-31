@@ -4,7 +4,7 @@
 
 **Type:** bug (cleanup) · **Severity:** low
 
-**Verification:** verified by searching the source. No XAML, C# or project file mentions `BestFitStyles` apart from the file itself, and none of its six keys appears anywhere else.
+**Verification:** verified by searching the source. No XAML, C# or project file mentions `BestFitStyles` apart from the file itself and the tests' `PublicApiBaseline.txt`, which lists the public class, and none of its six keys appears anywhere else.
 
 ## Summary
 
@@ -12,7 +12,7 @@
 
 ## Details and how to reproduce
 
-Search the repository for `BestFitStyles` and for each of the file's `x:Key` values: the only hits are in the file itself.
+Search the repository for `BestFitStyles` and for each of the file's `x:Key` values: the only hits are in the file itself, and the class's two lines in `src/RMC.BestFit.App.Tests/CoreInfrastructure/PublicApiBaseline.txt`.
 
 ## Why this is an issue and not intended behaviour
 
@@ -24,7 +24,7 @@ It looks like a leftover from an earlier version of the app's resources. Either 
 
 ## Suggested fix
 
-Delete the file, or merge it in `App.xaml` if its styles were meant to apply (and check that nothing changes unexpectedly). No file format is involved.
+Delete the file (and its two lines in `PublicApiBaseline.txt`), or merge it in `App.xaml` if its styles were meant to apply (and check that nothing changes unexpectedly). No file format is involved.
 
 ## How XGoodFit handles it
 

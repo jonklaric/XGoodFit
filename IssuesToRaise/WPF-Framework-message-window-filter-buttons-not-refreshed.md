@@ -29,4 +29,4 @@ Call `UpdateButtonText()` at the end of each filter handler, next to `UpdateClea
 
 ## How XGoodFit handles it
 
-XGoodFit (a port of RMC-BestFit to Avalonia) keeps this in its FrameworkUI shell port (branch `t3/port-frameworkui-shell`, not yet on `main`). Its message-window test was adjusted to expect the stale text.
+XGoodFit (a port of RMC-BestFit to Avalonia) keeps this in its FrameworkUI shell port. Its message-window test expects the stale text.

@@ -51,4 +51,4 @@ This fixes the formatting and the culture bug in the linked issue together, with
 
 ## How XGoodFit handles it
 
-XGoodFit (a port of RMC-BestFit to Avalonia) keeps this behaviour in [`NumericUpDown.axaml`](https://github.com/jonklaric/XGoodFit/blob/fcb3902c2937662ed5f1b3869e0ea019e88e3c63/src/Framework/GenericControls/General%20Controls/NumericUpDown.axaml) and `NumericSlider.axaml`. Their header comments note that the formatting is replaced by the binding's text, as in WPF.
+XGoodFit (a port of RMC-BestFit to Avalonia) keeps this behaviour in [`NumericUpDown.axaml`](https://github.com/jonklaric/XGoodFit/blob/fcb3902c2937662ed5f1b3869e0ea019e88e3c63/src/Framework/GenericControls/General%20Controls/NumericUpDown.axaml) and `NumericSlider.axaml`.

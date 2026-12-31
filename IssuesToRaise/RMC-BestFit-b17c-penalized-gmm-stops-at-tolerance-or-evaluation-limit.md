@@ -8,7 +8,7 @@
 
 ## Summary
 
-A Bulletin 17C analysis fits its log-Pearson III distribution by iterative GMM, each step a BFGS minimization that stops when the objective agrees to 1e-8 or after 2,000 evaluations. Without penalties, the fits of the Blakely Mountain Dam examples agree between Windows and Linux to 1e-10 or better. With a regional skew penalty or quantile penalties, the objective is flatter, and the same fits differ between the two by 1.6e-6 to 8e-5 in the skew, and in the fifth or sixth significant digit of the computed quantiles. For one analysis the optimizer reports "Success" on Windows and "MaximumFunctionEvaluationsReached" on Linux, which the GMM report shows as its Optimizer Status.
+A Bulletin 17C analysis fits its log-Pearson III distribution by iterative GMM, each step a BFGS minimization that stops when the objective agrees to 1e-8 or after 2,000 evaluations. Without penalties, the fits of the Blakely Mountain Dam examples agree between Windows and Linux to 1e-8 or better. With a regional skew penalty or quantile penalties, the objective is flatter, and the same fits differ between the two by 1.6e-6 to 8e-5 in the skew, and in the fifth or sixth significant digit of the computed quantiles. For one analysis the optimizer reports "Success" on Windows and "MaximumFunctionEvaluationsReached" on Linux, which the GMM report shows as its Optimizer Status.
 
 On macOS x64 (Intel) one fit goes further: "Systematic + Historical + QPen" in the metric project converges to a different solution, with a skew of 0.0018 instead of −0.1797. Its 1% AEP flow is 5.5% higher and its 1-in-a-million flow 35% higher. The status is still Success, so nothing tells the user. Its AIC is 1.43 higher (1,455.915 against 1,454.488), so it is the worse fit by the likelihood. Windows, Linux and macOS arm64 all give the saved solution (see "A different solution on macOS x64", below).
 
@@ -64,7 +64,7 @@ An estimate whose sixth digit, and whether it "converged", depend on the machine
 
 ## Suggested fix
 
-Give the penalized fits a convergence test on the parameters (or the gradient) as well as the objective, and a larger evaluation budget, or polish the GMM solution with a few Newton steps on the final weighting. Then check that the Blakely fits agree across machines to about 1e-10, as the unpenalized ones do. To catch a different solution, compare the objective at the solution with a few restarts from other starting points (for example the unpenalized fit and zero skew), keep the best, and report when they disagree.
+Give the penalized fits a convergence test on the parameters (or the gradient) as well as the objective, and a larger evaluation budget, or polish the GMM solution with a few Newton steps on the final weighting. Then check that the Blakely fits agree across machines to about 1e-8, as the unpenalized ones do. To catch a different solution, compare the objective at the solution with a few restarts from other starting points (for example the unpenalized fit and zero skew), keep the best, and report when they disagree.
 
 ## How XGoodFit handles it
 

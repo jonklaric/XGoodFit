@@ -29,4 +29,4 @@ Keep `IsNodeSelected` in step with the tree's selection when it changes for any 
 
 ## How XGoodFit handles it
 
-XGoodFit (a port of RMC-BestFit to Avalonia) keeps the style's triggers in its FrameworkUI shell port (branch `t3/port-frameworkui-shell`, not yet on `main`), where it's recorded as an upstream quirk.
+XGoodFit (a port of RMC-BestFit to Avalonia) keeps the style's triggers in its FrameworkUI shell port.

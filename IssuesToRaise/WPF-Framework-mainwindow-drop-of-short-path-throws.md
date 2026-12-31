@@ -8,7 +8,7 @@
 
 ## Summary
 
-`MainWindow_DragEnter` takes the file's extension with `fullFileName.Substring(fullFileName.Length - ShellPublicVariables.SoftwareExtension.Length)`. A dragged path shorter than the extension (8 characters for `.bestfit`, as in `D:\data` or `E:\a.txt`) gives a negative start index and throws while the user is dragging. The check is also case-sensitive, so `PROJECT.BESTFIT` is refused.
+`MainWindow_DragEnter` takes the file's extension with `fullFileName.Substring(fullFileName.Length - ShellPublicVariables.SoftwareExtension.Length)`. A dragged path shorter than the extension (8 characters for `.bestfit`, as in `D:\data` or `E:\a.md`) gives a negative start index and throws while the user is dragging. The check is also case-sensitive, so `PROJECT.BESTFIT` is refused.
 
 ## Details and how to reproduce
 
@@ -39,4 +39,4 @@ No file format is involved.
 
 ## How XGoodFit handles it
 
-XGoodFit (a port of RMC-BestFit to Avalonia) keeps the check in its FrameworkUI shell port (branch `t3/port-frameworkui-shell`, not yet on `main`).
+XGoodFit (a port of RMC-BestFit to Avalonia) keeps the check in its FrameworkUI shell port.
