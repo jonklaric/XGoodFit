@@ -351,10 +351,10 @@ Watch for others when porting:
   Directory). Spaces and slashes break alike.
 - **Avalonia's two-way binding writes into a source its path has left; WPF's doesn't.** A property-changed
   callback that changes a selector's items (reconciling a properties panel's source lists for a new element)
-  writes the cleared selection into the previous element. Take the selector's data context away first (see
-  `ReconcileWithoutPreviousElement` in the Time Series Analysis, Composite and Coincident Frequency panels).
-  The other panels reconcile in their element callbacks too; the app makes a new panel per element, so they
-  don't meet it.
+  writes the cleared selection into the previous element. Take the selector's data context away first, as
+  WpfCompat's `SelectorItems.ReconcileWithoutPreviousElement` does for the Time Series Analysis, Composite and
+  Coincident Frequency panels. The other panels reconcile in their element callbacks too; the app makes a new
+  panel per element, so they don't meet it.
 - **Undo can replace a model:** the Point Process, Mixture and other elements restore their model from an
   XML snapshot, a new object, and announce it under the model's name (`PointProcess`,
   `MixtureDistribution`). Re-read the element's model after an undo.

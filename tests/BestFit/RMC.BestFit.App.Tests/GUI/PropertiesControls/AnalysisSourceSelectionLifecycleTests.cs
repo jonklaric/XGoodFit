@@ -375,7 +375,7 @@ namespace RMC.BestFit.App.Tests.GUI.PropertiesControls
             fixture.AssertRetainedFit();
             // XGoodFit addition: nor is the previous element edited, of any kind (upstream checks the time series' fit,
             // which the port's panels lost, with the Composite and Coincident panels' input data, to the selectors'
-            // write-back; see the panels' ReconcileWithoutPreviousElement).
+            // write-back; see SelectorItems.ReconcileWithoutPreviousElement).
             Assert.AreSame(fixture.Source, fixture.SelectedSource);
             fixture.AssertUnedited();
             IElement stale = fixture.AddSource("Old project source");
