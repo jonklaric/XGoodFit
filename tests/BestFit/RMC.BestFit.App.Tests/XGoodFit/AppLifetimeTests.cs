@@ -72,6 +72,49 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         });
 
         [TestMethod]
+        public void Quitting_WithADialogOpen_IsRefused_AndClosingWithAFileDialogOpenIsNot() => Run(lifetime =>
+        {
+            if (OperatingSystem.IsWindows()) return; // it has no Quit
+            Window window = lifetime.MainWindow = BestFitShell.Open(BestFitShell.Example("manual-entry-example")).Window;
+            int closings = 0;
+            void Quit(string during)
+            {
+                Assert.IsFalse(lifetime.TryShutdown(), during);
+                Assert.AreEqual(0, closings, during);
+            }
+            void Refuse(object sender, WindowClosingEventArgs e)
+            {
+                closings++;
+                e.Cancel = true; // so that a failure doesn't end the test session
+            }
+            window.Closing += Refuse;
+
+            var dialog = new Window();
+            bool stillOpen = false;
+            Dispatcher.UIThread.Post(() =>
+            {
+                Quit("a dialog");
+                stillOpen = dialog.IsVisible;
+                dialog.Close();
+            }, DispatcherPriority.Background);
+            dialog.ShowDialog();
+            Assert.IsTrue(stillOpen);
+
+            // Linux's file dialogs belong to another process, and leave the window's X enabled.
+            var fileDialog = new TaskCompletionSource<string[]>();
+            Dispatcher.UIThread.Post(() =>
+            {
+                Quit("a file dialog");
+                window.Closing -= Refuse;
+                lifetime.ShutdownRequested += (_, e) => e.Cancel = true; // the test session's dispatcher goes on
+                window.Close();
+                fileDialog.SetResult([]);
+            }, DispatcherPriority.Background);
+            Modal.Wait(fileDialog.Task);
+            Assert.IsFalse(window.IsVisible);
+        });
+
+        [TestMethod]
         public void AVersion1Project_OpenedAtStartup_AsksAndOpens() => Run(lifetime =>
         {
             string file = Copy("manual-entry-example");

@@ -1833,10 +1833,13 @@ namespace FrameworkUI
         /// <remarks>
         /// XGoodFit addition: macOS's Quit arrives whatever is open, and Avalonia's shutdown throws when it's already
         /// under way. And the save question can lead to Save As, whose dialog only disables the window on Windows.
+        /// Quit is also refused while a dialog is open, as WPF's disabled window can't be closed. On Windows, where only
+        /// signing out arrives as one, it isn't.
         /// </remarks>
         protected override void OnClosing(WindowClosingEventArgs e)
         {
-            if (_isClosing)
+            bool isQuit = e.CloseReason == WindowCloseReason.ApplicationShutdown && !OperatingSystem.IsWindows();
+            if (_isClosing || (isQuit && Modal.IsWaiting))
             {
                 e.Cancel = true;
                 return;
