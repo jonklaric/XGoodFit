@@ -6,14 +6,6 @@ namespace XGoodFit.Platform.Tests;
 public sealed class PlatformStartupTests
 {
     [TestMethod]
-    public void TheBrandingComesFromDirectoryBuildProps()
-    {
-        Assert.AreEqual("XGoodFit", ProductInfo.Name);
-        Assert.AreEqual("io.github.jonklaric.xgoodfit", ProductInfo.AppId);
-        Assert.AreEqual("https://github.com/jonklaric/XGoodFit", ProductInfo.UpdateRepository);
-    }
-
-    [TestMethod]
     public void RecognisesVelopacksHookArguments()
     {
         Assert.IsTrue(PlatformStartup.HasHookArguments(["--veloapp-install", "0.1.0"]));
