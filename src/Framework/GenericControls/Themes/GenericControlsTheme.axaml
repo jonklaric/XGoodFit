@@ -394,7 +394,7 @@
     - Column header styles set ColumnHeaderContent.Template where upstream sets ContentTemplate, which
       ProDataGrid binds to the column's HeaderTemplate (see Themes' DataGrid.axaml).
     - Thumbs aren't in the header templates: ProDataGrid resizes columns from the header's edges, and
-      its rows don't resize. The gripper styles are kept for code that uses the keys.
+      its rows don't resize, so the gripper styles aren't ported either.
     - IsKeyboardFocusWithin on a cell is :focus and :focus-within, Selector.IsSelectionActive is
       WpfSelector.IsSelectionActive, and IsMouseOver is :pointerover (see Themes' DataGrid.axaml).
     -->
@@ -484,30 +484,6 @@
     <!-- ═══════════════════════════════════════════════════════════════════════════ -->
     <!-- DATAGRID COLUMN AND ROW HEADER STYLES                                        -->
     <!-- ═══════════════════════════════════════════════════════════════════════════ -->
-
-    <!-- Column Header Gripper Style for resizing columns -->
-    <ControlTheme x:Key="ColumnHeaderGripperStyle" TargetType="Thumb">
-        <Setter Property="Width" Value="2"/>
-        <Setter Property="Background" Value="Transparent"/>
-        <Setter Property="Cursor" Value="SizeWestEast"/>
-        <Setter Property="Template">
-            <ControlTemplate>
-                <Border Background="Transparent" Padding="{TemplateBinding Padding}"/>
-            </ControlTemplate>
-        </Setter>
-    </ControlTheme>
-
-    <!-- Row Header Gripper Style for resizing rows -->
-    <ControlTheme x:Key="RowHeaderGripperStyle" TargetType="Thumb">
-        <Setter Property="Height" Value="2"/>
-        <Setter Property="Background" Value="Transparent"/>
-        <Setter Property="Cursor" Value="SizeNorthSouth"/>
-        <Setter Property="Template">
-            <ControlTemplate>
-                <Border Background="Transparent" Padding="{TemplateBinding Padding}"/>
-            </ControlTemplate>
-        </Setter>
-    </ControlTheme>
 
     <!-- Theme-aware Column Header Style with gradient background and hover effects -->
     <ControlTheme x:Key="ColumnHeaderStyle" TargetType="DataGridColumnHeader">

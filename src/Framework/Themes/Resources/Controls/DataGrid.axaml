@@ -51,7 +51,7 @@
       cells inherit, as in WPF.
     - The column header grippers (PART_LeftHeaderGripper, PART_RightHeaderGripper) aren't in the
       template: ProDataGrid resizes columns from the header's edges itself, and a Thumb there would
-      take its pointer events. ColumnHeaderGripperStyle is kept for code that uses the key.
+      take its pointer events, so the gripper styles aren't ported either.
     - ProDataGrid binds a column header's ContentTemplate to its column's HeaderTemplate, null or not,
       which hides the ContentTemplate a header style sets. The header styles set
       ColumnHeaderContent.Template instead, and the header template shows ColumnHeaderContent's
@@ -182,18 +182,6 @@
     <ControlTheme x:Key="Disabled_CellStyle" TargetType="DataGridCell" BasedOn="{StaticResource DataGridCellDefaultTheme}">
         <Setter Property="TextBlock.TextAlignment" Value="Center"/>
         <Setter Property="IsEnabled" Value="False"/>
-    </ControlTheme>
-
-    <!-- Column Header Gripper Style -->
-    <ControlTheme x:Key="ColumnHeaderGripperStyle" TargetType="Thumb">
-        <Setter Property="Width" Value="2"/>
-        <Setter Property="Background" Value="Transparent"/>
-        <Setter Property="Cursor" Value="SizeWestEast"/>
-        <Setter Property="Template">
-            <ControlTemplate>
-                <Border Background="Transparent" Padding="{TemplateBinding Padding}"/>
-            </ControlTemplate>
-        </Setter>
     </ControlTheme>
 
     <!--
