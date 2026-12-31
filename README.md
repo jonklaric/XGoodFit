@@ -78,20 +78,8 @@ All the code needed to build XGoodFit is in this repository. Code that comes fro
 in [`upstream/`](upstream), with [a table](upstream/README.md) that cites each original repository,
 commit, version and licence.
 
-| Code | Original repository | In this repository |
-|---|---|---|
-| XGoodFit's own code: the Avalonia port (from Phase 1), tools and scripts | This repository | `src/`, `tools/`, `scripts/` |
-| RMC-BestFit: the model library, and the WPF code being ported | [USACE-RMC/RMC-BestFit](https://github.com/USACE-RMC/RMC-BestFit) | `upstream/RMC-BestFit` |
-| WPF-Framework: the database and expression libraries, the OxyPlot fork, and the WPF code being ported | [USACE-RMC/WPF-Framework](https://github.com/USACE-RMC/WPF-Framework) | `upstream/WPF-Framework` |
-| RMC.Numerics: the numerical library under the model | [USACE-RMC/Numerics](https://github.com/USACE-RMC/Numerics) | `upstream/Numerics` |
-| HEC-DSS: the C library, the zlib it builds with, and the `Hec.Dss` .NET wrapper | [hec-dss](https://github.com/HydrologicEngineeringCenter/hec-dss), [zlib](https://github.com/madler/zlib), [hec-dss-dotnet](https://github.com/HydrologicEngineeringCenter/hec-dss-dotnet) | `upstream/hec-dss`, `upstream/zlib`, `upstream/hec-dss-dotnet` |
-| Third-party libraries published on NuGet, such as SQLite | Their own repositories | Not stored: `dotnet build` restores them at pinned versions |
-| Sample data for the test suites | [RMC-BestFit examples](https://github.com/USACE-RMC/RMC-BestFit/tree/main/examples), [dss-test-data](https://github.com/HydrologicEngineeringCenter/dss-test-data) | Not stored: `scripts/fetch-sample-data.sh` downloads it |
-
-Upstream code is never edited. Portable upstream code compiles unmodified. The one exception is the
-file of native declarations in HEC's .NET wrapper: it no longer matches the HEC-DSS library, so a
-corrected copy lives in `src/Hec.Dss`. The Windows-only WPF code is ported into `src/` file for
-file.
+XGoodFit is built on USACE-RMC's RMC-BestFit, WPF-Framework and RMC.Numerics, and on HEC-DSS with
+zlib. NuGet packages aren't stored: `dotnet build` restores them at pinned versions.
 
 ## Relationship to RMC-BestFit
 
