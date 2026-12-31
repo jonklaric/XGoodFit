@@ -1,10 +1,12 @@
 using AvalonDock.Layout;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Headless;
 using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using Dock.Avalonia.Controls;
 using FrameworkUI.MessageWindow;
 using FrameworkUI.ProjectExplorer;
 using GenericControls;
@@ -454,6 +456,37 @@ public sealed class MainWindowTests
                 Assert.AreEqual(340d, explorerGroup.DockWidth.Value, "and the panes at its sizes");
                 Assert.IsInstanceOfType(Anchorable(window, ShellPublicVariables.ProjectExplorerContentID).Content, typeof(ProjectExplorerTreeView),
                     "the shell's panes keep their content");
+            }
+            finally
+            {
+                Shell.Close(window);
+            }
+        });
+    }
+
+    [TestMethod]
+    public void ToolTabs_ReactToTheMouse_InAPaneOfTwoTools()
+    {
+        HeadlessSession.Run(() =>
+        {
+            ThemeManager.SetTheme(ThemeColor.Light);
+            Shell.UseTemporaryFolder();
+            var (window, _) = Shell.Open(ExplorerTests.SampleProject());
+            try
+            {
+                // Dock Properties into the Message Window's pane.
+                var properties = Anchorable(window, ShellPublicVariables.PropertiesWindowContentID);
+                var message = Anchorable(window, ShellPublicVariables.MessageWindowContentID);
+                ((LayoutAnchorablePane)properties.Parent!).Children.Remove(properties);
+                ((LayoutAnchorablePane)message.Parent!).Children.Add(properties);
+                TestInput.Frame();
+                var other = window.GetVisualDescendants().OfType<ToolTabStripItem>().Single(t => t.IsEffectivelyVisible && !t.IsSelected);
+                LayoutAnchorable otherTool = message.IsSelected ? properties : message;
+
+                window.MouseMove(window.CenterOf(other));
+                Assert.IsTrue(other.IsPointerOver, "the tab under the pointer is hovered");
+                window.Click(other);
+                Assert.IsTrue(other.IsSelected && otherTool.IsSelected, "a click on the other tab selects it");
             }
             finally
             {

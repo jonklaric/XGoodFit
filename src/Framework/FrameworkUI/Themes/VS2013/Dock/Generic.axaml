@@ -291,11 +291,16 @@
         The tool window tab strip: upstream's AnchorablePaneTabPanel spans the pane, so the adapter's
         panel (the same) gives the tabs their own widths while they fit. Dock's strip sizes its items to
         the tabs, which makes the panel share its width between them; here the items span the strip.
+        Dock's drop area for the rest of the strip then spans it too, so it goes behind the tabs, which
+        otherwise get no pointer input.
     -->
     <ControlTheme x:Key="{x:Type dock:ToolTabStrip}" TargetType="dock:ToolTabStrip"
                   BasedOn="{StaticResource {x:Type dock:ToolTabStrip}}">
         <Style Selector="^/template/ ItemsPresenter#PART_ItemsPresenter">
             <Setter Property="HorizontalAlignment" Value="Stretch" />
+        </Style>
+        <Style Selector="^/template/ Border#PART_BorderFill">
+            <Setter Property="ZIndex" Value="-1" />
         </Style>
     </ControlTheme>
 
