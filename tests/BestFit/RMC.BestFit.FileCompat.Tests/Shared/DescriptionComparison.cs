@@ -38,7 +38,6 @@ public sealed record Difference(DifferenceKind Kind, string Table, string Column
     /// <summary>Where the difference is, for messages.</summary>
     public string Location => Table.Length == 0 ? "(file)" : Column.Length == 0 ? Table : $"{Table}.{Column} (rowid {RowId.ToString(CultureInfo.InvariantCulture)})";
 
-    /// <inheritdoc/>
     public override string ToString() =>
         $"{Kind}: {Location}: expected {Expected}, actual {Actual}" + (Detail.Length > 0 ? $" ({Detail})" : "");
 }

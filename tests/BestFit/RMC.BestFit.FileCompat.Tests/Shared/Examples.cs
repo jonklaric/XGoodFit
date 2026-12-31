@@ -42,7 +42,6 @@ public static class Examples
         File.WriteAllText(path, description.ToString(), new UTF8Encoding(false));
     }
 
-    /// <summary>Reads a description.</summary>
     public static FileDescription Read(string path) => FileDescription.Parse(File.ReadAllText(path, Encoding.UTF8));
 
     /// <summary>A content store: writes each hashed cell's content to <c>&lt;hash&gt;.txt</c> (or <c>.bin</c>) in a folder.</summary>

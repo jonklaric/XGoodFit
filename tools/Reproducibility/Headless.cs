@@ -7,10 +7,8 @@ namespace Reproducibility;
 /// <summary>The headless Avalonia application the projects are opened in (as the file-compatibility suite's).</summary>
 public sealed class HeadlessApp : Application
 {
-    /// <inheritdoc/>
     public override void Initialize() => Styles.Add(new SimpleTheme());
 
-    /// <summary>Builds the headless application.</summary>
     public static AppBuilder BuildAvaloniaApp() =>
         AppBuilder.Configure<HeadlessApp>()
             .UseSkia()
@@ -30,12 +28,9 @@ public sealed class Headless : IUiThread, IDisposable
     /// <summary>Starts the session and its application.</summary>
     public Headless() => Run(() => Application.Current);
 
-    /// <summary>Runs a function on the UI thread and waits for its result.</summary>
     public T Run<T>(Func<T> function) => _session.Dispatch(function, CancellationToken.None).GetAwaiter().GetResult();
 
-    /// <summary>Runs an asynchronous function on the UI thread and waits for its result.</summary>
     public T Await<T>(Func<Task<T>> function) => _session.Dispatch(function, CancellationToken.None).GetAwaiter().GetResult();
 
-    /// <inheritdoc/>
     public void Dispose() => _session.Dispose();
 }

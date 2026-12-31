@@ -39,7 +39,6 @@ public static class Program
         "      (docs/reproducibility.md), for its compare step.\n" +
         "Every command runs in the en-US culture, the examples', unless --culture NAME names another.";
 
-    /// <summary>Runs a command (see <see cref="Usage"/>).</summary>
     [STAThread]
     public static int Main(string[] args)
     {

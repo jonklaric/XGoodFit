@@ -83,7 +83,6 @@ public static class Classes
         return Math.Abs(x - y) / Math.Max(Math.Max(Math.Abs(x), Math.Abs(y)), floor);
     }
 
-    /// <summary>Classifies one value's difference.</summary>
     public static ValueClass Classify(double? a, double? b, ValueRole role, double? scale = null)
     {
         if (a is null && b is null) return ValueClass.Identical;
@@ -111,11 +110,7 @@ public static class Classes
 }
 
 /// <summary>One value's difference between the two sides of a comparison.</summary>
-/// <param name="Name">The value's name.</param>
-/// <param name="Left">Its left side.</param>
-/// <param name="Right">Its right side.</param>
 /// <param name="Relative">Their relative difference (<see cref="Classes.Relative"/>).</param>
-/// <param name="Class">Its class.</param>
 public sealed record Difference(string Name, double? Left, double? Right, double Relative, ValueClass Class);
 
 /// <summary>How one analysis's values compare between two sides (saved and rerun, or two OSes' reruns).</summary>
@@ -124,13 +119,10 @@ public sealed record Difference(string Name, double? Left, double? Right, double
 /// <param name="Largest">The farthest apart of all its values, or null if all are identical.</param>
 /// <param name="LargestEstimate">The farthest apart of its deterministic values, or null if all are identical (leaving out those since saved).</param>
 /// <param name="LargestOptimizer">The farthest apart of the values an optimizer located, or null if all are identical (leaving out those since saved).</param>
-/// <param name="Unexplained">The values classed unexplained.</param>
 public sealed record Comparison(ValueClass Class, Difference? Worst, Difference? Largest, Difference? LargestEstimate,
     Difference? LargestOptimizer, IReadOnlyList<Difference> Unexplained)
 {
     /// <summary>Compares two sides of the same analysis's values, matched by name.</summary>
-    /// <param name="left">One side's values.</param>
-    /// <param name="right">The other side's values.</param>
     /// <param name="explain">For a value classed unexplained, the class that explains it, if any (<see cref="ValueClass.SinceSaved"/>).</param>
     public static Comparison Of(IReadOnlyList<Value> left, IReadOnlyList<Value> right, Func<Difference, ValueClass?>? explain = null)
     {

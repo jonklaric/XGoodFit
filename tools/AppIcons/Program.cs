@@ -61,10 +61,8 @@ internal sealed class IconSet : IDisposable
 
     private IconSet(SortedDictionary<int, SKBitmap> images) => _images = images;
 
-    /// <summary>The sizes the icon has images of.</summary>
     public IEnumerable<int> Sizes => _images.Keys;
 
-    /// <summary>The size of the icon's largest image.</summary>
     public int LargestSize => _images.Keys.Max();
 
     /// <summary>Reads the square images of an .ico file (BMP or PNG, as Windows stores them).</summary>

@@ -63,7 +63,6 @@ public sealed class Report
         return new Report(files, baseline);
     }
 
-    /// <summary>Writes the report.</summary>
     public string Write()
     {
         var rows = _keys.Select(MakeRow).ToList();

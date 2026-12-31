@@ -106,7 +106,6 @@ public sealed class FileDescription
         }
     }
 
-    /// <summary>The number of cells in all tables.</summary>
     public int CellCount => Tables.Sum(t => t.Rows.Count * t.Columns.Count);
 
     /// <summary>
@@ -303,7 +302,6 @@ public sealed class FileDescription
         return escaped.ToString();
     }
 
-    /// <summary>Reverses <see cref="Escape"/>.</summary>
     public static string Unescape(string text)
     {
         var unescaped = new StringBuilder(text.Length);
@@ -431,7 +429,6 @@ public sealed class FileDescription
 /// <summary>A table: its columns and rows (in rowid order).</summary>
 public sealed class TableDescription
 {
-    /// <summary>The table's name.</summary>
     public string Name { get; set; } = "";
 
     /// <summary>The hash of the table's CREATE statement.</summary>

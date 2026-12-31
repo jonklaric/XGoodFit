@@ -29,10 +29,8 @@ public class ChangedFileTests
 
     private static readonly string WorkRoot = Directory.CreateTempSubdirectory("xgoodfit-filecompat-changed-").FullName;
 
-    /// <summary>The MSTest context, for the per-test report.</summary>
     public TestContext TestContext { get; set; } = null!;
 
-    /// <summary>The cases, by name.</summary>
     public static IEnumerable<object[]> Cases => ChangedCase.All.Select(c => new object[] { c.Name });
 
     /// <summary>
@@ -115,7 +113,6 @@ public class ChangedFileTests
         return change.Unsaved.Any(suffix => path.EndsWith("/" + suffix, StringComparison.Ordinal));
     }
 
-    /// <summary>Removes the work folder.</summary>
     [ClassCleanup]
     public static void DeleteWorkRoot()
     {

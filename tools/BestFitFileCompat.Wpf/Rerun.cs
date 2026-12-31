@@ -8,14 +8,11 @@ using RMC.BestFit.UI;
 namespace BestFitFileCompat;
 
 /// <summary>
-/// The reproducibility check's reference on Windows (docs/reproducibility.md): estimates every example's estimated
-/// analyses again with upstream's own WPF RMC.BestFit.UI, exactly as tools/Reproducibility does with the port (its
-/// Runner, Extract and Records files are compiled here), and writes the same run file. Its compare step then sets
-/// XGoodFit's Windows rerun against RMC-BestFit's own, which must be identical.
+/// The reproducibility check's reference on Windows (docs/reproducibility.md): tools/Reproducibility's run step, compiled
+/// here with upstream's own WPF RMC.BestFit.UI.
 /// </summary>
 public static class Rerun
 {
-    /// <summary>Runs the command.</summary>
     public static int Run(string examplesFolder, string output, string[] only, TimeSpan limit)
     {
         Version version = typeof(BestFitProject).Assembly.GetName().Version!;

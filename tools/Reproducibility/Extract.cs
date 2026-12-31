@@ -4,7 +4,6 @@ using System.Globalization;
 using System.Linq;
 using FrameworkInterfaces;
 using Numerics.Distributions;
-using Numerics.Sampling.MCMC;
 using RMC.BestFit.Estimation;
 using RMC.BestFit.UI;
 using ModelAnalyses = RMC.BestFit.Analyses;
@@ -16,28 +15,8 @@ public sealed record Extracted(string Method, List<Value> Values);
 
 /// <summary>
 /// Reads an analysis element's results as numbers by name: what the project saved, right after opening, or what a rerun
-/// computed. The same members are read both times.
+/// computed. The same members are read both times. docs/reproducibility.md says which, and what role each value has.
 /// </summary>
-/// <remarks>
-/// <para>What is read, where the analysis has it:</para>
-/// <list type="bullet">
-/// <item>the point estimate: a univariate analysis's distribution (<see cref="IUnivariate.GetPointEstimateDistribution"/>),
-/// its parameters and its quantiles at <see cref="StandardAeps"/>; a fitting analysis's every fitted distribution;</item>
-/// <item>the results curves (<see cref="UncertaintyAnalysisResults"/>): the mode (computed) and mean (expected) curves
-/// and the confidence or credible limits at each of the analysis's ordinates, and its AIC, BIC, DIC, RMSE and ERL;</item>
-/// <item>the MCMC sample's summary (<see cref="MCMCResults"/>): each parameter's mean, median, standard deviation,
-/// credible limits, R-hat and effective sample size, the posterior mode (MAP) and mean, and the acceptance rates; and
-/// the sampler's DIC, WAIC and LOOIC;</item>
-/// <item>a Bulletin 17C bootstrap's counters (<see cref="ModelAnalyses.BootstrapDiagnostics"/>).</item>
-/// </list>
-/// <para>
-/// Roles (<see cref="ValueRole"/>): everything an MCMC sampler or a bootstrap produces is Monte Carlo, including the
-/// point estimate when it is the posterior's mode or mean. Located by an optimizer: Bulletin 17C's computed (GMM) fit,
-/// its curve and statistics. Deterministic: a fitting analysis's AIC and BIC. Bulletin 17C's limits, expected curve and counters come from its uncertainty
-/// method's random sample (bootstrap or multivariate-normal realizations), so they are Monte Carlo, as are a fitting
-/// analysis's parameters, quantiles and RMSE, which a seeded random search finds (see <see cref="Fitting"/>).
-/// </para>
-/// </remarks>
 public static class Extract
 {
     /// <summary>The annual exceedance probabilities point-estimate quantiles are read at: the 2- to 1,000,000-year events.</summary>
@@ -45,7 +24,6 @@ public static class Extract
 
     private const ValueRole E = ValueRole.Estimate, O = ValueRole.Optimizer, MC = ValueRole.MonteCarlo;
 
-    /// <summary>Reads an analysis element's results.</summary>
     public static Extracted From(IElement element)
     {
         var values = new List<Value>();
@@ -78,12 +56,8 @@ public static class Extract
         $"{bayesian.Type}, seed {bayesian.PRNGSeed}, {bayesian.NumberOfChains} chains, {bayesian.WarmupIterations}+{bayesian.Iterations} iterations, " +
         $"thinning {bayesian.ThinningInterval}, {bayesian.OutputLength} output, {bayesian.PointEstimator}";
 
-    // A fitting analysis maximizes each likelihood by differential evolution (RMC.BestFit's FittingAnalysis), a random
-    // search seeded with 12345 that stops once its population's log-likelihoods agree to 1e-8 (Numerics' default
-    // tolerances), with no local polish. The log-likelihood is pinned to that tolerance, so AIC and BIC are deterministic
-    // values; the parameters only to about its square root, wherever the search stopped on the flat top of the
-    // likelihood, and a rounding difference that flips one of its accept-or-keep comparisons ends the search elsewhere.
-    // So the parameters, the quantiles and the RMSE (which follows from them) are classed as a seeded random method's.
+    // The differential-evolution search pins down only the log-likelihood (AIC, BIC). The parameters, the quantiles and the
+    // RMSE are classed as a seeded random method's: docs/reproducibility.md says why.
     private static void Fitting(FittingAnalysis fitting, List<Value> values)
     {
         foreach (var fit in fitting.FittedDistributions ?? new())

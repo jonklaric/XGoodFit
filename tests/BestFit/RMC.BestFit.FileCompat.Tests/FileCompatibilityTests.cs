@@ -25,10 +25,8 @@ public class FileCompatibilityTests
 
     private static readonly ConcurrentDictionary<string, string> Reports = new(StringComparer.Ordinal);
 
-    /// <summary>The MSTest context, for the per-test report.</summary>
     public TestContext TestContext { get; set; } = null!;
 
-    /// <summary>The examples the golden data describes.</summary>
     public static IEnumerable<object[]> GoldenExamples => Examples.DescribedNames(GoldenFolder).Select(name => new object[] { name });
 
     /// <summary>
