@@ -150,10 +150,32 @@ public static class Shell
         return (window, controller);
     }
 
-    /// <summary>Closes <paramref name="window"/>, unless a test closed it, and deletes the temporary folder.</summary>
-    public static void Close(Window window)
+    /// <summary>
+    /// Runs a test's steps in the Light theme, with a main window open on the sample project, and then cleans up,
+    /// also when opening it fails.
+    /// </summary>
+    public static void Run(Action<MainWindow, TestController, TestProject> steps) => HeadlessSession.Run(() =>
     {
-        if (window.IsVisible)
+        ThemeManager.SetTheme(ThemeColor.Light);
+        UseTemporaryFolder();
+        var project = ExplorerTests.SampleProject();
+        MainWindow? window = null;
+        try
+        {
+            (window, TestController controller) = Open(project);
+            steps(window, controller, project);
+        }
+        finally
+        {
+            ThemeManager.SetTheme(ThemeColor.Light);
+            Close(window);
+        }
+    });
+
+    /// <summary>Closes <paramref name="window"/>, unless a test closed it, and deletes the temporary folder.</summary>
+    public static void Close(Window? window)
+    {
+        if (window is { IsVisible: true })
         {
             window.Close();
         }
