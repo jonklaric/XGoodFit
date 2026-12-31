@@ -5,11 +5,6 @@
       Selector.IsSelectionActive is WpfSelector.IsSelectionActive, and FocusVisualStyle is FocusAdorner.
       The DataTrigger on IsValid is a nested style for local:DataTrigger.Binding, which the theme binds to
       IsValid (Avalonia's styles select on properties, not on bindings).
-    - The grid's PreviewMouseDown is added in the code-behind (WpfCompat's MouseEvents).
-    - The combo box's DisplayMemberPath is its DisplayMemberBinding.
-    - The columns' CellStyle, HeaderStyle, ElementStyle and EditingElementStyle are CellTheme, HeaderTheme,
-      DataGridColumnStyles.ElementStyle and .EditingElementStyle; Visibility="Collapsed" is IsVisible="False".
-      Avalonia can't name a column: the code-behind's DataStatsColumn is the summary grid's third column.
     - The grids' widths follow their parents' Bounds (WPF's ActualWidth). The expanders' Style is their
       Theme, and their Visibility is WpfCompat's, which the converter gives.
     - As upstream, the plot expander is always expanded at first: nothing reads ExpandPlot.

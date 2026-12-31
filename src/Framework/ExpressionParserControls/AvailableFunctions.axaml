@@ -15,7 +15,6 @@
              mc:Ignorable="d"
              d:DesignHeight="450" d:DesignWidth="700">
     <UserControl.Resources>
-        <!-- The tree's styles, as Themes' TreeView.axaml ports them (upstream repeats them here). -->
         <StreamGeometry x:Key="TreeArrow">M0,0 L0,6 L6,0 z</StreamGeometry>
 
         <ControlTheme x:Key="ExpandCollapseToggleStyle" TargetType="ToggleButton">

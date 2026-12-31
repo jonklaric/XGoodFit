@@ -1,9 +1,6 @@
 <!--
     XGoodFit port of upstream's TableViewer.xaml:
-    - Styles are ControlThemes (Theme=...), ToolTip is ToolTip.Tip and ToolTipService.ShowOnDisabled is
-      ToolTip.ShowOnDisabled. The resource dictionaries are merged with ResourceIncludes. The ToolBar
-      style keys are Themes' string keys of the same names (ToolBar.axaml).
-    - Visibility bindings set WpfCompat's Visibility: the converter produces WpfCompat's Visibility.
+    - The ToolBar style keys are Themes' string keys of the same names (ToolBar.axaml).
     - The Preview and mouse event handlers are added in the code-behind (WpfCompat's mouse events, and
       AddHandler for PreviewKeyDown): Avalonia has pointer events and no Preview events. So is the grid's
       SizeChanged handler, with WpfCompat's SizeChangedEvents, which raises it after the layout pass as
@@ -18,8 +15,6 @@
       (Avalonia's is NaN, which would show the empty bar before a table loads).
     - The grid lines are drawn aliased (RenderOptions.EdgeMode), as WPF's SnapsToDevicePixels drew them
       on whole pixels.
-    - TableToolbarTray is internal, not public (x:FieldModifier): Avalonia's generated fields have no doc
-      comments, and no other assembly uses it.
 -->
 <UserControl x:Class="DatabaseControls.TableViewer"
              xmlns="https://github.com/avaloniaui"
