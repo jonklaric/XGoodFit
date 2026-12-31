@@ -5,10 +5,7 @@
     (native/build-hecdss.sh):
     - HEC's own wrapper tests (upstream/hec-dss-dotnet/dotnet/DotNetTests), compiled unchanged except
       TestUtility.cs, which finds HEC's sample files in sample-data/dss-test-data;
-    - XGoodFit's tests in XGoodFit/: RMC-BestFit's example DSS file read as RMC-BestFit reads it and
-      compared with what its project saved, the native declarations against hecdss.h, the library
-      check, and (on Windows, given an RMC-BestFit release) a comparison with RMC-BestFit's own wrapper
-      and HEC's 7-IU-6 native.
+    - XGoodFit's own tests, in XGoodFit/.
     They need the natives and the sample data (scripts/fetch-sample-data.sh dss-test-data RMC-BestFit).
     Without them every test is reported as skipped (inconclusive), unless XGOODFIT_REQUIRE_HECDSS=1,
     as in CI, makes that a failure.
@@ -22,11 +19,7 @@
       when it discovers the tests (UTA007). That's upstream's code, which isn't edited.
     -->
     <NoWarn>$(NoWarn);MSTEST0003</NoWarn>
-    <!--
-      Without the natives or the sample data every test is skipped, and a run with no test run exits
-      with code 8 ("zero tests ran"), which dotnet test reports as a failure. That's how a machine that
-      hasn't built the natives should see it, so dotnet test ignores it here.
-    -->
+    <!-- With every test skipped, as said above, a run exits with code 8 ("zero tests ran"): not a failure here. -->
     <TestingPlatformCommandLineArguments>$(TestingPlatformCommandLineArguments) --ignore-exit-code 8</TestingPlatformCommandLineArguments>
   </PropertyGroup>
 

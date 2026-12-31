@@ -36,7 +36,6 @@ namespace Hec.Dss.Tests
     /// <summary>The native function a declaration calls (hec_dss_open's is declared under another name).</summary>
     private static string EntryPoint(MethodInfo method) => method.GetCustomAttribute<DllImportAttribute>()?.EntryPoint ?? method.Name;
 
-    /// <summary>Every declaration matches hecdss.h: return type, parameter count and each parameter's type.</summary>
     [TestMethod]
     public void EveryDeclarationMatchesTheHeader()
     {

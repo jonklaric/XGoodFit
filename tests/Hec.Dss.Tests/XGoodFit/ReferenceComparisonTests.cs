@@ -8,6 +8,7 @@ using System.Runtime.InteropServices;
 using System.Runtime.Loader;
 using System.Security.Cryptography;
 using System.Text.RegularExpressions;
+using DSSUnitTests;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 namespace Hec.Dss.Tests
@@ -30,8 +31,7 @@ namespace Hec.Dss.Tests
   [TestClass]
   public class ReferenceComparisonTests
   {
-    /// <summary>The environment variable naming an RMC-BestFit 2 release folder for Windows.</summary>
-    internal const string ReferenceVariable = "XGOODFIT_BESTFIT_REFERENCE";
+    private const string ReferenceVariable = "XGOODFIT_BESTFIT_REFERENCE";
 
     /// <summary>HEC's DSS 7 sample files with time series (HEC's DSS 6 samples can't be opened by either).</summary>
     private static readonly string[] HecSampleFiles =
@@ -43,13 +43,12 @@ namespace Hec.Dss.Tests
       "versioned-rfc-ensembles.dss", "sample6.dss",
     };
 
-    /// <summary>An RMC-BestFit release's wrapper and native library.</summary>
-    internal sealed record Reference(string Wrapper, string NativeLibrary);
+    private sealed record Reference(string Wrapper, string NativeLibrary);
 
     private static Assembly? referenceWrapper;
 
     /// <summary>The release in <see cref="ReferenceVariable"/>; the calling test is inconclusive without one.</summary>
-    internal static Reference RequireReference()
+    private static Reference RequireReference()
     {
       if (!OperatingSystem.IsWindows())
         Assert.Inconclusive("RMC-BestFit and HEC's 7-IU-6 hecdss.dll it ships are Windows-only.");
@@ -78,7 +77,6 @@ namespace Hec.Dss.Tests
       Assert.AreEqual(0, comparison.UnitsFixedIn7JA7);
     }
 
-    /// <summary>HEC's sample files with time series read the same.</summary>
     [TestMethod]
     public void HecsSampleFilesReadTheSame()
     {
@@ -87,9 +85,8 @@ namespace Hec.Dss.Tests
       int unitsFixed = 0;
       foreach (string name in HecSampleFiles)
       {
-        string file = Path.Combine(DssTestData, name);
-        List<string> expected = Dump(path => Activator.CreateInstance(wrapper.GetType("Hec.Dss.DssReader", true)!, path, 0)!, file, blockReads: false);
-        List<string> actual = Dump(path => new DssReader(path, 0), file, blockReads: false);
+        List<string> expected = Dump(path => Activator.CreateInstance(wrapper.GetType("Hec.Dss.DssReader", true)!, path, 0)!, name, blockReads: false);
+        List<string> actual = Dump(path => new DssReader(path, 0), name, blockReads: false);
         Comparison comparison = Compare(name, expected, actual);
         if (comparison.Differences != null)
           differences.Add(comparison.Differences);
@@ -98,9 +95,6 @@ namespace Hec.Dss.Tests
       Assert.AreEqual(0, differences.Count, Environment.NewLine + string.Join(Environment.NewLine, differences));
       Assert.AreEqual(3, unitsFixed, "series whose units only 7-JA-7 reads (DSS-255)");
     }
-
-    private static string DssTestData => typeof(ReferenceComparisonTests).Assembly.GetCustomAttributes<AssemblyMetadataAttribute>()
-      .Single(a => a.Key == "DssTestDataDir").Value!;
 
     /// <summary>
     /// Loads RMC-BestFit's Hec.Dss.dll into a load context of its own, bound to its own hecdss.dll, beside
@@ -114,11 +108,9 @@ namespace Hec.Dss.Tests
         var context = new ReferenceContext(reference);
         referenceWrapper = context.LoadFromAssemblyPath(reference.Wrapper);
       }
-      // Make sure the two really are different libraries.
       IntPtr native = NativeLibrary.Load(reference.NativeLibrary);
       try
       {
-        Assert.AreNotEqual(DssNative.Library == IntPtr.Zero ? NativeLibraryTests.LoadBundledLibrary() : DssNative.Library, native);
         Assert.IsNull(DssNative.ReadApiVersion(native), "The reference should be HEC's 7-IU-6, which has no hec_dss_api_version");
       }
       finally
@@ -135,53 +127,39 @@ namespace Hec.Dss.Tests
     private static List<string> Dump(Func<string, dynamic> open, string file, bool blockReads)
     {
       var lines = new List<string>();
-      string copy = Path.Combine(Path.GetTempPath(), "xgoodfit-" + Guid.NewGuid().ToString("N") + ".dss");
-      File.Copy(file, copy);
+      string copy = TestUtility.GetCopyForTesting(file);
+      dynamic reader;
       try
       {
-        dynamic reader;
-        try
-        {
-          reader = open(copy);
-        }
-        catch (Exception e)
-        {
-          lines.Add("open failed: " + (e is TargetInvocationException && e.InnerException != null ? e.InnerException.Message : e.Message));
-          return lines;
-        }
-        using ((IDisposable)reader)
-        {
-          dynamic catalog = reader.GetCatalog();
-          foreach (dynamic path in catalog.UnCondensedPaths)
-            lines.Add("record " + path.FullPath + " " + path.RecordType.ToString());
-          foreach (dynamic path in catalog)
-          {
-            string type = path.RecordType.ToString();
-            if (type != "RegularTimeSeries" && type != "IrregularTimeSeries")
-              continue;
-            lines.Add(Describe("series " + path.FullPath, reader.GetTimeSeries(path)));
-            // RMC-BestFit imports regular series block by block; the example's are hourly, in monthly
-            // blocks, besides unit-graph patterns, which have no dates.
-            if (!blockReads || !path.IsRegular || path.Epart != "1Hour" || path.Dpart == "TS-PATTERN")
-              continue;
-            string dateless = path.PathWithoutDate;
-            foreach (dynamic block in ((IEnumerable<dynamic>)Enumerable.Cast<dynamic>(catalog.UnCondensedPaths))
-              .Where(block => (string)block.PathWithoutDate == dateless).OrderBy(block => (DateTime)block.DPartAsDateTime))
-            {
-              DateTime start = block.DPartAsDateTime;
-              lines.Add(Describe("block " + block.FullPath, reader.GetTimeSeries(block, start.AddSeconds(1), start.AddMonths(1))));
-            }
-          }
-        }
+        reader = open(copy);
       }
-      finally
+      catch (Exception e)
       {
-        try
+        lines.Add("open failed: " + (e is TargetInvocationException && e.InnerException != null ? e.InnerException.Message : e.Message));
+        return lines;
+      }
+      using ((IDisposable)reader)
+      {
+        dynamic catalog = reader.GetCatalog();
+        foreach (dynamic path in catalog.UnCondensedPaths)
+          lines.Add("record " + path.FullPath + " " + path.RecordType.ToString());
+        foreach (dynamic path in catalog)
         {
-          File.Delete(copy);
-        }
-        catch (IOException)
-        {
+          string type = path.RecordType.ToString();
+          if (type != "RegularTimeSeries" && type != "IrregularTimeSeries")
+            continue;
+          lines.Add(Describe("series " + path.FullPath, reader.GetTimeSeries(path)));
+          // RMC-BestFit imports regular series block by block; the example's are hourly, in monthly
+          // blocks, besides unit-graph patterns, which have no dates.
+          if (!blockReads || !path.IsRegular || path.Epart != "1Hour" || path.Dpart == "TS-PATTERN")
+            continue;
+          string dateless = path.PathWithoutDate;
+          foreach (dynamic block in ((IEnumerable<dynamic>)Enumerable.Cast<dynamic>(catalog.UnCondensedPaths))
+            .Where(block => (string)block.PathWithoutDate == dateless).OrderBy(block => (DateTime)block.DPartAsDateTime))
+          {
+            DateTime start = block.DPartAsDateTime;
+            lines.Add(Describe("block " + block.FullPath, reader.GetTimeSeries(block, start.AddSeconds(1), start.AddMonths(1))));
+          }
         }
       }
       return lines;

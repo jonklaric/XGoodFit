@@ -1,19 +1,15 @@
 #nullable enable
 using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
 using System.Runtime.InteropServices;
 using System.Text.RegularExpressions;
+using DSSUnitTests;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 namespace Hec.Dss.Tests
 {
-  /// <summary>
-  /// XGoodFit addition: reads RMC-BestFit's HEC-DSS import example (dss-example-data.dss) as RMC-BestFit
-  /// does (catalogue, pathnames, time series), and compares the series with the ones the example project
-  /// saved when RMC-BestFit imported them with its own wrapper build and HEC's 7-IU-6 native.
-  /// </summary>
+  /// <summary>XGoodFit addition: reads <see cref="BestFitExample"/>'s DSS file as RMC-BestFit does.</summary>
   [TestClass]
   public class BestFitExampleTests
   {
@@ -21,19 +17,7 @@ namespace Hec.Dss.Tests
 
     /// <summary>Reads a copy, as HEC's tests do: opening a DSS file can update it.</summary>
     [ClassInitialize]
-    public static void CopyExample(TestContext context)
-    {
-      copy = Path.Combine(Path.GetTempPath(), "xgoodfit-" + Guid.NewGuid().ToString("N") + ".dss");
-      File.Copy(BestFitExample.DssFile, copy);
-    }
-
-    /// <summary>Deletes the copy.</summary>
-    [ClassCleanup]
-    public static void DeleteCopy()
-    {
-      if (copy != null && File.Exists(copy))
-        File.Delete(copy);
-    }
+    public static void CopyExample(TestContext context) => copy = TestUtility.GetCopyForTesting(BestFitExample.DssFile);
 
     /// <summary>
     /// RMC.BestFit.UI's own declaration (DssTimeSeriesReader.NativeMethods), from another assembly than the

@@ -8,6 +8,7 @@ using System.IO.Compression;
 using System.Linq;
 using System.Reflection;
 using System.Xml.Linq;
+using DSSUnitTests;
 
 namespace Hec.Dss.Tests
 {
@@ -18,12 +19,10 @@ namespace Hec.Dss.Tests
   /// </summary>
   internal static class BestFitExample
   {
-    /// <summary>The example's folder.</summary>
     internal static readonly string Folder = Path.Combine(
       typeof(BestFitExample).Assembly.GetCustomAttributes<AssemblyMetadataAttribute>().Single(a => a.Key == "BestFitExamplesDir").Value!,
       "1-time-series-data", "5-hec-dss-import");
 
-    /// <summary>The example's DSS file.</summary>
     internal static string DssFile => Path.Combine(Folder, "dss-example-data.dss");
 
     /// <summary>The example's project, which holds the series imported from <see cref="DssFile"/>.</summary>
@@ -42,34 +41,26 @@ namespace Hec.Dss.Tests
     internal static IReadOnlyList<SavedSeries> ReadSavedSeries()
     {
       // A copy, because opening a project can change it (RMC-BestFit's connections switch to WAL).
-      string copy = Path.Combine(Path.GetTempPath(), "xgoodfit-" + Guid.NewGuid().ToString("N") + ".bestfit");
+      string copy = TestUtility.GetSimpleTempFileName(".bestfit");
       File.Copy(ProjectFile, copy);
-      try
+      var series = new List<SavedSeries>();
+      using (var connection = new SQLiteConnection("Data Source=" + copy + ";Pooling=False"))
       {
-        var series = new List<SavedSeries>();
-        using (var connection = new SQLiteConnection("Data Source=" + copy + ";Pooling=False"))
+        connection.Open();
+        using var command = new SQLiteCommand(
+          "SELECT [Name], [HECDSSDataPathname], [UnitLabel], [TimeInterval], [TimeSeriesCompressed] " +
+          "FROM [Time Series Data] WHERE [EntryMethod] = 'HECDSS' ORDER BY [Name]", connection);
+        using SQLiteDataReader reader = command.ExecuteReader();
+        while (reader.Read())
         {
-          connection.Open();
-          using var command = new SQLiteCommand(
-            "SELECT [Name], [HECDSSDataPathname], [UnitLabel], [TimeInterval], [TimeSeriesCompressed] " +
-            "FROM [Time Series Data] WHERE [EntryMethod] = 'HECDSS' ORDER BY [Name]", connection);
-          using SQLiteDataReader reader = command.ExecuteReader();
-          while (reader.Read())
-          {
-            XElement xml = Inflate((byte[])reader["TimeSeriesCompressed"]);
-            XElement[] ordinates = xml.Elements("SeriesOrdinate").ToArray();
-            series.Add(new SavedSeries(reader.GetString(0), reader.GetString(1), reader.GetString(2), reader.GetString(3),
-              ordinates.Select(o => DateTime.Parse((string)o.Attribute("Index")!, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind)).ToArray(),
-              ordinates.Select(o => double.Parse((string)o.Attribute("Value")!, CultureInfo.InvariantCulture)).ToArray()));
-          }
+          XElement xml = Inflate((byte[])reader["TimeSeriesCompressed"]);
+          XElement[] ordinates = xml.Elements("SeriesOrdinate").ToArray();
+          series.Add(new SavedSeries(reader.GetString(0), reader.GetString(1), reader.GetString(2), reader.GetString(3),
+            ordinates.Select(o => DateTime.Parse((string)o.Attribute("Index")!, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind)).ToArray(),
+            ordinates.Select(o => double.Parse((string)o.Attribute("Value")!, CultureInfo.InvariantCulture)).ToArray()));
         }
-        return series;
       }
-      finally
-      {
-        SQLiteConnection.ClearAllPools();
-        File.Delete(copy);
-      }
+      return series;
     }
 
     private static XElement Inflate(byte[] compressed)
