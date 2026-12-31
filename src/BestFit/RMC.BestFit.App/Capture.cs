@@ -101,14 +101,11 @@ namespace RMC_BestFit
 
                     // The univariate analyses' menu: their New items and Batch Run.
                     var analyses = mainWindow.ProjectNode.ChildNodes.OfType<ElementNodeCollection>()
-                        .FirstOrDefault(node => node.ElementCollection is RMC.BestFit.UI.UnivariateAnalysisCollection);
-                    if (analyses?.ContextMenu != null)
-                    {
-                        analyses.ContextMenu.Placement = PlacementMode.Bottom;
-                        analyses.ContextMenu.Open(analyses);
-                        Save(mainWindow, folder, "explorer-menu", theme);
-                        analyses.ContextMenu.Close();
-                    }
+                        .First(node => node.ElementCollection is RMC.BestFit.UI.UnivariateAnalysisCollection);
+                    analyses.ContextMenu.Placement = PlacementMode.Bottom;
+                    analyses.ContextMenu.Open(analyses);
+                    Save(mainWindow, folder, "explorer-menu", theme);
+                    analyses.ContextMenu.Close();
 
                     Save(MainProjectNode.CreateAboutWindow(), folder, "about", theme, show: true);
                 }
