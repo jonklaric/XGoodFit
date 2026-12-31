@@ -11,13 +11,6 @@ namespace DatabaseControls.Tests;
 [TestClass]
 public sealed class DemoTests
 {
-    private static string NewFolder()
-    {
-        string folder = Path.Combine(Path.GetTempPath(), "xgf-dbc-tests", Guid.NewGuid().ToString("N"));
-        Directory.CreateDirectory(folder);
-        return folder;
-    }
-
     private static DatabaseControls.Demo.MainWindow ShowDemo()
     {
         var demo = new DatabaseControls.Demo.MainWindow();
@@ -31,7 +24,7 @@ public sealed class DemoTests
     {
         HeadlessSession.Run(() =>
         {
-            string path = Path.Combine(NewFolder(), "two-tables.sqlite");
+            string path = Path.Combine(Directory.CreateTempSubdirectory("xgf-dbc-tests-").FullName, "two-tables.sqlite");
             SQLiteManager.CreateSqLiteFile(path);
             var db = new SQLiteManager(path);
             db.SaveDataTable(TestSupport.SampleTable(20, "Sample"));
@@ -75,7 +68,7 @@ public sealed class DemoTests
             Assert.AreEqual("DEMO-003", demo.TestViewer.CellText(2, 0));
 
             // A dBASE file, written by DatabaseManager from the CSV's table.
-            string dbf = Path.Combine(NewFolder(), "sample.dbf");
+            string dbf = Path.Combine(Directory.CreateTempSubdirectory("xgf-dbc-tests-").FullName, "sample.dbf");
             demo.TestViewer.DataView.ExportToDbf(dbf);
             demo.LoadDbfFile(dbf);
             TestSupport.Settle();
