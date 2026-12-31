@@ -40,9 +40,10 @@ public static class CommandManager
 
     static CommandManager()
     {
-        // Command routing starts with the first window's bindings; Keyboard.Modifiers and the
-        // dispatcher's shutdown state start with it.
+        // Command routing starts with the first window's bindings; Keyboard.Modifiers, the context menus'
+        // behaviour and the dispatcher's shutdown state start with it.
         Keyboard.Initialize();
+        ContextMenus.Initialize();
         DispatcherExtensions.Initialize();
         InputElement.KeyDownEvent.AddClassHandler<InputElement>(OnKeyDown);
         InputElement.KeyUpEvent.AddClassHandler<InputElement>((_, _) => InvalidateRequerySuggested(), handledEventsToo: true);
