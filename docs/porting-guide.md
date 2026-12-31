@@ -79,7 +79,7 @@ compared with its upstream original.
 | A `ToolTip` setter holding a `<ToolTip>` element (cells, column headers) | `<Setter Property="ToolTip.Tip"><Template>…</Template></Setter>`; in code `new Setter(ToolTip.TipProperty, new FuncTemplate<TextBlock>(…))`: one control can't be shared between cells |
 | `DisplayMemberPath` / `SelectedValuePath` | `DisplayMemberBinding="{Binding X}"` / `SelectedValueBinding="{Binding Y}"` |
 | `ListView` without a `GridView` | `ListBox` with `Theme="{DynamicResource ListViewStyle}"` |
-| `Visibility="Hidden"` | `Opacity="0"` with `IsHitTestVisible="False"` (keeps its space), or `wpf:WpfElement.Visibility="Hidden"` where the code changes it |
+| `Visibility="Hidden"` | `wpf:WpfElement.Visibility="Hidden"` (`xmlns:wpf="using:WpfCompat"`), which keeps its space and takes no pointer, focus or Tab. `Opacity="0"` with `IsHitTestVisible="False"` does for an element that never takes the focus |
 | `Visibility="{Binding …, Converter=…}"` | `wpf:WpfElement.Visibility="{Binding …}"` (`xmlns:wpf="using:WpfCompat"`): the converters produce WpfCompat's `Visibility`. Never bind one to `IsVisible`, which reads Visible (0) as false |
 | `{Binding IsEnabled, …}` (reading it) | `IsEffectivelyEnabled`: WPF's `IsEnabled` includes the parents', Avalonia's doesn't |
 | `pack://application:,,,/Asm;component/Path` | `avares://Asm/Path` (a merged dictionary is a `ResourceInclude`) |

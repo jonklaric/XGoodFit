@@ -1,5 +1,7 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Headless;
+using Avalonia.Input;
 using Avalonia.Media.Imaging;
 using Avalonia.Platform.Storage;
 using Avalonia.Threading;
@@ -37,6 +39,61 @@ public sealed class WindowingTests
             Assert.AreEqual(Visibility.Collapsed, border.Visibility);
             window.Close();
         });
+    }
+
+    // A button hidden itself, and one in a hidden panel (the plots a view hides).
+    [TestMethod]
+    [DataRow(false)]
+    [DataRow(true)]
+    public void Visibility_HiddenTakesNoFocusOrKeys_UntilShown(bool hidePanel)
+    {
+        HeadlessSession.Run(() =>
+        {
+            var before = new Button();
+            var button = new Button();
+            var after = new Button();
+            var panel = new StackPanel { Children = { button } };
+            var around = new ContentControl { Focusable = true, Content = new StackPanel { Children = { before, panel, after } } };
+            var window = new Window { Content = around };
+            int clicks = 0;
+            button.Click += (_, _) => clicks++;
+            window.Show();
+            button.Focus();
+
+            Control hidden = hidePanel ? panel : button;
+            hidden.Visibility = Visibility.Hidden;
+            Assert.IsTrue(around.IsFocused, "the focus goes to the nearest element around it that takes it");
+            Press(PhysicalKey.Enter);
+            Press(PhysicalKey.Space);
+            Assert.AreEqual(0, clicks);
+            before.Focus();
+            Press(PhysicalKey.Tab);
+            Assert.IsTrue(after.IsFocused, "Tab passes it by");
+            Press(PhysicalKey.Tab, RawInputModifiers.Shift);
+            Assert.IsTrue(before.IsFocused, "and Shift+Tab");
+
+            hidden.Visibility = Visibility.Visible;
+            Press(PhysicalKey.Tab);
+            Assert.IsTrue(button.IsFocused, "shown again, Tab reaches it");
+            window.Close();
+
+            void Press(PhysicalKey key, RawInputModifiers modifiers = RawInputModifiers.None)
+            {
+                window.KeyPressQwerty(key, modifiers);
+                window.KeyReleaseQwerty(key, modifiers);
+            }
+        });
+    }
+
+    [TestMethod]
+    public void Visibility_HiddenKeepsWhatCodeSetsMeanwhile()
+    {
+        var button = new Button { Visibility = Visibility.Hidden };
+        button.Focusable = false;
+        button.IsHitTestVisible = false;
+        button.Visibility = Visibility.Visible;
+        Assert.IsFalse(button.Focusable);
+        Assert.IsFalse(button.IsHitTestVisible);
     }
 
     [TestMethod]
