@@ -16,6 +16,7 @@ using Numerics.Distributions;
 using RMC.BestFit.UI;
 using RMC_BestFit;
 using WpfCompat;
+using static RMC.BestFit.App.Tests.XGoodFit.BestFitShell;
 using static RMC.BestFit.App.Tests.XGoodFit.PointProcessMixtureTesting;
 using Wpf = OxyPlot.Wpf;
 
@@ -153,20 +154,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             double dic = saved.DIC;
             double[] mode = (double[])saved.ModeCurve.Clone();
             double[,] intervals = (double[,])saved.ConfidenceIntervals.Clone();
-            var dialogs = new List<string>();
-            using (WindowAnswers.WhenOpened<Window>(dialog => { dialogs.Add(dialog.Title); dialog.Close(); }))
-            {
-                BestFitShell.StartClick(estimate);
-                Assert.IsTrue(ShellPublicVariables.SimulationInProgress);
-                Assert.AreEqual(Visibility.Visible, cancel.Visibility, "the Cancel button replaces Estimate while it runs");
-                Assert.IsFalse(busy.IsEnabled, "the analysis's settings can't change while it runs");
-                BestFitShell.WaitUntil(() => estimate.Visibility == Visibility.Visible, BestFitShell.RunLimit, "the analysis to finish");
-            }
-            CollectionAssert.AreEqual(Array.Empty<string>(), dialogs, "no message");
+            BestFitShell.Estimate(estimate, cancel, busy);
 
-            Assert.IsFalse(ShellPublicVariables.SimulationInProgress);
-            Assert.AreEqual(Visibility.Hidden, cancel.Visibility);
-            Assert.IsTrue(busy.IsEnabled);
             Assert.IsTrue(((IAnalysisElement)element).IsEstimated);
             var run = results();
             Assert.AreNotSame(saved, run, "a new run");
@@ -220,26 +209,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             GC.Collect();
         });
 
-        // Raises the button's Click, not a pointer press (porting guide, section 7), and lets the shell respond.
-        private static void Click(Button button)
-        {
-            button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-            BestFitShell.Frame();
-        }
-
         private static T Analysis<T>(BestFitProject project, string name) where T : IElement =>
             project.ElementCollections.OfType<UnivariateAnalysisCollection>().Single().OfType<T>().Single(e => e.Name == name);
-
-        private static List<LayoutDocument> Documents(MainWindow window) =>
-            window.FindControl<DockingManager>("MainDock").Layout.Descendents().OfType<LayoutDocument>().ToList();
-
-        /// <summary>The one control of type T the window shows.</summary>
-        private static T Shown<T>(Window window) where T : Control
-        {
-            BestFitShell.Frame();
-            List<T> shown = window.GetVisualDescendants().OfType<T>().Where(c => c.IsEffectivelyVisible).ToList();
-            Assert.AreEqual(1, shown.Count, typeof(T).Name + " shown");
-            return shown[0];
-        }
     }
 }

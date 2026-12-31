@@ -5,6 +5,8 @@ using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Threading;
+using AvalonDock;
+using AvalonDock.Layout;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
@@ -351,6 +353,53 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         /// quick work may be over already.
         /// </summary>
         public static void StartClick(Button button) => button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+
+        /// <summary>Raises a button's Click, not a pointer press (porting guide, section 7), and lets the shell respond.</summary>
+        public static void Click(Button button)
+        {
+            StartClick(button);
+            Frame();
+        }
+
+        /// <summary>The main window's open documents.</summary>
+        public static List<LayoutDocument> Documents(MainWindow window) =>
+            window.FindControl<DockingManager>("MainDock").Layout.Descendents().OfType<LayoutDocument>().ToList();
+
+        /// <summary>The one control of type T the window shows.</summary>
+        public static T Shown<T>(Window window) where T : Control
+        {
+            Frame();
+            List<T> shown = window.GetVisualDescendants().OfType<T>().Where(c => c.IsEffectivelyVisible).ToList();
+            Assert.AreEqual(1, shown.Count, typeof(T).Name + " shown");
+            return shown[0];
+        }
+
+        /// <summary>
+        /// Presses an analysis's Estimate button, as a click does, and waits for the run to finish (the button shows again);
+        /// no dialog may open.
+        /// </summary>
+        /// <param name="cancel">The Cancel button, which replaces Estimate while the analysis runs.</param>
+        /// <param name="settings">Controls of the analysis's settings, which can't be used while it runs.</param>
+        public static void Estimate(Button estimate, Button cancel, params Control[] settings)
+        {
+            // An error message would wait for an answer: close it and fail.
+            var dialogs = new List<string>();
+            using (WindowAnswers.WhenOpened<Window>(dialog => { dialogs.Add(dialog.Title); dialog.Close(); }))
+            {
+                StartClick(estimate);
+                Assert.IsTrue(ShellPublicVariables.SimulationInProgress, "the analysis runs");
+                Assert.AreEqual(Visibility.Visible, cancel.Visibility, "the Cancel button replaces Estimate while it runs");
+                Assert.AreEqual(Visibility.Hidden, estimate.Visibility);
+                foreach (Control control in settings)
+                    Assert.IsFalse(control.IsEnabled, control.Name + " can't be used while it runs");
+                WaitUntil(() => estimate.Visibility == Visibility.Visible, RunLimit, "the analysis to finish");
+            }
+            CollectionAssert.AreEqual(Array.Empty<string>(), dialogs, "no message");
+            Assert.IsFalse(ShellPublicVariables.SimulationInProgress, "the run is over");
+            Assert.AreEqual(Visibility.Hidden, cancel.Visibility);
+            foreach (Control control in settings)
+                Assert.IsTrue(control.IsEnabled, control.Name + " can be used again");
+        }
 
         /// <summary>Clicks a menu item, as a user does once its menu is open.</summary>
         public static void Click(MenuItem item)

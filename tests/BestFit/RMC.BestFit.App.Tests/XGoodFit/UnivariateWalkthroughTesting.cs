@@ -183,29 +183,13 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         private int _copies;
 
         /// <summary>
-        /// Presses an analysis's Estimate button, as a click does, and waits for the run to finish (the button shows again);
-        /// no dialog may open.
-        /// </summary>
-        internal static void Estimate(Button estimate, TimeSpan timeout)
-        {
-            var dialogs = new List<string>();
-            using (WindowAnswers.WhenOpened<Window>(dialog => { dialogs.Add(dialog.Title); dialog.Close(); }))
-            {
-                BestFitShell.StartClick(estimate);
-                Assert.IsTrue(ShellPublicVariables.SimulationInProgress, "the analysis runs");
-                BestFitShell.WaitUntil(() => estimate.Visibility == Visibility.Visible && !ShellPublicVariables.SimulationInProgress, timeout, "the analysis to finish");
-            }
-            CollectionAssert.AreEqual(Array.Empty<string>(), dialogs, "no message");
-        }
-
-        /// <summary>
-        /// Presses an analysis's Estimate button (see <see cref="Estimate(Button, TimeSpan)"/>) and waits for its document's
+        /// Presses an analysis's Estimate button (see <see cref="BestFitShell.Estimate"/>) and waits for its document's
         /// frequency table to show the new run (the view gives it new rows), checking that the document stayed shown.
         /// </summary>
-        internal void Estimate(Control view, DataGrid frequencyTable, Button estimate, TimeSpan timeout)
+        internal void Estimate(Control view, DataGrid frequencyTable, Button estimate, Button cancel)
         {
             object before = frequencyTable.ItemsSource;
-            Estimate(estimate, timeout);
+            BestFitShell.Estimate(estimate, cancel);
             Assert.IsNotNull(TopLevel.GetTopLevel(view), "the document is still shown after the run");
             BestFitShell.WaitUntil(() => frequencyTable.ItemsSource != null && !ReferenceEquals(frequencyTable.ItemsSource, before) && UnivariateWalkthroughTesting.Count(frequencyTable) > 0,
                 TimeSpan.FromSeconds(30), "the new frequency curve");

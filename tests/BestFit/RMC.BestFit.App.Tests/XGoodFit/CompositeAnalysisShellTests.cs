@@ -15,6 +15,7 @@ using OxyPlotControls;
 using RMC.BestFit.UI;
 using RMC_BestFit;
 using WpfCompat;
+using static RMC.BestFit.App.Tests.XGoodFit.BestFitShell;
 using static RMC.BestFit.App.Tests.XGoodFit.UnivariateAnalysisTesting;
 
 namespace RMC.BestFit.App.Tests.XGoodFit
@@ -98,7 +99,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         [TestMethod]
         public void Estimate_RunsTheComposite_AndGivesTheSavedResults() => BestFitShell.Run(Example, (window, node, project) =>
         {
-            var dialogs = new List<string>();
             // Upstream's Estimate button disables the main window's menus and panes while the analysis runs.
             Application.Current.MainWindow = window;
             var composite = Analysis(project, CompositeAnalysisViewTests.Competing);
@@ -109,26 +109,11 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             double[] mode = (double[])saved.ModeCurve.Clone(), mean = (double[])saved.MeanCurve.Clone();
             double[,] intervals = (double[,])saved.ConfidenceIntervals.Clone();
 
-            // An error message would wait for an answer: close it and fail.
-            using (WindowAnswers.WhenOpened<Window>(dialog => { dialogs.Add(dialog.Title); dialog.Close(); }))
-            {
-                BestFitShell.StartClick(properties.EstimateButton);
-                Assert.AreEqual(Visibility.Visible, properties.CancelButton.Visibility, "the Cancel button replaces Estimate while it runs");
-                Assert.AreEqual(Visibility.Hidden, properties.EstimateButton.Visibility);
-                Assert.IsFalse(properties.PropertiesExpander.IsEnabled);
-                Assert.IsFalse(properties.CompositeOptionsExpander.IsEnabled);
-                Assert.IsTrue(ShellPublicVariables.SimulationInProgress);
-                BestFitShell.WaitUntil(() => properties.EstimateButton.Visibility == Visibility.Visible, BestFitShell.RunLimit, "the analysis to finish");
-            }
-            CollectionAssert.AreEqual(Array.Empty<string>(), dialogs, "no message");
+            Estimate(properties.EstimateButton, properties.CancelButton, properties.PropertiesExpander, properties.CompositeOptionsExpander);
 
             // The panel and shell are back, and the view shows the new results: the components' saved results
             // give the saved curves again.
-            Assert.IsFalse(ShellPublicVariables.SimulationInProgress);
-            Assert.AreEqual(Visibility.Hidden, properties.CancelButton.Visibility);
             Assert.AreEqual(Visibility.Hidden, properties.ProgressBar.Visibility);
-            Assert.IsTrue(properties.PropertiesExpander.IsEnabled);
-            Assert.IsTrue(properties.CompositeOptionsExpander.IsEnabled);
             Assert.IsTrue(composite.IsEstimated);
             var results = composite.AnalysisResults;
             Assert.AreNotSame(saved, results, "a new run");
@@ -145,26 +130,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             Assert.IsNull(WpfCompat.Input.Mouse.OverrideCursor, "the wait cursor is gone");
         });
 
-        // Raises the button's Click, not a pointer press (porting guide, section 7), and lets the shell respond.
-        private static void Click(Button button)
-        {
-            button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-            BestFitShell.Frame();
-        }
-
         private static CompositeAnalysis Analysis(BestFitProject project, string name) =>
             project.ElementCollections.OfType<UnivariateAnalysisCollection>().Single().OfType<CompositeAnalysis>().Single(e => e.Name == name);
-
-        private static List<LayoutDocument> Documents(MainWindow window) =>
-            window.FindControl<DockingManager>("MainDock").Layout.Descendents().OfType<LayoutDocument>().ToList();
-
-        /// <summary>The one control of type T the window shows.</summary>
-        private static T Shown<T>(Window window) where T : Control
-        {
-            BestFitShell.Frame();
-            List<T> shown = window.GetVisualDescendants().OfType<T>().Where(c => c.IsEffectivelyVisible).ToList();
-            Assert.AreEqual(1, shown.Count, typeof(T).Name + " shown");
-            return shown[0];
-        }
     }
 }

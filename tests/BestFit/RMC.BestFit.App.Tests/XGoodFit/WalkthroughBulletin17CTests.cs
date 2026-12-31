@@ -141,7 +141,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             SelectTab(view, "GMM Report");
             Assert.AreEqual(saved, ReportText(view.GMMReportControl).Length > 0, expected.Name + ": a saved GMM report");
             SelectTab(view, "Distribution Results");
-            Example.Estimate(view, view.FrequencyCurveTable, properties.EstimateButton, BestFitShell.RunLimit);
+            Example.Estimate(view, view.FrequencyCurveTable, properties.EstimateButton, properties.CancelButton);
             Assert.IsTrue(element.IsEstimated, expected.Name + ": estimated");
             Assert.AreSame(view, Example.Shown<B17CAnalysisControl, B17CAnalysisPropertiesControl>(element).View, expected.Name + ": the document's view");
             // "All fourteen parent fits retain iterative GMM, BFGS, ...": an unestimated fit has no GMM until it runs.

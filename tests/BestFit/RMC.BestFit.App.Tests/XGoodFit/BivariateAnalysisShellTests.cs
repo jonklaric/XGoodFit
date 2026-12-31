@@ -15,6 +15,7 @@ using OxyPlotControls;
 using RMC.BestFit.UI;
 using RMC_BestFit;
 using WpfCompat;
+using static RMC.BestFit.App.Tests.XGoodFit.BestFitShell;
 using static RMC.BestFit.App.Tests.XGoodFit.UnivariateAnalysisTesting;
 
 namespace RMC.BestFit.App.Tests.XGoodFit
@@ -72,7 +73,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         [TestMethod]
         public void Estimate_RunsTheAnalysis_WithProgress_AndTheViewShowsTheResults() => BestFitShell.Run("bivariate-distribution-examples", (window, node, project) =>
         {
-            var dialogs = new List<string>();
             // Upstream's Estimate button disables the main window's menus and panes while the analysis runs.
             Application.Current.MainWindow = window;
             var amh = Analysis(project, "AMH Copula");
@@ -82,24 +82,11 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             double savedDic = amh.AnalysisResults.DIC;
             var savedResults = amh.AnalysisResults;
 
-            // An error message would wait for an answer: close it and fail.
-            using (WindowAnswers.WhenOpened<Window>(dialog => { dialogs.Add(dialog.Title); dialog.Close(); }))
-            {
-                BestFitShell.StartClick(properties.EstimateButton);
-                Assert.AreEqual(Visibility.Visible, properties.CancelButton.Visibility, "the Cancel button replaces Estimate while it runs");
-                Assert.AreEqual(Visibility.Hidden, properties.EstimateButton.Visibility);
-                Assert.IsFalse(properties.PropertiesExpander.IsEnabled);
-                Assert.IsTrue(ShellPublicVariables.SimulationInProgress);
-                BestFitShell.WaitUntil(() => properties.EstimateButton.Visibility == Visibility.Visible, BestFitShell.RunLimit, "the analysis to finish");
-            }
-            CollectionAssert.AreEqual(Array.Empty<string>(), dialogs, "no message");
+            Estimate(properties.EstimateButton, properties.CancelButton, properties.PropertiesExpander);
 
             // The panel and shell are back, and the view shows the new results: the saved settings and seed
             // give the saved fit again.
-            Assert.IsFalse(ShellPublicVariables.SimulationInProgress);
-            Assert.AreEqual(Visibility.Hidden, properties.CancelButton.Visibility);
             Assert.AreEqual(Visibility.Hidden, properties.ProgressBar.Visibility);
-            Assert.IsTrue(properties.PropertiesExpander.IsEnabled);
             Assert.IsTrue(amh.IsEstimated);
             Assert.AreNotSame(savedResults, amh.AnalysisResults, "a new run");
             Assert.AreEqual(savedDic, amh.AnalysisResults.DIC, Math.Abs(savedDic) * 1E-9, "the saved seed's fit");
@@ -130,26 +117,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             }
         }, capture: true);
 
-        // Raises the button's Click, not a pointer press (porting guide, section 7), and lets the shell respond.
-        private static void Click(Button button)
-        {
-            button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-            BestFitShell.Frame();
-        }
-
         private static BivariateAnalysis Analysis(BestFitProject project, string name) =>
             project.ElementCollections.OfType<BivariateAnalysisCollection>().Single().OfType<BivariateAnalysis>().Single(e => e.Name == name);
-
-        private static List<LayoutDocument> Documents(MainWindow window) =>
-            window.FindControl<DockingManager>("MainDock").Layout.Descendents().OfType<LayoutDocument>().ToList();
-
-        /// <summary>The one control of type T the window shows.</summary>
-        private static T Shown<T>(Window window) where T : Control
-        {
-            BestFitShell.Frame();
-            List<T> shown = window.GetVisualDescendants().OfType<T>().Where(c => c.IsEffectivelyVisible).ToList();
-            Assert.AreEqual(1, shown.Count, typeof(T).Name + " shown");
-            return shown[0];
-        }
     }
 }
