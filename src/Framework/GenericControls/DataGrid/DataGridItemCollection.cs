@@ -12,19 +12,14 @@ namespace GenericControls
     /// </summary>
     /// <remarks>
     /// <para>
-    /// XGoodFit addition. WPF's DataGrid is an ItemsControl, and upstream's grids and the code that uses
-    /// them read its <c>Items</c>: the count, an item by index, an item's index, a refresh, and the sort
-    /// descriptions. ProDataGrid's grid isn't an ItemsControl; it shows its items through a
-    /// <see cref="DataGridCollectionView"/>, which this reads, so sorting is reflected as in WPF.
+    /// XGoodFit addition: ProDataGrid's grid isn't an ItemsControl. This reads its <see cref="DataGridCollectionView"/>.
     /// </para>
     /// <para>
     /// As in WPF, the grid's new-item row is the last item, <see cref="DataGridCollectionView.NewItemPlaceholder"/>,
     /// while the user can add rows.
     /// </para>
     /// <para>
-    /// The sort descriptions are ProDataGrid's (<see cref="DataGridSortDescription"/>): WPF's
-    /// <c>SortDescription</c> is Windows-only. Live sorting, which WPF's view does as items change, is
-    /// done when an edit ends (see <see cref="IsLiveSorting"/>).
+    /// The sort descriptions are ProDataGrid's: WPF's <c>SortDescription</c> is Windows-only.
     /// </para>
     /// </remarks>
     public sealed class DataGridItemCollection : IEnumerable

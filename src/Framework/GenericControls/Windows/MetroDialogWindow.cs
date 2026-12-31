@@ -70,26 +70,14 @@ namespace GenericControls
             set => SetValue(ResizeModeProperty, value);
         }
 
-        /// <summary>
-        /// Gets or sets the window that owns this one, as WPF's <c>Window.Owner</c>.
-        /// </summary>
-        /// <remarks>
-        /// XGoodFit port: Avalonia sets a window's owner only when it's shown. Setting this records the
-        /// owner that <c>ShowDialog()</c> (WpfCompat's <see cref="DialogWindows"/>) shows the window for.
-        /// </remarks>
+        /// <inheritdoc cref="MetroWindow.Owner"/>
         public new Window Owner
         {
             get => base.Owner as Window ?? DialogWindows.GetRequestedOwner(this);
             set => DialogWindows.SetRequestedOwner(this, value);
         }
 
-        /// <summary>
-        /// Closes the window. Once it's closed, this does nothing, as WPF's <c>Close()</c>.
-        /// </summary>
-        /// <remarks>
-        /// XGoodFit port: Avalonia raises Closing again when a closed window is closed. Ported dialogs
-        /// often set DialogResult, which closes them, and then call Close().
-        /// </remarks>
+        /// <inheritdoc cref="MetroWindow.Close"/>
         public new void Close()
         {
             if (PlatformImpl is null)

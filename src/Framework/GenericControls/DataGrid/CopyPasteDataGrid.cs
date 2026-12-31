@@ -544,9 +544,6 @@ namespace GenericControls
         /// <param name="e">The event data.</param>
         private void Me_Loaded(object sender, RoutedEventArgs e)
         {
-            // XGoodFit port: Avalonia raises Loaded again each time the grid is attached to a window;
-            // WPF raises it once a window shows the grid, which is when this runs here too.
-
             // If the datagrid.IsReadOnly is true then CanUserAddInsertDeleteRows is false.
             // The paste button is disabled as well.
             if (IsReadOnly == true)
@@ -1691,11 +1688,6 @@ namespace GenericControls
         /// leaves those out before raising the event.
         /// </para>
         /// <para>
-        /// A generated column's binding converts with WpfCompat's FormattingCulture (en-US), as WPF's does.
-        /// And no column is generated for a property the items don't have, which ProDataGrid asks for when
-        /// its collection of objects has been empty (see the code).
-        /// </para>
-        /// <para>
         /// WPF generates the columns once for an items source. ProDataGrid generates them again each time
         /// its view resets or sorts (a refresh, a paste), which would replace the columns and whatever
         /// was set on them, and raise the events again. So the grid keeps the columns it generated for its
@@ -1891,12 +1883,7 @@ namespace GenericControls
         /// The theme a generated column's cell theme is based on: the grid's <see cref="DataGrid.CellTheme"/>,
         /// or WPF's own cell style (Themes' DataGridCellDefaultTheme) when the grid has none.
         /// </summary>
-        /// <remarks>
-        /// Upstream bases the styles on the grid's CellStyle, which can be null (UncertainOrderedTableEditor
-        /// binds it to a property that is null by default). A WPF style based on nothing still has WPF's own
-        /// cell style (Aero2) under it; a ControlTheme has nothing, and ProDataGrid's cells then take a template
-        /// of their own.
-        /// </remarks>
+        /// <remarks>A WPF style based on nothing still has WPF's own cell style under it; a ControlTheme has nothing.</remarks>
         internal ControlTheme CellThemeOrDefault => CellTheme ?? this.TryFindResource("DataGridCellDefaultTheme") as ControlTheme;
 
         /// <summary>

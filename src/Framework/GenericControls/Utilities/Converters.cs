@@ -1070,10 +1070,7 @@ namespace GenericControls
         {
             if (value == null)
                 return value;
-            // XGoodFit port: Avalonia's FontFamily has no Source. WpfCompat's FontFamilyConverter gives
-            // its WPF text form; ToString() would add the font collection's key to some families
-            // ("fonts:SystemFonts#Segoe UI" for a family fontconfig substitutes on Linux), which would
-            // then be saved where WPF saves "Segoe UI".
+            // XGoodFit port: the family's WPF text form, as in FontToFontFamilyConverter.
             return WpfCompat.Media.FontFamilyConverter.ToString((FontFamily)value);
         }
 
