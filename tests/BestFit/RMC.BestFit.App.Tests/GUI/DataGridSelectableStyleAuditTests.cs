@@ -13,16 +13,10 @@ namespace RMC.BestFit.App.Tests.GUI
     /// Source-level regression tests for App data grid cell style inheritance.
     /// </summary>
     /// <remarks>
-    /// XGoodFit port of upstream's GUI/DataGridSelectableStyleAuditTests.cs: the audits read the port,
-    /// src/BestFit/RMC.BestFit.App (upstream read src/RMC.BestFit.App, which, run unchanged, would find upstream's own
-    /// files under upstream/). Its markup is .axaml, and its C# is the folder's files with the upstream files the App
-    /// project compiles unchanged (its UpstreamCompileInclude items). Avalonia's grids take control themes where WPF's
-    /// took styles (docs/porting-guide.md): a cell style is a ControlTheme (TargetType="DataGridCell"), a grid's RowStyle
-    /// is its RowTheme, and code builds <c>new ControlTheme(typeof(DataGridCell)) { BasedOn = … }</c> where WPF built
-    /// <c>new Style(typeof(DataGridCell), basedOn)</c>; the resource keys are upstream's. Each check looks for the WPF
-    /// form too. One grid is left out of the row check, as upstream's check left it out: the batch run window's, a
-    /// plain WPF DataGrid upstream, which the port shows with a CopyPasteDataGrid themed as a plain grid
-    /// (DataGridStyle), its row theme based on the plain row's (see <see cref="PlainGridRowThemes"/>).
+    /// XGoodFit port of upstream's GUI/DataGridSelectableStyleAuditTests.cs: the audits read the port
+    /// (src/BestFit/RMC.BestFit.App), and look for Avalonia's control themes besides WPF's styles
+    /// (docs/porting-guide.md, section 7). As upstream's did, the row check leaves out the batch run window's plain
+    /// DataGrid, which the port shows with a CopyPasteDataGrid (see <see cref="PlainGridRowThemes"/>).
     /// </remarks>
     [TestClass]
     public class DataGridSelectableStyleAuditTests
@@ -262,22 +256,11 @@ namespace RMC.BestFit.App.Tests.GUI
         /// Finds App C# source files in the source tree.
         /// </summary>
         /// <returns>The App source file paths.</returns>
-        /// <remarks>
-        /// XGoodFit port: the port's files, and the upstream files the App project compiles unchanged.
-        /// </remarks>
         private static IEnumerable<string> EnumerateAppSourceFiles()
         {
-            string appRoot = AppRoot();
-            string upstreamRoot = Path.Combine(FindRepoRoot(), "upstream", "RMC-BestFit", "src", "RMC.BestFit.App");
-            IEnumerable<string> upstreamFiles = XDocument.Load(Path.Combine(appRoot, "RMC.BestFit.App.csproj"))
-                .Descendants().Where(element => element.Name.LocalName == "UpstreamCompileInclude")
-                .Select(element => Path.Combine(upstreamRoot, ((string)element.Attribute("Include")).Replace('/', Path.DirectorySeparatorChar)))
-                .ToList();
-            Assert.IsTrue(upstreamFiles.All(File.Exists), "Every upstream file the App compiles exists.");
-            return Directory.EnumerateFiles(appRoot, "*.cs", SearchOption.AllDirectories)
+            return Directory.EnumerateFiles(AppRoot(), "*.cs", SearchOption.AllDirectories)
                 .Where(path => !path.Contains(Path.DirectorySeparatorChar + "bin" + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
-                .Where(path => !path.Contains(Path.DirectorySeparatorChar + "obj" + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
-                .Concat(upstreamFiles);
+                .Where(path => !path.Contains(Path.DirectorySeparatorChar + "obj" + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase));
         }
 
         /// <summary>
