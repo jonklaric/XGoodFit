@@ -1,10 +1,7 @@
 <!--
-    XGoodFit addition: the Blue colours of the VS2013 dock theme (Generic.axaml). They are the colours
-    of AvalonDock's VS2013 Blue theme, the reference for the dock's look
-    (upstream/WPF-Framework/src/AvalonDock/Xceed.Wpf.AvalonDock.Themes.VS2013/BlueBrushs.xaml), under
-    its names with a Vs2013Dock. prefix: the theme is merged into a docking manager's resources, so its
-    keys must not hide the application's own resources from the panes' content. The last section gives
-    Dock's own resource keys, which Dock's controls under the adapter use, the matching colours.
+    XGoodFit addition: the Blue colours of the VS2013 dock theme, from AvalonDock's
+    (upstream/WPF-Framework/src/AvalonDock/Xceed.Wpf.AvalonDock.Themes.VS2013/BlueBrushs.xaml);
+    LightColors.axaml explains the keys.
 -->
 <ResourceDictionary xmlns="https://github.com/avaloniaui"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">

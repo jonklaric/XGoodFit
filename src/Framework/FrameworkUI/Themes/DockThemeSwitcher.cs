@@ -9,22 +9,8 @@ namespace FrameworkUI
     /// swaps it when <see cref="ThemeManager.ThemeChanged"/> is raised.
     /// </summary>
     /// <remarks>
-    /// <para>
-    /// XGoodFit addition. Upstream's MainWindow merged the dictionary of AvalonDock's VS2013 Light, Dark
-    /// or Blue theme into its own resources in its ThemeChanged handler, removing the previous one. Dock's
-    /// AvalonDock adapter applies a manager's <see cref="DockingManager.Theme"/> to the manager and to its
-    /// floating, auto-hide, navigator and overlay windows, which in Avalonia don't share the main window's
-    /// resources. So the dock theme (<see cref="Vs2013DockTheme"/>) is the manager's Theme, and assigning
-    /// another one replaces the previous theme's dictionary everywhere.
-    /// </para>
-    /// <para>
-    /// MainWindow's port: in ThemeChanged, replace the dictionary swap (the three pack URIs, and the
-    /// removal and addition of <c>_avalonDockThemeDictionary</c>) with
-    /// <c>DockThemeSwitcher.Apply(MainDock, newThemeColor)</c>, and drop the constructor's dummy
-    /// <c>Vs2013BlueTheme</c>, which only made upstream copy the theme's assembly. Alternatively, create a
-    /// <see cref="DockThemeSwitcher"/> for MainDock in the constructor, before the theme is set, and
-    /// dispose of it in MainWindow_Closed, where upstream unsubscribes from ThemeChanged.
-    /// </para>
+    /// XGoodFit addition: the manager's Theme (see <see cref="Vs2013DockTheme"/>) in place of the dictionary
+    /// upstream's MainWindow swapped in its resources, which floating windows don't share in Avalonia.
     /// </remarks>
     public sealed class DockThemeSwitcher : IDisposable
     {

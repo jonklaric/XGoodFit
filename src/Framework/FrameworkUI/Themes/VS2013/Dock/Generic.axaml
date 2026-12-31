@@ -5,9 +5,7 @@
     its resources; XGoodFit docks with Dock's AvalonDock adapter, which draws the layout with Dock's
     own controls (ToolChromeControl, DocumentTabStrip, ...). So this dictionary restyles those:
     ControlThemes keyed by their types and based on Dock's, which give them the reference theme's
-    structure, sizes and colours ({Light,Dark,Blue}Colors.axaml). The theme is a docking manager's
-    Theme (Vs2013DockTheme): the adapter merges it into the manager's resources and those of its
-    floating, auto-hide, navigator and overlay windows, so these themes replace Dock's there only.
+    structure, sizes and colours ({Light,Dark,Blue}Colors.axaml). Vs2013DockTheme is the manager's Theme.
 
     Notes:
     - Dock's control dictionaries are merged first, so that the themes here can be based on them.

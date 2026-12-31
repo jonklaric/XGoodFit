@@ -28,24 +28,13 @@ namespace FrameworkUI
             ThemeColor = themeColor;
         }
 
-        /// <summary>
-        /// Gets the theme colour.
-        /// </summary>
+        /// <summary>Gets the theme colour.</summary>
         public ThemeColor ThemeColor { get; }
 
-        /// <summary>
-        /// Gets the URI of the theme's dictionary.
-        /// </summary>
-        /// <returns>The dictionary's avares URI.</returns>
+        /// <inheritdoc/>
         public override Uri GetResourceUri() => ResourceUriOf(ThemeColor);
 
-        /// <summary>
-        /// Gets the URI of the dictionary of a theme colour's dock theme.
-        /// </summary>
-        /// <param name="themeColor">The theme colour: Light, Dark or Blue.</param>
-        /// <returns>The dictionary's avares URI.</returns>
-        /// <exception cref="ArgumentOutOfRangeException">The colour has no dock theme.</exception>
-        public static Uri ResourceUriOf(ThemeColor themeColor) => themeColor switch
+        private static Uri ResourceUriOf(ThemeColor themeColor) => themeColor switch
         {
             ThemeColor.Light or ThemeColor.Dark or ThemeColor.Blue => new Uri($"avares://FrameworkUI/Themes/VS2013/Dock/{themeColor}Theme.axaml"),
             _ => throw new ArgumentOutOfRangeException(nameof(themeColor), themeColor, "The theme colour has no dock theme."),
