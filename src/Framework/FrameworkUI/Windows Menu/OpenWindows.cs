@@ -181,11 +181,18 @@ namespace FrameworkUI
         /// <summary>
         /// Close all open windows.
         /// </summary>
-        public void CloseAllWindows()
+        /// <param name="askToSave">
+        /// Whether to ask about unsaved elements. XGoodFit fix: not when closing the project, which has asked about
+        /// everything by then; elements read back after Don't Save can count as changed again.
+        /// </param>
+        public void CloseAllWindows(bool askToSave = true)
         {
             // Check if any open windows need to be saved
-            CheckIfWindowsNeedToBeSaved();
-            if (CancelClosing == true) return;
+            if (askToSave)
+            {
+                CheckIfWindowsNeedToBeSaved();
+                if (CancelClosing == true) return;
+            }
             // Close all windows
             ClosingAllWindows = true;
             for (int i = Collection.Count - 1; i >= 0; i -= 1)

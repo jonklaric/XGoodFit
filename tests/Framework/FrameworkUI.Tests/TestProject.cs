@@ -275,6 +275,9 @@ public sealed class TestElement(string name, IElementCollection collection) : IE
     /// <summary>How many times the element was opened (reverted).</summary>
     public int Opens { get; private set; }
 
+    /// <summary>Whether opening it changes it, as opening an element of an older version does.</summary>
+    public bool ChangesWhenOpened { get; init; }
+
     public event PreviewDeletedEventHandler? PreviewDeleted;
 
     public event DeletedEventHandler? Deleted;
@@ -301,7 +304,7 @@ public sealed class TestElement(string name, IElementCollection collection) : IE
     public void Open()
     {
         Opens++;
-        IsDirty = false;
+        IsDirty = ChangesWhenOpened;
     }
 
     public void Save()

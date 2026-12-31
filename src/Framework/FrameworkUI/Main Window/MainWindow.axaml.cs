@@ -1580,7 +1580,16 @@ namespace FrameworkUI
             if (SaveFileDialog.ShowDialog() == true)
             {
                 UserSettings.DefaultLocation = Path.GetDirectoryName(SaveFileDialog.FileName) ?? string.Empty;
-                CloseProject();
+                if (!TryPromptToSaveDirtyState(out bool userSaved, out bool discardChanges)) return;
+                // XGoodFit fix: the open project may just have been saved in the new project's file.
+                string savedFile = ProjectNode.Project.FullFileName;
+                if (userSaved && savedFile.Equals(SaveFileDialog.FileName, StringComparison.OrdinalIgnoreCase))
+                {
+                    GenericControls.MessageBox.Show($"The open project was just saved as '{savedFile}'. Please choose another file for the new project.",
+                        "Create New Project", MessageBoxButton.OK, MessageBoxImage.Information);
+                    return;
+                }
+                CloseProject(discardChanges);
                 ProjectNode.Project.CreateNew(SaveFileDialog.FileName);
                 OpenProject(SaveFileDialog.FileName);
             }
@@ -1631,7 +1640,10 @@ namespace FrameworkUI
                     return;
                 }
             }
-            CloseProject();
+            // XGoodFit fix: ask first, as on exit. Upstream asks only about elements with an open document, opens the other
+            // project even if that's cancelled, and saves the project's other changes without asking.
+            if (!TryPromptToSaveDirtyState(out _, out bool discardChanges)) return;
+            CloseProject(discardChanges);
             OpenProject(fullFileName);
         }
 
@@ -1686,9 +1698,13 @@ namespace FrameworkUI
         }
 
         /// <summary>
-        /// Close the current project, saving layout and closing all open windows.
+        /// Close the current project, saving layout and closing all open windows. The user has been asked about its
+        /// changes (<see cref="TryPromptToSaveDirtyState"/>).
         /// </summary>
-        private void CloseProject()
+        /// <param name="discardChanges">
+        /// Whether the user chose not to save the project's changes. XGoodFit fix: upstream saves them all the same.
+        /// </param>
+        private void CloseProject(bool discardChanges)
         {
             Mouse.OverrideCursor = Cursors.Wait;
             _closingProject = true;
@@ -1703,13 +1719,7 @@ namespace FrameworkUI
             // Closing the window triggers the unload event. 
             // Save any chart settings or other non-data related settings that we wish to persist.
 
-            OpenWindows.CloseAllWindows();
-            if (OpenWindows.CancelClosing == true)
-            {
-                _closingProject = false;
-                Mouse.OverrideCursor = null;
-                return;
-            }
+            OpenWindows.CloseAllWindows(askToSave: false);
 
             // Dispose of previous active document
             if (_previousActiveDocument != null && _previousActiveDocument.Content != null)
@@ -1727,7 +1737,7 @@ namespace FrameworkUI
             // arrangement has changed since last save. Only call Save() if something
             // actually needs to be persisted — a clean close should not stamp LastModified.
             ProjectNode.Project.ProjectExplorerLayout = ProjectNode.SaveToXElement().ToString();
-            if (ProjectNode.Project.IsDirty || ProjectNode.Project.LayoutDirty)
+            if (!discardChanges && (ProjectNode.Project.IsDirty || ProjectNode.Project.LayoutDirty))
                 ProjectNode.Project.Save();
             ProjectNode.Project.Close();
 
@@ -1922,13 +1932,11 @@ namespace FrameworkUI
                 return;
             }
 
-            if (!TryPromptToSaveDirtyState(out bool userSavedBeforeClosing))
+            if (!TryPromptToSaveDirtyState(out bool userSavedBeforeClosing, out bool discardChanges))
             {
                 e.Cancel = true;
                 return;
             }
-
-
 
             // Compact on close
             if (UserSettings.CompressProjectFileOnClose == true && ProjectNode?.Project is not null)
@@ -1952,7 +1960,7 @@ namespace FrameworkUI
             }
 
             // Close the current project
-            CloseProject();
+            CloseProject(discardChanges);
 
             // Delete backup file
             if (UserSettings.KeepLastBackupVersion == true && userSavedBeforeClosing == true)
@@ -1990,6 +1998,7 @@ namespace FrameworkUI
         /// Set to <c>true</c> if the user chose Save (project was saved), <c>false</c> if
         /// they chose Don't Save or no save was needed.
         /// </param>
+        /// <param name="discardChanges">Set to <c>true</c> if the user chose Don't Save, or No.</param>
         /// <returns>
         /// <c>true</c> if the caller should proceed (user saved or chose not to save, or
         /// nothing was dirty); <c>false</c> if the user cancelled.
@@ -1998,9 +2007,10 @@ namespace FrameworkUI
         /// XGoodFit fix: a project without a file of its own is saved with Save As. Upstream carries on when that's
         /// cancelled, and the project is lost.
         /// </remarks>
-        private bool TryPromptToSaveDirtyState(out bool userSaved)
+        private bool TryPromptToSaveDirtyState(out bool userSaved, out bool discardChanges)
         {
             userSaved = false;
+            discardChanges = false;
 
             // See if there are any unsaved elements. Ask if they want to save.
             var unSavedElementItems = new ObservableCollection<UnsavedElement>();
@@ -2021,6 +2031,8 @@ namespace FrameworkUI
             if (unSavedElementItems.Count > 0)
             {
                 var saveElementsDialog = new SaveElementsDialog() { ElementItems = unSavedElementItems };
+                // XGoodFit fix: the answer also decides about changes to the project itself, which aren't listed.
+                saveElementsDialog.Question.Text = "Save all changes to the project, including these items?";
                 saveElementsDialog.ShowDialog();
                 if (saveElementsDialog.Result == SaveElementsDialog.DialogResultType.YesSave)
                 {
@@ -2030,6 +2042,7 @@ namespace FrameworkUI
                 else if (saveElementsDialog.Result == SaveElementsDialog.DialogResultType.NoSave)
                 {
                     userSaved = false;
+                    discardChanges = true;
                 }
                 else if (saveElementsDialog.Result == SaveElementsDialog.DialogResultType.Cancel)
                 {
@@ -2068,6 +2081,7 @@ namespace FrameworkUI
                     if (result == MessageBoxResult.No)
                     {
                         userSaved = false;
+                        discardChanges = true;
                     }
                     if (result == MessageBoxResult.Cancel)
                     {
@@ -2674,19 +2688,50 @@ namespace FrameworkUI
                 // then-open consumed the backup name before knowing the open succeeded;
                 // any open failure (corrupt file, version mismatch, missing dependencies)
                 // left the user with no .bak to retry.
+                // XGoodFit fix: upstream doesn't ask about the open project, whose changes are lost. The backup is read
+                // before the question and written after it, since meanwhile Save As can delete the backup or write over
+                // the copy, and the auto-backup can write over the backup.
+                bool discardChanges, copied = false;
+                byte[]? backup = null;
                 try
                 {
-                    File.Copy(fullFileName, newFileName, overwrite: false);
+                    backup = File.ReadAllBytes(fullFileName);
+                    if (!TryPromptToSaveDirtyState(out _, out discardChanges)) return;
+                    using (var copy = new FileStream(newFileName, FileMode.CreateNew))
+                    {
+                        try
+                        {
+                            copy.Write(backup);
+                        }
+                        catch
+                        {
+                            copy.Dispose();
+                            File.Delete(newFileName); // it's incomplete, for example because the disk is full
+                            throw;
+                        }
+                    }
+                    copied = true;
                 }
                 catch (Exception copyEx)
                 {
+                    Mouse.OverrideCursor = null;
                     GenericControls.MessageBox.Show(
-                        $"Failed to copy the backup file:\n\n{copyEx.Message}",
+                        $"Failed to restore the backup file:\n\n{copyEx.Message}",
                         "Restore Failed",
                         MessageBoxButton.OK,
                         MessageBoxImage.Error);
                     return;
                 }
+                finally
+                {
+                    // Save As deletes the open project's own backup. Put it back if it wasn't restored.
+                    if (!copied && backup != null && !File.Exists(fullFileName))
+                    {
+                        try { File.WriteAllBytes(fullFileName, backup); } catch (Exception writeEx) { Debug.WriteLine(writeEx.Message); }
+                    }
+                }
+
+                CloseProject(discardChanges);
 
                 // Open project. If this throws or otherwise fails, leave the original
                 // backup file in place so the user can attempt restore again.
@@ -2872,7 +2917,7 @@ namespace FrameworkUI
                     {
                         // Prompt to save any unsaved project / element state. The updater
                         // calls Environment.Exit(0) so any dirty state not flushed here is lost.
-                        if (!TryPromptToSaveDirtyState(out _))
+                        if (!TryPromptToSaveDirtyState(out _, out _))
                         {
                             return;
                         }

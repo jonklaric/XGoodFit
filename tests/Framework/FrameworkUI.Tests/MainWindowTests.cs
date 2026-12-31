@@ -415,6 +415,180 @@ public sealed class MainWindowTests
         });
     }
 
+    [TestMethod]
+    public void Closing_AfterNo_DoesNotSaveTheProject()
+    {
+        Shell.Run((window, _, project) =>
+        {
+            project.IsDirty = true;
+            using (WhenOpened<MessageBoxWindow>(box => Dialogs.Click(box, "No")))
+            {
+                window.Close();
+            }
+            Assert.IsFalse(window.IsVisible);
+            CollectionAssert.DoesNotContain(project.Calls, "Save");
+        });
+    }
+
+    /// <summary>The ways to another project: each asks about the open one's changes first, as closing does.</summary>
+    [TestMethod]
+    [DataRow("Recent")]
+    [DataRow("New")]
+    [DataRow("Restore from Backup...")]
+    public void AnotherProject_IsOpened_OnlyAfterAskingAboutTheOpenOne(string way)
+    {
+        FakeFilePicker picker = FakeFilePicker.Instance;
+        Shell.Run((window, controller, project) =>
+        {
+            string file = project.FullFileName;
+            string backup = Path.Combine(Shell.Folder, "backup.test.bak");
+            string restored = Path.Combine(Shell.Folder, "backup_Restored.test");
+            string other = way == "Restore from Backup..." ? restored : Path.Combine(Shell.Folder, "other.test");
+            bool restoredEarly = false;
+            string? OpenAnother(string answer)
+            {
+                string? question = null;
+                GiveFocus(window, controller);
+                using (Window.WindowOpenedEvent.AddClassHandler<MessageBoxWindow>((box, _) => Dispatcher.UIThread.Post(() =>
+                {
+                    bool asks = question == null;
+                    question += Dialogs.Text(box);
+                    restoredEarly |= File.Exists(restored);
+                    File.Delete(backup); // as Save As does with the open project's own, also when it then fails
+                    Dialogs.Click(box, asks ? answer : "OK");
+                }, DispatcherPriority.Background)))
+                {
+                    switch (way)
+                    {
+                        case "Recent":
+                            window.OpenRecentProject(other);
+                            break;
+                        case "New":
+                            picker.SavePath = other;
+                            WpfCompat.Input.ApplicationCommands.New.Execute(null, window);
+                            break;
+                        default:
+                            File.WriteAllText(backup, "a backup");
+                            picker.OpenPath = backup;
+                            window.RestoreMenuItem.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+                            picker.OpenPath = null;
+                            break;
+                    }
+                }
+                return question;
+            }
+
+            project.IsDirty = true;
+            StringAssert.Contains(OpenAnother("Cancel"), "The project has unsaved changes.");
+            CollectionAssert.AreEqual(Array.Empty<string>(), project.Calls, "Cancel leaves the project open, and unsaved");
+            Assert.AreEqual(file, project.FullFileName);
+            Assert.IsFalse(File.Exists(restored));
+            Assert.AreEqual(way == "Restore from Backup...", File.Exists(backup));
+
+            StringAssert.Contains(OpenAnother("No"), "The project has unsaved changes.");
+            CollectionAssert.DoesNotContain(project.Calls, "Save", "No doesn't save");
+            CollectionAssert.Contains(project.Calls, "Open", "but opens the other project");
+            Assert.AreEqual(other, project.FullFileName);
+            if (other == restored) Assert.AreEqual("a backup", File.ReadAllText(restored));
+
+            project.Calls.Clear();
+            project.FullFileName = file;
+            project.IsDirty = true;
+            File.Delete(restored);
+            StringAssert.Contains(OpenAnother("Yes"), "The project has unsaved changes.");
+            Assert.AreEqual("Save", project.Calls[0], "Yes saves first");
+            Assert.AreEqual(other, project.FullFileName);
+
+            project.LayoutDirty = false;
+            project.Calls.Clear();
+            project.FullFileName = file;
+            File.Delete(restored);
+            Assert.IsNull(OpenAnother("Cancel"), "without changes, it doesn't ask");
+            Assert.AreEqual(other, project.FullFileName);
+            Assert.IsFalse(restoredEarly, "the backup is copied after the answer, whose Save As could write over the copy");
+        });
+    }
+
+    /// <summary>The open project is asked about after the new one's file is chosen, and can be saved in that file.</summary>
+    [TestMethod]
+    [DataRow(false, DisplayName = "Save As takes the new project's file")]
+    [DataRow(true, DisplayName = "It's the open project's own file")]
+    public void New_DoesNotOverwriteTheProjectThatItsQuestionHasJustSaved(bool ownFile)
+    {
+        FakeFilePicker picker = FakeFilePicker.Instance;
+        Shell.Run((window, controller, project) =>
+        {
+            string file = picker.SavePath = Path.Combine(Shell.Folder, "study.test");
+            project.FullFileName = ownFile ? file : Path.Combine(Path.GetTempPath(), "blank.test");
+            project.IsDirty = true;
+            GiveFocus(window, controller);
+            string? told = null;
+            using (WhenOpened<MessageBoxWindow>(question =>
+            {
+                picker.SavePath = file; // in Save As too
+                Dialogs.Click(question, "Yes");
+            }))
+            using (Window.WindowOpenedEvent.AddClassHandler<MessageBoxWindow>((box, _) => Dispatcher.UIThread.Post(() =>
+            {
+                if (!Dialogs.Text(box).Contains("was just saved")) return;
+                told = Dialogs.Text(box);
+                Dialogs.Click(box, "OK");
+            }, DispatcherPriority.Background)))
+            {
+                WpfCompat.Input.ApplicationCommands.New.Execute(null, window);
+            }
+
+            CollectionAssert.Contains(project.Calls, ownFile ? "Save" : "SaveAs " + file);
+            CollectionAssert.DoesNotContain(project.Calls, "CreateNew " + file);
+            CollectionAssert.DoesNotContain(project.Calls, "Close", "the project stays open");
+            StringAssert.Contains(told, file);
+        });
+    }
+
+    [TestMethod]
+    public void OpenRecentProject_AsksOnceAboutUnsavedElements_AndCancelKeepsTheirDocuments()
+    {
+        Shell.Run((window, _, project) =>
+        {
+            string file = project.FullFileName;
+            var series = project.Collection("Time Series Data");
+            var element = new TestElement("Daily Snow", series) { ChangesWhenOpened = true };
+            series.Add(element); // the shell opens its document
+            TestInput.Frame();
+            project.Save();
+            project.Calls.Clear();
+            element.IsDirty = true;
+            int asked = 0;
+            string? question = null;
+            void OpenAnother(string answer)
+            {
+                using (Window.WindowOpenedEvent.AddClassHandler<SaveElementsDialog>((dialog, _) => Dispatcher.UIThread.Post(() =>
+                {
+                    asked++;
+                    question = Dialogs.Text(dialog);
+                    Dialogs.Click(dialog, answer);
+                }, DispatcherPriority.Background)))
+                {
+                    window.OpenRecentProject(Path.Combine(Shell.Folder, "other.test"));
+                }
+            }
+
+            OpenAnother("Cancel");
+            Assert.AreEqual(1, asked);
+            Assert.AreEqual(file, project.FullFileName, "Cancel leaves the project open");
+            CollectionAssert.AreEqual(Array.Empty<string>(), project.Calls);
+            CollectionAssert.AreEqual(new[] { "Daily Snow" }, Documents(window).Select(d => d.Title).ToArray(), "with its document");
+            Assert.IsTrue(element.IsDirty);
+            StringAssert.Contains(question, "all changes to the project", "it's also about what it doesn't list");
+
+            OpenAnother("Don't Save");
+            Assert.AreEqual(2, asked, "not again about what changed as it was read back");
+            Assert.AreEqual(1, element.Opens);
+            CollectionAssert.AreEqual(new[] { "Close", "Close", "Open" }, project.Calls, "nothing is saved, the layout neither");
+            Assert.AreNotEqual(file, project.FullFileName);
+        });
+    }
+
     /// <summary>On Windows, a clipboard that isn't flushed loses what a text box copied when the application closes.</summary>
     [TestMethod]
     public void Closing_FlushesTheClipboard()
