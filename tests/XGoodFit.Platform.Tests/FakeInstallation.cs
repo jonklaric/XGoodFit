@@ -12,8 +12,9 @@ namespace XGoodFit.Platform.Tests;
 /// </summary>
 internal sealed class FakeInstallation : VelopackLocator, IProcessImpl, IDisposable
 {
-    public FakeInstallation(string version, string channel = "test-x64")
+    public FakeInstallation(string version, string channel = "test-x64", bool portable = false)
     {
+        IsPortable = portable;
         Root = Directory.CreateTempSubdirectory("xgf-platform-tests-").FullName;
         Channel = channel;
         CurrentlyInstalledVersion = SemanticVersion.Parse(version);
@@ -31,6 +32,8 @@ internal sealed class FakeInstallation : VelopackLocator, IProcessImpl, IDisposa
     public string Feed => Path.Combine(Root, "releases");
 
     public override string? AppId => ProductInfo.AppId;
+
+    public override bool IsPortable { get; }
 
     public override string RootAppDir => Root;
 

@@ -35,6 +35,23 @@ public sealed class WindowsFileAssociationTests
         Assert.IsFalse(registry.Values.Keys.Any(key => key.SubKey.StartsWith("Applications", StringComparison.OrdinalIgnoreCase)));
     }
 
+    /// <summary>Velopack runs the after-update hook in a portable copy too.</summary>
+    [TestMethod]
+    public void RegistersAnInstallationButNotAPortableCopy()
+    {
+        var registry = new FakeClasses();
+
+        using (var portable = new FakeInstallation("0.2.0", portable: true))
+            WindowsFileAssociation.Register(registry, portable);
+        Assert.AreEqual(0, registry.Values.Count, "The portable zip registers nothing.");
+
+        using var installation = new FakeInstallation("0.2.0");
+        string launcher = Path.Combine(installation.Root, "XGoodFit.exe");
+        File.WriteAllText(launcher, "");
+        WindowsFileAssociation.Register(registry, installation);
+        Assert.AreEqual($"\"{launcher}\" \"%1\"", registry.Get(@"io.github.jonklaric.xgoodfit.bestfit\shell\open\command", null));
+    }
+
     [TestMethod]
     public void UnregisteringLeavesOtherApplicationsAlone()
     {
