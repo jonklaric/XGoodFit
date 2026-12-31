@@ -3092,6 +3092,9 @@ namespace FrameworkUI
             DragDrop.AddDragOverHandler(this, MainWindow_DragOver);
             DragDrop.AddDropHandler(this, MainWindow_Drop);
             Closing += MainWindow_Closing;
+            // As in WPF, the windows this one owns aren't told that it closes. Otherwise a dialog would clean up on a Quit
+            // that OnClosing then refuses.
+            ClosingBehavior = WindowClosingBehavior.OwnerWindowOnly;
             Closed += MainWindow_Closed;
             Closed += (_, _) => _openProjectLock?.Dispose();
 

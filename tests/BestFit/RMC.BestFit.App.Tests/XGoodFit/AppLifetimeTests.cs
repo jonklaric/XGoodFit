@@ -89,12 +89,14 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             }
             window.Closing += Refuse;
 
+            // A dialog cleans up as it closes, so it mustn't be told that it is.
             var dialog = new Window();
-            bool stillOpen = false;
+            bool stillOpen = false, told = false;
+            dialog.Closing += (_, _) => told = true;
             Dispatcher.UIThread.Post(() =>
             {
                 Quit("a dialog");
-                stillOpen = dialog.IsVisible;
+                stillOpen = dialog.IsVisible && !told;
                 dialog.Close();
             }, DispatcherPriority.Background);
             dialog.ShowDialog();
