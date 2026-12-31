@@ -2,42 +2,16 @@ using System.Collections;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.VisualTree;
-using DatabaseManager;
-using ExpressionParser;
-using ExpressionParser.Parser;
 using GenericControls;
-using WpfCompat;
 
 namespace DatabaseControls.Tests;
 
 /// <summary>
-/// The windows the TableViewer opens: find, the field calculator and its select-by-attribute mode. The field
-/// calculator's results are checked against upstream's ExpressionParser, evaluated row by row.
+/// The windows the TableViewer opens: find, the field calculator and its select-by-attribute mode.
 /// </summary>
 [TestClass]
 public sealed class DialogTests
 {
-    // The values upstream's ExpressionParser gives the expression for each row of the view.
-    private static object[] Evaluate(DataTableView view, string expression)
-    {
-        var variables = new Dictionary<string, ResultType>();
-        for (int i = 0; i < view.ColumnNames.Length; i++)
-        {
-            variables[view.ColumnNames[i]] = Parser.TypeToResultType(view.ColumnTypes[i]);
-        }
-        IParserNode tree = Parser.Parse(expression, true, variables);
-        var results = new object[view.NumberOfRows];
-        for (int row = 0; row < results.Length; row++)
-        {
-            foreach (VariableNode node in tree.GetVariableNodes())
-            {
-                node.SetValue(view.GetColumn(node.VariableName)[row]);
-            }
-            results[row] = tree.Evaluate().Result;
-        }
-        return results;
-    }
-
     private static MenuItem ColumnMenuItem(Window window, TableViewer viewer, int column, string header)
     {
         window.RightClick(viewer.ColumnHeadersGrid.Children.OfType<Border>().ElementAt(column).Centre());
@@ -109,7 +83,7 @@ public sealed class DialogTests
         {
             const string expression = "[Value] * 2 + [Count]";
             var view = TestSupport.InMemory(TestSupport.SampleTable(20));
-            object[] expected = Evaluate(view, expression);
+            double[] expected = Enumerable.Range(0, 20).Select(i => i * 1.5 * 2 + i % 4).ToArray();
             var (viewer, window) = TestSupport.ShowViewer(view, configure: v => v.Editable = true);
             string[] fields = [];
             int previewRows = 0;
