@@ -19,7 +19,6 @@ namespace WpfCompat;
 /// </para>
 /// <para>
 /// As in WPF, a handler that changes the layout makes another pass, which may raise the event again.
-/// Each Remove method removes a handler its Add method added.
 /// </para>
 /// </remarks>
 public static class SizeChangedEvents
