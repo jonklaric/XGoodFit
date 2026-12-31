@@ -45,6 +45,9 @@ namespace FrameworkUI
         /// </summary>
         private string? _previousName;
 
+        // The file of the project that _previousName is the name of.
+        private string? _previousFile;
+
         /// <summary>
         /// Dependency property for the IProject property.
         /// </summary>
@@ -150,6 +153,7 @@ namespace FrameworkUI
         private void NameTextBox_GotFocus(object sender, RoutedEventArgs e)
         {
             _previousName = Project.Name;
+            _previousFile = Project.FullFileName;
             if (string.IsNullOrEmpty(Project.FileDirectory)) return;
             var fullfilepaths = Directory.GetFiles(Project.FileDirectory, "*" + ShellPublicVariables.SoftwareExtension);
             var files = new List<string>();
@@ -169,6 +173,14 @@ namespace FrameworkUI
         private void NameTextBox_LostFocus(object sender, RoutedEventArgs e)
         {
             if (NameTextBox.NameTextBox.IsValid == true) return;
+            // XGoodFit fix: another project may have been opened since, or this one saved as another file. Upstream gives
+            // it the previous one's name, and the next save fails, or renames its file.
+            if (Project.FullFileName != _previousFile)
+            {
+                Project.Name = Path.GetFileNameWithoutExtension(Project.FullFileName);
+                NameTextBox_GotFocus(sender, e);
+                return;
+            }
             Project.Name = _previousName ?? string.Empty;
         }
 

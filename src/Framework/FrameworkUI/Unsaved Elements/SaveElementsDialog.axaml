@@ -30,7 +30,7 @@
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
-        <TextBlock Text="Would you like to save changes to the following items?" Margin="6,6,6,0" Grid.Row="0" VerticalAlignment="Bottom"/>
+        <TextBlock x:Name="Question" Text="Would you like to save changes to the following items?" Margin="6,6,6,0" Grid.Row="0" VerticalAlignment="Bottom"/>
 
         <!--Data Grid-->
         <cntrls:CopyPasteDataGrid x:Name="MyDataGrid"  Margin="6" Grid.Row="1" Height="250" Width="400"

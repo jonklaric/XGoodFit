@@ -122,6 +122,88 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         });
 
         [TestMethod]
+        [DataRow("Cancel")]
+        [DataRow("No")]
+        [DataRow("Yes")]
+        public void OpeningAnotherProject_SavesTheOpenOne_OnlyWhenTold(string answer) => Run(lifetime =>
+        {
+            var (window, _, project) = BestFitShell.Open(BestFitShell.Example("manual-entry-example"));
+            lifetime.MainWindow = window;
+            string file = project.FullFileName, other = Copy("usgs-peak-download-example"), saved = project.Description;
+            project.Description = "Not saved yet";
+            using (WindowAnswers.WhenOpened<MessageBoxWindow>(question => BestFitShell.ClickButton(question, answer)))
+            {
+                window.OpenRecentProject(other);
+            }
+
+            Assert.AreEqual(answer == "Cancel" ? file : other, project.FullFileName);
+            Assert.AreEqual(answer == "Yes" ? "Not saved yet" : saved, StoredDescription(file));
+            Assert.AreEqual(answer == "Cancel", project.IsDirty);
+            if (answer == "Cancel")
+            {
+                Assert.AreEqual("Not saved yet", project.Description);
+            }
+        });
+
+        [TestMethod]
+        public void OpeningAnotherProject_AfterDontSave_KeepsNeitherTheProjectsNorItsItemsChanges() => Run(lifetime =>
+        {
+            var (window, _, project) = BestFitShell.Open(BestFitShell.Example("manual-entry-example"));
+            lifetime.MainWindow = window;
+            string file = project.FullFileName;
+            FrameworkInterfaces.IElement item = project.ElementCollections.First(collection => collection.Count > 0)[0];
+            string savedProject = project.Description, savedItem = item.Description;
+            project.Description = "Refused";
+            item.Description = "Refused too";
+            using (WindowAnswers.WhenOpened<SaveElementsDialog>(dialog => BestFitShell.ClickButton(dialog, "Don't Save")))
+            {
+                window.OpenRecentProject(Copy("usgs-peak-download-example"));
+            }
+
+            Assert.AreEqual(savedProject, StoredDescription(file));
+            Assert.AreEqual(savedItem, StoredDescription(file, item.ParentCollection.Name, item.Name));
+        });
+
+        /// <summary>When the Name box loses the focus, it puts the project's name back if it's another file's.</summary>
+        [TestMethod]
+        public void OpeningAnotherProject_FromTheNameBox_LeavesTheOthersName() => Run(lifetime =>
+        {
+            var (window, node, project) = BestFitShell.Open(BestFitShell.Example("manual-entry-example"));
+            lifetime.MainWindow = window;
+            string other = Copy("usgs-peak-download-example");
+            window.Click(node.NodeHeader);
+            BestFitShell.Frame();
+            window.Click(BestFitShell.Shown<ProjectPropertiesControl>(window).FindControl<NameTextPropertyControl>("NameTextBox").NameTextBox);
+            window.OpenRecentProject(other);
+            BestFitShell.Frame();
+            window.Click(BestFitShell.Shown<ProjectPropertiesControl>(window).FindControl<Control>("Description"));
+            BestFitShell.Frame();
+
+            Assert.AreEqual("usgs-peak-download-example", project.Name);
+            Assert.IsFalse(project.IsDirty);
+            project.Description = "Saved in its own file";
+            window.SaveProject();
+            Assert.AreEqual("Saved in its own file", StoredDescription(other));
+        });
+
+        [TestMethod]
+        public void Quitting_AfterNo_LeavesTheFileAsItWas() => Run(lifetime =>
+        {
+            var (window, _, project) = BestFitShell.Open(BestFitShell.Example("manual-entry-example"));
+            lifetime.MainWindow = window;
+            lifetime.ShutdownRequested += (_, e) => e.Cancel = true; // the test session's dispatcher goes on
+            string file = project.FullFileName, saved = project.Description;
+            project.Description = "Not to be saved";
+            using (WindowAnswers.WhenOpened<MessageBoxWindow>(question => BestFitShell.ClickButton(question, "No")))
+            {
+                window.Close();
+            }
+
+            Assert.IsFalse(window.IsVisible);
+            Assert.AreEqual(saved, StoredDescription(file));
+        });
+
+        [TestMethod]
         public void QuittingAgain_WhileTheSaveQuestionIsOpen_LeavesItOpen() => Run(lifetime =>
         {
             var (window, _, project) = BestFitShell.Open(BestFitShell.Example("manual-entry-example"));
@@ -295,6 +377,15 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             {
                 project.Close();
             }
+        }
+
+        private static string StoredDescription(string file, string table = "Project", string item = null)
+        {
+            using var connection = new SQLiteConnection("Data Source=" + file);
+            connection.Open();
+            using var command = new SQLiteCommand($"SELECT Description FROM [{table}] WHERE Name = $name OR $name IS NULL", connection);
+            command.Parameters.AddWithValue("$name", item);
+            return (string)command.ExecuteScalar();
         }
 
         private static string Copy(string example)
