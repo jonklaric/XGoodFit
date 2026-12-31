@@ -17,12 +17,6 @@ public sealed class DoubleCollection : AvaloniaList<double>
     {
     }
 
-    /// <summary>Creates an empty collection with room for <paramref name="capacity"/> values.</summary>
-    public DoubleCollection(int capacity)
-        : base(capacity)
-    {
-    }
-
     /// <summary>Creates a collection of <paramref name="collection"/>'s values.</summary>
     public DoubleCollection(IEnumerable<double> collection)
         : base(collection)

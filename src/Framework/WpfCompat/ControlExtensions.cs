@@ -35,19 +35,7 @@ public static class ControlExtensions
 
     extension(TextBox textBox)
     {
-        /// <summary>
-        /// How many characters are selected: WPF's <c>TextBox.SelectionLength</c>. Setting it keeps the
-        /// selection's start.
-        /// </summary>
-        public int SelectionLength
-        {
-            get => Math.Abs(textBox.SelectionEnd - textBox.SelectionStart);
-            set
-            {
-                int start = Math.Min(textBox.SelectionStart, textBox.SelectionEnd);
-                textBox.SelectionStart = start;
-                textBox.SelectionEnd = start + value;
-            }
-        }
+        /// <summary>How many characters are selected: WPF's <c>TextBox.SelectionLength</c>.</summary>
+        public int SelectionLength => Math.Abs(textBox.SelectionEnd - textBox.SelectionStart);
     }
 }

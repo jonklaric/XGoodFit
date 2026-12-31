@@ -52,9 +52,6 @@ public class Line : Control
     public static readonly StyledProperty<AvaloniaList<double>?> StrokeDashArrayProperty =
         AvaloniaProperty.Register<Line, AvaloniaList<double>?>(nameof(StrokeDashArray));
 
-    /// <summary>Defines the <see cref="StrokeDashOffset"/> property.</summary>
-    public static readonly StyledProperty<double> StrokeDashOffsetProperty = AvaloniaProperty.Register<Line, double>(nameof(StrokeDashOffset));
-
     /// <summary>Defines the <see cref="Stretch"/> property: None by default, as in WPF.</summary>
     public static readonly StyledProperty<Stretch> StretchProperty = AvaloniaProperty.Register<Line, Stretch>(nameof(Stretch), Stretch.None);
 
@@ -68,7 +65,7 @@ public class Line : Control
     {
         AffectsMeasure<Line>(X1Property, Y1Property, X2Property, Y2Property, StrokeProperty, StrokeThicknessProperty, StretchProperty);
         AffectsRender<Line>(X1Property, Y1Property, X2Property, Y2Property, StrokeProperty, StrokeThicknessProperty,
-            StrokeDashArrayProperty, StrokeDashOffsetProperty, StretchProperty);
+            StrokeDashArrayProperty, StretchProperty);
     }
 
     /// <summary>The x-coordinate of the line's start.</summary>
@@ -118,13 +115,6 @@ public class Line : Control
     {
         get => GetValue(StrokeDashArrayProperty);
         set => SetValue(StrokeDashArrayProperty, value);
-    }
-
-    /// <summary>Where the dash pattern starts, in multiples of <see cref="StrokeThickness"/>.</summary>
-    public double StrokeDashOffset
-    {
-        get => GetValue(StrokeDashOffsetProperty);
-        set => SetValue(StrokeDashOffsetProperty, value);
     }
 
     /// <summary>How the line fills the element.</summary>
@@ -177,7 +167,7 @@ public class Line : Control
                 // Dashes and gaps of no length: WPF draws nothing.
                 return;
             }
-            dashStyle = new DashStyle(dashes, StrokeDashOffset);
+            dashStyle = new DashStyle(dashes, 0);
         }
 
         var pen = new Pen(Stroke, Math.Abs(StrokeThickness), dashStyle, PenLineCap.Flat);
