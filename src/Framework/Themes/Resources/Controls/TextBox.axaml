@@ -9,8 +9,7 @@
       TextPresenter (PART_TextPresenter) inside a ScrollViewer (PART_ScrollViewer), bound as in
       Avalonia's own TextBox theme. DataValidationErrors shows binding errors, as WPF's validation
       adorner does. WPF's TextBox has no placeholder text, so none is shown.
-    - Padding="2,0" stands in for the 2-pixel text inset WPF's text view adds; the parity harness will
-      confirm it.
+    - Padding="2,0" stands in for the 2-pixel text inset WPF's text view adds.
     - The context menu is created per text box (Template), with the commands WPF's
       ApplicationCommands provide and their usual names and shortcuts.
     - WPF's text box gives its ScrollViewer its own VerticalScrollBarVisibility (Hidden by default), so

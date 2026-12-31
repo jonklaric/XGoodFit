@@ -67,7 +67,7 @@ compared with its upstream original.
 | Property trigger on another property | property selector `^[Prop=Value]` |
 | `MultiTrigger` | combined selector `^:a:b`. A false condition is `:not(...)`, but not right before `>` inside `/template/` |
 | Overlapping triggers | the same order: later styles win where they overlap |
-| `DataTrigger` | a bound class and a style in the element's `Styles`: `Classes.invalid="{Binding ElementName=c, Path=!IsValid}"` with `<Style Selector="Border.invalid">` (see `NameTextBox.axaml`); or a converter, or `Xaml.Behaviors` |
+| `DataTrigger` | a bound class and a style in the element's `Styles`: `Classes.invalid="{Binding ElementName=c, Path=!IsValid}"` with `<Style Selector="Border.invalid">` (see `NameTextBox.axaml`); or a converter. Never reshape the data model to avoid a trigger |
 | `Visibility="Collapsed"` / `"Visible"` | `IsVisible="False"` / left out, as it's the default |
 | A tool tip in a `ComboBox.ItemContainerStyle` | `<ComboBox.Styles><Style Selector="ComboBoxItem">` setting `ToolTip.Tip`: an `ItemContainerTheme` would replace the items' theme |
 | `Popup Placement="Right"` | `Placement="RightEdgeAlignedTop"`; `PopupAnimation` and `AllowsTransparency` aren't ported |
