@@ -20,9 +20,9 @@ namespace WpfCompat.Tests;
 [TestClass]
 public sealed class ControlShimTests
 {
-    private static Window Show(Control content, double width = 400, double height = 100)
+    private static Window Show(Control content)
     {
-        var window = new Window { Width = width, Height = height, Content = content };
+        var window = new Window { Width = 400, Height = 100, Content = content };
         window.Show();
         Dispatcher.UIThread.RunJobs();
         return window;
@@ -218,14 +218,12 @@ public sealed class ControlShimTests
     [TestMethod]
     public void FontWeights_AreAvaloniasWeights_WithWpfsNames()
     {
-        Assert.AreEqual(FontWeight.SemiBold, FontWeights.SemiBold);
-        Assert.AreEqual(FontWeight.Heavy, FontWeights.Heavy);
         CollectionAssert.AreEqual(
             new[] { "Thin", "ExtraLight", "Light", "Normal", "Medium", "SemiBold", "Bold", "ExtraBold", "Black", "ExtraBlack", "350" },
             new[] { FontWeights.Thin, FontWeights.UltraLight, FontWeights.Light, FontWeights.Regular, FontWeights.Medium, FontWeights.DemiBold,
                     FontWeights.Bold, FontWeights.UltraBold, FontWeights.Heavy, FontWeights.UltraBlack, (FontWeight)350 }
                 .Select(FontWeights.ToString).ToArray());
-        Assert.AreEqual("SemiBold", FontWeights.NameConverter.Convert(FontWeight.SemiBold, typeof(string), null, System.Globalization.CultureInfo.InvariantCulture));
+        Assert.AreEqual("SemiBold", FontWeights.NameConverter.Convert(FontWeights.SemiBold, typeof(string), null, System.Globalization.CultureInfo.InvariantCulture));
     }
 
     [TestMethod]

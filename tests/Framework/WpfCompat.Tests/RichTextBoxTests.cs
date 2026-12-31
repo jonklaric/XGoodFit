@@ -1,6 +1,5 @@
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Controls.Documents;
 using Avalonia.Headless;
 using Avalonia.Input;
 using Avalonia.Threading;
@@ -66,7 +65,6 @@ public sealed class RichTextBoxTests
             var viewer = box.GetVisualDescendants().OfType<ScrollViewer>().First();
             Assert.AreEqual(Avalonia.Controls.Primitives.ScrollBarVisibility.Auto, viewer.HorizontalScrollBarVisibility, "the box's scroll bar setting applies");
 
-            document.PageWidth = double.NaN;
             box.Document = new FlowDocument(new Documents.Paragraph(new Documents.Run(line)));
             Dispatcher.UIThread.RunJobs();
             block = box.GetVisualDescendants().OfType<SelectableTextBlock>().Single();
@@ -91,7 +89,6 @@ public sealed class RichTextBoxTests
 
             box.IsDocumentEnabled = true;
             Dispatcher.UIThread.RunJobs();
-            window.UpdateLayout();
             var linkText = box.GetVisualDescendants().OfType<TextBlock>().Single(t => t is not SelectableTextBlock);
             var center = linkText.TranslatePoint(new Avalonia.Point(linkText.Bounds.Width / 2, linkText.Bounds.Height / 2), window)!.Value;
             window.MouseDown(center, MouseButton.Left);
@@ -113,8 +110,6 @@ public sealed class RichTextBoxTests
             var window = new Window { Width = 300, Height = 100, Content = box };
             window.Show();
             Dispatcher.UIThread.RunJobs();
-            window.UpdateLayout();
-            AvaloniaHeadlessPlatform.ForceRenderTimerTick();
             var linkText = box.GetVisualDescendants().OfType<TextBlock>().Single(t => t is not SelectableTextBlock);
             var center = linkText.TranslatePoint(new Avalonia.Point(linkText.Bounds.Width / 2, linkText.Bounds.Height / 2), window)!.Value;
             window.MouseDown(center, MouseButton.Left);
