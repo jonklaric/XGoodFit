@@ -767,6 +767,16 @@ namespace FrameworkUI
                 }
             }
 
+            // XGoodFit port: WPF AvalonDock's document pane activates its selected document when it's first shown, after
+            // the project has opened, and so shows its properties. Dock's AvalonDock adapter doesn't.
+            if (_loadFullLayout) Dispatcher.Post(ActivateRestoredDocument);
+        }
+
+        private void ActivateRestoredDocument()
+        {
+            LayoutDocument? document = MainDock.Layout.Descendents().OfType<LayoutDocument>()
+                .LastOrDefault(d => d.IsSelected && d.Parent is LayoutDocumentPane);
+            document?.IsActive = true;
         }
 
         /// <summary>

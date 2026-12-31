@@ -343,6 +343,8 @@ public sealed class MainWindowTests
                 Assert.AreEqual("Daily Stage", document.Title);
                 Assert.AreSame(series[1], ((TestDocument)document.Content!).Element);
                 CollectionAssert.AreEqual(new[] { "1 Daily Stage" }, WindowMenuEntries(window));
+                Assert.IsTrue(document.IsActive, "the document is the active one");
+                Assert.AreSame(series[1], (Anchorable(window, ShellPublicVariables.PropertiesWindowContentID).Content as TestProperties)?.Element, "with its properties");
             }
             finally
             {
