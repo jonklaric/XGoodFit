@@ -1,9 +1,13 @@
 name: CI
 
 on:
+  # Not for changes to the documentation alone: nothing here reads these files. (No other Markdown is listed, as
+  # tests do read some of upstream's.)
   push:
     branches: [main]
+    paths-ignore: ['docs/**', 'IssuesToRaise/**', 'README.md', 'AGENTS.md', 'CLAUDE.md', 'native/README.md', 'packaging/README.md', 'branding/README.md']
   pull_request:
+    paths-ignore: ['docs/**', 'IssuesToRaise/**', 'README.md', 'AGENTS.md', 'CLAUDE.md', 'native/README.md', 'packaging/README.md', 'branding/README.md']
   workflow_dispatch:
 
 permissions:
@@ -125,10 +129,39 @@ jobs:
           dotnet run -c Release --project tools/BestFitFileCompat.Wpf -- reference sample-data/RMC-BestFit/examples artifacts/filecompat/wpf --runs 1
           dotnet run -c Release --no-build --project tools/BestFitFileCompat.Wpf -- compare tests/BestFit/RMC.BestFit.FileCompat.Tests/Golden artifacts/filecompat/wpf
 
+      # Upstream's suites test only upstream/, which changes when an upstream release is vendored. So they run
+      # once for each version of it, of the script, of .NET and of the runner's image, on each OS: a cache entry,
+      # saved only when they pass, says they have. (GitHub drops entries unused for a week, and they run again.)
+      - name: Which upstream code is this?
+        id: upstream
+        shell: bash
+        run: |
+          code="$({ git rev-parse HEAD:upstream; git hash-object scripts/run-upstream-tests.sh global.json Directory.Build.rsp
+            dotnet --version; echo "${ImageOS:-} ${ImageVersion:-}"; } | git hash-object --stdin)"
+          echo "key=upstream-suites-${{ matrix.name }}-$code" >> "$GITHUB_OUTPUT"
+          mkdir -p artifacts && date -u > artifacts/upstream-suites-passed
+
+      - name: Have its suites passed here?
+        id: upstream-passed
+        uses: actions/cache/restore@v6
+        with:
+          path: artifacts/upstream-suites-passed
+          key: ${{ steps.upstream.outputs.key }}
+          lookup-only: true
+
       # Exclusions and per-OS limits are documented in the script.
       - name: Upstream portable test suites
+        id: upstream-suites
+        if: steps.upstream-passed.outputs.cache-hit != 'true'
         shell: bash
         run: bash scripts/run-upstream-tests.sh
+
+      - name: Remember that they passed
+        if: steps.upstream-suites.outcome == 'success'
+        uses: actions/cache/save@v6
+        with:
+          path: artifacts/upstream-suites-passed
+          key: ${{ steps.upstream.outputs.key }}
 
       - name: Probe example projects
         shell: bash

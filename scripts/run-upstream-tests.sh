@@ -104,11 +104,14 @@ run Test_Numerics dotnet test upstream/Numerics/Test_Numerics/Test_Numerics.cspr
 #  - Cancel_DuringParallelLoop_StopsAndReportsCanceled: cancels a run 50 ms after starting it, with
 #    work sized for a Debug build. In Release on a fast machine the run can finish first, and the
 #    test fails (seen once on a Windows CI runner: Succeeded=True). It measures timing, not results.
+#  - USGS_PeakDischarge_Works (its only test in category Integration): downloads from the live USGS
+#    service, as Numerics' excluded tests do (seen once on a Linux CI runner: no answer within 10 s).
 bestfit="upstream/RMC-BestFit/src/RMC.BestFit.Tests"
 bestfit_filter="FullyQualifiedName!=RMC.BestFit.Tests.Documentation.TechnicalReferenceDocumentationTests.Documentation_LocalLinksResolve"
 bestfit_filter+="&FullyQualifiedName!=RMC.BestFit.Tests.BatchAnalysis.BatchAnalysisRunnerTests.RunAsync_MultipleAnalyses_Parallel"
 bestfit_filter+="&FullyQualifiedName!=RMC.BestFit.Tests.Bivariate.BivariateAnalysisXYOrdinatesReprocessTests.XYOrdinatesChange_EstimatedAnalysis_PreservesMcmcResults"
 bestfit_filter+="&FullyQualifiedName!=RMC.BestFit.Tests.Bivariate.CoincidentFrequencyAnalysisTests.Cancel_DuringParallelLoop_StopsAndReportsCanceled"
+bestfit_filter+="&TestCategory!=Integration"
 run_built RMC.BestFit.Tests "$bestfit" --filter "$bestfit_filter"
 
 # RMC.BestFit.Api.Tests: upstream's REST API and MCP server over the model library, in process
