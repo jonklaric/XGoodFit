@@ -25,7 +25,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
     /// </summary>
     [TestClass]
     [DoNotParallelize]
-    public sealed class ViewCaptures
+    public sealed class ViewCaptures : ExampleViewTestBase
     {
         private const string BlockMaximum = "2-input-data/1-block-maximum/usgs-block-max-example.bestfit";
         private const string PeakDischarge = "2-input-data/2-usgs-peak-discharge/usgs-peak-download-example.bestfit";
@@ -33,30 +33,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
 
         /// <summary>The themes, by their colour dictionaries' names.</summary>
         internal static readonly string[] Themes = { "Light", "Blue", "Dark" };
-
-        private IDisposable _themeDefaults;
-
-        private IDisposable _culture;
-
-        /// <summary>Sets up the shared resources, the theme defaults and popups in the window (so captures show them).</summary>
-        [TestInitialize]
-        public void Initialize()
-        {
-            OxyPlotThemeManager.SuppressThemeChangeWarning = true;
-            _ = typeof(InputDataControl).Assembly;
-            WpfTestHost.EnsureResources();
-            _themeDefaults = ViewTesting.ApplyThemeDefaults();
-            _culture = ViewTesting.UseExamplesCulture();
-        }
-
-        /// <summary>Releases the shared resources.</summary>
-        [TestCleanup]
-        public void Cleanup()
-        {
-            _culture?.Dispose();
-            _themeDefaults?.Dispose();
-            WpfTestHost.ReleaseResources();
-        }
 
         /// <summary>Each tab and plot of the block maxima's input data, in each theme.</summary>
         [STATestMethod]

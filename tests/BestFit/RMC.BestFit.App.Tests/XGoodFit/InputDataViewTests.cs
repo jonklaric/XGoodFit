@@ -18,7 +18,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
     /// </summary>
     [TestClass]
     [DoNotParallelize]
-    public sealed class InputDataViewTests
+    public sealed class InputDataViewTests : ExampleViewTestBase
     {
         /// <summary>The examples with input data elements that the tests open.</summary>
         internal static readonly string[] InputDataExamples =
@@ -43,29 +43,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             "FrequencyPlotRadioButton", "ChronologyPlotRadioButton", "RealSpaceRadioButton", "LogSpaceRadioButton",
             "ModifiedScalePlotRadioButton", "ShapePlotRadioButton", "MRLPlotRadioButton",
         };
-
-        [TestInitialize]
-        public void Initialize()
-        {
-            OxyPlotThemeManager.SuppressThemeChangeWarning = true;
-            // avares://XGoodFit resolves to the first loaded assembly whose name starts with XGoodFit: load the application's.
-            _ = typeof(InputDataControl).Assembly;
-            WpfTestHost.EnsureResources();
-            _themeDefaults = ViewTesting.ApplyThemeDefaults();
-            _culture = ViewTesting.UseExamplesCulture();
-        }
-
-        [TestCleanup]
-        public void Cleanup()
-        {
-            _culture?.Dispose();
-            _themeDefaults?.Dispose();
-            WpfTestHost.ReleaseResources();
-        }
-
-        private IDisposable _themeDefaults;
-
-        private IDisposable _culture;
 
         /// <summary>
         /// Showing an input data element's document and properties, every tab and plot of them, changes nothing:

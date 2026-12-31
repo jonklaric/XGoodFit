@@ -18,37 +18,12 @@ namespace RMC.BestFit.App.Tests.XGoodFit
     /// </summary>
     [TestClass]
     [DoNotParallelize]
-    public sealed class FittingAnalysisViewTests
+    public sealed class FittingAnalysisViewTests : ExampleViewTestBase
     {
         /// <summary>The example with distribution fitting analyses.</summary>
         internal const string Viglione = "4-univariate-distribution-analysis/1-univariate-analysis/1-information-expansion/viglione-et-al-2013.bestfit";
 
         internal static readonly string[] PlotRadioButtons = { "PDFPlotRadioButton", "CDFPlotRadioButton", "PPPlotRadioButton", "QQPlotRadioButton", "FrequencyPlotRadioButton" };
-
-        private IDisposable _themeDefaults;
-
-        private IDisposable _culture;
-
-        /// <summary>Sets up the shared resources and the plot toolbar's theme switch.</summary>
-        [TestInitialize]
-        public void Initialize()
-        {
-            OxyPlotThemeManager.SuppressThemeChangeWarning = true;
-            // avares://XGoodFit resolves to the first loaded assembly whose name starts with XGoodFit: load the application's.
-            _ = typeof(FittingAnalysisControl).Assembly;
-            WpfTestHost.EnsureResources();
-            _themeDefaults = ViewTesting.ApplyThemeDefaults();
-            _culture = ViewTesting.UseExamplesCulture();
-        }
-
-        /// <summary>Releases the shared resources.</summary>
-        [TestCleanup]
-        public void Cleanup()
-        {
-            _culture?.Dispose();
-            _themeDefaults?.Dispose();
-            WpfTestHost.ReleaseResources();
-        }
 
         /// <summary>
         /// Showing each fit's document (every plot, both tabs, every distribution type) and properties changes
