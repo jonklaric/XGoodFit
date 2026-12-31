@@ -39,8 +39,6 @@ namespace GenericControls
         public NameTextPropertyControl()
         {
             InitializeComponent();
-
-            // XGoodFit port: Avalonia has no Preview events; this is the tunnelling KeyUp.
             this.NameTextBox.AddHandler(KeyUpEvent, NameTextBox_PreviewKeyUp, RoutingStrategies.Tunnel);
         }
 

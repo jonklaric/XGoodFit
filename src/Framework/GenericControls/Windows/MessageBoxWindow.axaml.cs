@@ -210,7 +210,6 @@ namespace GenericControls
             button.Click += (s, e) =>
             {
                 Result = result;
-                // XGoodFit port: DialogResult is WpfCompat's extension property, reached through this.
                 this.DialogResult = true;
             };
 

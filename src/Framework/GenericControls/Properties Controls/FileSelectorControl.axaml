@@ -1,8 +1,6 @@
 <!--
     XGoodFit port of upstream's Properties Controls/FileSelectorControl.xaml:
     - Resources/ResourceDictionary.axaml notes how the styles and the dot leader are ported.
-    - TextChanged is TextChanging, added in the code-behind: Avalonia raises TextChanged later, WPF
-      as the text changes.
 -->
 <UserControl x:Class="GenericControls.FileSelectorControl" x:Name="FileSelector"
              xmlns="https://github.com/avaloniaui"

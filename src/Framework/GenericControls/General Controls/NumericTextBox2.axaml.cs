@@ -24,9 +24,7 @@ namespace GenericControls
     /// </list>
     /// </para>
     /// <para>
-    /// XGoodFit port: the properties are Avalonia styled properties, and the value's change callback is a
-    /// class handler. Avalonia has no Preview events, so the key and text-input handlers tunnel. The tool
-    /// tip is WpfCompat's.
+    /// XGoodFit port: the properties are Avalonia styled properties.
     /// </para>
     /// </remarks>
     public partial class NumericTextBox2 : UserControl

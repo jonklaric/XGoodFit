@@ -291,7 +291,6 @@ namespace GenericControls
             // Set the window icon from the owner or application
             SetWindowIcon(window);
 
-            // XGoodFit port: WpfCompat's ShowDialog(), which waits as WPF's does.
             window.ShowDialog();
 
             // Store suppression state if the checkbox was checked

@@ -22,9 +22,7 @@ namespace GenericControls
     /// </list>
     /// </para>
     /// <para>
-    /// XGoodFit port: the properties are Avalonia styled properties. Avalonia has no Preview events, so the
-    /// key and text-input handlers tunnel; TextChanged comes from the text box's TextChanging, which Avalonia
-    /// raises as the text changes, as WPF raises TextChanged.
+    /// XGoodFit port: the properties are Avalonia styled properties.
     /// </para>
     /// </remarks>
     public partial class NumericTextBox:UserControl

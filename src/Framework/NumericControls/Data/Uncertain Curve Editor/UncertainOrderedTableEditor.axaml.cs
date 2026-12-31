@@ -315,7 +315,6 @@ namespace NumericControls
         /// <summary>
         /// Gets or sets the style for column headers in the data grid.
         /// </summary>
-        /// <remarks>XGoodFit port: WPF's styles are ControlThemes.</remarks>
         public ControlTheme ColumnHeaderStyle
         {
             get { return (ControlTheme)GetValue(ColumnHeaderStyleProperty); }
@@ -330,7 +329,6 @@ namespace NumericControls
         /// <summary>
         /// Gets or sets the style for cells in the data grid.
         /// </summary>
-        /// <remarks>XGoodFit port: WPF's styles are ControlThemes.</remarks>
         public ControlTheme CellStyle
         {
             get { return (ControlTheme)GetValue(CellStyleProperty); }

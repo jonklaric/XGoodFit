@@ -21,8 +21,7 @@ namespace GenericControls
     /// </list>
     /// </para>
     /// <para>
-    /// XGoodFit port: the properties are Avalonia styled properties. The check box's IsCheckedChanged
-    /// event raises <see cref="Checked"/> or <see cref="Unchecked"/>, as WPF's check box does.
+    /// XGoodFit port: the properties are Avalonia styled properties.
     /// </para>
     /// </remarks>
     public partial class BooleanPropertyControl:UserControl

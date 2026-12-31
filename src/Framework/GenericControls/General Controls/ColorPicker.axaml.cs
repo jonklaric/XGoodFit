@@ -357,7 +357,6 @@ namespace GenericControls
             _colorPosition = default;
             var hsv = ConvertRgbToHsv(theColor.R, theColor.G, theColor.B);
             var p = new Point(hsv.S, 1d - hsv.V);
-            // XGoodFit port: Avalonia's points are immutable, and its actual size is the bounds' size.
             if (p.X > 1d)
                 p = p.WithX(1d);
             if (p.X < 0d)
@@ -402,7 +401,6 @@ namespace GenericControls
             var baseColor = ConvertHsvToRgb(hsv.H, hsv.S, hsv.V);
             // Preserve current alpha — but if it is 0 (fully transparent) the user
             // would see no change, so snap to opaque so the pick is visible.
-            // XGoodFit port: Avalonia's colours are immutable.
             baseColor = Avalonia.Media.Color.FromArgb((Color is null || Color.Color.A == 0) ? (byte)255 : Color.Color.A, baseColor.R, baseColor.G, baseColor.B);
             return new SolidColorBrush(baseColor);
         }

@@ -39,8 +39,6 @@ namespace GenericControls
         public NumericAutoPropertyControl()
         {
             InitializeComponent();
-
-            // XGoodFit port: Avalonia has no Preview events; these are tunnelling handlers.
             this.NumericTBox.AddHandler(TextInputEvent, TextBox_PreviewTextInput, RoutingStrategies.Tunnel);
             this.NumericTBox.AddHandler(KeyDownEvent, TextBox_PreviewKeyDown, RoutingStrategies.Tunnel);
             this.NumericTBox.AddHandler(KeyUpEvent, TextBox_PreviewKeyUp, RoutingStrategies.Tunnel);

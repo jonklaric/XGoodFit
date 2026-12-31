@@ -2,9 +2,6 @@
     XGoodFit port of upstream's Properties Controls/NameTextPropertyControl.xaml:
     - Resources/ResourceDictionary.axaml notes how the styles and the dot leader are ported.
     - PreviewKeyUp is a tunnelling handler added in the code-behind.
-    - The name text box is NameTextBoxElement, and the code-behind's public NameTextBox property
-      returns it: other assemblies use it, as upstream's public field, and Avalonia's generated
-      fields have no documentation comments (a build warning).
 -->
 <UserControl x:Class="GenericControls.NameTextPropertyControl" x:Name="NameTextPropertyEditor"
              xmlns="https://github.com/avaloniaui"
