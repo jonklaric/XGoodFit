@@ -7,7 +7,6 @@
     find upstream's own under upstream/. [STATestMethod] is this project's STATestMethodAttribute.
   -->
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
     <LangVersion>latest</LangVersion>
     <!-- As upstream. -->
     <ImplicitUsings>disable</ImplicitUsings>

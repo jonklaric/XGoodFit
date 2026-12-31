@@ -9,7 +9,6 @@
     ReproducibilityReportTests checks when tools/Reproducibility's comparison with RMC-BestFit's results fails.
   -->
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <!-- With every test skipped, as said above, a run exits with code 8 ("zero tests ran"): not a failure here. -->
