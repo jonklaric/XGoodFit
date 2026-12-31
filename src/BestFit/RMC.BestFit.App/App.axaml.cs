@@ -145,15 +145,20 @@ namespace RMC_BestFit
             // line that another copy has open ends this copy.
             if (_fileOpenRequests != null)
             {
-                _fileOpenRequests.FilesOpened += (_, request) =>
-                {
-                    string fullFileName = request.Paths.LastOrDefault(path => path.EndsWith(FrameworkUI.ShellPublicVariables.SoftwareExtension, StringComparison.OrdinalIgnoreCase));
-                    if (fullFileName != null)
-                        mainWindow.OpenRecentProject(fullFileName, request.Source == FileOpenSource.CommandLine);
-                };
+                _fileOpenRequests.FilesOpened += (_, request) => OpenFiles(mainWindow, request);
             }
 
             mainWindow.Show();
+        }
+
+        /// <summary>XGoodFit addition: opens the last project among the files the operating system asks for.</summary>
+        /// <param name="mainWindow">The main window.</param>
+        /// <param name="request">The files.</param>
+        internal static void OpenFiles(FrameworkUI.MainWindow mainWindow, FileOpenEventArgs request)
+        {
+            string fullFileName = request.Paths.LastOrDefault(path => path.EndsWith(FrameworkUI.ShellPublicVariables.SoftwareExtension, StringComparison.OrdinalIgnoreCase));
+            if (fullFileName == null) return;
+            mainWindow.OpenRecentProject(fullFileName, request.Source == FileOpenSource.CommandLine);
         }
 
         /// <summary>

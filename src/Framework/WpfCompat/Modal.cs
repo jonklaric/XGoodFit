@@ -39,13 +39,15 @@ public static class Modal
 
     /// <summary>
     /// The window a dialog without an owner belongs to, as WPF picks one: the active window, or else the
-    /// main window. Without a desktop lifetime (as in tests), it's the window with keyboard focus.
+    /// main window once it's shown (Avalonia refuses an owner that isn't, as at startup). Without a desktop
+    /// lifetime (as in tests), it's the window with keyboard focus.
     /// </summary>
     public static Window? ActiveWindow()
     {
         if (Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
-            return desktop.Windows.FirstOrDefault(w => w.IsActive) ?? desktop.MainWindow ?? desktop.Windows.LastOrDefault();
+            return desktop.Windows.FirstOrDefault(w => w.IsActive)
+                ?? (desktop.MainWindow is { IsVisible: true } mainWindow ? mainWindow : desktop.Windows.LastOrDefault());
         }
         return Input.CommandManager.FocusedTarget() is Visual focused ? TopLevel.GetTopLevel(focused) as Window : null;
     }
