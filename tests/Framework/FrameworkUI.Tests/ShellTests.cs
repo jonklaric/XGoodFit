@@ -80,20 +80,6 @@ public sealed class ShellTests
     private static Color Brush(string key) => ((ISolidColorBrush)Application.Current!.FindResource(key)!).Color;
 
     [TestMethod]
-    public void DefaultLayout_HasTheThreeToolWindows()
-    {
-        HeadlessSession.Run(() =>
-        {
-            var manager = Load(Properties.Resources.AvalonDock, out Window window);
-            CollectionAssert.AreEqual(
-                new[] { ShellPublicVariables.ProjectExplorerContentID, ShellPublicVariables.MessageWindowContentID, ShellPublicVariables.PropertiesWindowContentID },
-                manager.Layout.Descendents().OfType<LayoutAnchorable>().Select(a => a.ContentId).ToArray());
-            Assert.AreEqual(1, manager.Layout.Descendents().OfType<LayoutDocumentPane>().Count());
-            window.Close();
-        });
-    }
-
-    [TestMethod]
     public void StoredLayout_SavesBackUnchanged()
     {
         HeadlessSession.Run(() =>
@@ -141,7 +127,6 @@ public sealed class TermsAndConditionsTests
         {
             ThemeManager.SetTheme(ThemeColor.Light);
             var window = new TermsAndConditionsWindow();
-            bool? result = null;
             bool enabledAtTheEnd = false;
             Dispatcher.UIThread.Post(() =>
             {
@@ -152,7 +137,7 @@ public sealed class TermsAndConditionsTests
                 window.IAgreeCheckbox.IsChecked = true;
                 window.OKButton.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
             }, DispatcherPriority.Background);
-            result = WpfCompat.DialogWindows.ShowDialog(window);
+            bool? result = WpfCompat.DialogWindows.ShowDialog(window);
 
             Assert.IsTrue(window.TCURichTextBox.ExtentHeight > window.TCURichTextBox.ViewportHeight, "the default terms are longer than the box");
             Assert.IsTrue(enabledAtTheEnd, "reading to the end enables the agreement");

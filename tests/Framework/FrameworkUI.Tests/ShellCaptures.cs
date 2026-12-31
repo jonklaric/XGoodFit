@@ -9,8 +9,7 @@ namespace FrameworkUI.Tests;
 /// Renders the shell in every theme to <c>artifacts/screenshots</c>, to compare with upstream's gallery
 /// screenshots (<c>upstream/WPF-Framework/docs/assets/gallery/frameworkui-shell-*.png</c>) and the
 /// examples' (<c>sample-data/RMC-BestFit/examples/**/screenshots</c>): <c>shell-*.png</c> is the main
-/// window with a project, a document, messages and the properties window; the other files show its
-/// menus, the explorer's context menu and the dialogs. Run them alone with
+/// window with a project, a document, messages and the properties window. Run them alone with
 /// <c>FrameworkUI.Tests --filter "TestCategory=Capture"</c>.
 /// </summary>
 [TestClass]
