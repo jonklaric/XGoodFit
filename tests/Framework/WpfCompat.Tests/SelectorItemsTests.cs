@@ -7,6 +7,28 @@ using WpfCompat.Data;
 
 namespace WpfCompat.Tests;
 
+/// <summary>An item that announces when its name changes.</summary>
+internal sealed class Named : INotifyPropertyChanged
+{
+    private string _name;
+
+    public Named(string name) => _name = name;
+
+    public event PropertyChangedEventHandler? PropertyChanged;
+
+    public string Name
+    {
+        get => _name;
+        set
+        {
+            _name = value;
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Name)));
+        }
+    }
+
+    public override string ToString() => Name;
+}
+
 /// <summary>
 /// <see cref="SelectorItems"/>' SetItemsSourceKeepingSelection: a combo box whose selection is bound two-way gets
 /// new items, as upstream's properties panels give their element combo boxes theirs when they load, without
@@ -15,27 +37,6 @@ namespace WpfCompat.Tests;
 [TestClass]
 public sealed class SelectorItemsTests
 {
-    private sealed class Named : INotifyPropertyChanged
-    {
-        private string _name;
-
-        public Named(string name) => _name = name;
-
-        public event PropertyChangedEventHandler? PropertyChanged;
-
-        public string Name
-        {
-            get => _name;
-            set
-            {
-                _name = value;
-                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Name)));
-            }
-        }
-
-        public override string ToString() => Name;
-    }
-
     private sealed class Holder : INotifyPropertyChanged
     {
         private object? _selected;

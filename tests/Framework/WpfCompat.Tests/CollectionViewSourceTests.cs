@@ -13,25 +13,6 @@ namespace WpfCompat.Tests;
 [TestClass]
 public sealed class CollectionViewSourceTests
 {
-    private sealed class Named : INotifyPropertyChanged
-    {
-        private string _name;
-
-        public Named(string name) => _name = name;
-
-        public string Name
-        {
-            get => _name;
-            set
-            {
-                _name = value;
-                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Name)));
-            }
-        }
-
-        public event PropertyChangedEventHandler? PropertyChanged;
-    }
-
     // An item that shows another object, as the selectors' items show an element.
     private sealed class Item(Named alternative) : INotifyPropertyChanged
     {

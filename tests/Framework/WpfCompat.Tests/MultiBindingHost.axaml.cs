@@ -2,6 +2,7 @@ using System.Globalization;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Data;
+using Avalonia.Threading;
 using WpfCompat.Data;
 
 namespace WpfCompat.Tests;
@@ -36,6 +37,16 @@ public partial class MultiBindingHost : UserControl
         InitializeComponent();
     }
 
+    /// <summary>Shows a host in a window.</summary>
+    public static MultiBindingHost Show()
+    {
+        var host = new MultiBindingHost();
+        var window = new Window { Content = host };
+        window.Show();
+        Dispatcher.UIThread.RunJobs();
+        return host;
+    }
+
     /// <summary>The first source.</summary>
     public string? First { get => GetValue(FirstProperty); set => SetValue(FirstProperty, value); }
 
@@ -56,24 +67,6 @@ public partial class MultiBindingHost : UserControl
 
     /// <summary>A size shown through the multi-binding.</summary>
     public double MultiSize { get => GetValue(MultiSizeProperty); set => SetValue(MultiSizeProperty, value); }
-
-    /// <summary>The box of the size shown through the plain converter.</summary>
-    public TextBox RawSizeText => RawSizeBox;
-
-    /// <summary>The box of the size shown through the wrapped converter.</summary>
-    public TextBox SizeText => SizeBox;
-
-    /// <summary>The box of the other size.</summary>
-    public TextBox OtherSizeText => OtherSizeBox;
-
-    /// <summary>The box of the size shown through the multi-binding.</summary>
-    public TextBox MultiSizeText => MultiSizeBox;
-
-    /// <summary>The two-way joined box.</summary>
-    public TextBox TwoWay => TwoWayBox;
-
-    /// <summary>The one-way joined box.</summary>
-    public TextBox OneWay => OneWayBox;
 }
 
 /// <summary>Joins strings with '|' and splits them back; a part "-" leaves its source as it is.</summary>
