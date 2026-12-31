@@ -10,6 +10,7 @@ using GenericControls;
 using OxyPlot;
 using OxyPlot.Legends;
 using OxyPlot.Wpf.Serialization;
+using OxyPlot.Wpf.Tests;
 using static OxyPlotControls.Tests.PlotTesting;
 using Wpf = OxyPlot.Wpf;
 
@@ -83,12 +84,15 @@ public sealed class EditorTests
         return plot;
     }
 
+    /// <summary>The demo's plot, and one with every axis, series and annotation type the serializers know.</summary>
     [TestMethod]
-    public void OpeningEveryEditor_ChangesNothing_ButUpstreamsStringFormat()
+    [DataRow(nameof(AnnotatedPlot))]
+    [DataRow(nameof(TestPlots.EveryElement))]
+    public void OpeningEveryEditor_ChangesNothing_ButUpstreamsStringFormat(string name)
     {
         HeadlessSession.Run(() =>
         {
-            var (window, plot, _, properties) = ShowDemo(AnnotatedPlot());
+            var (window, plot, _, properties) = ShowDemo(name == nameof(AnnotatedPlot) ? AnnotatedPlot() : TestPlots.EveryElement());
             string before = OxyPlotSettingsSerializer.ToXelement(plot).ToString();
             var changes = new Changes(plot);
 
@@ -123,46 +127,6 @@ public sealed class EditorTests
             Assert.IsTrue(changes.Recorded.All(c => c == "Axis.StringFormat"), string.Join(", ", changes.Recorded));
             Assert.AreEqual("", plot.Axes[0].StringFormat, "the first axis the editor shows");
             Assert.AreEqual(before, OxyPlotSettingsSerializer.ToXelement(plot).ToString().Replace(" StringFormat=\"\"", ""), "and nothing else in the settings");
-            window.Close();
-        });
-    }
-
-    /// <summary>
-    /// Every axis, series and annotation type the serializers know (OxyPlot.Wpf.Tests' EveryElement),
-    /// each shown in its editor: none is changed, but for upstream's StringFormat (see above).
-    /// </summary>
-    [TestMethod]
-    public void ShowingEveryKindOfElement_ChangesNothing_ButUpstreamsStringFormat()
-    {
-        HeadlessSession.Run(() =>
-        {
-            var plot = OxyPlot.Wpf.Tests.TestPlots.EveryElement();
-            var (window, _, _, properties) = ShowDemo(plot);
-            string before = OxyPlotSettingsSerializer.ToXelement(plot).ToString();
-            var changes = new Changes(plot);
-
-            var axes = Page<AxesControl>(properties, AxesPage);
-            for (int i = 0; i < plot.Axes.Count; i++)
-            {
-                axes.AxesPropertyControlComboBox.SelectedIndex = i;
-                Settle();
-            }
-            var series = Page<SeriesSelectorControl>(properties, SeriesPage);
-            for (int i = 0; i < plot.Series.Count; i++)
-            {
-                series.SeriesPropertyControlComboBox.SelectedIndex = i;
-                Settle();
-            }
-            var annotations = Page<AnnotationSelectorControl>(properties, AnnotationsPage);
-            for (int i = 0; i < plot.Annotations.Count; i++)
-            {
-                annotations.AnnotationPropertyControlComboBox.SelectedIndex = i;
-                Settle();
-            }
-
-            Assert.IsTrue(changes.Recorded.All(c => c == "Axis.StringFormat"), string.Join(", ", changes.Recorded));
-            string after = OxyPlotSettingsSerializer.ToXelement(plot).ToString().Replace(" StringFormat=\"\"", "");
-            Assert.AreEqual(before.Replace(" StringFormat=\"\"", ""), after);
             window.Close();
         });
     }

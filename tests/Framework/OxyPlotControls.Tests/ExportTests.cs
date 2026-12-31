@@ -187,17 +187,10 @@ public sealed class ExportTests
                 var (messages, _) = SaveImage(window, toolbar, path, sizeIndex: 0, reportTheme: true);
 
                 Assert.AreEqual(0, messages.Count, string.Join(Environment.NewLine, messages));
-                using var bitmap = new Bitmap(path);
-                IntPtr corner = System.Runtime.InteropServices.Marshal.AllocHGlobal(4);
-                try
-                {
-                    bitmap.CopyPixels(new Avalonia.PixelRect(0, 0, 1, 1), corner, 4, 4);
-                    Assert.AreEqual(unchecked((int)0xFFFFFFFF), System.Runtime.InteropServices.Marshal.ReadInt32(corner), "the report theme's white background");
-                }
-                finally
-                {
-                    System.Runtime.InteropServices.Marshal.FreeHGlobal(corner);
-                }
+                using var file = File.OpenRead(path);
+                using var bitmap = WriteableBitmap.Decode(file);
+                using var pixels = bitmap.Lock();
+                Assert.AreEqual(unchecked((int)0xFFFFFFFF), System.Runtime.InteropServices.Marshal.ReadInt32(pixels.Address), "the report theme's white background");
                 Assert.AreEqual(background, plot.ActualModel.Background, "the plot keeps its own theme");
                 window.Close();
             }
