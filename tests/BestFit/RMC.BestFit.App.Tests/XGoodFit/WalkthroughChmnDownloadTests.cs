@@ -4,7 +4,6 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Numerics.Data;
 using RMC.BestFit.UI;
 using RMC_BestFit;
-using static RMC.BestFit.App.Tests.XGoodFit.WalkthroughTesting;
 using static RMC.BestFit.App.Tests.XGoodFit.WalkthroughTimeSeriesTesting;
 
 namespace RMC.BestFit.App.Tests.XGoodFit

@@ -1,14 +1,9 @@
 using System;
-using System.Collections.Generic;
 using System.Linq;
-using AvalonDock;
-using AvalonDock.Layout;
 using FrameworkInterfaces;
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Interactivity;
 using Avalonia.VisualTree;
-using FrameworkUI;
 using FrameworkUI.ProjectExplorer;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using OxyPlotControls;

@@ -1,11 +1,8 @@
 using System;
 using System.Collections.Generic;
-using System.Globalization;
 using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Headless;
-using Avalonia.Input;
 using FrameworkUI;
 using GenericControls;
 using Microsoft.VisualStudio.TestTools.UnitTesting;

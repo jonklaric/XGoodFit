@@ -1,17 +1,11 @@
 using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
-using System.Threading;
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Headless;
 using Avalonia.Markup.Xaml.Styling;
-using Avalonia.Media.Imaging;
 using Avalonia.Styling;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using OxyPlotControls;
-using RMC.BestFit.App.Tests.GUI.Support;
 using RMC.BestFit.UI;
 using RMC_BestFit;
 

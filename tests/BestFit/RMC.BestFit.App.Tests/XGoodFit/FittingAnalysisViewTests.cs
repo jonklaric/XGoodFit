@@ -3,8 +3,6 @@ using System.Collections.Generic;
 using System.Linq;
 using Avalonia.Controls;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using OxyPlotControls;
-using RMC.BestFit.App.Tests.GUI.Support;
 using RMC.BestFit.Models;
 using RMC.BestFit.UI;
 using RMC_BestFit;

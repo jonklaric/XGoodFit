@@ -1,8 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
-using System.Data.SQLite;
-using System.IO;
 using System.Linq;
 using System.Threading;
 using Avalonia;
@@ -11,7 +9,6 @@ using Avalonia.Headless;
 using Avalonia.Markup.Xaml.Styling;
 using Avalonia.Threading;
 using FrameworkInterfaces;
-using Microsoft.VisualStudio.TestTools.UnitTesting;
 using RMC.BestFit.UI;
 
 namespace RMC.BestFit.App.Tests.XGoodFit

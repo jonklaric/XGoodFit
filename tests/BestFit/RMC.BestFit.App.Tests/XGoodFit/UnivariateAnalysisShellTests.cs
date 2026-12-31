@@ -1,22 +1,14 @@
-using System;
 using System.Collections.Generic;
 using System.Linq;
-using AvalonDock;
-using AvalonDock.Layout;
 using FrameworkInterfaces;
 using Avalonia;
-using Avalonia.Controls;
-using Avalonia.Interactivity;
-using Avalonia.VisualTree;
 using FrameworkUI;
 using FrameworkUI.ProjectExplorer;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using OxyPlotControls;
 using RMC.BestFit.UI;
 using RMC_BestFit;
 using WpfCompat;
 using static RMC.BestFit.App.Tests.XGoodFit.BestFitShell;
-using Wpf = OxyPlot.Wpf;
 
 namespace RMC.BestFit.App.Tests.XGoodFit
 {

@@ -5,8 +5,6 @@ using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Input;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using OxyPlotControls;
-using RMC.BestFit.App.Tests.GUI.Support;
 using RMC.BestFit.UI;
 using RMC_BestFit;
 

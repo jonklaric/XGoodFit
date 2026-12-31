@@ -7,8 +7,6 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Templates;
-using Avalonia.Headless;
-using Avalonia.Input;
 using Avalonia.VisualTree;
 using FrameworkInterfaces;
 using FrameworkUI;

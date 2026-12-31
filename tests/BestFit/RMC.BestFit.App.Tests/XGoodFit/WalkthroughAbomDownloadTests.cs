@@ -1,6 +1,5 @@
 using System.Linq;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using RMC.BestFit.UI;
 using RMC_BestFit;
 using static RMC.BestFit.App.Tests.XGoodFit.WalkthroughTesting;
 using static RMC.BestFit.App.Tests.XGoodFit.WalkthroughTimeSeriesTesting;
