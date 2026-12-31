@@ -5,9 +5,7 @@
     - Relative gradient points take "%" in Avalonia.
     - The ToolBar style keys are string keys in Themes (ToolBar.axaml), merged here so the BasedOn
       StaticResource finds them in a dictionary loaded on its own.
-    - TableViewerVerticalSeparatorStyle: WPF turns the separator with a LayoutTransform, which Avalonia
-      controls don't have, and a style with no BasedOn keeps WPF's default Separator template. Here the
-      template draws the line upright, 1 pixel wide, as Themes' VerticalSeparatorStyle does.
+    - TableViewerVerticalSeparatorStyle is based on Themes' VerticalSeparatorStyle, which draws the line upright.
     - Windows find their implicit theme by Window's type, so the window themes apply only when set. Of
       them, only FindAndReplace took its implicit style in WPF (the others set MetroWindowStyle); its
       window sets the same Background and Foreground itself.
@@ -46,6 +44,7 @@
     <!-- Merge Icon Dictionary for centralized vector icons -->
     <ResourceDictionary.MergedDictionaries>
         <ResourceInclude Source="avares://DatabaseControls/Resources/IconDictionary.axaml"/>
+        <ResourceInclude Source="avares://Themes/Resources/Controls/Separator.axaml"/>
         <ResourceInclude Source="avares://Themes/Resources/Controls/ToolBar.axaml"/>
     </ResourceDictionary.MergedDictionaries>
 
@@ -162,19 +161,8 @@
     </ControlTheme>
 
     <!-- Vertical Separator Style for Toolbar -->
-    <ControlTheme x:Key="TableViewerVerticalSeparatorStyle" TargetType="Separator">
+    <ControlTheme x:Key="TableViewerVerticalSeparatorStyle" TargetType="Separator" BasedOn="{StaticResource VerticalSeparatorStyle}">
         <Setter Property="Margin" Value="2,4,2,4"/>
-        <Setter Property="Background" Value="{DynamicResource SeparatorBorder}"/>
-        <Setter Property="Focusable" Value="False"/>
-        <Setter Property="Template">
-            <ControlTemplate>
-                <Border
-                    BorderBrush="{TemplateBinding BorderBrush}"
-                    BorderThickness="{TemplateBinding BorderThickness}"
-                    Background="{TemplateBinding Background}"
-                    Width="1"/>
-            </ControlTemplate>
-        </Setter>
     </ControlTheme>
 
     <!-- =============================================================================== -->
