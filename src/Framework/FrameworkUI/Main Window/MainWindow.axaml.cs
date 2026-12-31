@@ -552,7 +552,7 @@ namespace FrameworkUI
 
             if (e.PropertyName == nameof(ProjectNode.Name) || e.PropertyName == nameof(ProjectNode.Project.FullFileName))
             {
-                if (ProjectNode.Project.FullFileName.Contains(Path.GetTempPath()) == true)
+                if (ProjectNode.Project.FullFileName.StartsWith(Path.GetTempPath(), StringComparison.Ordinal) == true)
                 {
                     Title = $"{ShellPublicVariables.SoftwareName} {ShellPublicVariables.SoftwareVersion}  -  {ProjectNode.Project.Name}";
                 }
@@ -1722,7 +1722,7 @@ namespace FrameworkUI
         public void SaveProject()
         {
             // If this is a temporary project, then force a Save As...
-            if (ProjectNode.Project.FullFileName.Contains(Path.GetTempPath()) == true)
+            if (ProjectNode.Project.FullFileName.StartsWith(Path.GetTempPath(), StringComparison.Ordinal) == true)
             {
                 SaveProjectAs();
                 return;

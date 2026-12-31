@@ -504,6 +504,36 @@ public sealed class MainWindowTests
     }
 
     [TestMethod]
+    public void AProjectInAFolderNamedAsTheTemporaryOne_IsSavedInPlace()
+    {
+        HeadlessSession.Run(() =>
+        {
+            ThemeManager.SetTheme(ThemeColor.Light);
+            Shell.UseTemporaryFolder();
+            var project = ExplorerTests.SampleProject();
+            var (window, _) = Shell.Open(project);
+            try
+            {
+                // As /home/me/tmp/x.test, where the temporary folder is /tmp/.
+                string temporary = Path.GetTempPath();
+                string file = Path.Join(Shell.Folder, temporary[Path.GetPathRoot(temporary)!.Length..], "x.test");
+                window.OpenProject(file);
+                StringAssert.EndsWith(window.Title, file, "the title shows the project's path");
+
+                project.IsDirty = true;
+                project.Calls.Clear();
+                window.SaveProject();
+                CollectionAssert.AreEqual(new[] { "Save" }, project.Calls, "saving doesn't ask for a file");
+            }
+            finally
+            {
+                project.IsDirty = false; // closing would ask to save it
+                Shell.Close(window);
+            }
+        });
+    }
+
+    [TestMethod]
     public void ToolTabs_ReactToTheMouse_InAPaneOfTwoTools()
     {
         HeadlessSession.Run(() =>
