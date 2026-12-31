@@ -1,17 +1,7 @@
 <!--
-    XGoodFit port of upstream's GUI/UnivariateAnalysis/Composite/CompositeAnalysisControl.xaml, as the Univariate
-    view (UnivariateAnalysisControl.axaml):
-    - The PreviewMouseDown handler, the label's MouseLeftButtonUp handler and the sub-distributions check box's
-      Checked and Unchecked handlers are added in the code-behind (Avalonia has no Preview events in XAML, and
-      Avalonia 12's check box has only IsCheckedChanged; WpfCompat's events filter the left button and the
-      checked state). The label is named AlternativesTextBlock for that.
-    - Styles are themes: the tab items', the grids', the splitter's and the toggle button's, and the columns'
-      HeaderStyle and CellStyle are their HeaderTheme and CellTheme. Avalonia's XAML can't name a grid column:
-      the code-behind finds upstream's named columns (UpperColumn, LowerColumn, PredictiveColumn, ModeColumn,
-      StatValueColumn) by position; AEPColumn and StatNameColumn are unnamed (nothing uses the names).
-    - The tables' numbers format in WPF's binding culture (WpfCompat's FormattingCulture, plan §5.2).
-    - The alternatives panel's Visibility binding is WpfCompat's Visibility, and ToolTip is ToolTip.Tip. Not
-      ported: SnapsToDevicePixels.
+    XGoodFit port of upstream's GUI/UnivariateAnalysis/Composite/CompositeAnalysisControl.xaml (see
+    docs/porting-guide.md section 3). The label is named AlternativesTextBlock for its handler. Upstream's AEPColumn
+    and StatNameColumn are unnamed (nothing uses the names). SnapsToDevicePixels isn't ported.
 -->
 <UserControl x:Class="RMC_BestFit.CompositeAnalysisControl" x:Name="CompositeControl"
              xmlns="https://github.com/avaloniaui"

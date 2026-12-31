@@ -1,14 +1,6 @@
 <!--
-    XGoodFit port of upstream's GUI/Support/Controls/ParameterPriorsControl.xaml:
-    - GenericControls' resource dictionary is an Avalonia resource include. The grid's Style is its Theme, and
-      its columns' HeaderStyle and CellStyle are their HeaderTheme and CellTheme. Avalonia's XAML can't name
-      a grid column: the code-behind finds upstream's named columns by position.
-    - The PreviewMouseLeftButtonDown handlers are added in the code-behind (Avalonia has no Preview events
-      in XAML), and the toggle button's ToolTip is ToolTip.Tip.
-    - The popup's Placement="Right" is RightEdgeAlignedTop (WPF aligns the tops), and StaysOpen="False" is
-      IsLightDismissEnabled. Not ported: PopupAnimation and AllowsTransparency, which Avalonia lacks.
-    - The cell template's ElementName bindings to the control's own elements find them through the
-      template's name scope, which falls back to the control's.
+    XGoodFit port of upstream's GUI/Support/Controls/ParameterPriorsControl.xaml (see docs/porting-guide.md
+    section 3). The popup's PopupAnimation and AllowsTransparency aren't ported.
 -->
 <UserControl x:Class="RMC_BestFit.ParameterPriorsControl" x:Name="ParameterPriors"
              xmlns="https://github.com/avaloniaui"

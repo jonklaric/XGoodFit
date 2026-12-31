@@ -1,22 +1,9 @@
 <!--
-    XGoodFit port of upstream's GUI/UnivariateAnalysis/Mixture/MixtureAnalysisPropertiesControl.xaml, as the
-    Univariate panel's port:
-    - GenericControls' resource dictionary is an Avalonia resource include. The grid's width follows the
-      scroll viewer's viewport (WPF's ViewportWidth is Viewport.Width).
-    - Styles are themes; the tab panel's style is a style of the tab control's items panel (WPF's TabPanel).
-      PropertiesTabItemStyle is a dynamic resource: the theme's, in another file. The distribution grid's
-      column's HeaderStyle is its HeaderTheme; Avalonia's XAML can't name a grid column, so DistributionColumn
-      is unnamed (nothing uses the name).
-    - The PreviewMouseLeftButtonDown handlers are added in the code-behind (Avalonia has no Preview events
-      in XAML); the probability ordinates control is named ProbabilityOrdinatesControl for that. ToolTip is
-      ToolTip.Tip, Visibility="Hidden" is WpfCompat's Visibility, and the input data border's
-      Visibility="Visible" is the default.
-    - The combo boxes' DisplayMemberPath and SelectedValuePath are their DisplayMemberBinding and
-      SelectedValueBinding. As upstream's, the distribution cells' combo boxes find the panel's DistributionList
-      by ElementName, which Avalonia's templates resolve in the panel's name scope.
-    - The dates format in WPF's binding culture (WpfCompat's FormattingCulture, plan §5.2).
-    - As upstream, the property widths bind to LastModified's ActualPropertyWidth, so the value columns line
-      up, and the name's ExistingNames isn't bound.
+    XGoodFit port of upstream's GUI/UnivariateAnalysis/Mixture/MixtureAnalysisPropertiesControl.xaml (see
+    docs/porting-guide.md section 3). Upstream's DistributionColumn is unnamed (nothing uses the name). The
+    probability ordinates control is named ProbabilityOrdinatesControl for its handler. As upstream, the property
+    widths bind to LastModified's ActualPropertyWidth, so the value columns line up, and the name's ExistingNames
+    isn't bound.
 -->
 <UserControl x:Class="RMC_BestFit.MixtureAnalysisPropertiesControl" x:Name="MixtureAnalysisProperties"
              xmlns="https://github.com/avaloniaui"

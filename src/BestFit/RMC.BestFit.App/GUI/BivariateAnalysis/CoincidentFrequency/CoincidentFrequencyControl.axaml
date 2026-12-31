@@ -1,19 +1,7 @@
 <!--
-    XGoodFit port of upstream's GUI/BivariateAnalysis/CoincidentFrequency/CoincidentFrequencyControl.xaml, as the
-    Composite and Univariate views (CompositeAnalysisControl.axaml):
-    - The PreviewMouseDown handler, and the label's MouseLeftButtonUp handler, are added in the code-behind
-      (Avalonia has no Preview events in XAML; WpfCompat's mouse events filter the left button). The label is
-      named AlternativesTextBlock for that.
-    - Styles are themes: the tab items', the grids', the splitter's and the toggle button's, and the columns'
-      HeaderStyle and CellStyle are their HeaderTheme and CellTheme. Avalonia's XAML can't name a grid column:
-      the code-behind finds upstream's named columns (UpperColumn, LowerColumn, PredictiveColumn, ModeColumn,
-      StatValueColumn) by position; ZColumn and StatNameColumn are unnamed (nothing uses the names).
-    - The response grid's CellStyle and ColumnHeaderStyle are its CellTheme and ColumnHeaderTheme. ProDataGrid
-      has no RowHeaderStyle: a style of the grid's row headers gives them the theme, as WPF's grid gives its
-      row headers its RowHeaderStyle.
-    - The tables' numbers format in WPF's binding culture (WpfCompat's FormattingCulture, plan §5.2).
-    - The alternatives panel's Visibility binding is WpfCompat's Visibility, and ToolTip is ToolTip.Tip. Not
-      ported: SnapsToDevicePixels.
+    XGoodFit port of upstream's GUI/BivariateAnalysis/CoincidentFrequency/CoincidentFrequencyControl.xaml (see
+    docs/porting-guide.md section 3). The label is named AlternativesTextBlock for its handler. Upstream's ZColumn
+    and StatNameColumn are unnamed (nothing uses the names). SnapsToDevicePixels isn't ported.
 -->
 <UserControl x:Class="RMC_BestFit.CoincidentFrequencyControl" x:Name="CoincidentFrequency"
              xmlns="https://github.com/avaloniaui"

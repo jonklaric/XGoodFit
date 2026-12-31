@@ -1,9 +1,4 @@
-<!--
-    XGoodFit port of upstream's GUI/Support/Controls/MarkovChainTraceControl.xaml:
-    - The PreviewMouseDown handler is added in the code-behind (Avalonia has no Preview events in XAML), and
-      the labels' ToolTip is ToolTip.Tip.
-      The check box's Checked and Unchecked handlers are added there too (WpfCompat's toggle events).
--->
+<!-- XGoodFit port of upstream's GUI/Support/Controls/MarkovChainTraceControl.xaml (see docs/porting-guide.md section 3). -->
 <UserControl x:Class="RMC_BestFit.MarkovChainTraceControl"
              xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"

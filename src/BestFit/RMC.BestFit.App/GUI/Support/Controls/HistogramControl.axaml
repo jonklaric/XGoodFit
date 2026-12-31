@@ -1,12 +1,4 @@
-<!--
-    XGoodFit port of upstream's GUI/Support/Controls/HistogramControl.xaml:
-    - The PreviewMouseDown handler is added in the code-behind (Avalonia has no Preview events in XAML), and
-      the labels' ToolTip is ToolTip.Tip.
-      The check box's Checked and Unchecked handlers are added there too (WpfCompat's toggle events).
-    - The expander's Style is its Theme. The statistics grid's columns take HeaderTheme and CellTheme, and
-      Avalonia's XAML can't name a column: the code-behind finds upstream's named columns by position. The
-      statistics format in WPF's binding culture (WpfCompat's FormattingCulture, plan §5.2).
--->
+<!-- XGoodFit port of upstream's GUI/Support/Controls/HistogramControl.xaml (see docs/porting-guide.md section 3). -->
 <UserControl x:Class="RMC_BestFit.HistogramControl"
              xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -27,12 +19,7 @@
              Foreground="{DynamicResource EnvironmentWindowText}"
              DataContext="{Binding RelativeSource={RelativeSource Self}}">
     <UserControl.Resources>
-        <!--
-            XGoodFit port: the styles are ControlThemes. WPF still applied its own DataGridColumnHeader style
-            (Aero2) under the header style, which sets no template: KDEDataGridHeaderDefaultTheme is its port,
-            as FrameworkUI's MessageWindowDataGridHeaderDefaultTheme. The triggers are :pointerover and
-            :focus-within; SnapsToDevicePixels isn't ported.
-        -->
+        <!-- XGoodFit port: for KDEDataGridHeaderDefaultTheme, see KernelDensityControl.axaml. -->
         <ControlTheme x:Key="KDEDataGridHeaderDefaultTheme" TargetType="DataGridColumnHeader">
             <Setter Property="VerticalContentAlignment" Value="Center"/>
             <Setter Property="Template">

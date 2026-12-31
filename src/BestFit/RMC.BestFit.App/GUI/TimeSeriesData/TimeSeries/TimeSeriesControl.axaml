@@ -1,17 +1,7 @@
 <!--
-    XGoodFit port of upstream's GUI/TimeSeriesData/TimeSeries/TimeSeriesControl.xaml:
-    - The PreviewMouseDown handler, and the label's MouseLeftButtonUp handler, are added in the code-behind
-      (Avalonia has no Preview events in XAML; WpfCompat's mouse events filter the left button). The label
-      is named AlternativesTextBlock for that.
-    - Styles are themes: the tab items', the grid's, the splitter's and the toggle button's, and the columns'
-      HeaderStyle and CellStyle are their HeaderTheme and CellTheme. Avalonia's XAML can't name a grid column:
-      upstream's StatNameColumn and SystematicDataValueColumn are unnamed (nothing uses the names). The
-      statistics format in WPF's binding culture (WpfCompat's FormattingCulture, plan §5.2).
-    - The alternatives panel's Visibility binding is WpfCompat's, and Visibility="Collapsed" is
-      IsVisible="False" (the code-behind shows the warnings and the USGS tab with WpfCompat's Visibility).
-      ToolTip is ToolTip.Tip.
-    - The USGS text is WpfCompat's read-only RichTextBox.
-    - Not ported: SnapsToDevicePixels.
+    XGoodFit port of upstream's GUI/TimeSeriesData/TimeSeries/TimeSeriesControl.xaml (see docs/porting-guide.md
+    section 3). The label is named AlternativesTextBlock for its handler. Upstream's StatNameColumn and
+    SystematicDataValueColumn are unnamed (nothing uses the names). SnapsToDevicePixels isn't ported.
 -->
 <UserControl x:Class="RMC_BestFit.TimeSeriesControl" x:Name="TSControl"
              xmlns="https://github.com/avaloniaui"

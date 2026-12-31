@@ -67,8 +67,8 @@ compared with its upstream original.
 | `MultiTrigger` | combined selector `^:a:b`. A false condition is `:not(...)`, but not right before `>` inside `/template/` |
 | Overlapping triggers | the same order: later styles win where they overlap |
 | `DataTrigger` | a bound class and a style in the element's `Styles`: `Classes.invalid="{Binding ElementName=c, Path=!IsValid}"` with `<Style Selector="Border.invalid">` (see `NameTextBox.axaml`); or a converter, or `Xaml.Behaviors` |
-| `Visibility="Collapsed"` | `IsVisible="False"` |
-| A tool tip in a `ComboBox.ItemContainerStyle` | `<ComboBox.Styles><Style Selector="ComboBoxItem">` setting `ToolTip.Tip` |
+| `Visibility="Collapsed"` / `"Visible"` | `IsVisible="False"` / left out, as it's the default |
+| A tool tip in a `ComboBox.ItemContainerStyle` | `<ComboBox.Styles><Style Selector="ComboBoxItem">` setting `ToolTip.Tip`: an `ItemContainerTheme` would replace the items' theme |
 | `Popup Placement="Right"` | `Placement="RightEdgeAlignedTop"`; `PopupAnimation` and `AllowsTransparency` aren't ported |
 | Combo box items that are numbers | an item template whose binding formats with `FormattingCulture` (D8) |
 | An enum `DataTrigger` | `Classes.x="{Binding P, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static local:E.V}}"` with styles in the element's `Styles` |
@@ -82,13 +82,15 @@ compared with its upstream original.
 | A `ToolTip` setter holding a `<ToolTip>` element (cells, column headers) | `<Setter Property="ToolTip.Tip"><Template>…</Template></Setter>`; in code `new Setter(ToolTip.TipProperty, new FuncTemplate<TextBlock>(…))`: one control can't be shared between cells |
 | `DisplayMemberPath` / `SelectedValuePath` | `DisplayMemberBinding="{Binding X}"` / `SelectedValueBinding="{Binding Y}"` |
 | `ListView` without a `GridView` | `ListBox` with `Theme="{DynamicResource ListViewStyle}"` |
-| `Visibility="Hidden"` | `Opacity="0"` with `IsHitTestVisible="False"` (keeps its space) |
+| `Visibility="Hidden"` | `Opacity="0"` with `IsHitTestVisible="False"` (keeps its space), or `wpf:WpfElement.Visibility="Hidden"` where the code changes it |
 | `Visibility="{Binding …, Converter=…}"` | `wpf:WpfElement.Visibility="{Binding …}"` (`xmlns:wpf="using:WpfCompat"`): the converters produce WpfCompat's `Visibility`. Never bind one to `IsVisible`, which reads Visible (0) as false |
 | `{Binding IsEnabled, …}` (reading it) | `IsEffectivelyEnabled`: WPF's `IsEnabled` includes the parents', Avalonia's doesn't |
-| `pack://application:,,,/Asm;component/Path` | `avares://Asm/Path` |
+| `pack://application:,,,/Asm;component/Path` | `avares://Asm/Path` (a merged dictionary is a `ResourceInclude`) |
 | `{Binding X, RelativeSource={RelativeSource FindAncestor, AncestorType=T}}` | `{Binding $parent[T].X}` |
 | `{Binding X, ElementName=n}` | unchanged (Avalonia has `ElementName`), or `{Binding #n.X}` |
 | `ActualWidth` / `ActualHeight` | `Bounds.Width` / `Bounds.Height` |
+| A `ScrollViewer`'s `ViewportWidth` | `Viewport.Width` |
+| An implicit `TabPanel` style in a tab control | a style of its items panel: `<Style Selector="TabControl /template/ ItemsPresenter#PART_ItemsPresenter > WrapPanel">` in `TabControl.Styles` |
 | `ContentPresenter` with `ContentSource` | `Content="{TemplateBinding Content}"` and `ContentTemplate` bound explicitly. A ContentControl's presenter is named `PART_ContentPresenter` |
 | `ToolTip="…"` | `ToolTip.Tip="…"` |
 | `PreviewKeyDown="H"`, `PreviewMouse…="H"` | no attribute: `AddHandler(KeyDownEvent, H, RoutingStrategies.Tunnel)` in the code-behind |

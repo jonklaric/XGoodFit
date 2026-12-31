@@ -1,14 +1,4 @@
-<!--
-    XGoodFit port of upstream's GUI/InputData/InputDataPropertiesControl.xaml:
-    - The grid's width follows the scroll viewer's viewport (WPF's ViewportWidth is Viewport.Width), and
-      the expander styles are control themes.
-    - Combo boxes' DisplayMemberPath and SelectedValuePath are DisplayMemberBinding and
-      SelectedValueBinding. The plotting position items' tool tips are set by a style of the combo box's
-      items, where WPF set them with an item container style.
-    - The PreviewMouseLeftButtonDown handlers are added in the code-behind (Avalonia has no Preview events
-      in XAML), and ToolTip is ToolTip.Tip.
-    - The dates format in WPF's binding culture (WpfCompat's FormattingCulture).
--->
+<!-- XGoodFit port of upstream's GUI/InputData/InputDataPropertiesControl.xaml (see docs/porting-guide.md section 3). -->
 <UserControl x:Class="RMC_BestFit.InputDataPropertiesControl"
              xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"

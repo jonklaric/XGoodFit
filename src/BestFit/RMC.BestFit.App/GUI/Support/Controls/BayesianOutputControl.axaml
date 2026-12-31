@@ -1,12 +1,4 @@
-<!--
-    XGoodFit port of upstream's GUI/Support/Controls/BayesianOutputControl.xaml:
-    - GenericControls' resource dictionary is an Avalonia resource include, and the expander's Style is its
-      Theme.
-    - The property controls' PreviewMouseLeftButtonDown handlers are added in the code-behind (Avalonia has
-      no Preview events in XAML).
-    - The combo boxes' DisplayMemberPath and SelectedValuePath are their DisplayMemberBinding and
-      SelectedValueBinding.
--->
+<!-- XGoodFit port of upstream's GUI/Support/Controls/BayesianOutputControl.xaml (see docs/porting-guide.md section 3). -->
 <UserControl x:Class="RMC_BestFit.BayesianOutputControl"
              xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"

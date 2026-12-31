@@ -1,20 +1,7 @@
 <!--
-    XGoodFit port of upstream's GUI/InputData/InputDataControl.xaml:
-    - A string format with commas is quoted, as well as escaped with {}. The columns' numbers format in
-      WPF's binding culture (WpfCompat's FormattingCulture), as the generated columns' do.
-    - Styles are control themes (Theme, CellTheme, HeaderTheme); the text block style the wrapping columns
-      use is a ControlTheme, set with GenericControls' DataGridColumnStyles.ElementStyle.
-    - Avalonia can't name grid columns: comments mark upstream's names, and the code finds the columns it
-      uses by position.
-    - The hypothesis grid's MinRowHeight, which ProDataGrid lacks (it sets each row's MinHeight itself), is
-      its wrapping cells' MinHeight. The cell tool tips are templates, built for each cell (a setter can't
-      share one control between cells).
-    - The distribution popup's StaysOpen="False" is IsLightDismissEnabled, and Placement="Right" is
-      RightEdgeAlignedTop; PopupAnimation and AllowsTransparency have no Avalonia equivalent.
-    - ToolTip is ToolTip.Tip, and a collapsed element's Visibility is IsVisible="False" (the code-behind
-      changes them with WpfCompat's Visibility). The USGS text is WpfCompat's read-only RichTextBox.
-    - PreviewMouseDown, the grids' MouseDown and the radio buttons' and check box's Checked and Unchecked
-      handlers are added in the code-behind (WpfCompat's mouse and toggle button events).
+    XGoodFit port of upstream's GUI/InputData/InputDataControl.xaml (see docs/porting-guide.md section 3). The
+    hypothesis grid's MinRowHeight is its wrapping cells' MinHeight. Comments mark upstream's column names. The
+    popup's PopupAnimation and AllowsTransparency aren't ported.
 -->
 <UserControl x:Class="RMC_BestFit.InputDataControl"
              xmlns="https://github.com/avaloniaui"
