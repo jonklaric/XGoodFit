@@ -816,7 +816,9 @@ namespace RMC_BestFit
                 if (Element.FittedDistributions[i].ShowResults == true && filteredSet.Contains(Element.FittedDistributions[i]))
                 {
                     _columns[i].IsVisible = true;
-                    _columns[i].Width = new DataGridLength((TabControl.Bounds.Width - 120) / visCount);
+                    // XGoodFit port: WPF's DataGridLength takes a negative width, which a narrow document gives
+                    // (the column keeps its MinWidth); ProDataGrid's throws.
+                    _columns[i].Width = new DataGridLength(Math.Max(0, TabControl.Bounds.Width - 120) / visCount);
                 }
                 else
                 {

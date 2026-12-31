@@ -198,6 +198,39 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         }
 
         /// <summary>
+        /// A document too narrow for its results columns opens, and its check boxes still show and hide the
+        /// distributions; the columns keep their least width.
+        /// </summary>
+        [STATestMethod]
+        public void NarrowDocument_Opens_AndItsCheckBoxesWork()
+        {
+            using var opened = ViewTesting.Open(Viglione);
+            var element = opened.Elements<FittingAnalysis>().First();
+            var control = new FittingAnalysisControl { Element = element };
+            Window window = ViewTesting.Show(control, 110, 600);
+            try
+            {
+                var selectAll = control.FindControl<CheckBox>("SelectAllCheckBox");
+                element.FittedDistributions[0].ShowResults = false;
+                Assert.IsFalse(selectAll.IsChecked == true);
+                selectAll.IsChecked = true;
+                Assert.IsTrue(element.FittedDistributions.All(f => f.ShowResults));
+                selectAll.IsChecked = false;
+                Assert.IsFalse(element.FittedDistributions.Any(f => f.ShowResults));
+
+                element.FittedDistributions[0].ShowResults = true;
+                control.FindControl<TabItem>("TabularResultsTab").IsSelected = true;
+                ViewTesting.Settle();
+                var column = control.FindControl<GenericControls.CopyPasteDataGrid>("SummaryStatisticsDataGrid").Columns[1];
+                Assert.AreEqual(column.MinWidth, column.ActualWidth);
+            }
+            finally
+            {
+                window.Close();
+            }
+        }
+
+        /// <summary>
         /// The properties panel shows the analysis's input data (selected without writing to the analysis) and its
         /// probability ordinates.
         /// </summary>
