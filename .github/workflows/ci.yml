@@ -111,19 +111,6 @@ jobs:
         shell: bash
         run: bash scripts/run-upstream-tests.sh
 
-      - name: Probe example projects
-        shell: bash
-        run: |
-          dotnet run --project tools/ProjectProbe/ProjectProbe.csproj -c Release -- sample-data/RMC-BestFit/examples --tables > probe-${{ matrix.name }}.txt
-          grep '^#' probe-${{ matrix.name }}.txt
-
-      - uses: actions/upload-artifact@v7
-        if: always()
-        with:
-          name: probe-${{ matrix.name }}
-          path: probe-${{ matrix.name }}.txt
-          if-no-files-found: ignore
-
       - uses: actions/upload-artifact@v7
         if: always()
         with:
@@ -242,24 +229,3 @@ jobs:
           name: file-matrix
           path: artifacts/filecompat-matrix/
           if-no-files-found: ignore
-
-  compare-probes:
-    name: Project files read identically on every OS
-    needs: portable
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/download-artifact@v8
-        with:
-          pattern: probe-*
-          merge-multiple: true
-
-      - name: Compare fingerprints
-        shell: bash
-        run: |
-          # Drop the per-machine header lines and any CR line endings before comparing.
-          for f in probe-*.txt; do tr -d '\r' < "$f" | grep -v '^#' > "${f%.txt}.body"; done
-          status=0
-          for f in probe-*.body; do
-            diff -u probe-windows-x64.body "$f" || status=1
-          done
-          exit $status

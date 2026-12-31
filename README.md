@@ -57,8 +57,8 @@ scripts/fetch-sample-data.sh
 # Run upstream's portable test suites.
 scripts/run-upstream-tests.sh
 
-# Check that every example project opens and reads correctly.
-dotnet run --project tools/ProjectProbe/ProjectProbe.csproj -- sample-data/RMC-BestFit/examples
+# Check that every example project opens and saves as in RMC-BestFit.
+dotnet test tests/BestFit/RMC.BestFit.FileCompat.Tests -c Release
 
 # Run the application's tests, in several processes at once (after dotnet build -c Release),
 # then the end-to-end tests: every element of every example, and the walkthroughs.

@@ -12,7 +12,6 @@ Releases/
 # Test output
 TestResults/
 *.trx
-probe-*.txt
 
 # IDE and tooling
 .vs/
