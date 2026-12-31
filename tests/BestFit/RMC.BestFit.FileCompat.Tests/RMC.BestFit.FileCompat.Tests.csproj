@@ -15,6 +15,8 @@
     artifacts/filecompat/<rid>/. ChangedFileTests saves a few examples the port changed first, under
     changed/. tools/BestFitFileCompat.Wpf's open-saved command then opens all of them with upstream's WPF
     RMC-BestFit (CI's file matrix, Golden/README.md).
+
+    ReproducibilityReportTests checks when tools/Reproducibility's comparison with RMC-BestFit's results fails.
   -->
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
@@ -37,6 +39,7 @@
 
   <ItemGroup>
     <ProjectReference Include="../../../src/BestFit/RMC.BestFit.UI/RMC.BestFit.UI.csproj" />
+    <ProjectReference Include="../../../tools/Reproducibility/Reproducibility.csproj" />
   </ItemGroup>
 
   <ItemGroup>

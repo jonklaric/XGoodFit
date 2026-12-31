@@ -14,7 +14,7 @@ namespace Reproducibility;
 /// and with the baseline (XGoodFit on win-x64). When RMC-BestFit's own run is there, a value that is unexplained against
 /// the saved results, but that RMC-BestFit's own rerun is unexplained against too, is classed
 /// <see cref="ValueClass.SinceSaved"/>: RMC-BestFit doesn't reproduce its own saved result either. The step fails if
-/// any analysis is unexplained.
+/// any analysis is unexplained, which any difference between the port and RMC-BestFit on one platform is.
 /// </remarks>
 public sealed class Report
 {
@@ -78,7 +78,7 @@ public sealed class Report
             $"**optimizer** (at most {Classes.OptimizerBound:0e0}, in a value an iterative optimizer located); " +
             $"**Monte Carlo** (at most {Classes.MonteCarloBound:P0}, in a value from random sampling); " +
             "**since saved** (against the saved results, where RMC-BestFit's own rerun differs from them too); " +
-            "**unexplained** (anything else, which fails the check).");
+            "**unexplained** (anything else, and any difference between XGoodFit and RMC-BestFit on Windows, which fails the check).");
         md.AppendLine();
 
         md.AppendLine("## Runs");
@@ -337,6 +337,9 @@ public sealed class Report
                 string? known = KnownIssues.For(row.Example, row.Name, platform);
                 row.VsBaseline[platform] = Comparison.Of(Side(baseline.Values, v => v.Rerun), Side(record.Values, v => v.Rerun),
                     d => known != null ? ValueClass.Known : null);
+                // On one platform the port and RMC-BestFit run the same code: any difference is the port's.
+                if (platform == _reference && platform.StartsWith(_baseline + " ", StringComparison.Ordinal) && row.VsBaseline[platform].Largest is { } d)
+                    row.Problems.Add($"{_baseline} differs from {platform}: `{Escape(d.Name)}` {Value(d.Left)} against {Value(d.Right)} ({Number(d.Relative)})");
             }
         }
 
