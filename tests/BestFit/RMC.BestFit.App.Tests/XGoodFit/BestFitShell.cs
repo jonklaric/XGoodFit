@@ -18,6 +18,7 @@ using Avalonia.Styling;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using FrameworkUI;
+using GenericControls;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using RMC.BestFit.UI;
 using RMC_BestFit;
@@ -159,7 +160,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
 
         /// <summary>
         /// Closes <paramref name="window"/> without the question about unsaved changes (the project copy is
-        /// saved first), lets go of it (see <see cref="Release"/>), lets go of the application's resources and
+        /// saved first; the blank project's changes are refused), lets go of it (see <see cref="Release"/>), lets go of the application's resources and
         /// deletes the temporary folder.
         /// </summary>
         public static void Close(MainWindow window)
@@ -182,7 +183,11 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                         // Avalonia's tooltip service keeps the last control the pointer was over that has a tooltip
                         // (an explorer node's header), and with it the window, until the pointer moves elsewhere.
                         window.MouseMove(new Point(-1, -1));
-                        window.Close();
+                        using (WindowAnswers.WhenOpened<SaveElementsDialog>(dialog => ClickButton(dialog, "Don't Save")))
+                        using (WindowAnswers.WhenOpened<MessageBoxWindow>(question => ClickButton(question, "No")))
+                        {
+                            window.Close();
+                        }
                     }
                     Frame();
                     Release(window);

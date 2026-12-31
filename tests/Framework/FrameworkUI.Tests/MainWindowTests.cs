@@ -11,6 +11,7 @@ using FrameworkInterfaces;
 using FrameworkUI.MessageWindow;
 using FrameworkUI.ProjectExplorer;
 using GenericControls;
+using OxyPlotControls.Tests;
 
 namespace FrameworkUI.Tests;
 
@@ -40,6 +41,14 @@ public sealed class MainWindowTests
         window.WindowMenuItem.IsSubMenuOpen = false;
         TestInput.Frame();
         return entries;
+    }
+
+    // Without a desktop lifetime, a file dialog belongs to the window that has the focus.
+    private static void GiveFocus(MainWindow window, TestController controller)
+    {
+        WpfCompat.Input.CommandManager.InvalidateRequerySuggested();
+        TestInput.Frame();
+        window.Click(controller.NodeHeader);
     }
 
     [TestMethod]
@@ -309,6 +318,100 @@ public sealed class MainWindowTests
             StringAssert.Contains(message, "The project has unsaved changes. Would you like to save before closing?");
             Assert.IsFalse(window.IsVisible);
             CollectionAssert.Contains(project.Calls, "Save", "Yes saves the project");
+        });
+    }
+
+    /// <summary>A project that has no file of its own yet is saved with Save As, which can be cancelled.</summary>
+    [TestMethod]
+    [DataRow(false, DisplayName = "The project has changed")]
+    [DataRow(true, DisplayName = "An element has changed")]
+    public void Closing_ANewProject_StaysOpen_WhenSaveAsIsCancelled(bool elementChanged)
+    {
+        FakeFilePicker picker = FakeFilePicker.Instance;
+        Shell.Run((window, controller, project) =>
+        {
+            project.FullFileName = Path.Combine(Path.GetTempPath(), "blank.test");
+            project.IsDirty = !elementChanged;
+            if (elementChanged) ((TestElement)project.Collection("Time Series Data")[1]).IsDirty = true;
+            void CloseAndSave()
+            {
+                using (WhenOpened<SaveElementsDialog>(dialog => Dialogs.Click(dialog, "Save")))
+                using (WhenOpened<MessageBoxWindow>(box => Dialogs.Click(box, "Yes")))
+                {
+                    window.Close();
+                }
+            }
+
+            GiveFocus(window, controller);
+            picker.SavePath = null;
+            CloseAndSave();
+            Assert.AreEqual("Save Project As...", picker.LastSaveOptions?.Title);
+            Assert.IsTrue(window.IsVisible, "the window stays open");
+            CollectionAssert.DoesNotContain(project.Calls, "Close", "with its project");
+
+            project.IsDirty = true; // as a project is until it's saved itself, whatever its elements are
+            string file = Path.Combine(Shell.Folder, "saved.test");
+            picker.SavePath = file;
+            CloseAndSave();
+            CollectionAssert.Contains(project.Calls, "SaveAs " + file);
+            Assert.IsFalse(window.IsVisible, "it closes once the project is saved");
+        });
+    }
+
+    [TestMethod]
+    public void Closing_DoesNotAsk_AfterSavingANewProjectIntoTheTemporaryFolder()
+    {
+        FakeFilePicker picker = FakeFilePicker.Instance;
+        Shell.Run((window, controller, project) =>
+        {
+            project.FullFileName = Path.Combine(Path.GetTempPath(), "blank.test");
+            project.IsDirty = true;
+            picker.SavePath = Path.Combine(Path.GetTempPath(), "chosen.test");
+            GiveFocus(window, controller);
+            Assert.IsTrue(window.SaveProjectAs());
+
+            using (WhenOpened<MessageBoxWindow>(box => Dialogs.Click(box, "Cancel")))
+            {
+                window.Close();
+            }
+            Assert.IsFalse(window.IsVisible);
+        });
+    }
+
+    [TestMethod]
+    public void SaveAs_IntoAFileThatCantBeWritten_SaysSo_AndLeavesTheProjectInItsOwnFile()
+    {
+        FakeFilePicker picker = FakeFilePicker.Instance;
+        Shell.Run((window, controller, project) =>
+        {
+            string file = project.FullFileName, name = project.Name;
+            project.ReadOnlyFile = picker.SavePath = Path.Combine(Shell.Folder, "read-only.test");
+            GiveFocus(window, controller);
+            string? error = null;
+            using (WhenOpened<MessageBoxWindow>(box =>
+            {
+                error = Dialogs.Text(box);
+                Dialogs.Click(box, "OK");
+            }))
+            {
+                Assert.IsFalse(window.SaveProjectAs());
+            }
+
+            StringAssert.Contains(error, "The project could not be saved. It's read-only.");
+            Assert.AreEqual(file, project.FullFileName);
+            Assert.AreEqual(name, project.Name);
+
+            // The project counts as saved when only the list of recent files can't be.
+            string saved = picker.SavePath = Path.Combine(Shell.Folder, "saved.test");
+            string recentFiles = window.RecentFiles.FilePath!;
+            File.Delete(recentFiles);
+            Directory.CreateDirectory(recentFiles);
+            GiveFocus(window, controller);
+            using (WhenOpened<MessageBoxWindow>(box => Dialogs.Click(box, "OK")))
+            {
+                Assert.IsTrue(window.SaveProjectAs());
+            }
+            Assert.AreEqual(saved, project.FullFileName);
         });
     }
 

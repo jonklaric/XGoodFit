@@ -9,9 +9,11 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 using FrameworkUI;
 using GenericControls;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using OxyPlotControls.Tests;
 using RMC.BestFit.UI;
 using WpfCompat;
 using XGoodFit.Platform;
@@ -41,6 +43,82 @@ namespace RMC.BestFit.App.Tests.XGoodFit
 
             Assert.IsFalse(window.IsVisible);
             Assert.AreEqual(1, ended);
+        });
+
+        [TestMethod]
+        public void QuittingANewProject_AndCancellingSaveAs_KeepsItsChanges() => Run(lifetime =>
+        {
+            FakeFilePicker picker = FakeFilePicker.Instance;
+            var (window, _, project) = BestFitShell.Open(null);
+            lifetime.MainWindow = window;
+            int ended = 0;
+            lifetime.ShutdownRequested += (_, e) =>
+            {
+                ended += window.IsVisible ? 0 : 1;
+                e.Cancel = true; // the test session's dispatcher goes on
+            };
+            var inputs = project.ElementCollections.OfType<InputDataCollection>().Single();
+            inputs.Add(new InputData("Flow", inputs));
+            inputs[0].Description = "Typed before quitting";
+            void Quit()
+            {
+                using (WindowAnswers.WhenOpened<SaveElementsDialog>(dialog => BestFitShell.ClickButton(dialog, "Save")))
+                using (WindowAnswers.WhenOpened<MessageBoxWindow>(box => BestFitShell.ClickButton(box, "Yes")))
+                {
+                    window.Close();
+                }
+            }
+
+            picker.SavePath = null;
+            Quit();
+            Assert.AreEqual("Save Project As...", picker.LastSaveOptions?.Title);
+            Assert.IsTrue(window.IsVisible);
+            Assert.AreEqual(0, ended);
+            Assert.AreEqual("Typed before quitting", inputs[0].Description);
+
+            // Adding an item saves the explorer's layout, and with it the whole project, into its temporary file.
+            inputs.Add(new InputData("Stage", inputs));
+            Assert.IsFalse(project.IsDirty);
+            string file = picker.SavePath = Path.Combine(BestFitShell.Folder, "Kept.bestfit");
+            Quit();
+            Assert.IsFalse(window.IsVisible);
+            Assert.AreEqual(1, ended);
+            CollectionAssert.AreEqual(new[] { "Typed before quitting", "" }, Read(file, saved => saved.ElementCollections.OfType<InputDataCollection>().Single().Select(input => input.Description ?? "").ToArray()));
+        });
+
+        [TestMethod]
+        public void QuittingANewProject_WhoseSaveAsFails_SaysSo_AndAsksAgain() => Run(lifetime =>
+        {
+            FakeFilePicker picker = FakeFilePicker.Instance;
+            var (window, _, project) = BestFitShell.Open(null);
+            lifetime.MainWindow = window;
+            lifetime.ShutdownRequested += (_, e) => e.Cancel = true; // the test session's dispatcher goes on
+            project.Description = "Typed before quitting";
+
+            string taken = picker.SavePath = Path.Combine(BestFitShell.Folder, "Taken.bestfit");
+            Directory.CreateDirectory(taken); // so that it can't be written
+            string error = null;
+            using (Window.WindowOpenedEvent.AddClassHandler<MessageBoxWindow>((box, _) => Dispatcher.UIThread.Post(() =>
+            {
+                string text = string.Join("\n", box.GetVisualDescendants().OfType<TextBlock>().Select(t => t.Text));
+                bool isError = text.Contains("could not be saved");
+                error = isError ? text : error;
+                BestFitShell.ClickButton(box, isError ? "OK" : "Yes");
+            }, DispatcherPriority.Background)))
+            {
+                window.Close();
+            }
+            Assert.IsNotNull(error);
+            Assert.IsTrue(window.IsVisible);
+            Assert.IsFalse(project.IsDirty, "it was saved into its temporary file");
+
+            string file = picker.SavePath = Path.Combine(BestFitShell.Folder, "Kept.bestfit");
+            using (WindowAnswers.WhenOpened<MessageBoxWindow>(box => BestFitShell.ClickButton(box, "Yes")))
+            {
+                window.Close();
+            }
+            Assert.IsFalse(window.IsVisible);
+            Assert.AreEqual("Typed before quitting", Read(file, saved => saved.Description));
         });
 
         [TestMethod]
@@ -202,6 +280,22 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             RMC_BestFit.App.OpenFiles(window, finder);
             Assert.AreEqual(finder.Paths[0], project.FullFileName, "it opens once nothing else goes on");
         });
+
+        /// <summary>Reads a saved project on an instance of its own, as when the application starts again.</summary>
+        private static T Read<T>(string file, Func<BestFitProject, T> read)
+        {
+            var project = (BestFitProject)Activator.CreateInstance(typeof(BestFitProject), nonPublic: true);
+            project.FullFileName = file;
+            project.Open();
+            try
+            {
+                return read(project);
+            }
+            finally
+            {
+                project.Close();
+            }
+        }
 
         private static string Copy(string example)
         {

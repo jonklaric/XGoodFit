@@ -16,7 +16,7 @@ Each file has the same sections: target and version, type and severity, verifica
 
 RMC-BestFit, WPF-Framework and Numerics were checked again on 2026-10-31, for the RMC.BestFit.App issues and the Messenger issue, and again later that day for the issues written up from the Pending list: `main` was unchanged each time.
 
-**On 2026-12-31** the 42 reports on RMC-BestFit and the framework code it shows were checked again, most of them by running upstream's own application. All 42 describe real problems; about a dozen had details wrong and were corrected. Many were also tried by hand in the running application, and four reports were added. That day:
+**On 2026-12-31** the 42 reports on RMC-BestFit and the framework code it shows were checked again, most of them by running upstream's own application. All 42 describe real problems; about a dozen had details wrong and were corrected. Many were also tried by hand in the running application, and five reports were added. That day:
 
 - RMC-BestFit, WPF-Framework and hec-dss-dotnet were still at the commits above.
 - Numerics had released [2.3.0](https://github.com/USACE-RMC/Numerics/tree/v2.3.0) (2026-11-10), and `main` was at [`f593d1f`](https://github.com/USACE-RMC/Numerics/tree/f593d1f6bfc91946d79070cc4801b0738fd4f429). RMC-BestFit 2.0.1 still uses 2.2.0. The reports whose fault is in Numerics' code, or depends on it, were checked against 2.3.0, and say what it changes.
@@ -83,6 +83,7 @@ The third-party issue was checked against [wieslawsoltes/Dock](https://github.co
 | Issue | File | Type | Severity | Verified |
 |---|---|---|---|---|
 | Project and element dates are stored in the machine's culture; lost or swapped elsewhere (also affects RMC-BestFit) | [WPF-Framework-dates-depend-on-current-culture.md](WPF-Framework-dates-depend-on-current-culture.md) | data loss | high | Reproduced |
+| Exiting closes the application after Save As is cancelled, and the unsaved project is lost (also affects RMC-BestFit) | [WPF-Framework-exit-closes-after-cancelled-save-as.md](WPF-Framework-exit-closes-after-cancelled-save-as.md) | data loss | high | Reproduced (RMC-BestFit 2.0.1, by hand) |
 | NumericUpDown/NumericSlider corrupt their value on comma-decimal machines | [WPF-Framework-numericupdown-numericslider-misread-values-on-comma-decimal-machines.md](WPF-Framework-numericupdown-numericslider-misread-values-on-comma-decimal-machines.md) | wrong result | high | Reproduced (WPF) |
 | TimeSeriesTable shows values in en-US but parses edits in the machine's culture | [WPF-Framework-timeseriestable-values-shown-en-us-but-parsed-in-machine-culture.md](WPF-Framework-timeseriestable-values-shown-en-us-but-parsed-in-machine-culture.md) | wrong result | high | Reproduced (WPF) |
 | The "dual-culture" paste parsing never falls back ("1.5" gives 15 on de-DE) | [WPF-Framework-dual-culture-parse-never-falls-back.md](WPF-Framework-dual-culture-parse-never-falls-back.md) | wrong result | medium | Reproduced |

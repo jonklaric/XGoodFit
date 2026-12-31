@@ -7,6 +7,7 @@
 
   <ItemGroup>
     <Compile Include="../WpfCompat.Tests/RecordingClipboard.cs" Link="RecordingClipboard.cs" />
+    <Compile Include="../OxyPlotControls.Tests/FakeFilePicker.cs" Link="FakeFilePicker.cs" />
   </ItemGroup>
 
 </Project>

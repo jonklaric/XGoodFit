@@ -812,8 +812,10 @@ namespace RMC.BestFit.UI
                 string winExpFullFileName = FullFileName;
                 if (winExpName != Name && Name != "Blank Project")
                 {
-                    FullFileName = Path.Combine(FileDirectory, Name + ".bestfit");
-                    File.Move(winExpFullFileName, FullFileName);
+                    // XGoodFit fix: upstream sets FullFileName before the move, and saves into another file if that fails.
+                    string renamedFullFileName = Path.Combine(FileDirectory, Name + ".bestfit");
+                    File.Move(winExpFullFileName, renamedFullFileName);
+                    FullFileName = renamedFullFileName;
                 }
             }
 
