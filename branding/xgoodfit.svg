@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
   <title>XGoodFit</title>
-  <!-- XGoodFit's logo, concept c-exceedance-x: The non-exceedance and exceedance curves cross into the X, over RMC-BestFit's pair of densities, on a light tile. Drawn by tools/Branding (branding/README.md). MIT licence, as the repository. -->
+  <!-- XGoodFit's logo. The non-exceedance and exceedance curves cross into the X, over RMC-BestFit's pair of densities, on a light tile. Drawn by tools/Branding (branding/README.md). MIT licence, as the repository. -->
   <defs>
     <linearGradient id="g1" gradientUnits="userSpaceOnUse" x1="0" y1="16" x2="0" y2="240">
       <stop offset="0" stop-color="#ffffff"/>
