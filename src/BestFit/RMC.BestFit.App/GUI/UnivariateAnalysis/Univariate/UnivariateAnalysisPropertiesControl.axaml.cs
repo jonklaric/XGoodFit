@@ -17,7 +17,6 @@ using Avalonia.Styling;
 using Numerics.Distributions;
 using Numerics.Utilities;
 using System.Collections.Generic;
-using Avalonia.Controls.Primitives;
 using System.Linq;
 using RMC.BestFit.Models.TrendFunctions.Support;
 using WpfCompat;

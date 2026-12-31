@@ -19,7 +19,6 @@ using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.VisualTree;
 using WpfCompat.Input;
-using WpfCompat.Media.Media3D;
 using WpfCompat;
 
 namespace RMC_BestFit

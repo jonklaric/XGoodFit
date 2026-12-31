@@ -1,6 +1,4 @@
-// XGoodFit port: WPF's colours, brushes and thicknesses are Avalonia's, the element icon is an
-// Avalonia image found in the application's resources (WpfCompat's TryFindResource), and
-// ColorConverter and Visibility are WpfCompat's (docs/porting-guide.md).
+// XGoodFit port: WPF's colours, brushes and thicknesses are Avalonia's; ColorConverter is WpfCompat's.
 using DatabaseManager;
 using FrameworkInterfaces.Undo;
 using OxyPlot.Wpf;
@@ -14,7 +12,6 @@ using System.Linq;
 using Avalonia;
 using Avalonia.Media;
 using System.Xml.Linq;
-using WpfCompat;
 
 namespace RMC.BestFit.UI
 {
