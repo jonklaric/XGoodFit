@@ -130,7 +130,10 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                         Click(Browse(properties.HECDSSFilename));
                         Assert.AreEqual(dss, Property(properties, "DSS Filename"), record.Element + ": the local file replaces the author's path");
 
-                        // Step 4: the pathname selector, the element's record, Set Path.
+                        // Step 4: the pathname selector, the element's record, Set Path. The project has the path already, and
+                        // the record's data, so neither may stay.
+                        element.HECDSSDataPathname = "";
+                        element.TimeSeries[0].Value += 1;
                         DSSPathSelectorWindow selector = null;
                         string shownPath = null, title = null, file = null;
                         int rows = 0;

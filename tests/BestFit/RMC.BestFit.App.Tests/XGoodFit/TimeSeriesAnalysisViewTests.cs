@@ -305,7 +305,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
 
             Select(TabularResults(view.PlotTabItem));
             var table = view.TimeSeriesTable;
-            AssertCredibleIntervalChanges(element, element.TimeSeriesPlot, table);
+            AssertCredibleIntervalChanges(element, element.TimeSeriesPlot, table, " — Training");
 
             // A shorter forecast: the element reprocesses the curves, which end sooner; undo restores the forecast.
             int rows = table.Items.Count;

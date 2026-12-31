@@ -590,7 +590,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         /// </summary>
         internal static void SelectParameter(ComboBox combo, OxyPlot.Wpf.Plot plot, string parameter)
         {
-            foreach (string choice in new[] { combo.Items.Cast<string>().First(p => p != parameter), parameter })
+            foreach (string choice in new[] { combo.Items.Cast<string>().First(p => p != parameter), combo.Items.Cast<string>().Single(p => p == parameter) })
             {
                 combo.SelectedItem = choice;
                 SharedControlsTesting.Settle();

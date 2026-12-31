@@ -2,7 +2,7 @@
 
   <!--
     The file-compatibility suite (docs/migration-plan.md, Phase 6): Golden/README.md says what it does and writes.
-    It needs the example projects (scripts/fetch-sample-data.sh RMC-BestFit). Without them every test is skipped,
+    It needs the example projects (scripts/fetch-sample-data.sh RMC-BestFit). Without them its tests are skipped,
     unless XGOODFIT_REQUIRE_HECDSS=1, as in CI, makes that a failure. Shared/*.cs also compiles into
     tools/BestFitFileCompat.Wpf, the WPF side.
 
@@ -11,7 +11,7 @@
   <PropertyGroup>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <!-- With every test skipped, as said above, a run exits with code 8 ("zero tests ran"): not a failure here. -->
+    <!-- When every test a filter picks is skipped, a run exits with code 8 ("zero tests ran"): not a failure here. -->
     <TestingPlatformCommandLineArguments>$(TestingPlatformCommandLineArguments) --ignore-exit-code 8</TestingPlatformCommandLineArguments>
   </PropertyGroup>
 

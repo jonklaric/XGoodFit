@@ -140,6 +140,10 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                 JsonElement expected = nativeSeries[i];
                 Wpf.Series series = plot.Series[i];
                 Assert.AreEqual(expected.GetProperty("name").GetString(), series.Name, $"{what}: series {i}");
+                // The record's own line can have a saved title; the exports, made from factory-reset plots, have its default.
+                string title = expected.GetProperty("Title").GetString();
+                if (title != "Time Series Data")
+                    Assert.AreEqual(title, series.Title, $"{what}: {series.Name}'s title");
                 Assert.AreEqual(expected.GetProperty("IsVisible").GetBoolean(), series.IsVisible, $"{what}: {series.Name} visible");
                 if (series.InternalSeries is OxyPlot.Series.DataPointSeries)
                     AssertPoints(expected.GetProperty("points"), Member<IEnumerable<DataPoint>>(series.InternalSeries, "ActualPoints"), $"{what}: {series.Name}");
@@ -523,7 +527,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             // Unchecking removes it.
             Click(window, Centre(window, box));
             Assert.IsFalse(item.IsChecked);
-            Assert.AreEqual(1, plot.Series.Count);
+            Assert.AreEqual("Grapevine Dam - Inflow", plot.Series.Single().Title);
 
             // The list follows the project's time series, sorted by name as they're added and renamed.
             var added = new TimeSeriesElement("A New Series", inflow.ParentCollection);

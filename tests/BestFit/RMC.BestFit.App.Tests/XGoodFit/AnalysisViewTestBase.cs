@@ -133,7 +133,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         /// </summary>
         /// <param name="plot">The plot of the curves.</param>
         /// <param name="table">The table of the curves, on the selected tab.</param>
-        protected static void AssertCredibleIntervalChanges(IAnalysisElement element, Wpf.Plot plot, CopyPasteDataGrid table)
+        /// <param name="titleEnd">What the interval's series says after its percentage and "Credible Intervals".</param>
+        protected static void AssertCredibleIntervalChanges(IAnalysisElement element, Wpf.Plot plot, CopyPasteDataGrid table, string titleEnd = "")
         {
             // The last row's upper value (a rating's lowest stages have limits of zero), or null while the element is
             // reprocessing its results.
@@ -147,12 +148,14 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                 BestFitShell.WaitUntil(() => Upper() is double upper && expected(upper) && Mouse.OverrideCursor == null && Title() == title
                     && table.Items.Cast<FrequencyCurvePoint>().Last().Upper == upper, TimeSpan.FromSeconds(60), what);
                 Settle();
-                Assert.AreEqual(Value(Upper().Value), CellText(table, table.Items.Count - 1, 1), what);
+                var intervals = element.AnalysisResults.ConfidenceIntervals;
+                foreach (int row in new[] { 0, table.Items.Count - 1 })
+                    Assert.AreEqual(Value(intervals[row, intervals.GetLength(1) - 1]), CellText(table, row, 1), $"{what}: row {row}");
             }
 
             double saved = Upper().Value;
             string savedTitle = Title();
-            StringAssert.StartsWith(savedTitle, "90% Credible Intervals");
+            Assert.AreEqual("90% Credible Intervals" + titleEnd, savedTitle);
             element.BayesianAnalysis.CredibleIntervalWidth = 0.99;
             AssertIntervalHeaders(table, 0.99);
             WaitFor(upper => upper != saved, savedTitle.Replace("90%", "99%"), "the reprocessed curves");

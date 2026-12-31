@@ -67,7 +67,7 @@ public sealed class StringListPropertyControlTests
         HeadlessSession.Run(() =>
         {
             string[] labels = Enumerable.Range(1, 60).Select(i => "Label " + i).ToArray();
-            var control = new StringListPropertyControl { Title = "Labels", StringList = labels };
+            var control = new StringListPropertyControl { Title = "Labels", StringList = labels.ToArray() };
             var window = Show(new ScrollViewer { Content = control }, 300, 300);
             var grid = control.StringListDataGrid;
             Assert.IsTrue(grid.GetVisualDescendants().OfType<DataGridRow>().Count(r => r.IsVisible) < 60, "some rows are out of view");

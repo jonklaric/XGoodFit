@@ -17,8 +17,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
     /// Compare with RMC-BestFit's native exports of the same fits, beside the examples
     /// (<c>sample-data/RMC-BestFit/examples/4-univariate-distribution-analysis/**/screenshots/*.png</c>: the plot alone,
     /// on white, from factory-reset plots, so their styling isn't the saved plots'), and the walkthroughs' figures
-    /// (<c>images/*.png</c>, drawn from the desktop's coordinates). Each analysis's shell tests capture the main
-    /// window with it open. Run them alone with the filter TestCategory=Capture.
+    /// (<c>images/*.png</c>, drawn from the desktop's coordinates). BootstrapCaptures and UnivariateAnalysisShellTests capture
+    /// the main window with an analysis open. Run them alone with the filter TestCategory=Capture.
     /// </remarks>
     [TestClass]
     [DoNotParallelize]

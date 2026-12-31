@@ -49,6 +49,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             foreach (JsonElement expected in expectedSeries)
             {
                 string name = expected.GetProperty("name").GetString();
+                Assert.AreEqual(expected.GetProperty("Title").GetString(), plot.Series.Single(s => s.Name == name).Title, label + " " + name);
                 var series = plot.Series.Single(s => s.Name == name).InternalSeries;
                 AssertPoints(expected.GetProperty("points"), Points(series, "ActualPoints"), tolerance, label + " " + name + " points");
                 if (expected.GetProperty("points2").GetArrayLength() > 0)

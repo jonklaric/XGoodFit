@@ -44,6 +44,7 @@ namespace RMC.BestFit.App.Tests
             string informationalVersion = typeof(BestFitApplication).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>().InformationalVersion;
             Assert.AreEqual(SemanticVersion.Parse(informationalVersion).ToString(), options.CurrentVersion.ToString());
             Assert.IsTrue(options.RequireSha256Checksum);
+            Assert.AreEqual("https://github.com/jonklaric/XGoodFit", global::XGoodFit.Platform.ProductInfo.UpdateRepository);
             Assert.AreEqual("jonklaric", options.GitHubOwner);
             Assert.AreEqual("XGoodFit", options.GitHubRepo);
             Assert.AreEqual(version.IsPreRelease, options.IncludePreReleases);
