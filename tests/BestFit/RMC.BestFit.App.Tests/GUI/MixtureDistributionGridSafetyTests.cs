@@ -1,8 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Data;
-using Avalonia.Headless;
-using Avalonia.Threading;
 using Avalonia.VisualTree;
 using GenericControls;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
@@ -257,9 +255,7 @@ namespace RMC.BestFit.App.Tests.GUI
                 Element = new MixtureAnalysis("GridProbe", Collection);
                 Control = new MixtureAnalysisPropertiesControl { Element = Element };
                 Grid = Control.FindControl<CopyPasteDataGrid>("DistributionDataGrid");
-                _window = new Window { Width = 850, Height = 1100, Content = Control };
-                _window.Show();
-                Render();
+                _window = XGoodFit.ViewTesting.Show(Control, 850, 1100);
                 Element.UndoManager.Clear();
             }
 
@@ -279,14 +275,7 @@ namespace RMC.BestFit.App.Tests.GUI
             /// Realizes cells and executes deferred row edits and layout callbacks.
             /// </summary>
             /// <remarks>XGoodFit port: the headless session's layout and rendering (WPF's Measure, Arrange and UpdateLayout).</remarks>
-            internal void Render()
-            {
-                Dispatcher.UIThread.RunJobs();
-                AvaloniaHeadlessPlatform.ForceRenderTimerTick();
-                WpfTestHost.DrainDispatcher();
-                AvaloniaHeadlessPlatform.ForceRenderTimerTick();
-                WpfTestHost.DrainDispatcher();
-            }
+            internal void Render() => XGoodFit.ViewTesting.Settle();
 
             /// <summary>
             /// Selects actual realized cells so framework row lookup participates in the test.

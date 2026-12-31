@@ -145,12 +145,9 @@ namespace RMC.BestFit.App.Tests.GUI.Support
         public void RunWithVisibleWaitCursor_ShowsTheWaitCursorWhileTheWorkRuns()
         {
             // WpfCompat's override cursor reaches the window that has the focus when there's no desktop
-            // lifetime; its command manager follows the focus once it has started.
-            WpfCompat.Input.CommandManager.InvalidateRequerySuggested();
+            // lifetime; its command manager, which Show starts, follows the focus.
             var button = new Button();
-            var window = new Window { Width = 200, Height = 100, Content = button };
-            window.Show();
-            window.Activate();
+            Window window = XGoodFit.SharedControlsTesting.Show(button, 200, 100);
             button.Focus();
             try
             {
@@ -178,12 +175,9 @@ namespace RMC.BestFit.App.Tests.GUI.Support
         public void RunWithVisibleWaitCursorAsync_ShowsTheWaitCursorWhileTheWorkRuns()
         {
             // WpfCompat's override cursor reaches the window that has the focus when there's no desktop
-            // lifetime; its command manager follows the focus once it has started.
-            WpfCompat.Input.CommandManager.InvalidateRequerySuggested();
+            // lifetime; its command manager, which Show starts, follows the focus.
             var button = new Button();
-            var window = new Window { Width = 200, Height = 100, Content = button };
-            window.Show();
-            window.Activate();
+            Window window = XGoodFit.SharedControlsTesting.Show(button, 200, 100);
             button.Focus();
             try
             {
