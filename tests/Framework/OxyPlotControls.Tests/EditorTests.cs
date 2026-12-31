@@ -361,4 +361,25 @@ public sealed class EditorTests
             window.Close();
         });
     }
+
+    [TestMethod]
+    [DataRow(0)]
+    [DataRow(1)]
+    public void DeletingTheSelectedAnnotation_SelectsTheOneLeft(int index)
+    {
+        HeadlessSession.Run(() =>
+        {
+            var (window, plot, _, properties) = ShowDemo(AnnotatedPlot());
+            var selector = Page<AnnotationSelectorControl>(properties, AnnotationsPage);
+            selector.AnnotationPropertyControlComboBox.SelectedIndex = index;
+            Settle();
+
+            plot.Annotations.RemoveAt(index);
+            Settle();
+
+            Assert.AreSame(plot.Annotations[0], selector.AnnotationPropertyControlComboBox.SelectedItem);
+            Assert.AreSame(plot.Annotations[0], selector.AnnotationPropertiesControl.Annotation, "the editor");
+            window.Close();
+        });
+    }
 }

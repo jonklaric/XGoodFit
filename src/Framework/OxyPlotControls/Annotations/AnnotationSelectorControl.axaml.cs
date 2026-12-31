@@ -133,8 +133,9 @@ namespace OxyPlotControls
             if (e.NewValue.GetType() != typeof(Plot)) return;
             var newPlot = (Plot)e.NewValue;
 
-            thisControl.AddHandlers();
             thisControl.AnnotationPropertyControlComboBox.ItemsSource = newPlot.Annotations;
+            // XGoodFit port: after ItemsSource, so the box has seen a removal before the handler selects.
+            thisControl.AddHandlers();
             // XGoodFit port: WPF's IsSynchronizedWithCurrentItem selects the current (first) item.
             if (newPlot.Annotations.Count > 0) thisControl.AnnotationPropertyControlComboBox.SelectedIndex = 0;
 
