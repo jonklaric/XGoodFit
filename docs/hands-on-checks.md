@@ -37,6 +37,7 @@ The examples are in `sample-data/RMC-BestFit/examples/`, each with its walkthrou
 | 16 | **Help:** each Help menu item. | The documents open in the browser. Terms and About show. |
 | 17 | **Batch run:** the explorer's Univariate Distribution Analysis menu, Batch Run, with two analyses. | Progress for each, and Cancel. |
 | 18 | **Text that may be cut off:** the Description box in the properties of an Input Data element or a Distribution Fitting Analysis, the Date Time column of its data table, and the fit's results table. | A long description wraps, the dates show whole, and the results fit their cells, as in RMC-BestFit. |
+| 19 | **Failed save** — Open a disposable copy of a project outside the temporary folder. Make the file read-only, edit the project description, press Tab, then Ctrl+S (Cmd+S on macOS). Try closing and answer Yes. Restore write access, save and reopen the copy. | Both failed attempts explain the error and leave the project open with the edit. The wait cursor clears. After the successful save the description survives reopening. |
 
 ## Known differences, not to report
 

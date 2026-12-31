@@ -122,6 +122,53 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         });
 
         [TestMethod]
+        public void OpeningAnotherProject_WhenSavingFails_KeepsTheEditForRetry() => Run(lifetime =>
+        {
+            var (window, _, project) = BestFitShell.Open(BestFitShell.Example("manual-entry-example"));
+            lifetime.MainWindow = window;
+            string file = project.FullFileName, saved = project.Description;
+            void Execute(string sql)
+            {
+                using var connection = new SQLiteConnection("Data Source=" + file);
+                connection.Open();
+                using var command = new SQLiteCommand(sql, connection);
+                command.ExecuteNonQuery();
+            }
+
+            project.Description = "Pending edit";
+            Execute("CREATE TRIGGER reject_save BEFORE UPDATE ON Project BEGIN SELECT RAISE(ABORT, 'project write refused'); END");
+            string error = null;
+            try
+            {
+                using (Window.WindowOpenedEvent.AddClassHandler<MessageBoxWindow>((box, _) => Dispatcher.UIThread.Post(() =>
+                {
+                    string text = box.FindControl<TextBlock>("MessageText").Text;
+                    bool question = text.Contains("unsaved changes");
+                    if (!question) error = text;
+                    BestFitShell.ClickButton(box, question ? "Yes" : "OK");
+                }, DispatcherPriority.Background)))
+                {
+                    window.OpenRecentProject(Copy("usgs-peak-download-example"));
+                }
+            }
+            finally
+            {
+                Execute("DROP TRIGGER reject_save");
+            }
+
+            StringAssert.Contains(error, "project write refused");
+            Assert.AreEqual(file, project.FullFileName);
+            Assert.AreEqual(saved, StoredDescription(file));
+            Assert.AreEqual("Pending edit", project.Description);
+            Assert.IsTrue(project.IsDirty);
+            using (WindowAnswers.WhenOpened<MessageBoxWindow>(box => BestFitShell.ClickButton(box, "OK")))
+            {
+                Assert.IsTrue(window.SaveProject());
+            }
+            Assert.AreEqual("Pending edit", StoredDescription(file));
+        });
+
+        [TestMethod]
         [DataRow("Cancel")]
         [DataRow("No")]
         [DataRow("Yes")]
