@@ -25,14 +25,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
     /// XGoodFit addition: the Mixture Analysis view and its properties panel (GUI/UnivariateAnalysis/Mixture) on the
     /// mixture example's fits (4-mixture-analysis), as its walkthrough reads them.
     /// </summary>
-    /// <remarks>
-    /// The plots are compared with RMC-BestFit's native exports of the two-Normal fit (its frequency plot, and the
-    /// diagnostics' kernel density, trace and autocorrelation of the first weight) and with the walkthrough's figures
-    /// (the three fits' frequency curves, the three-Normal fit's trace). The tables show upstream's own results in US
-    /// formats (plan D8). Editing the properties (the component grid among them) writes to the element as upstream's
-    /// panel does, and the element's undo restores it; showing the views changes nothing in the element. The tests that
-    /// only show the example share one copy of it.
-    /// </remarks>
+    /// <remarks>The plots are compared with RMC-BestFit's native exports and the walkthrough's figures.</remarks>
     [TestClass]
     [DoNotParallelize]
     public sealed class MixtureAnalysisViewTests

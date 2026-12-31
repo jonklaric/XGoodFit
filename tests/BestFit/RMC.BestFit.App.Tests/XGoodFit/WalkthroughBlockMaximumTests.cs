@@ -80,13 +80,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         /// neither, the water year's its Start Month (October), as upstream's panel does.
         /// </summary>
         /// <remarks>
-        /// The walkthrough says the water-year blocks are "named by ending year" and that "an October event belongs to the
-        /// following water year". RMC-BestFit groups the water years so, but indexes each maximum by its event's calendar
-        /// year (DataFrame.CreateBlockSeries makes each ExactData from the event's date, and that constructor takes the
-        /// date's Year): the seven maxima that fell in October to December (1959-11-29, 1973-12-22, 1990-12-24, 1996-12-03,
-        /// 2003-10-28, 2005-10-17 and 2021-11-01) carry their water year's starting year, so the saved sample, and the one
-        /// XGoodFit extracts again, repeats seven year indexes and lacks 1960, 1974, 1991, 1997, 2004, 2006 and 2022. The
-        /// test checks what the application shows; see the coverage notes.
+        /// The walkthrough expects an October to December maximum in the following water year. RMC-BestFit indexes it by its
+        /// calendar year, and so does XGoodFit (IssuesToRaise/RMC-BestFit-water-year-block-maxima-indexed-by-calendar-year.md).
         /// </remarks>
         [TestMethod]
         public void SavedSamples_AreTheWalkthroughs()
@@ -117,8 +112,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                     Assert.AreEqual(1947, chronology.Min(p => p.X), name + ": the first year index");
                     Assert.AreEqual(2026, chronology.Max(p => p.X), name + ": the last year index");
 
-                    // Each event's date (the grid) and its year index (the chronology): the event's calendar year, also for
-                    // a water year's October-December maxima (the walkthrough expects the following year; see above).
+                    // Each event's date (the grid) and its year index (the chronology): the event's calendar year.
                     grid = ExactData(view);
                     var events = Enumerable.Range(0, grid.Items.Count).Select(i => UsDate(CellText(grid, i, 0))).ToList();
                     var indexes = chronology.Select(p => (int)p.X).ToList();

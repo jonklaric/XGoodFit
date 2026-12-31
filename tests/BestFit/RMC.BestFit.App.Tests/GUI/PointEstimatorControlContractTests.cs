@@ -29,10 +29,8 @@ namespace RMC.BestFit.App.Tests.GUI;
 /// <remarks>
 /// All analyses use injected stored draws or restored uncertainty artifacts; estimation is never run.
 /// <para>
-/// XGoodFit port of upstream's GUI/PointEstimatorControlContractTests.cs, run against the Avalonia views: controls
-/// are Avalonia's (FindName is FindControl, the Loaded and Unloaded events are Control's), the summary column is
-/// found by position (Avalonia's XAML can't name a grid column), and the selector's item is selected, as a click
-/// does (setting SelectedValue raises SelectionChanged before the two-way binding writes back).
+/// XGoodFit port, on the Avalonia views: grid columns are found by position (Avalonia's XAML can't name one), and the
+/// selector's item is selected, as a click does, not its SelectedValue (porting guide, section 7).
 /// </para>
 /// </remarks>
 [TestClass]

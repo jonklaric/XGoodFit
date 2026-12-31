@@ -208,16 +208,9 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         internal List<LayoutDocument> Documents() => Dock().Layout.Descendents().OfType<LayoutDocument>().ToList();
 
         /// <summary>
-        /// Closes every document, as their close buttons do, and lets their views go. Two leaks would otherwise keep every
-        /// view a test opened, with a row for each observation of its table (about 1.5 KB each), as long as the window:
-        /// <list type="bullet">
-        /// <item>upstream's MainProjectNode leaves a closed view subscribed to its element (IssuesToRaise: views not
-        /// released after close): the closed views let go of their elements, as upstream's fix would have DocumentClosed
-        /// do;</item>
-        /// <item>upstream's OxyPlotToolbar attaches handlers to its plot's annotations and never detaches them, so an
-        /// element's plot (its annotations, which the element's plot undo manager keeps too) holds every toolbar that showed
-        /// it, and the toolbar its view: the closed toolbars' handlers come off (<see cref="ReleaseClosedToolbars"/>).</item>
-        /// </list>
+        /// Closes every document, as their close buttons do, and lets their views go, against two of upstream's leaks
+        /// (IssuesToRaise): MainProjectNode leaves a closed view subscribed to its element, and OxyPlotToolbar never takes
+        /// its handlers off its plot's annotations, so the plot keeps the toolbar and its view.
         /// </summary>
         /// <param name="save">
         /// The answer to the question about the changes of a document's element that a test changed on purpose: Save or
@@ -419,7 +412,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         internal static List<string> Headers(TabControl tabs) =>
             tabs.Items.OfType<TabItem>().Where(t => t.IsVisible).Select(t => t.Header as string).ToList();
 
-        /// <summary>Raises a button's Click, as a click on it does (see the shell tests), and lets the shell respond.</summary>
+        /// <summary>Raises a button's Click, not a pointer press (porting guide, section 7), and lets the shell respond.</summary>
         internal static void Click(Button button)
         {
             Assert.IsTrue(button.IsEffectivelyEnabled, (button.Name ?? "the button") + " is enabled");

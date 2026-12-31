@@ -15,11 +15,9 @@ namespace RMC.BestFit.App.Tests.XGoodFit
     /// <c>artifacts/screenshots/{rating-curve,time-series-analysis}-*-{theme}.png</c>.
     /// </summary>
     /// <remarks>
-    /// Compare with RMC-BestFit's native exports of the same fits, beside the examples
-    /// (<c>sample-data/RMC-BestFit/examples/{6-rating-curve-analysis,7-time-series-analysis/*}/screenshots/*.png</c>: the
-    /// plot alone, on white, from factory-reset plots, so their styling isn't the saved plots'), and the walkthroughs'
-    /// figures (<c>images/*.png</c>, drawn from the desktop's coordinates). RatingCurveTimeSeriesAnalysisShellTests
-    /// captures the main window with the analyses open. Run them alone with the filter TestCategory=Capture.
+    /// Compare with RMC-BestFit's native exports of the same fits,
+    /// <c>sample-data/RMC-BestFit/examples/{6-rating-curve-analysis,7-time-series-analysis/*}/screenshots/*.png</c>, and the walkthroughs' figures,
+    /// <c>images/*.png</c>, as UnivariateAnalysisCaptures says.
     /// </remarks>
     [TestClass]
     [DoNotParallelize]

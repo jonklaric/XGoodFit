@@ -40,11 +40,7 @@ namespace RMC.BestFit.App.Tests
 
         /// <summary>Starts the session and its application.</summary>
         /// <param name="context">The test context.</param>
-        /// <remarks>
-        /// Upstream's tests run in parallel, and Avalonia makes the first thread that creates a dispatcher
-        /// its UI thread. So the application starts here, before any test can create Avalonia objects on
-        /// its own thread.
-        /// </remarks>
+        /// <remarks>Before any test can create Avalonia objects: see RMC.BestFit.UI.Tests' HeadlessSession.</remarks>
         [AssemblyInitialize]
         public static void Start(TestContext context)
         {
@@ -53,10 +49,7 @@ namespace RMC.BestFit.App.Tests
         }
 
         /// <summary>Stops the session.</summary>
-        /// <remarks>
-        /// MSTest 3.6 can run the assembly cleanup more than once, on several threads, when parallel tests
-        /// finish together, so only the first call disposes the session (a second Dispose throws).
-        /// </remarks>
+        /// <remarks>Only once, as MSTest can call this more than once: see RMC.BestFit.UI.Tests' HeadlessSession.</remarks>
         [AssemblyCleanup]
         public static void Stop() => Interlocked.Exchange(ref _session, null)?.Dispose();
 

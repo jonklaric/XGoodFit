@@ -32,9 +32,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
     /// <remarks>
     /// The plots are compared with RMC-BestFit's native exports (the series plots of the log-transformed synthetic model,
     /// the airline passengers' and the simple regression's, the first's residual ACF, and the others' intercept chain
-    /// ACF) and with the walkthroughs' figures. The tables show upstream's own results in US formats (plan D8), dates
-    /// included. Editing the properties writes to the element as upstream's bindings do, and the element's undo restores
-    /// it; showing the views changes nothing in the element.
+    /// ACF) and with the walkthroughs' figures.
     /// </remarks>
     [TestClass]
     [DoNotParallelize]
@@ -124,9 +122,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             // RMC-BestFit's six native exports and the walkthroughs' 25 figures.
             Assert.AreEqual(31, expected);
             Assert.AreEqual(expected, compared);
-            // The classic walkthrough's airline figures were drawn from an earlier version of the project file (their
-            // runId, sha256 cc227c72...), whose airline fit has since been re-run; the shipped file's (32fd922f...) is
-            // what RMC-BestFit's native exports show, and the view. Its other models are unchanged, and so are their figures.
+            // The airline figures show an earlier fit than the shipped project's, which RMC-BestFit's exports show
+            // (IssuesToRaise/RMC-BestFit-walkthroughs-describe-earlier-example-states.md).
             CollectionAssert.AreEquivalent(StaleFigures, disagreements, "the figures that don't show the saved results");
         }
 
@@ -201,9 +198,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                 Assert.AreEqual(6166, sampled.Min(r => r.SummaryStatistics.ESS), 1);
                 view.Element = null;
 
-                // The airline passengers' saved fit isn't the one the walkthrough describes (DIC 1,115.279, RMSE 26.65, a
-                // 120-month training window), which an earlier version of the project file had: the shipped file's fit was
-                // re-run on the default rule's 115 months, and RMC-BestFit's native export shows it, as the view does.
+                // The airline passengers' fit was re-run after the walkthrough was written (see the figures' test).
                 var airline = Element<TimeSeriesAnalysis>(Classic.Project, Airline);
                 Assert.AreEqual(115, airline.TrainingTimeSteps);
                 Assert.IsTrue(airline.UseDefaultTrainingSteps);

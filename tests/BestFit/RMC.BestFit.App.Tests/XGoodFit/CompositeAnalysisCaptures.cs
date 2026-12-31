@@ -14,11 +14,9 @@ namespace RMC.BestFit.App.Tests.XGoodFit
     /// </summary>
     /// <remarks>
     /// Compare with RMC-BestFit's native export of the competing-risks composite,
-    /// <c>sample-data/RMC-BestFit/examples/4-univariate-distribution-analysis/5-composite-analysis/screenshots/mixed-population-frequency.png</c>
-    /// (the plot alone, 1000 x 650 on white; the captures show the view, with its tabs, check box and toolbar, and
-    /// the plot at about that size), and the walkthrough's figures of both composites
-    /// (<c>images/mixed-population-examples-{competing-maximum,fixed-mixture}.png</c>, drawn from the desktop's
-    /// coordinates). Run them alone with the filter TestCategory=Capture.
+    /// <c>sample-data/RMC-BestFit/examples/4-univariate-distribution-analysis/5-composite-analysis/screenshots/mixed-population-frequency.png</c>,
+    /// and the walkthrough's figures of both, <c>images/mixed-population-examples-{competing-maximum,fixed-mixture}.png</c>,
+    /// as UnivariateAnalysisCaptures says.
     /// </remarks>
     [TestClass]
     [DoNotParallelize]

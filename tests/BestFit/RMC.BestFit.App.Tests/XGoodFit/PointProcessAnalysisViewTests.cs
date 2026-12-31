@@ -27,14 +27,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
     /// XGoodFit addition: the Point Process Analysis view and its properties panel (GUI/UnivariateAnalysis/PointProcess)
     /// on the point process example's fits (3-point-process-analysis), as its walkthrough reads them.
     /// </summary>
-    /// <remarks>
-    /// The plots are compared with RMC-BestFit's native exports of Big Bear Lake's fit (its frequency plot with the POT
-    /// and AMS data, and the diagnostics' kernel density, trace and autocorrelation of the location) and with the
-    /// walkthrough's figures of the stations' frequency curves (the seasonal fit's with its seasons, and the GEV fits',
-    /// which the Univariate view shows). The tables show upstream's own results in US formats (plan D8). Editing the
-    /// properties writes to the element as upstream's bindings do, and the element's undo restores it; showing the
-    /// views changes nothing in the element. The tests that only show the example share one copy of it.
-    /// </remarks>
+    /// <remarks>The plots are compared with RMC-BestFit's native exports and the walkthrough's figures.</remarks>
     [TestClass]
     [DoNotParallelize]
     public sealed class PointProcessAnalysisViewTests

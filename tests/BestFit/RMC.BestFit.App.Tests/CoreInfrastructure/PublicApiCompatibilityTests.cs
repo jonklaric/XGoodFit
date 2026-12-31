@@ -13,21 +13,9 @@ namespace RMC.BestFit.App.Tests.CoreInfrastructure
     /// Protects the captured public and protected surface of the App assembly.
     /// </summary>
     /// <remarks>
-    /// XGoodFit port of upstream's CoreInfrastructure/PublicApiCompatibilityTests.cs. The port's API can't equal
-    /// upstream's baseline (PublicApiBaseline.txt): its views are Avalonia controls, its dependency properties Avalonia
-    /// styled properties, and its classes implement Avalonia's interfaces where upstream's implemented WPF's. So the
-    /// port guards its API twice, with the same snapshot (TestCommon's PublicApiContractSnapshot):
-    /// <list type="bullet">
-    /// <item><see cref="PublicApi_MatchesCapturedBaseline"/>: the port's API is its own baseline,
-    /// PortPublicApiBaseline.txt, so that any change to it is noticed, as upstream's test notices changes to its
-    /// own.</item>
-    /// <item><see cref="PublicApi_KeepsUpstreamsApi_ExceptTheReviewedDifferences"/>: every line of upstream's baseline
-    /// has its counterpart in the same type of the port's API, after the documented type maps and rewrites of
-    /// PublicApiDifferences.txt, unless that file lists it as a reviewed difference, with its reason. An entry
-    /// that nothing needs any more fails the test too, so the file stays the list of what changes for RMC-BestFit's
-    /// API users.</item>
-    /// </list>
-    /// Upstream's baseline is embedded from upstream/ under its own name.
+    /// XGoodFit port: the port's API can't equal upstream's baseline (Avalonia's types stand where WPF's did), so the
+    /// first test pins the port's own API (PortPublicApiBaseline.txt), and the second checks that it keeps upstream's,
+    /// except for the reviewed differences (see the header of PublicApiDifferences.txt).
     /// </remarks>
     [TestClass]
     public class PublicApiCompatibilityTests

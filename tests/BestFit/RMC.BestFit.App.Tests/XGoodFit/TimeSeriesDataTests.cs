@@ -638,8 +638,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             Assert.IsNull(first.TimeSeriesPlotHost.Content, "the plot moved");
         }
 
-        // Helpers.
-
         private BestFitProject OpenProject(string relative)
         {
             var project = Open(relative);

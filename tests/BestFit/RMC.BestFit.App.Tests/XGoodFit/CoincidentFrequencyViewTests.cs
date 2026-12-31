@@ -28,13 +28,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
     /// (GUI/BivariateAnalysis/CoincidentFrequency) on the coincident-frequency examples: the sum of two Normal
     /// variables at three correlations, and the Waimea River's conditional stage frequency.
     /// </summary>
-    /// <remarks>
-    /// The frequency plot is compared with RMC-BestFit's native exports (the screenshots' capture data) and with the
-    /// walkthroughs' figures, which record what the desktop drew. The response grid and the tables show upstream's
-    /// own data and results, in US formats (plan D8). Editing writes to the element as upstream's bindings and
-    /// handlers do, and the element's undo restores it; showing, closing and reopening the views changes nothing in
-    /// the element.
-    /// </remarks>
+    /// <remarks>The plots are compared with RMC-BestFit's native exports and the walkthroughs' figures.</remarks>
     [TestClass]
     [DoNotParallelize]
     public sealed class CoincidentFrequencyViewTests

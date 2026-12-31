@@ -24,13 +24,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
     /// XGoodFit addition: the Composite Analysis view and its properties panel (GUI/UnivariateAnalysis/Composite) on
     /// the composite example project's two composites, a competing-risks maximum and a fixed-weight mixture.
     /// </summary>
-    /// <remarks>
-    /// The frequency plot is compared with RMC-BestFit's native export of the competing-risks composite (the
-    /// screenshot's capture data) and with the walkthrough's figures of both composites, which record what the
-    /// desktop drew. The tables show upstream's own results, in US formats (plan D8). Editing the properties writes
-    /// to the element as upstream's bindings do, and the element's undo restores it; showing, closing and reopening
-    /// the views changes nothing in the element.
-    /// </remarks>
+    /// <remarks>The plots are compared with RMC-BestFit's native exports and the walkthrough's figures.</remarks>
     [TestClass]
     [DoNotParallelize]
     public sealed class CompositeAnalysisViewTests

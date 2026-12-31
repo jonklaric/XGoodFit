@@ -15,11 +15,9 @@ namespace RMC.BestFit.App.Tests.XGoodFit
     /// Light, Dark and Blue themes, on the examples' fits, in <c>artifacts/screenshots/{point-process,mixture}-*-{theme}.png</c>.
     /// </summary>
     /// <remarks>
-    /// Compare with RMC-BestFit's native exports of the same fits, beside the examples
-    /// (<c>sample-data/RMC-BestFit/examples/4-univariate-distribution-analysis/{3-point-process-analysis,4-mixture-analysis}/screenshots/*.png</c>:
-    /// the plot alone, on white, from factory-reset plots, so their styling isn't the saved plots'), and the
-    /// walkthroughs' figures (<c>images/*.png</c>, drawn from the desktop's coordinates). PointProcessMixtureShellTests
-    /// captures the main window with the analyses open. Run them alone with the filter TestCategory=Capture.
+    /// Compare with RMC-BestFit's native exports of the same fits,
+    /// <c>sample-data/RMC-BestFit/examples/4-univariate-distribution-analysis/{3-point-process-analysis,4-mixture-analysis}/screenshots/*.png</c>,
+    /// and the walkthroughs' figures, <c>images/*.png</c>, as UnivariateAnalysisCaptures says.
     /// </remarks>
     [TestClass]
     [DoNotParallelize]

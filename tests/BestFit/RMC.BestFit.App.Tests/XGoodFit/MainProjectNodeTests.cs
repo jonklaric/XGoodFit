@@ -20,9 +20,8 @@ using WpfCompat;
 namespace RMC.BestFit.App.Tests.XGoodFit
 {
     /// <summary>
-    /// XGoodFit addition: MainProjectNode in the main window, with the example projects: the explorer tree,
-    /// the explorer's and Project menu's items and their commands, the batch run window, the Help menu, and
-    /// the documents and properties panels of the GUI areas (placeholders until those are ported).
+    /// XGoodFit addition: MainProjectNode in the main window, with the example projects: the explorer tree, the menus'
+    /// items and their commands, the batch run window, and the documents and properties panels.
     /// </summary>
     /// <remarks>
     /// The tests run on the headless session's UI thread with Avalonia's synchronization context, as the
@@ -518,9 +517,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                     window.DoubleClick(ElementNode.FindElementNode(inputData, node).NodeHeader);
                     Assert.AreSame(inputView, Shown<InputDataControl>(window), "the open document is activated, not opened again");
                     Assert.AreSame(inputData, Shown<InputDataPropertiesControl>(window).Element);
-                    // And at once again, faster than a user could: Avalonia would count these presses on from the last
-                    // two, which would start renaming the node (BestFitShell.DoubleClick starts a new count, and throws
-                    // if the node is renamed).
+                    // And at once again, faster than a user could (see BestFitShell.DoubleClick).
                     window.DoubleClick(ElementNode.FindElementNode(inputData, node).NodeHeader);
                     Assert.AreSame(inputView, Shown<InputDataControl>(window), "a second double click at once activates it too");
                     Assert.IsFalse(project.IsDirty, "showing views doesn't change the project");

@@ -9,12 +9,8 @@ namespace RMC.BestFit.App.Tests.GUI.PropertiesControls
     /// Source-level regression tests for optional InputData overlay wiring in properties controls.
     /// </summary>
     /// <remarks>
-    /// XGoodFit port of upstream's GUI/PropertiesControls/InputDataOverlaySelectionWiringTests.cs: the audits read the
-    /// ports, src/BestFit/RMC.BestFit.App/GUI/**/*.axaml and .axaml.cs (upstream read src/RMC.BestFit.App, which, run
-    /// unchanged, would find upstream's own files under upstream/). Avalonia's ComboBox names its display and value
-    /// members with bindings, DisplayMemberBinding="{Binding DisplayName}" and SelectedValueBinding="{Binding Value}",
-    /// where WPF's took the paths (DisplayMemberPath="DisplayName", SelectedValuePath="Value"). The other checks are
-    /// upstream's.
+    /// XGoodFit port: the audits read the port's files, and look for Avalonia's DisplayMemberBinding and
+    /// SelectedValueBinding where WPF's combo boxes took paths (porting guide, section 7).
     /// <para>
     /// Full WPF properties-control construction depends on the application resource graph. These
     /// tests pin the key control wiring directly: the ComboBox must bind through

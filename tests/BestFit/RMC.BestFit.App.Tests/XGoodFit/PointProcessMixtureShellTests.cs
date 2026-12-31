@@ -26,12 +26,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
     /// from the explorer, with their properties beside them, their plots' properties, closing and opening them again,
     /// and the Estimate button.
     /// </summary>
-    /// <remarks>
-    /// Each example opens once (a session of the main window), and the document opens three times in it. The buttons
-    /// are clicked by raising their Click event: in the main window, moving the headless pointer over a plot toolbar lays
-    /// the document out again, so a press can land on another button (porting guide, §7). The view tests click the views'
-    /// toolbars with the pointer.
-    /// </remarks>
     [TestClass]
     [DoNotParallelize]
     public sealed class PointProcessMixtureShellTests
@@ -253,7 +247,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             GC.Collect();
         }
 
-        // Raises the button's Click, as a click on it does, and lets the shell respond.
+        // Raises the button's Click, not a pointer press (porting guide, section 7), and lets the shell respond.
         private static void Click(Button button)
         {
             button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));

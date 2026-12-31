@@ -250,16 +250,10 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         }
 
         /// <summary>
-        /// Lets go of a closed main window, which the application never needs to do (it makes one window). The
-        /// application's project is a singleton whose element collections outlive the window; the explorer's
-        /// collection nodes subscribe to them, and the window to its nodes. Left so, every test's window stayed
-        /// alive, with its documents, views and plots, and went on reacting to later tests' projects: it opened
-        /// a document for each element they added. So the window lets go of its explorer node, the node's
-        /// collection nodes let go of the project's collections (as ProjectNode.Load does before it loads
-        /// again), and the Messenger forgets the closed project's messages, as MainWindow.OpenProject has it do.
-        /// The window's menus let go of the node's items too: a window that keeps MainWindow's own menu item
-        /// collections (one App.CreateMainWindow makes) shares them with every main window. <see cref="Close"/>
-        /// calls it.
+        /// Lets go of a closed main window (the application makes only one). The application's project is a singleton, so
+        /// its collections would keep the window, through the explorer's nodes, reacting to later tests' projects; and the
+        /// Messenger would keep the closed project's elements. The menus are cleared because a window that
+        /// App.CreateMainWindow makes shares its menu item collections with every main window. <see cref="Close"/> calls it.
         /// </summary>
         public static void Release(MainWindow window)
         {
@@ -278,11 +272,9 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         }
 
         /// <summary>
-        /// Has the controls still listening to the application's project's element collections stop. Upstream's
-        /// properties panels (Input Data's, Bivariate's) stop listening only on Unloaded, which a panel the shell
-        /// replaced before it loaded never gets (MainWindow.OpenProperties can do that), so the project, a singleton,
-        /// kept them and whatever they showed, test after test (an IssuesToRaise lead). Nothing of the application
-        /// listens there once its window is gone: the project itself listens to other events of its collections.
+        /// Has controls stop listening to the singleton project's element collections: upstream's properties panels stop only
+        /// on Unloaded, which a panel replaced before it loaded never gets. Nothing of the application listens there once its
+        /// window is gone (the project itself listens to other events of its collections).
         /// </summary>
         private static void DetachControls(BestFitProject project)
         {
@@ -495,28 +487,11 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         /// first (see <see cref="Click(TopLevel, Visual)"/>).
         /// </summary>
         /// <remarks>
-        /// Headless input is stamped with the real time, so two things a user's pauses take care of need help:
-        /// <list type="bullet">
-        /// <item>The explorer starts renaming a node that is clicked again while the slow-click timer its last
-        /// left-button release started is running (FrameworkUI's Node.Me_MouseLeftButtonUp: two ticks of the
-        /// double-click time), and a node being renamed opens nothing on a double click. A user's pause lets the
-        /// timer run out, but the headless tests don't run the dispatcher's timers, so it would run on. So a
-        /// double click on a node whose timer runs (to open a closed document again, say) lets it run out
-        /// first.</item>
-        /// <item>A second press counts as a double click only within the double-click time (500 ms) of the first.
-        /// Selecting a node opens its properties, and on a busy or slower machine the first press's handlers can
-        /// take longer than that. So a node that isn't selected is selected first, and its handlers run, before
-        /// the double click: then the clicks are quick, as when a user double-clicks a selected node.</item>
-        /// <item>A double click is a press whose click count is 2 (WpfCompat's MouseDoubleClick, as WPF's), and
-        /// Avalonia counts on from the last press for any press within the double-click time and size (4 px) of
-        /// it. A test that double-clicks the node an earlier test (or attempt) just double-clicked, faster than a
-        /// user could, would make its third and fourth clicks, which open nothing: the second is then a slow
-        /// second click, which starts renaming the node (seen on CI's macOS runner, the fastest). So a press so
-        /// soon after one of these helpers' presses at the same place goes 6 px to the side of it, which starts
-        /// a new count.</item>
-        /// <item>Should the double click still start renaming the node (a garbage collection between the presses,
-        /// say), the rename is left, as Escape leaves it, and the node double-clicked again.</item>
-        /// </list>
+        /// Headless input is stamped with the real time (porting guide, section 7). So a node's rename timer runs out first;
+        /// a node that isn't selected is selected first, as its handlers can outlast the double-click time; and a press soon
+        /// after one of these helpers' presses at the same place goes 6 px aside, which starts a new click count. Should the
+        /// double click still start renaming the node (a garbage collection between the presses, say), the rename is
+        /// cancelled and the node double-clicked again.
         /// </remarks>
         public static void DoubleClick(this TopLevel window, Visual visual)
         {

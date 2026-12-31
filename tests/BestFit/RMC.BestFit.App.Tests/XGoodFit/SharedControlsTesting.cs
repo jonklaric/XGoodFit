@@ -149,7 +149,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         /// </summary>
         public static void ReleaseAppResources()
         {
-            // The test's closed views and projects go first (see ViewTesting.Collect).
             ViewTesting.Collect();
             foreach (var dictionary in _included)
                 Application.Current.Resources.MergedDictionaries.Remove(dictionary);

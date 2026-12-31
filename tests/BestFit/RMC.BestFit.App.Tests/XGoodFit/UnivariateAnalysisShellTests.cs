@@ -24,11 +24,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
     /// them from the explorer, with their properties beside them, their plots' properties, closing and opening them
     /// again, and the Estimate button.
     /// </summary>
-    /// <remarks>
-    /// The buttons are clicked by raising their Click event: in the main window, moving the headless pointer over
-    /// a plot toolbar lays the document out again, so a press can land on another button. The view tests click the
-    /// views' toolbars with the pointer.
-    /// </remarks>
     [TestClass]
     [DoNotParallelize]
     public sealed class UnivariateAnalysisShellTests
@@ -266,7 +261,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             });
         }
 
-        // Raises the button's Click, as a click on it does, and lets the shell respond.
+        // Raises the button's Click, not a pointer press (porting guide, section 7), and lets the shell respond.
         private static void Click(Button button)
         {
             button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));

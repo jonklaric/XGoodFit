@@ -139,10 +139,9 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         private static readonly BayesianResult[] Results =
         {
             new("NSFFA - Constant Trend", "Posterior Mean", "136.38", "131.593", "141.608", "90%", "0.99979", "9,148", "837.739", "4", "20", "10000"),
-            // The walkthrough gives the cubic fit a largest R-hat of 1.00004 and a smallest ESS of 9,028, which no parameter of
-            // the saved run has: its stored diagnostics (MCMCResults, written at sampling time and loaded as saved), which
-            // RMC-BestFit's MCMC Report shows, are 1.0005 (the standard deviation's) and 9,523. Its quantiles and DIC are the
-            // walkthrough's. The element was saved again on 30 September 2026, after the others (16 July).
+            // The cubic fit's R-hat and ESS are the saved run's, as RMC-BestFit's MCMC Report shows them, not the walkthrough's
+            // (IssuesToRaise/RMC-BestFit-walkthroughs-describe-earlier-example-states.md): the element was saved again on 30
+            // September 2026, after the others (16 July).
             new("NSFFA - Cubic Trend", "Posterior Mean", "147.297", "142.032", "153.179", "90%", "1.0005", "9,523", "831.867", "10", "50", "10000"),
             new("NSFFA - Exponential Trend", "Posterior Mean", "176.446", "171.427", "181.93", "90%", "1.00019", "9,296", "836.514", "6", "30", "10000"),
             new("NSFFA - Linear Trend", "Posterior Mean", "141.964", "137.165", "147.315", "90%", "1.00040", "9,625", "839.377", "6", "30", "10000"),

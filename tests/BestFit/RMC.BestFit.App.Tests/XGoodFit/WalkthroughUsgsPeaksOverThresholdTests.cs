@@ -79,11 +79,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         /// year; the POT Diagnostics offer Mean Residual Life, Modified Scale and Shape below the plot.
         /// </summary>
         /// <remarks>
-        /// The walkthrough's "Saved Lambda 0.8764044944 per year (78 / 89)" and "Explicit source-exposure field: Absent in this
-        /// older saved input" describe an earlier file. The shipped project (saved 2026-09-29, the file the native exports were
-        /// made from) holds Lambda = 0.82105263157894737 and PointProcessObservationYears = 95: the current extraction's
-        /// inclusive source span, 1932-2026, which the walkthrough says a rerun would give. RMC-BestFit's loader reads both, and
-        /// the summary statistics show λ = 0.8211, in XGoodFit as in RMC-BestFit.
+        /// The walkthrough's Lambda, 0.8764044944 (78 / 89), is an earlier file's. The shipped one holds 78 / 95, for the source's
+        /// 1932-2026 (IssuesToRaise/RMC-BestFit-walkthroughs-describe-earlier-example-states.md).
         /// </remarks>
         [TestMethod]
         public void SavedSample_AndItsDiagnostics_AreTheWalkthroughs()
@@ -95,7 +92,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                 Assert.AreEqual(78, ExactData(view).Items.Count, "the event rows");
                 Dictionary<string, string> statistics = SummaryStatistics(view);
                 Assert.AreEqual("78", statistics["Record Length"]);
-                // The walkthrough's 0.8764044944 (78 / 89) is an earlier file's: see the remarks.
                 AssertRounded(78 / 95.0, statistics["Events Per Index (λ)"], 10, "the shipped file's λ");
                 var element = session.Element<InputData>(Pot);
                 Assert.AreEqual(95, element.DataFrame.PointProcessObservationYears, "the stored source exposure, 1932-2026");

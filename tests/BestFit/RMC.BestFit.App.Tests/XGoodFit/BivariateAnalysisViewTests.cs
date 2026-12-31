@@ -32,9 +32,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
     /// The copula plot is compared with RMC-BestFit's native export of the AMH fit (the screenshot's capture
     /// data: the 10,000 points simulated from the saved seed and the paired observations), and with the
     /// walkthrough's figures, which record what the desktop computed (the probability-space scatter, the
-    /// log-density and joint-exceedance contour grids). The tables show upstream's own results, in US formats
-    /// (plan D8). Editing the properties writes to the element as upstream's bindings do, and the element's
-    /// undo restores it; showing the views changes nothing in the element.
+    /// log-density and joint-exceedance contour grids).
     /// </remarks>
     [TestClass]
     [DoNotParallelize]

@@ -14,10 +14,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
     /// </summary>
     /// <remarks>
     /// Compare with RMC-BestFit's native export of that analysis,
-    /// <c>sample-data/RMC-BestFit/examples/5-bivariate-distribution-analysis/2-coincident-frequency/screenshots/sum-near-zero-response.png</c>
-    /// (the plot alone, 1000 x 650 on white; the captures show the view, with its tabs and toolbar, and the plot at
-    /// about that size), and the walkthrough's figure of it (<c>images/sum-two-normals-near-zero-response.png</c>).
-    /// Run them alone with the filter TestCategory=Capture.
+    /// <c>sample-data/RMC-BestFit/examples/5-bivariate-distribution-analysis/2-coincident-frequency/screenshots/sum-near-zero-response.png</c>,
+    /// and the walkthrough's figure of it, <c>images/sum-two-normals-near-zero-response.png</c>, as UnivariateAnalysisCaptures says.
     /// </remarks>
     [TestClass]
     [DoNotParallelize]

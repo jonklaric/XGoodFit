@@ -23,12 +23,8 @@ namespace RMC.BestFit.App.Tests.GUI
     /// No estimation runs. Tests use default unestimated analyses and the production resource graph.
     /// Application resources and WPF controls require serialized STA execution.
     /// <para>
-    /// XGoodFit port of upstream's GUI/MixtureDistributionGridSafetyTests.cs, run against the Avalonia panel:
-    /// the panel is shown in a window of upstream's size, since Avalonia applies a control's template (and the grid
-    /// realizes its cells) only in a tree with a root, and rendering is the headless session's. FindName is
-    /// FindControl; the grid's ItemsSource is ProDataGrid's (not an ItemsControl's), and a binding on it is found
-    /// with BindingOperations.GetBindingExpressionBase (WPF's IsDataBound); selected cells are ProDataGrid's
-    /// DataGridCellInfo of the row's item and the column; and the combo box's item is selected, as a click does.
+    /// XGoodFit port, on the Avalonia panel: it's shown in a window, since Avalonia applies templates (and the grid
+    /// realizes its cells) only in a tree with a root. The grid is ProDataGrid's.
     /// </para>
     /// </remarks>
     [TestClass]

@@ -27,31 +27,12 @@ namespace RMC.BestFit.App.Tests.GUI.PropertiesControls
 {
     /// <summary>Protects analysis source selections when docking templates unload and reload properties panels.</summary>
     /// <remarks>
-    /// XGoodFit port of upstream's GUI/PropertiesControls/AnalysisSourceSelectionLifecycleTests.cs, run against the
-    /// Avalonia panels, docked as the application docks them: in Dock.Avalonia's AvalonDock (the port's docking
-    /// manager, with AvalonDock's API) in a headless window, where upstream realized WPF's AvalonDock in an HwndSource.
-    /// <list type="bullet">
-    /// <item>The cases run in the test's own process, on the headless session's UI thread. Upstream ran them in a
-    /// child test process, to give AvalonDock's overlay window one WPF Application for its lifetime; the headless
-    /// session has one application for the whole run. The run still reports each case and checks that all 21 ran.</item>
-    /// <item>A theme change goes through FrameworkUI's ThemeManager.SetTheme, as the application's View menu changes
-    /// it: the application's theme dictionaries change, and the dock follows with its VS2013 dock theme
-    /// (FrameworkUI's DockThemeSwitcher, as the main window's ThemeChanged applies it). Upstream replaced the dock's
-    /// AvalonDock theme dictionary, as its main window's ThemeChanged did, which made WPF's AvalonDock replace its
-    /// templates and so unload the docked panel and load it again. The port's dock theme changes only resources: its
-    /// docked panels stay loaded (as in the main window). So, after the theme, the panel is re-templated as upstream's
-    /// was, taken out of the dock and put back (the anchorable's content), and each case's theme changes still put
-    /// the panel through an unload and a load, in the new theme.</item>
-    /// <item>The panel goes into the dock once the dock is in its window, as the main window's panels do: given to an
-    /// anchorable before, the port's dock makes it its logical child without attaching it to the logical tree, and
-    /// it never loads.</item>
-    /// <item>The application's resources are App.axaml's, merged once for the run, with the theme as ThemeManager
-    /// sets it (the cases start in the Blue theme, as upstream's dock did). After each case its views and the
-    /// Messenger's messages go, where upstream released its test dictionaries.</item>
-    /// <item>FindName is FindControl; the visual tree is Avalonia's; and layout and the dispatcher's work settle with
-    /// the headless session's render ticks (WPF's UpdateLayout and dispatcher drain).</item>
-    /// </list>
-    /// The checks are upstream's.
+    /// XGoodFit port: the Avalonia panels, docked in Dock.Avalonia's AvalonDock in a headless window. The cases run in
+    /// the test's own process: upstream used a child process to give AvalonDock's overlay window one WPF Application for
+    /// its lifetime, and the headless session has one for the whole run. The run still checks that all 21 ran. The port's
+    /// dock theme changes only resources, so ChangeTheme also takes the panel out of the dock and puts it back, which
+    /// unloads and reloads it as WPF's theme change did; and the panel goes into the dock only once the dock is in its
+    /// window (porting guide, section 7).
     /// <para>
     /// Uses realized WPF selectors and the production AvalonDock theme dictionaries. Posterior and
     /// uncertainty results are restored deterministic fixtures; no estimator, sampler, or reprocessing runs.
@@ -411,10 +392,7 @@ namespace RMC.BestFit.App.Tests.GUI.PropertiesControls
             private readonly DockingManager _dock;
             /// <summary>The actual dock content container used for detach and reattach.</summary>
             private readonly LayoutAnchorable _anchor;
-            /// <summary>
-            /// XGoodFit port: gives the dock the application's dock theme as the theme changes, as the main window's
-            /// ThemeChanged does (upstream: the AvalonDock dictionary replaced as the application shell replaced it).
-            /// </summary>
+            /// <summary>XGoodFit port: gives the dock the application's dock theme, as the main window's ThemeChanged does.</summary>
             private readonly DockThemeSwitcher _dockTheme;
             /// <summary>The retained posterior object restored into a time-series analysis.</summary>
             private MCMCResults _posterior;
@@ -589,9 +567,8 @@ namespace RMC.BestFit.App.Tests.GUI.PropertiesControls
             /// <summary>Replaces the real dock theme exactly as MainWindow.ThemeChanged replaces its dictionary.</summary>
             /// <param name="theme">The Blue, Dark, or Light theme resource name.</param>
             /// <remarks>
-            /// XGoodFit port: the application's theme changes (ThemeManager.SetTheme), and the dock follows as the main
-            /// window's does; then the panel is re-templated as upstream's dock re-templated it, out of the dock and
-            /// back in (see the class's remarks).
+            /// XGoodFit port: the application's theme changes, and the dock follows; then the panel is taken out of the
+            /// dock and put back (see the class's remarks).
             /// </remarks>
             public void ChangeTheme(string theme)
             {

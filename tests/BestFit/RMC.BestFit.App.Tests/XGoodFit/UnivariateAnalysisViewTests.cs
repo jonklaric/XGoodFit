@@ -30,9 +30,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
     /// <remarks>
     /// The plots are compared with RMC-BestFit's native exports of the examples (the frequency plots and the
     /// diagnostics' kernel densities, traces and autocorrelations) and with the walkthroughs' figures, which record
-    /// what the desktop drew (frequency plots, and the nonstationary fits' chronology plots). The tables show
-    /// upstream's own results, in US formats (plan D8). Editing the properties writes to the element as upstream's
-    /// bindings do, and the element's undo restores it; showing the views changes nothing in the element.
+    /// what the desktop drew (frequency plots, and the nonstationary fits' chronology plots).
     /// </remarks>
     [TestClass]
     [DoNotParallelize]

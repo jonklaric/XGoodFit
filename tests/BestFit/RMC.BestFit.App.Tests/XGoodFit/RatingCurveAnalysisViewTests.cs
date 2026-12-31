@@ -25,14 +25,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
     /// XGoodFit addition: the Rating Curve Analysis view and its properties panel (GUI/RatingCurveAnalysis) on the
     /// rating curve examples (6-rating-curve-analysis), as their walkthroughs read them.
     /// </summary>
-    /// <remarks>
-    /// The plots are compared with RMC-BestFit's native exports (the one-control synthetic rating's and New Madrid's
-    /// rating curves, residuals and zero-flow stage traces) and with the walkthroughs' figures (the three synthetic
-    /// ratings, the three-control rating's residuals and Q-Q plot, and New Madrid's rating and residual diagnostics). The
-    /// tables show upstream's own results in US formats (plan D8). Editing the properties writes to the element as
-    /// upstream's bindings do, and the element's undo restores it; showing the views changes nothing in the element.
-    /// The tests that only show the examples share one copy of each.
-    /// </remarks>
+    /// <remarks>The plots are compared with RMC-BestFit's native exports and the walkthroughs' figures.</remarks>
     [TestClass]
     [DoNotParallelize]
     public sealed class RatingCurveAnalysisViewTests

@@ -13,12 +13,9 @@ namespace RMC.BestFit.App.Tests.XGoodFit
     /// </summary>
     /// <remarks>
     /// Compare with RMC-BestFit's native exports of the AMH fit,
-    /// <c>sample-data/RMC-BestFit/examples/5-bivariate-distribution-analysis/1-bivariate-distributions/screenshots/amh-{copula-scatter,dependence-kde,dependence-trace}.png</c>
-    /// (the plot alone, 1000 x 650 on white; the captures show the view, with its tabs, selectors and
-    /// toolbar, and the plot at about that size), and the walkthrough's figures of the Normal fit's contours
-    /// (<c>images/bivariate-distribution-examples-normal-{density,joint-exceedance}.png</c>, drawn from the
-    /// desktop's coordinates). BivariateAnalysisShellTests captures the main window with the analysis open. Run
-    /// them alone with the filter TestCategory=Capture.
+    /// <c>sample-data/RMC-BestFit/examples/5-bivariate-distribution-analysis/1-bivariate-distributions/screenshots/amh-{copula-scatter,dependence-kde,dependence-trace}.png</c>,
+    /// and the walkthrough's figures of the Normal fit's contours,
+    /// <c>images/bivariate-distribution-examples-normal-{density,joint-exceedance}.png</c>, as UnivariateAnalysisCaptures says.
     /// </remarks>
     [TestClass]
     [DoNotParallelize]

@@ -135,20 +135,15 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         }
 
         /// <summary>
-        /// Takes a window's content out once the window is closed. A closed window that is still in memory goes on
-        /// receiving the application's resource changes (Avalonia's TopLevel listens to them weakly), so without this the
-        /// next resource change, a test's cleanup removing its dictionaries say, re-resolved every resource of the
-        /// closed views, at about a second a test.
+        /// Takes a window's content out once the window is closed: a closed window still in memory goes on receiving the
+        /// application's resource changes, and would resolve every resource of its closed views again.
         /// </summary>
-        /// <param name="window">The window.</param>
         internal static void ReleaseContentOnClose(Window window) => window.Closed += (_, _) => window.Content = null;
 
         /// <summary>
-        /// Lets the views a test closed go, and collects them, so that a run of every test stays small. The helpers call
-        /// it where they close a test's projects and windows (OpenedProject's disposal, SharedControlsTesting's
-        /// ReleaseAppResources, BestFitShell's Close and OpenExample). A control closed right after a state change
-        /// stays with the animation clock until a render tick with real time elapsed, and the garbage collector's own
-        /// full collections come late, after the views of several examples have piled up.
+        /// Lets the views a test closed go, and collects them, so that a run of every test stays small. A control closed right
+        /// after a state change stays with the animation clock until a render tick with real time elapsed, and the garbage
+        /// collector's own full collections come late.
         /// </summary>
         internal static void Collect()
         {

@@ -88,9 +88,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
 
         /// <summary>
         /// Bayes Example #1's parameter summary in the MCMC Report, and Select Parameter choosing Mean (of log) (µ): the
-        /// saved fit's, which the walkthrough's table doesn't show (it has 3.329, 3.329, 3.3 and 3.359 for the log mean;
-        /// 0.145, 0.144, 0.124 and 0.171 for the log standard deviation; 0.495, 0.508, -0.042 and 0.982 for the skew: the
-        /// earlier fit with default flat priors, see <see cref="Results"/>).
+        /// saved fit's, not the walkthrough's (see <see cref="Results"/>).
         /// </summary>
         [TestMethod]
         public void FirstAnalysis_ReportsTheParameterSummaries()
@@ -109,10 +107,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         }
 
         /// <summary>
-        /// Step 5 and the limits section: Bayes Example #2's custom uniform priors (log-mean about 0-4, log-standard deviation
-        /// about 0-3, skew -6-6) with Jeffreys' rule, and the default flat priors of Bayes Examples #4-#7. The walkthrough says
-        /// all five others keep default flat priors, but the saved Bayes Example #1 has a Normal(0, 0.3) skew prior with
-        /// default flat priors off, as RMC-BestFit 2.0.1 shows (see <see cref="Results"/>).
+        /// Step 5 and the limits section: Bayes Example #2's custom uniform priors with Jeffreys' rule, and the others' default
+        /// flat priors, but for Bayes Example #1's Normal(0, 0.3) skew prior (see <see cref="Results"/>).
         /// </summary>
         [TestMethod]
         public void BayesExample2_HasCustomUniformPriors()
@@ -170,9 +166,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         }
 
         /// <summary>
-        /// Bayes Example #1's saved settings give its saved fit, not the walkthrough's row: its Estimate button (seed 12345)
-        /// gives 4,806.606 cfs, 4,139.069-5,777.893, R-hat 1.0009 and ESS 9,515 again (see <see cref="Results"/>). About 10
-        /// seconds.
+        /// Bayes Example #1's Estimate button gives its saved fit again, not the walkthrough's row (see <see cref="Results"/>).
+        /// About 10 seconds.
         /// </summary>
         [TestMethod]
         public void BayesExample1_EstimateGivesTheSavedFit()
@@ -196,10 +191,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         }
 
         /// <summary>
-        /// The figure no area test compares: American River's chronology. The trace's companion
-        /// (images/bulletin-17c-bayesian-examples-trace) isn't compared: like the Moose River figure it shows the earlier
-        /// Bayes Example #1 (its first draw is 3.32834 where the saved chains and the native export,
-        /// screenshots/bulletin-17c-bayesian-trace-mean, which the area tests compare, have 3.35128).
+        /// The figure no area test compares: American River's chronology. The trace's companion isn't compared: like the Moose
+        /// River figure it shows the earlier Bayes Example #1 (see <see cref="Results"/>).
         /// </summary>
         [TestMethod]
         public void Figures_ShowTheChronology()
@@ -212,10 +205,9 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             });
         }
 
-        // The walkthrough's table of saved results. Its Bayes Example #1 row (5,231.877 cfs, 4,248.95-6,902.67, R-hat 0.99988,
-        // ESS 9,300), like its parameter summary, Moose River figure and trace figure, isn't the saved fit: the project's
-        // Bayes Example #1 has a Normal(0, 0.3) skew prior (last modified 30 September 2026), whose results RMC-BestFit
-        // 2.0.1 shows and exported (screenshots/bulletin-17c-bayesian-*), and XGoodFit shows. The row here is what they show.
+        // The walkthrough's table of saved results, but for Bayes Example #1's row: the project was saved again with a
+        // Normal(0, 0.3) skew prior, and the row here is that fit, as RMC-BestFit 2.0.1 shows it
+        // (IssuesToRaise/RMC-BestFit-walkthroughs-describe-earlier-example-states.md).
         private static readonly BayesianResult[] Results =
         {
             new("Bayes Example #1", "Posterior Mean", "4,806.606", "4,139.069", "5,777.893", "90%", "1.0009", "9,515"),

@@ -38,9 +38,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
     /// </summary>
     /// <remarks>
     /// The plots are compared with RMC-BestFit's native exports of the same examples (the screenshots'
-    /// capture data: title, axes and their ranges, series), and the tables with upstream's own computations,
-    /// in US formats (plan D8). Editing writes to the element as upstream's bindings do, and the element's
-    /// undo restores it.
+    /// capture data: title, axes and their ranges, series), and the tables with upstream's own computations.
     /// </remarks>
     [TestClass]
     [DoNotParallelize]

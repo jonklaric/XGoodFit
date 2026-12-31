@@ -20,9 +20,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
     /// </summary>
     /// <remarks>
     /// Compare the plots with RMC-BestFit's native exports of the same examples, for instance
-    /// <c>sample-data/RMC-BestFit/examples/4-univariate-distribution-analysis/1-univariate-analysis/1-information-expansion/screenshots/viglione-et-al-2013-{kernel-density,trace,autocorrelation}-location.png</c>
-    /// (the native exports are the plot alone, 1000 x 650 with a white background; the captures show the
-    /// controls: selectors, plot and toolbar). Run them alone with the filter TestCategory=Capture.
+    /// <c>sample-data/RMC-BestFit/examples/4-univariate-distribution-analysis/1-univariate-analysis/1-information-expansion/screenshots/viglione-et-al-2013-{kernel-density,trace,autocorrelation}-location.png</c>,
+    /// as UnivariateAnalysisCaptures says.
     /// </remarks>
     [TestClass]
     [DoNotParallelize]
