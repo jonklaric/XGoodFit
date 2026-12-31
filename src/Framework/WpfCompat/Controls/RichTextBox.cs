@@ -1,9 +1,7 @@
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Templates;
-using Avalonia.Data;
 using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
@@ -81,9 +79,6 @@ public class RichTextBox : TemplatedControl
                 {
                     Name = "PART_ScrollViewer",
                     [!ScrollViewer.VerticalScrollBarVisibilityProperty] = box[!VerticalScrollBarVisibilityProperty],
-                    // A flow document wraps to the visible width whatever its horizontal scroll bar setting,
-                    // so the text is laid out no wider than the viewer.
-                    HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
                     [!ScrollViewer.PaddingProperty] = box[!PaddingProperty],
                     Content = new StackPanel { Name = "PART_Blocks" }.RegisterInNameScope(scope),
                 }.RegisterInNameScope(scope),
@@ -152,29 +147,14 @@ public class RichTextBox : TemplatedControl
     /// <summary>How far the content is scrolled down.</summary>
     public double VerticalOffset => _scrollViewer?.Offset.Y ?? 0;
 
-    /// <summary>How far the content is scrolled right.</summary>
-    public double HorizontalOffset => _scrollViewer?.Offset.X ?? 0;
-
     /// <summary>The visible height.</summary>
     public double ViewportHeight => _scrollViewer?.Viewport.Height ?? 0;
-
-    /// <summary>The visible width.</summary>
-    public double ViewportWidth => _scrollViewer?.Viewport.Width ?? 0;
 
     /// <summary>The content's height.</summary>
     public double ExtentHeight => _scrollViewer?.Extent.Height ?? 0;
 
-    /// <summary>The content's width.</summary>
-    public double ExtentWidth => _scrollViewer?.Extent.Width ?? 0;
-
     /// <summary>Raised when the content scrolls or its size changes, as WPF's <c>ScrollViewer.ScrollChanged</c>.</summary>
     public event EventHandler<ScrollChangedEventArgs>? ScrollChanged;
-
-    /// <summary>Scrolls to the top.</summary>
-    public void ScrollToHome() => _scrollViewer?.ScrollToHome();
-
-    /// <summary>Scrolls to the bottom.</summary>
-    public void ScrollToEnd() => _scrollViewer?.ScrollToEnd();
 
     /// <inheritdoc/>
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
@@ -243,7 +223,7 @@ public class RichTextBox : TemplatedControl
             var block = new SelectableTextBlock
             {
                 TextWrapping = TextWrapping.Wrap,
-                TextAlignment = paragraph.TextAlignment,
+                TextAlignment = TextAlignment.Left, // set because it's inherited
                 // Adjacent paragraph margins collapse, as WPF's do.
                 Margin = new Thickness(margin.Left, i == 0 ? margin.Top : Math.Max(0, margin.Top - previousBottom), margin.Right, margin.Bottom),
             };
@@ -251,8 +231,10 @@ public class RichTextBox : TemplatedControl
             {
                 block.SelectionBrush = SelectionBrush;
             }
-            Apply(block, document.FontFamily, document.FontSize, null, null, null);
-            Apply(block, paragraph.FontFamily, paragraph.FontSize, paragraph.FontWeight, paragraph.FontStyle, paragraph.Foreground);
+            if (document.FontFamily != null) block.FontFamily = document.FontFamily;
+            if (!double.IsNaN(document.FontSize)) block.FontSize = document.FontSize;
+            if (!double.IsNaN(paragraph.FontSize)) block.FontSize = paragraph.FontSize;
+            if (paragraph.FontWeight is { } weight) block.FontWeight = weight;
             foreach (var inline in paragraph.Inlines)
             {
                 block.Inlines!.Add(Convert(inline));
@@ -269,40 +251,13 @@ public class RichTextBox : TemplatedControl
         double.IsNaN(margin.Right) ? 0 : margin.Right,
         double.IsNaN(margin.Bottom) ? fontSize : margin.Bottom);
 
-    private static void Apply(TextBlock block, FontFamily? family, double size, FontWeight? weight, FontStyle? style, IBrush? foreground)
+    private AvaloniaDocuments.Inline Convert(Inline inline) => inline switch
     {
-        if (family != null) block.FontFamily = family;
-        if (!double.IsNaN(size)) block.FontSize = size;
-        if (weight is { } w) block.FontWeight = w;
-        if (style is { } s) block.FontStyle = s;
-        if (foreground != null) block.Foreground = foreground;
-    }
-
-    private AvaloniaDocuments.Inline Convert(Inline inline)
-    {
-        AvaloniaDocuments.Inline result;
-        switch (inline)
-        {
-            case Documents.Run run:
-                result = new AvaloniaDocuments.Run(run.Text);
-                break;
-            case Documents.LineBreak:
-                return new AvaloniaDocuments.LineBreak();
-            case Hyperlink link:
-                result = Link(link);
-                break;
-            default:
-                result = new AvaloniaDocuments.Run(string.Empty);
-                break;
-        }
-        if (inline.FontFamily != null) result.FontFamily = inline.FontFamily;
-        if (!double.IsNaN(inline.FontSize)) result.FontSize = inline.FontSize;
-        if (inline.FontWeight is { } weight) result.FontWeight = weight;
-        if (inline.FontStyle is { } style) result.FontStyle = style;
-        if (inline.Foreground != null) result.Foreground = inline.Foreground;
-        if (inline.TextDecorations != null) result.TextDecorations = inline.TextDecorations;
-        return result;
-    }
+        Documents.Run run => new AvaloniaDocuments.Run(run.Text),
+        Documents.LineBreak => new AvaloniaDocuments.LineBreak(),
+        Hyperlink link => Link(link),
+        _ => new AvaloniaDocuments.Run(string.Empty),
+    };
 
     // A hyperlink is underlined in WPF's link colour; while the document is enabled it's clickable.
     private AvaloniaDocuments.Inline Link(Hyperlink link)

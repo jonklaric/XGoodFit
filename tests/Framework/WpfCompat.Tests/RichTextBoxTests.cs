@@ -60,15 +60,15 @@ public sealed class RichTextBoxTests
 
             var block = box.GetVisualDescendants().OfType<SelectableTextBlock>().Single();
             Assert.AreEqual(1200 - 10, block.Bounds.Width, "the text is laid out on the page, inside its padding");
-            Assert.AreEqual(1200, box.ExtentWidth, 0.5, "the page scrolls sideways");
-            Assert.IsTrue(box.ViewportWidth < box.ExtentWidth);
             var viewer = box.GetVisualDescendants().OfType<ScrollViewer>().First();
+            Assert.AreEqual(1200, viewer.Extent.Width, 0.5, "the page scrolls sideways");
+            Assert.IsTrue(viewer.Viewport.Width < viewer.Extent.Width);
             Assert.AreEqual(Avalonia.Controls.Primitives.ScrollBarVisibility.Auto, viewer.HorizontalScrollBarVisibility, "the box's scroll bar setting applies");
 
-            box.Document = new FlowDocument(new Documents.Paragraph(new Documents.Run(line)));
+            box.Document = new FlowDocument { Blocks = { new Documents.Paragraph(new Documents.Run(line)) } };
             Dispatcher.UIThread.RunJobs();
             block = box.GetVisualDescendants().OfType<SelectableTextBlock>().Single();
-            Assert.IsTrue(block.Bounds.Width <= box.ViewportWidth, "without a page width the text wraps to the box");
+            Assert.IsTrue(block.Bounds.Width <= viewer.Viewport.Width, "without a page width the text wraps to the box");
             window.Close();
         });
     }
@@ -81,7 +81,7 @@ public sealed class RichTextBoxTests
             var link = new Hyperlink(new Documents.Run("Zenodo")) { NavigateUri = new Uri("https://zenodo.org/") };
             Uri? navigated = null;
             link.RequestNavigate += (_, e) => navigated = e.Uri;
-            var box = new RichTextBox { Width = 300, Height = 100, Document = new FlowDocument(new Documents.Paragraph(link)) };
+            var box = new RichTextBox { Width = 300, Height = 100, Document = new FlowDocument { Blocks = { new Documents.Paragraph(link) } } };
             var window = new Window { Width = 300, Height = 100, Content = box };
             window.Show();
             Dispatcher.UIThread.RunJobs();
@@ -106,7 +106,7 @@ public sealed class RichTextBoxTests
             var link = new Hyperlink(new Documents.Run("Zenodo")) { NavigateUri = new Uri("https://zenodo.org/"), IsEnabled = false };
             int navigations = 0;
             link.RequestNavigate += (_, e) => navigations++;
-            var box = new RichTextBox { Width = 300, Height = 100, Document = new FlowDocument(new Documents.Paragraph(link)), IsDocumentEnabled = true };
+            var box = new RichTextBox { Width = 300, Height = 100, Document = new FlowDocument { Blocks = { new Documents.Paragraph(link) } }, IsDocumentEnabled = true };
             var window = new Window { Width = 300, Height = 100, Content = box };
             window.Show();
             Dispatcher.UIThread.RunJobs();

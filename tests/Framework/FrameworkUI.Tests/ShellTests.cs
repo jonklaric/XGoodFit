@@ -5,6 +5,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 
 namespace FrameworkUI.Tests;
 
@@ -130,7 +131,7 @@ public sealed class TermsAndConditionsTests
             bool enabledAtTheEnd = false;
             Dispatcher.UIThread.Post(() =>
             {
-                window.TCURichTextBox.ScrollToEnd();
+                window.TCURichTextBox.GetVisualDescendants().OfType<ScrollViewer>().First().ScrollToEnd();
                 Dispatcher.UIThread.RunJobs();
                 window.UpdateLayout();
                 enabledAtTheEnd = window.IAgreeCheckbox.IsEnabled;
