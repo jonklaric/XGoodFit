@@ -12,31 +12,9 @@ namespace WpfCompat.Data;
 /// WPF's <c>SortDescription</c> (System.ComponentModel, in WindowsBase): a property path to sort a
 /// collection view by, and the direction.
 /// </summary>
-/// <param name="propertyName">The property path, such as <c>"Alternative.Name"</c>.</param>
-/// <param name="direction">The direction.</param>
-public readonly struct SortDescription(string propertyName, ListSortDirection direction) : IEquatable<SortDescription>
-{
-    /// <summary>The property path the items are sorted by.</summary>
-    public string PropertyName { get; } = propertyName;
-
-    /// <summary>The direction they're sorted in.</summary>
-    public ListSortDirection Direction { get; } = direction;
-
-    /// <inheritdoc/>
-    public bool Equals(SortDescription other) => PropertyName == other.PropertyName && Direction == other.Direction;
-
-    /// <inheritdoc/>
-    public override bool Equals(object? obj) => obj is SortDescription other && Equals(other);
-
-    /// <inheritdoc/>
-    public override int GetHashCode() => HashCode.Combine(PropertyName, Direction);
-
-    /// <summary>Whether two sort descriptions are the same.</summary>
-    public static bool operator ==(SortDescription left, SortDescription right) => left.Equals(right);
-
-    /// <summary>Whether two sort descriptions differ.</summary>
-    public static bool operator !=(SortDescription left, SortDescription right) => !left.Equals(right);
-}
+/// <param name="PropertyName">The property path, such as <c>"Alternative.Name"</c>.</param>
+/// <param name="Direction">The direction.</param>
+public readonly record struct SortDescription(string PropertyName, ListSortDirection Direction);
 
 /// <summary>
 /// WPF's <c>ICollectionView</c> (System.ComponentModel), as far as the ported code uses it: the items in
