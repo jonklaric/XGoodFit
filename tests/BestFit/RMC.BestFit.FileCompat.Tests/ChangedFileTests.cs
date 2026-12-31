@@ -13,21 +13,12 @@ namespace RMC.BestFit.FileCompat.Tests;
 /// files for upstream's WPF RMC-BestFit to open (tools/BestFitFileCompat.Wpf open-saved, CI's file matrix).
 /// </summary>
 /// <remarks>
-/// The round trips in <see cref="FileCompatibilityTests"/> save what the examples hold. These save what the
-/// port computed or made: a fit and a bootstrap it estimated, values it edited, an element and an
-/// annotation it created. The model library is upstream's, compiled unchanged, so this checks the port's
-/// UI layer (elements, plots and their serialization) with the file layer, headlessly, at the element
-/// level. Each case keeps, under artifacts/filecompat/&lt;rid&gt;/changed/&lt;case&gt;/, the saved file under the
-/// example's own file name (which is the project's name); its description, with the state the port had
-/// after saving (state lines) and what the port's own reopening of it changed (reopen lines); and the
-/// state's values before and after reopening (<c>.state.txt</c>, <c>.reopened.state.txt</c>), which
-/// open-saved compares RMC-BestFit's state with, value by value.
+/// The round trips in <see cref="FileCompatibilityTests"/> save what the examples hold; these save what the port
+/// computed or made, headlessly, at the element level. Golden/README.md says what is kept of each.
 /// </remarks>
 [TestClass]
 public class ChangedFileTests
 {
-    private const string RequireVariable = "XGOODFIT_REQUIRE_HECDSS";
-
     private static readonly string WorkRoot = Directory.CreateTempSubdirectory("xgoodfit-filecompat-changed-").FullName;
 
     public TestContext TestContext { get; set; } = null!;
@@ -44,13 +35,7 @@ public class ChangedFileTests
     public void ChangeAndSave_KeepsTheFileForRmcBestFit(string caseName)
     {
         ChangedCase change = ChangedCase.All.Single(c => c.Name == caseName);
-        string example = Path.Combine(FileCompatibilityTests.ExamplesFolder, change.Example);
-        if (!File.Exists(example))
-        {
-            string message = $"The file-compatibility tests need RMC-BestFit's example projects (scripts/fetch-sample-data.sh RMC-BestFit): {example}";
-            if (Environment.GetEnvironmentVariable(RequireVariable) == "1") Assert.Fail(message);
-            Assert.Inconclusive(message);
-        }
+        string example = FileCompatibilityTests.ExamplePath(change.Example);
 
         string name = $"{ChangedCase.Folder}/{change.Name}/{Path.GetFileName(change.Example)}";
         string kept = FileCompatibilityTests.SavedPath(name);
