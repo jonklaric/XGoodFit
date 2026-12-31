@@ -139,6 +139,34 @@ all of it, with every run's JSON, to the `reproducibility-report` artifact. It f
 
 ## Findings
 
+### With Numerics 2.3.0
+
+From the workflow's run of 2026-12-31 ([run 52909969638](https://github.com/jonklaric/XGoodFit/actions/runs/52909969638)),
+on GitHub's Windows x64, Ubuntu x64, macOS arm64 and macOS x64 (Intel) runners, with RMC-BestFit 2.0.1's code on the
+same Numerics as the reference. Nothing is unexplained, and there are no known issues left.
+
+| Comparison | identical | last-bit | small | optimizer | Monte Carlo | since saved | unexplained |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| RMC-BestFit 2.0.1 vs XGoodFit, Windows | 170 | | | | | | |
+| XGoodFit Linux vs XGoodFit Windows | 26 | 108 | 32 | | 4 | | |
+| XGoodFit macOS arm64 vs XGoodFit Windows | 27 | 108 | 31 | | 4 | | |
+| XGoodFit macOS x64 vs XGoodFit Windows | 28 | 110 | 28 | | 4 | | |
+| XGoodFit Windows vs saved | | 60 | 7 | | 44 | 59 | |
+
+- **The operating systems now agree in Bulletin 17C too.** With 2.2.0 its bootstrap limits at the 1% AEP moved by up to
+  0.92% from one system to another. Now they agree to 5e-7, and everything on those curves to 1e-5. Only the counts of
+  the work done still differ, such as how often the optimizer evaluated its function, which is what puts four of the six
+  bootstrap analyses in the Monte Carlo class. The multivariate-normal limits agree to 2e-8 on every curve, and the
+  fits to 3e-8.
+- **macOS x64 gives the same answer as the others** for Blakely Mountain Dam's "Systematic + Historical + QPen", the one
+  known issue with 2.2.0: a skew of -0.1797, where it was 0.0018, and the same 1-in-a-million flow to 1e-9.
+- Every other analysis agrees between systems to 3.2e-10, as with 2.2.0.
+- **More analyses differ from what's saved**, because the examples were saved with 2.2.0 or earlier. In 45 of the 59
+  "since saved", it's a statistic that doesn't apply to the analysis, and is now "not a number" where 0 was saved. The
+  other 14 are eleven of Bulletin 17C's, two mixtures and Waimea's fits. How far 2.3.0 itself moves the results is in
+  [Numerics 2.3.0](differences-from-rmc-bestfit.md#numerics-230).
+- **Upstream's verification suite** passes 329/329 on all four.
+
 ### With Numerics 2.2.0
 
 These runs are from before XGoodFit moved to Numerics 2.3.0. From the first full runs (2026-10-31): XGoodFit on a Windows 11 laptop (16 threads, 12.5 minutes), XGoodFit on Ubuntu

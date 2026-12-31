@@ -258,9 +258,10 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             {
                 while (!stop.IsCancellationRequested)
                 {
-                    // Choosing a copula sorts the data this reads, so it can fail, as a recalculation's end can.
+                    // It can fail: it reads the model as the UI thread changes it. In the application that's in a task,
+                    // which ends with the exception, and nothing else does.
                     try { recalculations.RaiseResults(); }
-                    catch (InvalidOperationException) { }
+                    catch (Exception) { }
                 }
             }) { IsBackground = true };
             validating.Start();

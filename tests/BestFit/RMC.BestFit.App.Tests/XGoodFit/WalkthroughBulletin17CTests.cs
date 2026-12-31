@@ -131,8 +131,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         /// walkthrough's numbers are Numerics 2.2.0's, with which more replicates' optimizers fail and where they end depends
         /// on the machine (docs/differences-from-rmc-bestfit.md): XGoodFit with 2.2.0 gave 8,582.358-17,706.822, with 39
         /// fallbacks, 3 statuses and 10 clips, but Example #1 - BCB's saved fit exactly, where 2.3.0 differs from it in the
-        /// last digit of a limit. These are Windows' values: on macOS and Linux the computed curves agree, but the limits can
-        /// move a little and the counters differ (see Rerun and AssertBootstrapReport).
+        /// last digit of a limit. These are Windows' values: on macOS and Linux the limits can differ in the digits shown, and
+        /// the counters differ more (see Rerun and AssertBootstrapReport).
         /// While the analysis runs its document stays shown, disabled, and it shows the new fit when the run ends
         /// (FrameworkUI's OpenWindows.DisableAllWindows keeps the selection, as WPF's AvalonDock does). About 15 seconds.
         /// </summary>
@@ -169,9 +169,10 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             Assert.AreSame(view, Example.Shown<B17CAnalysisControl, B17CAnalysisPropertiesControl>(element).View, expected.Name + ": the document's view");
             // "All fourteen parent fits retain iterative GMM, BFGS, ...": an unestimated fit has no GMM until it runs.
             AssertGmmSettings(element);
-            // On macOS and Linux a rerun's limits can move a little (see AssertBootstrapReport): on CI, Example #2 - BCB's
-            // were 8,653.997-17,707.016 on Linux and 8,597.18-17,720.442 on macOS, against Windows' 8,582.358-17,706.822,
-            // while Example #1 - BCB's matched. The computed curve (the parent fit) is the same everywhere.
+            // On macOS and Linux a rerun's limits can move a little (see AssertBootstrapReport). With Numerics 2.2.0 Example
+            // #2 - BCB's lower limit moved by up to 0.8%. With 2.3.0 the six bootstraps saved in the examples agree between
+            // systems to 5e-7 at the 1% AEP (docs/reproducibility.md), but this one isn't among them, so the tolerance
+            // stays. The computed curve (the parent fit) is the same everywhere.
             AssertGmmResult(view, properties, expected, limitsTolerance: OperatingSystem.IsWindows() ? 0 : 0.02);
             SelectTab(view, "GMM Report");
             AssertBootstrapReport(ReportText(view.GMMReportControl), bootstrap.Fallbacks, bootstrap.Limits, bootstrap.Clips, expected.Name,
@@ -203,9 +204,9 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         // A report's replicates, and its counters: exactly the given ones, or, for a run on macOS or Linux (countersExact
         // false), only written out. The counters count replicates whose optimizer took another path (a fallback, the
         // evaluation limit, a clipped pivot), which a difference in the last bit of a result can change, and .NET's maths
-        // functions come from each OS's own maths library: a rerun of Example #1 - BCB on CI counted 82 fallbacks on Linux
-        // and 78 on macOS, where Windows, like the saved run, counts 77, while its fit agreed to the digits shown. Such
-        // replicates can move the limits a little too (see Rerun).
+        // functions come from each OS's own maths library: on CI's runners Example #1 - BCB counts 84 fallbacks on Linux
+        // and 71 on macOS, where Windows counts 69 (docs/reproducibility.md). Such replicates can move the limits a little
+        // too (see Rerun).
         private static void AssertBootstrapReport(string report, string fallbacks, string limits, string clips, string label, bool countersExact = true)
         {
             Assert.AreEqual("1,000", ReportWord(report, "Replicates Requested:"), label + ": replicates requested");
