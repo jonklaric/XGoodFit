@@ -20,11 +20,8 @@ namespace OxyPlot.Wpf
     /// <remarks>
     /// A line annotation draws a line on the plot. It can be horizontal, vertical,
     /// or defined by a linear equation (y = mx + b).
-    /// XGoodFit port: its dependency properties are Avalonia styled properties with the same names, types
-    /// and defaults, and their change callbacks are registered in the static constructor; the defaults WPF
-    /// overrode for this class are overridden in the same way, and the base class's change callbacks still
-    /// run too, as in WPF; WPF's text alignments are Avalonia's <c>HorizontalAlignment</c> and
-    /// <c>VerticalAlignment</c>, with the same names.
+    /// XGoodFit port: styled properties; the static constructor registers their change callbacks and sets the
+    /// defaults WPF overrode for this class. The base class's callbacks still run too, as in WPF.
     /// </remarks>
     public class LineAnnotation : PathAnnotation
     {

@@ -95,10 +95,6 @@ namespace OxyPlot.Wpf
             nameof(MinimumErrorSize),
             0.0);
 
-        /// <summary>
-        /// Initializes static members of the <see cref="ScatterErrorSeries" /> class.
-        /// </summary>
-        /// <remarks>XGoodFit port: registers the property-changed callbacks of the styled properties.</remarks>
         static ScatterErrorSeries()
         {
             DataFieldErrorXProperty.Changed.AddClassHandler<ScatterErrorSeries>(DataChanged);

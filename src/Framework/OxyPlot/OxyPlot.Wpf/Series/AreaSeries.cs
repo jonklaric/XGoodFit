@@ -65,10 +65,6 @@ namespace OxyPlot.Wpf
             nameof(Reverse2),
             true);
 
-        /// <summary>
-        /// Initializes static members of the <see cref="AreaSeries" /> class.
-        /// </summary>
-        /// <remarks>XGoodFit port: registers the property-changed callbacks of the styled properties.</remarks>
         static AreaSeries()
         {
             Color2Property.Changed.AddClassHandler<AreaSeries>(AppearanceChanged);

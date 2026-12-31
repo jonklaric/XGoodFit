@@ -23,11 +23,10 @@ namespace OxyPlot.Wpf
     /// <remarks>
     /// A logarithmic color axis maps numeric values to colors using a color palette
     /// with a logarithmic scale. This is useful for data spanning multiple orders of magnitude.
-    /// XGoodFit port: its dependency properties are Avalonia styled properties with the same names, types
-    /// and defaults, and their change callbacks are registered in the static constructor; the defaults WPF
-    /// overrode for this class are overridden in the same way, and the base class's change callbacks still
-    /// run too, as in WPF; the XAML content property is marked on the property (Avalonia's
-    /// <c>[Content]</c>) rather than on the class; the gradient stops are Avalonia's <c>GradientStops</c>.
+    /// XGoodFit port: styled properties; the static constructor registers their change callbacks and sets the
+    /// defaults WPF overrode for this class. The base class's callbacks still run too, as in WPF.
+    /// The XAML content property is marked on the property (Avalonia's <c>[Content]</c>), not on the class;
+    /// the gradient stops are Avalonia's <c>GradientStops</c>.
     /// </remarks>
     public class LogarithmicColorAxis : LogarithmicAxis
     {

@@ -68,10 +68,6 @@ namespace OxyPlot.Wpf
             nameof(MarkerStroke2),
             MoreColors.Automatic);
 
-        /// <summary>
-        /// Initializes static members of the <see cref="TwoColorAreaSeries" /> class.
-        /// </summary>
-        /// <remarks>XGoodFit port: registers the property-changed callbacks of the styled properties.</remarks>
         static TwoColorAreaSeries()
         {
             Dashes2Property.Changed.AddClassHandler<TwoColorAreaSeries>(AppearanceChanged);

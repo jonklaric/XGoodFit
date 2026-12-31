@@ -21,10 +21,8 @@ namespace OxyPlot.Wpf
     /// <remarks>
     /// A linear color axis maps numeric values to colors using a color palette.
     /// This is commonly used with heat maps and scatter series with color-coded points.
-    /// XGoodFit port: its dependency properties are Avalonia styled properties with the same names, types
-    /// and defaults, and their change callbacks are registered in the static constructor; the XAML content
-    /// property is marked on the property (Avalonia's <c>[Content]</c>) rather than on the class; the
-    /// gradient stops are Avalonia's <c>GradientStops</c>.
+    /// XGoodFit port: styled properties, whose change callbacks are registered in the static constructor; the
+    /// XAML content property and the gradient stops are as in <see cref="LogarithmicColorAxis"/>.
     /// </remarks>
     public class LinearColorAxis : Axis
     {
@@ -64,10 +62,6 @@ namespace OxyPlot.Wpf
             nameof(InvalidNumberColor),
             Colors.Gray);
 
-        /// <summary>
-        /// Initializes static members of the <see cref="LinearColorAxis" /> class.
-        /// </summary>
-        /// <remarks>XGoodFit port: registers the property-changed callbacks of the styled properties.</remarks>
         static LinearColorAxis()
         {
             GradientStopsProperty.Changed.AddClassHandler<LinearColorAxis>(AppearanceChanged);

@@ -36,10 +36,6 @@ namespace OxyPlot.Wpf
             nameof(YAxisKey),
             null);
 
-        /// <summary>
-        /// Initializes static members of the <see cref="XYAxisSeries" /> class.
-        /// </summary>
-        /// <remarks>XGoodFit port: registers the property-changed callbacks of the styled properties.</remarks>
         static XYAxisSeries()
         {
             XAxisKeyProperty.Changed.AddClassHandler<XYAxisSeries>(AppearanceChanged);

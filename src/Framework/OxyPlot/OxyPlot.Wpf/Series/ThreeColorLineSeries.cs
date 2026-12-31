@@ -66,10 +66,6 @@ namespace OxyPlot.Wpf
             nameof(LineStyleHi),
             LineStyle.Solid);
 
-        /// <summary>
-        /// Initializes static members of the <see cref="ThreeColorLineSeries" /> class.
-        /// </summary>
-        /// <remarks>XGoodFit port: registers the property-changed callbacks of the styled properties.</remarks>
         static ThreeColorLineSeries()
         {
             ColorLoProperty.Changed.AddClassHandler<ThreeColorLineSeries>(AppearanceChanged);

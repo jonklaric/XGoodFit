@@ -50,10 +50,6 @@ namespace OxyPlot.Wpf
             nameof(Height),
             0.0);
 
-        /// <summary>
-        /// Initializes static members of the <see cref="EllipseAnnotation" /> class.
-        /// </summary>
-        /// <remarks>XGoodFit port: registers the property-changed callbacks of the styled properties.</remarks>
         static EllipseAnnotation()
         {
             WidthProperty.Changed.AddClassHandler<EllipseAnnotation>(AppearanceChanged);

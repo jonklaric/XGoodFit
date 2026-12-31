@@ -45,10 +45,6 @@ namespace OxyPlot.Wpf
             nameof(FractionUnitSymbol),
             null);
 
-        /// <summary>
-        /// Initializes static members of the <see cref="LinearAxis" /> class.
-        /// </summary>
-        /// <remarks>XGoodFit port: registers the property-changed callbacks of the styled properties.</remarks>
         static LinearAxis()
         {
             FormatAsFractionsProperty.Changed.AddClassHandler<LinearAxis>(AppearanceChanged);

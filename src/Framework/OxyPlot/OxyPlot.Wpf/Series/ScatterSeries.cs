@@ -131,10 +131,6 @@ namespace OxyPlot.Wpf
 
 #pragma warning restore AVP1002
 
-        /// <summary>
-        /// Initializes static members of the <see cref="ScatterSeries{T}" /> class.
-        /// </summary>
-        /// <remarks>XGoodFit port: registers the property-changed callbacks of the styled properties.</remarks>
         static ScatterSeries()
         {
             BinSizeProperty.Changed.AddClassHandler<ScatterSeries<T>>(AppearanceChanged);

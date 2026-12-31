@@ -22,10 +22,8 @@ namespace OxyPlot.Wpf
     /// <remarks>
     /// This class provides WPF dependency properties for all LineSeries properties,
     /// enabling data binding and XAML support for line series configuration.
-    /// XGoodFit port: its dependency properties are Avalonia styled properties with the same names, types
-    /// and defaults, and their change callbacks are registered in the static constructor; the defaults WPF
-    /// overrode for this class are overridden in the same way, and the base class's change callbacks still
-    /// run too, as in WPF.
+    /// XGoodFit port: styled properties; the static constructor registers their change callbacks and sets the
+    /// defaults WPF overrode for this class. The base class's callbacks still run too, as in WPF.
     /// </remarks>
     public class LineSeries : DataPointSeries
     {
