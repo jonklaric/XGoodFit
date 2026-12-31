@@ -78,23 +78,13 @@ dotnet run -c Release --project tools/BestFitFileCompat.Wpf -- open-saved artifa
 ```
 
 Found (2026-10-31): RMC-BestFit opens every example the port saves to the state its own save opens to,
-and saves it exactly as it saves the example. That holds for the Windows files, and for macOS's and
-Linux's as simulated from their CI runs' descriptions (below). The Windows files are identical to
+and saves it exactly as it saves the example, whichever OS saved it. The Windows files are identical to
 RMC-BestFit's. From macOS and Linux, RMC-BestFit reads the "\n" line ends, the dates' narrow no-break
 spaces and the Unix paths, and writes none of them back. The four changed files from Windows open to
 the port's state and save unchanged.
 
-To try macOS's or Linux's files on Windows without those OSes, download that OS's `filecompat-<os>`
-artifact from a CI run, and rewrite the port's Windows saves into what it describes. `simulate` checks
-that every cell then matches, and fails if one doesn't:
-
-```sh
-dotnet run -c Release --project tools/BestFitFileCompat.Wpf -- simulate artifacts/filecompat/win-x64 <download>/linux-x64 artifacts/filecompat-sim/linux-x64
-dotnet run -c Release --no-build --project tools/BestFitFileCompat.Wpf -- open-saved artifacts/filecompat-sim/linux-x64 tests/BestFit/RMC.BestFit.FileCompat.Tests/Golden artifacts/filecompat-matrix/linux-x64
-```
-
-The changed files can't be simulated (their results are computed on each OS), so only CI checks
-those from macOS and Linux.
+To try macOS's or Linux's files on Windows, download that OS's `filecompat-saved-<os>` (kept for 7 days)
+and `filecompat-<os>` artifacts from a CI run into one folder, and run `open-saved` on its `<rid>` folder.
 
 ## Regenerating
 

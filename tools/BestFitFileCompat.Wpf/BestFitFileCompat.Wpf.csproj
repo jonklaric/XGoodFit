@@ -7,8 +7,7 @@
     files: the golden data of tests/BestFit/RMC.BestFit.FileCompat.Tests, which do the same with the port.
     The steps, the description and the comparison are the tests' own Shared/*.cs files, compiled here too.
     It also checks the other direction (docs/migration-plan.md, Phase 9): open-saved opens the files the
-    port saved on each OS with the same upstream code (OpenSaved.cs), and simulate makes macOS's and
-    Linux's from the Windows ones to try that here (Simulate.cs). And for the reproducibility check
+    port saved on each OS with the same upstream code (OpenSaved.cs). And for the reproducibility check
     (docs/reproducibility.md), rerun estimates the examples' analyses again with the same upstream code,
     as tools/Reproducibility does with the port, with that tool's own files (Rerun.cs).
 
