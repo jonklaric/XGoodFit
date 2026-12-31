@@ -328,8 +328,6 @@ Watch for others when porting:
 - **Resource elements handed out by code** (`new ContentControl { Content = TryFindResource(k) }`) need
   `x:Shared="False"`, or the first parent's whole tree (a document, its element, its project) stays
   alive through the shared element.
-- **WpfCompat's `CollectionViewSource`** sorts by property paths (`"Alternative.Name"`), live and through
-  weak events; a path that doesn't resolve keeps the collection's order, as in WPF.
 - **DataTable views in grids:** Avalonia's reflection binding can't choose among `DataRowView`'s or
   `DataRow`'s overloaded indexers, so `[column]` paths show nothing, and ProDataGrid's own generated
   columns for a `DataView` are affected too. Bind each column with
@@ -430,38 +428,34 @@ Watch for others when porting:
     (`[TestCategory("Large")]`). FrameworkInterfaces' Messenger forgets a source once it has no messages
     (upstream kept it, and with it the element and its project).
 - **Leak checks:** follow `ReleaseTests`. Make the objects in a `[MethodImpl(MethodImplOptions.NoInlining)]`
-  method, sleep about 150 ms, tick the render timer, run the dispatcher's jobs, collect, and check the weak
-  references.
+  method, sleep about 150 ms and tick the render timer (until a tick with real time elapsed, the animation
+  clock holds a control closed right after a state change), run the dispatcher's jobs, collect, and check the
+  weak references.
 - **The headless UI thread is a thread-pool thread,** so `Task.Run(…).GetAwaiter().GetResult()` on it runs
   inline: use `new Thread`. Click async handlers in `[STATestMethod]`s with
   `AvaloniaSynchronizationContext.InstallIfNeeded()`. In tests, set a combo box's `SelectedItem`, not its
   `SelectedValue` (which raises SelectionChanged before the two-way binding writes back).
 - **The examples' native screenshots are factory-reset plot exports:** compare their data (`.json.gz`),
   not their styling. Exports and walkthrough figures can relabel series (their `displayCorrections`):
-  map the labels back. A walkthrough figure can disagree with the saved results that the app shows;
-  the native export is then the reference.
+  map the labels back.
 - **Open each view twice:** upstream's MainProjectNode leaves a closed document's view holding its
   element, so a document opened again must take the plots from it.
-- **In `WeakReference` leak checks,** a control closed right after a state change stays referenced by the
-  animation clock until a render tick with real time elapsed: sleep and tick before collecting.
 - **A model setter with side effects can record several undos** (`IsNonstationary` also sets
   `ParameterTimeIndex`): expect upstream's undo steps.
 - **Waiting for reprocessed results:** the shared diagnostic controls clear the wait cursor too, and an
   earlier queued notification can clear it first. Wait for the view's own update (a table row, a series
   title), not only for `Mouse.OverrideCursor`.
 - **Double-clicking the same spot again** within 500 ms continues the click count (headless input uses real
-  time), and a third click opens nothing: wait before double-clicking an explorer node again.
+  time), and a third click opens nothing. `BestFitShell.DoubleClick` handles this and an explorer node's
+  slow-click rename timer; elsewhere, wait before double-clicking again.
 - **Shell test classes:** open each example once per class where you can (see
   `PointProcessMixtureTesting.SharedExample`), and declare the main-window captures first: their theme
   switches restyle whatever earlier shell tests left alive.
 - **Is a figure stale?** A walkthrough figure's `source.runId` and a native export's `sourceSha256` are the
   SHA-256 of the project file they were made from. When they differ from the shipped file's hash, the figure
   shows an earlier fit: check that before calling a difference a port bug.
-- **Rating curve and time series figures:** horizontal bands are `xLower`/`xUpper` at each `y`; bars are `x`
-  (the centre), `width` and `y` (the height, OxyPlot's `HistogramItem.Value`); two-point lines are the plot's
-  line annotations (a vertical line's X, a horizontal line's Y, or a sloped line's equation); dates are ISO
-  strings (compare their OLE dates); bands are titled "Prediction Intervals" where the plots say "Credible
-  Intervals". `RatingCurveTimeSeriesTesting.AssertWalkthroughFigure` reads all of this.
+- **Rating curve and time series figures:** `RatingCurveTimeSeriesTesting.AssertWalkthroughFigure` reads their
+  format.
 - **Times on Linux and macOS:** ICU's en-US time format puts a narrow no-break space (U+202F) before AM and
   PM, where Windows has a plain space. Build expected dates with the same culture (`ToString(Us)`), or replace
   `(char)0x202F` before comparing with a literal.
@@ -505,18 +499,11 @@ Watch for others when porting:
   - When a walkthrough's value differs from the application's, the saved results and the native exports are
     RMC-BestFit's reference. Estimate with the saved seed (MCMC 5-20 s, a bias-corrected bootstrap about
     5 s) shows whether the saved results are what the saved settings give.
-- **Closed documents in one long-lived main window** stay alive through upstream's roots (views stay
-  subscribed to their elements; OxyPlotToolbar never detaches its annotation handlers) besides the docking
-  package's, which the port releases (`MainWindow.ReleaseClosedContent`). Long test sessions close documents
-  with `WalkthroughSession.CloseDocuments`, which releases them all.
 - **Don't build while a test run holds the test executable** (MSB3021): the run's later classes can load a
   half-copied build.
-- **Headless time:** input is stamped with the real time, and the dispatcher's timers don't run during the
-  tests' job runs. `BestFitShell.DoubleClick` therefore selects an explorer node before double-clicking it
-  (a slow first press would outlast the double-click time) and lets the node's slow-click rename timer run
-  out (a click while it runs starts renaming the node, which then opens nothing). The capture waits
-  (150-300 ms) are needed, and captures aren't byte-comparable between runs: window titles show temporary
-  paths, the batch window shows elapsed time, and the bivariate contours race.
+- **Captures:** the waits (150-300 ms) are needed, since the dispatcher's timers don't run during the tests'
+  job runs. Captures aren't byte-comparable between runs: window titles show temporary paths, the batch
+  window shows elapsed time, and the bivariate contours race.
 - **Factory-reset exports** lack the annotations users saved (Waimea's levee line), and the mixture
   walkthrough's figures use logarithmic value axes where the saved plots are linear: compare series data.
 - **Standalone captures** have no value format set: set `UserSettings.DefaultValueDigits = 2`, and restore
@@ -538,20 +525,15 @@ Watch for others when porting:
   rules.
 - **File compatibility:** `tests/BestFit/RMC.BestFit.FileCompat.Tests` opens and saves every example
   project with the port and compares each saved file, cell by cell, with what upstream's WPF
-  RMC-BestFit saves (golden data from `tools/BestFitFileCompat.Wpf`, Windows only; see its
-  `Golden/README.md` to regenerate). XML that RMC-BestFit stores has the OS's line ends, so cross-OS
-  comparisons normalise them. The suite keeps every file it saves beside its description
-  (`artifacts/filecompat/<rid>/`), with four it changed first (`ChangedFileTests`, under `changed/`).
-  Upstream's WPF RMC-BestFit then opens, saves and reopens them (`tools/BestFitFileCompat.Wpf open-saved`, CI's
-  file-matrix job). Files from Windows must match exactly. Elsewhere, line ends, dates' narrow no-break
-  spaces, `FullFileName`'s separator and last-bit numbers are accepted, and RMC-BestFit's save removes all
-  of them. A change to what the port writes, such as D13's date format, must keep that job green. To try
-  macOS's or Linux's files on Windows, `simulate` rewrites the Windows saves from that OS's CI
-  descriptions. A new changed-file case needs only an `Apply` and a `Check`. Its `Unsaved` list names what
-  upstream's elements don't save. To build a WPF reference tool, compile shared source into both it and the
-  tests, build the upstream WPF project in place with `AdditionalProperties` and
-  `DisableTransitiveProjectReferences`, and give builds with other global properties their own
-  `--artifacts-path`.
+  RMC-BestFit saves. CI's file-matrix job then opens the port's files in RMC-BestFit: a change to what the
+  port writes, such as D13's date format, must keep it green. The suite's
+  [Golden/README.md](../tests/BestFit/RMC.BestFit.FileCompat.Tests/Golden/README.md) says what's accepted on
+  each OS, how to regenerate the golden data, and how to try macOS's and Linux's files on Windows. A new
+  changed-file case (`ChangedFileTests`) needs only an `Apply` and a `Check`; its `Unsaved` list names what
+  upstream's elements don't save.
+- **To build a WPF reference tool,** compile shared source into both it and the tests, build the upstream WPF
+  project in place with `AdditionalProperties` and `DisableTransitiveProjectReferences`, and give builds with
+  other global properties their own `--artifacts-path`.
 - **Gallery:** `tools/ThemeGallery` shows controls in all three themes, and `capture <dir>` renders
   PNGs for review. Captures that need a test's setup are tests in category `Capture` (e.g.
   `FrameworkUI.Tests --filter "TestCategory=Capture"` for the docking chrome), writing to

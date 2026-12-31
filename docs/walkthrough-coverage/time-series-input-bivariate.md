@@ -4,21 +4,16 @@ Which test checks each checkable claim of the thirteen walkthroughs under
 `sample-data/RMC-BestFit/examples/1-time-series-data/`, `2-input-data/` and `5-bivariate-distribution-analysis/`
 (the `*.md` beside each example project).
 
-**How the walkthrough tests work.** Each walkthrough has a class, `tests/BestFit/RMC.BestFit.App.Tests/XGoodFit/Walkthrough<Name>Tests.cs`,
-that follows it through XGoodFit's main window as a user does: it opens a copy of the example (once per class,
-`WalkthroughSession`), double-clicks elements in the project explorer to open their documents, reads their properties
-panels, switches their tabs, plot types and axis types, presses their buttons (New Time Series..., New Input Data...,
-Delete..., the DSS file and pathname `...` buttons, Import, Process, Download), and compares what the views show with the
-walkthrough at the walkthrough's own rounding. The helpers are `WalkthroughTesting.cs` (the session, the explorer and panel
-captures, grids, rounding, figure data), `WalkthroughTimeSeriesTesting.cs`, `WalkthroughInputDataTesting.cs`,
-`WalkthroughBayesianTesting.cs` (MCMC reports, summary statistics, the "Saved diagnostics" tables) and
-`WalkthroughFilePicker.cs` (answers the open-file picker). The classes run in the `Walkthroughs` group of
-`scripts/run-app-tests.sh` (`bash scripts/run-app-tests.sh Release <Class>` runs one).
+**How the walkthrough tests work:** see the [porting guide, section 7](../porting-guide.md#7-tests-and-checks). Each
+walkthrough has a class, `tests/BestFit/RMC.BestFit.App.Tests/XGoodFit/Walkthrough<Name>Tests.cs`. The helpers are
+`WalkthroughTesting.cs` (the session, the explorer and panel captures, grids, rounding, figure data),
+`WalkthroughTimeSeriesTesting.cs`, `WalkthroughInputDataTesting.cs`, `WalkthroughBayesianTesting.cs` (MCMC reports,
+summary statistics, the "Saved diagnostics" tables) and `WalkthroughFilePicker.cs` (answers the open-file picker).
 
-**Categories.** `External` tests download from the live services (USGS, NOAA, Water Survey of Canada, Bureau of
-Meteorology) and are left out of every run by default. `Large` tests open the instantaneous records over 200,000
-observations, whose views take over a gigabyte; they run only with `XGOODFIT_LARGE_TESTS=1` (as TimeSeriesDataTests'
-Large test). No walkthrough test reruns an MCMC fit, so none is `Long`.
+**Categories.** `External` tests download from the live services and are left out of every run by default. On 2026-10-31
+they passed for USGS, NOAA and the Water Survey of Canada; the Bureau of Meteorology's API answered HTTP 500. `Large`
+tests open the instantaneous records over 200,000 observations; they run only with `XGOODFIT_LARGE_TESTS=1` and
+together need about 4 GB. No walkthrough test reruns an MCMC fit.
 
 **Area tests referred to below** (all in `tests/BestFit/RMC.BestFit.App.Tests/XGoodFit/`; they host the views directly,
 not through the main window): `TimeSeriesDataTests` (TSD), `InputDataViewTests` (IDV), `BivariateAnalysisViewTests` (BAV),
@@ -234,32 +229,3 @@ Class `WalkthroughWaimeaRiverStageFrequencyTests`.
 | Block maximum, "Saved configuration" and step 4 | Water-year blocks "named by ending year"; "an October event belongs to the following water year" | The saved water-year sample (and XGoodFit's re-extraction) indexes each maximum by its event's calendar year: the seven October-December maxima (1959-11-29, 1973-12-22, 1990-12-24, 1996-12-03, 2003-10-28, 2005-10-17, 2021-11-01) keep their water year's starting year, so seven indexes repeat (1959, 1973, 1990, 1996, 2003, 2005, 2021) and seven are missing (1960, 1974, 1991, 1997, 2004, 2006, 2022). Cause: `DataFrame.CreateBlockSeries` builds `new ExactData(date, value)`, whose constructor sets the index to `date.Year` (`RMC.BestFit/Models/DataFrame/DataTypes/ExactData.cs` line 32). | upstream: the block's index or the walkthrough |
 | Orestimba POT, "Saved configuration" | Saved Lambda 0.8764044944 (78 / 89); no explicit source-exposure field | The shipped file (saved 2026-09-29) holds Lambda 0.82105263157894737 and PointProcessObservationYears 95 (1932-2026), and the summary statistics show λ = 0.8211; the walkthrough's Python figures were drawn from an earlier file (their `source.runId` isn't the shipped file's hash) | walkthrough (stale) |
 | Manual entry, Figure 2 | "Monthly Mauna Loa CO2 concentrations, in ppm" (the figure's value axis: CO2 (ppm)) | The saved plot's value axis is titled "CO2"; the figures and native exports come from factory-reset plots | known (IssuesToRaise: example figures differ from the app) |
-
-## The classes' runs
-
-On the Windows laptop at `c04bebb`, each class in its own process (`bash scripts/run-app-tests.sh Release <Class>`), with
-its peak private memory. Skipped: the opt-in Large tests.
-
-| Class | Tests | Duration | Peak memory |
-|---|---:|---:|---:|
-| WalkthroughUsgsDownloadTests | 6 (1 Large) + 1 External | 41 s | 1,165 MB |
-| WalkthroughGhcnDownloadTests | 5 + 1 External | 20 s | 541 MB |
-| WalkthroughChmnDownloadTests | 5 + 1 External | 39 s | 1,336 MB |
-| WalkthroughAbomDownloadTests | 6 (1 Large) + 1 External | 32 s | 828 MB |
-| WalkthroughHecDssImportTests | 5 | 31 s | 558 MB |
-| WalkthroughManualEntryTests | 6 | 24 s | 504 MB |
-| WalkthroughBlockMaximumTests | 6 | 25 s | 415 MB |
-| WalkthroughUsgsPeakDischargeTests | 4 + 1 External | 13 s | 218 MB |
-| WalkthroughGhcnPeaksOverThresholdTests | 4 | 15 s | 354 MB |
-| WalkthroughUsgsPeaksOverThresholdTests | 4 | 17 s | 448 MB |
-| WalkthroughBivariateDistributionsTests | 7 | 66 s | 1,256 MB |
-| WalkthroughSumTwoNormalsTests | 5 | 41 s | 786 MB |
-| WalkthroughWaimeaRiverStageFrequencyTests | 8 | 54 s | 937 MB |
-
-The two Large tests passed together in 64 s (about 4 GB in one process). The External tests passed for USGS (both),
-NOAA and the Water Survey of Canada; the Bureau of Meteorology's API answered HTTP 500 ("Error connecting to WDP") on
-2026-10-31, which the ABOM test reports as the application's error message.
-
-A window that keeps one example open for a whole class lets the documents its tests close go only if they're released:
-`WalkthroughSession.CloseDocuments` does so for two upstream leaks and a docking one (see its comments), and without it the
-CHMN class peaked at 2.3 GB.

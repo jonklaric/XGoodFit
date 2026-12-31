@@ -6,18 +6,16 @@ folder to the XGoodFit test that checks it.
 
 ## How the walkthrough tests work
 
+The [porting guide, section 7](../porting-guide.md#7-tests-and-checks) explains them. Here:
+
 - One test class per walkthrough, `tests/BestFit/RMC.BestFit.App.Tests/XGoodFit/Walkthrough<Name>Tests.cs`, with the
   shared helpers in `UnivariateWalkthroughTesting.cs` (`WalkthroughExample`, `UnivariateWalkthroughTesting`).
-- Each class opens a copy of its example once, in the main window (`BestFitShell`), and each test double-clicks the
-  elements it reads in the project explorer, which opens their documents with their properties beside them, then reads
-  what those show: grid cells, report text, property boxes, check boxes, plot series.
 - The window uses three decimal digits for values (Tools > Options > Defaults), the walkthroughs' rounding, so the
   frequency tables show the walkthroughs' numbers as they write them: those are compared as text. Values a view shows
   with other precision are compared within both roundings (`AssertAgrees`): R-hat with the MCMC Report's four decimals,
   parameter summaries with its six significant digits, DIC with the summary statistics' four decimals. Tests run in
   en-US (the examples' culture); dates shown with ICU's narrow no-break space before AM/PM are normalised.
-- Run a class with `bash scripts/run-app-tests.sh Release <Class>`; the walkthrough classes form the opt-in
-  `Walkthroughs` group. No test downloads anything.
+- No test downloads anything.
 - The area tests already compare many of the walkthroughs' figures point for point with RMC-BestFit's native exports
   and the figures' plot data, on views hosted outside the main window. Those figures are mapped to them ("Area:"),
   and the walkthrough classes compare the rest through the main window.
