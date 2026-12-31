@@ -7,6 +7,7 @@ using System.Security.Cryptography;
 using System.Text;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Data;
 using Avalonia.Input;
 using Avalonia.Interactivity;
@@ -1822,6 +1823,36 @@ namespace FrameworkUI
         private void ExitCommandBinding_Executed(object sender, ExecutedRoutedEventArgs e)
         {
             Close();
+        }
+
+        private bool _isClosing;
+
+        /// <summary>Closes the window once at a time: another close or Quit is refused while this one waits for its answer.</summary>
+        /// <param name="e">The event arguments.</param>
+        /// <remarks>
+        /// XGoodFit addition: macOS's Quit arrives whatever is open, and Avalonia's shutdown throws when it's already
+        /// under way. And the save question can lead to Save As, whose dialog only disables the window on Windows.
+        /// </remarks>
+        protected override void OnClosing(WindowClosingEventArgs e)
+        {
+            if (_isClosing)
+            {
+                e.Cancel = true;
+                return;
+            }
+            static void Refuse(object? sender, ShutdownRequestedEventArgs request) => request.Cancel = true;
+            var lifetime = Application.Current?.ApplicationLifetime as IClassicDesktopStyleApplicationLifetime;
+            _isClosing = true;
+            lifetime?.ShutdownRequested += Refuse;
+            try
+            {
+                base.OnClosing(e);
+            }
+            finally
+            {
+                lifetime?.ShutdownRequested -= Refuse;
+                _isClosing = false;
+            }
         }
 
         /// <summary>

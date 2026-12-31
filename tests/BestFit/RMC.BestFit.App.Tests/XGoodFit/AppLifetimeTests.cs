@@ -41,6 +41,35 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         });
 
         [TestMethod]
+        public void QuittingAgain_WhileTheSaveQuestionIsOpen_LeavesItOpen() => Run(lifetime =>
+        {
+            var (window, _, project) = BestFitShell.Open(BestFitShell.Example("manual-entry-example"));
+            lifetime.MainWindow = window;
+            project.Description = "Not saved";
+            int questions = 0;
+            bool quitAgain = true, stillOpen = false;
+            using (Window.WindowOpenedEvent.AddClassHandler<MessageBoxWindow>((question, _) => Dispatcher.UIThread.Post(() =>
+            {
+                if (++questions == 1)
+                {
+                    quitAgain = lifetime.TryShutdown();
+                    window.Close();
+                    stillOpen = question.IsVisible;
+                }
+                BestFitShell.ClickButton(question, "Cancel");
+            }, DispatcherPriority.Background)))
+            {
+                Assert.IsFalse(lifetime.TryShutdown(), "Cancel keeps the application running");
+            }
+
+            Assert.IsFalse(quitAgain);
+            Assert.IsTrue(stillOpen);
+            Assert.AreEqual(1, questions);
+            Assert.IsTrue(window.IsVisible);
+            Assert.IsTrue(project.IsDirty);
+        });
+
+        [TestMethod]
         public void AVersion1Project_OpenedAtStartup_AsksAndOpens() => Run(lifetime =>
         {
             string file = Copy("manual-entry-example");
