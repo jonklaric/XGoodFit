@@ -1,7 +1,6 @@
 using Avalonia.Data;
 using System.Collections.ObjectModel;
 using System.Data;
-using System.Globalization;
 using Avalonia;
 using Avalonia.Collections;
 using Avalonia.Controls;
@@ -98,8 +97,7 @@ public sealed class CopyPasteDataGridTests
     {
         HeadlessSession.Run(() =>
         {
-            CultureInfo culture = CultureInfo.CurrentCulture;
-            CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("en-US");
+            using var culture = new CultureScope("en-US");
             var rows = Rows(3);
             var (window, grid) = ShowGrid(rows);
             int pasted = 0;
@@ -122,7 +120,6 @@ public sealed class CopyPasteDataGridTests
             Assert.AreEqual(1, pasted);
             Assert.AreEqual("A", ((TextBlock)Cell(grid, 2, 0).Content!).Text, "the grid shows the pasted values");
             window.Close();
-            CultureInfo.CurrentCulture = culture;
         });
     }
 
@@ -131,34 +128,26 @@ public sealed class CopyPasteDataGridTests
     {
         HeadlessSession.Run(() =>
         {
-            CultureInfo culture = CultureInfo.CurrentCulture;
-            try
-            {
-                var rows = Rows(2);
-                var (window, grid) = ShowGrid(rows);
+            var rows = Rows(2);
+            var (window, grid) = ShowGrid(rows);
 
-                CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("de-DE");
-                Select(grid, (0, 1));
-                Clipboard.SetText("1,5\t1.234\nabc\t4,0");
-                grid.PasteClipboard();
-                Assert.AreEqual(1.5, rows[0].Value, "German decimal comma");
-                Assert.AreEqual(1234, rows[0].Count, "German thousands separator, then converted to int");
-                Assert.IsTrue(double.IsNaN(rows[1].Value), "not a number: NaN");
-                Assert.AreEqual(4, rows[1].Count);
+            using var german = new CultureScope("de-DE");
+            Select(grid, (0, 1));
+            Clipboard.SetText("1,5\t1.234\nabc\t4,0");
+            grid.PasteClipboard();
+            Assert.AreEqual(1.5, rows[0].Value, "German decimal comma");
+            Assert.AreEqual(1234, rows[0].Count, "German thousands separator, then converted to int");
+            Assert.IsTrue(double.IsNaN(rows[1].Value), "not a number: NaN");
+            Assert.AreEqual(4, rows[1].Count);
 
-                CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("en-US");
-                Clipboard.SetText("1,234.5\tabc\n+Infinity");
-                Select(grid, (0, 1));
-                grid.PasteClipboard();
-                Assert.AreEqual(1234.5, rows[0].Value);
-                Assert.AreEqual(1234, rows[0].Count, "an int column keeps its value when the text isn't a number");
-                Assert.AreEqual(double.PositiveInfinity, rows[1].Value);
-                window.Close();
-            }
-            finally
-            {
-                CultureInfo.CurrentCulture = culture;
-            }
+            using var american = new CultureScope("en-US");
+            Clipboard.SetText("1,234.5\tabc\n+Infinity");
+            Select(grid, (0, 1));
+            grid.PasteClipboard();
+            Assert.AreEqual(1234.5, rows[0].Value);
+            Assert.AreEqual(1234, rows[0].Count, "an int column keeps its value when the text isn't a number");
+            Assert.AreEqual(double.PositiveInfinity, rows[1].Value);
+            window.Close();
         });
     }
 
