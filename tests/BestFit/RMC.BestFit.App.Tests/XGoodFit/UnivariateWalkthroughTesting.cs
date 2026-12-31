@@ -189,7 +189,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         internal static void Estimate(Button estimate, TimeSpan timeout)
         {
             var dialogs = new List<string>();
-            using (BestFitShell.WhenOpened<Window>(dialog => { dialogs.Add(dialog.Title); dialog.Close(); }))
+            using (WindowAnswers.WhenOpened<Window>(dialog => { dialogs.Add(dialog.Title); dialog.Close(); }))
             {
                 BestFitShell.StartClick(estimate);
                 Assert.IsTrue(ShellPublicVariables.SimulationInProgress, "the analysis runs");
@@ -289,7 +289,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             if (cell == null)
             {
                 // A grid whose rows were just replaced (a new result) lays its rows out on the next layout pass.
-                BestFitShell.Settle();
+                Screenshots.Settle();
                 cell = ((CopyPasteDataGrid)grid).GetCell(row, column);
             }
             if (cell == null)

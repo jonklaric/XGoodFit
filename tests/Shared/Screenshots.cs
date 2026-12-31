@@ -1,3 +1,7 @@
+#nullable enable
+using System;
+using System.IO;
+using System.Threading;
 using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Media.Imaging;
@@ -25,7 +29,7 @@ internal static class Screenshots
     public static void Settle()
     {
         Dispatcher.UIThread.RunJobs();
-        Thread.Sleep(250);
+        Thread.Sleep(300);
         AvaloniaHeadlessPlatform.ForceRenderTimerTick();
         Dispatcher.UIThread.RunJobs();
     }
@@ -35,8 +39,8 @@ internal static class Screenshots
     {
         Settle();
         using var frame = topLevel.CaptureRenderedFrame() ?? throw new InvalidOperationException("No frame was rendered.");
-        string folder = Path.Combine(RepositoryRoot, "artifacts", "screenshots");
-        Directory.CreateDirectory(folder);
-        frame.Save(Path.Combine(folder, file), new PngBitmapEncoderOptions());
+        string path = Path.Combine(RepositoryRoot, "artifacts", "screenshots", file);
+        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+        frame.Save(path, new PngBitmapEncoderOptions());
     }
 }

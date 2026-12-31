@@ -152,7 +152,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             int told = 0;
             void Refused(string during)
             {
-                using (BestFitShell.WhenOpened<MessageBoxWindow>(message =>
+                using (WindowAnswers.WhenOpened<MessageBoxWindow>(message =>
                 {
                     told++;
                     BestFitShell.ClickButton(message, "OK");

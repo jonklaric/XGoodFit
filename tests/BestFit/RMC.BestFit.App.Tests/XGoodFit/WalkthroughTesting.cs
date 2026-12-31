@@ -82,7 +82,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             return this;
         }
 
-        /// <summary>Lets windows of type T open, for a test that answers them (with <see cref="BestFitShell.WhenOpened{T}"/>), until disposed.</summary>
+        /// <summary>Lets windows of type T open, for a test that answers them (with <see cref="WindowAnswers.WhenOpened{T}"/>), until disposed.</summary>
         internal IDisposable Expect<T>() where T : Window
         {
             _expected.Add(typeof(T));
@@ -143,7 +143,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             Assert.IsTrue(node.ContextMenu.IsOpen, "a right click opens the node's menu");
             MessageBoxWindow question = null;
             using (Expect<MessageBoxWindow>())
-            using (BestFitShell.WhenOpened<MessageBoxWindow>(opened =>
+            using (WindowAnswers.WhenOpened<MessageBoxWindow>(opened =>
             {
                 question = opened;
                 BestFitShell.ClickButton(opened, "OK");
@@ -219,7 +219,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             var views = open.Select(d => d.Content).OfType<Control>().ToList();
             var elements = views.Select(v => v.GetType().GetProperty("Element")?.GetValue(v)).OfType<IElement>().Distinct().ToList();
             using (save == null ? null : Expect<SaveElementsDialog>())
-            using (save == null ? null : BestFitShell.WhenOpened<SaveElementsDialog>(dialog => BestFitShell.ClickButton(dialog, save)))
+            using (save == null ? null : WindowAnswers.WhenOpened<SaveElementsDialog>(dialog => BestFitShell.ClickButton(dialog, save)))
             {
                 foreach (LayoutDocument document in open)
                     document.Close();

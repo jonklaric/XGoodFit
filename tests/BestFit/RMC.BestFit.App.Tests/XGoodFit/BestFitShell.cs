@@ -32,21 +32,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
     /// </summary>
     internal static class BestFitShell
     {
-        /// <summary>App.axaml's resource dictionaries, in its order.</summary>
-        private static readonly string[] ApplicationDictionaries =
-        [
-            "avares://FrameworkUI/Icons/IconDictionary.axaml",
-            "avares://GenericControls/Themes/GenericControlsTheme.axaml",
-            "avares://OxyPlotControls/Themes/OxyPlotControlsTheme.axaml",
-            "avares://NumericControls/Themes/NumericControlsTheme.axaml",
-            "avares://DatabaseControls/Themes/DatabaseControlsTheme.axaml",
-            "avares://RMC.BestFit.UI/Resources/IconDictionary.axaml",
-            "avares://XGoodFit/Resources/IconDictionary.axaml",
-            "avares://GenericControls/Resources/ResourceDictionary.axaml",
-        ];
-
-        private static readonly List<ResourceInclude> _dictionaries = [];
-        private static readonly List<IStyle> _captureStyles = [];
+        // The style UseCaptureStyles adds.
+        private static Style _titleBar;
 
         // App.axaml's two bitmaps, loaded once.
         private static Bitmap _bestFitIcon;
@@ -59,25 +46,10 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         /// <summary>The temporary folder the shell's files and the project copies go in for the current test.</summary>
         public static string Folder { get; private set; } = string.Empty;
 
-        /// <summary>The repository's root, which XGoodFit.slnx marks.</summary>
-        public static string RepositoryRoot
-        {
-            get
-            {
-                var directory = new DirectoryInfo(AppContext.BaseDirectory);
-                while (directory != null && !File.Exists(Path.Combine(directory.FullName, "XGoodFit.slnx")))
-                {
-                    directory = directory.Parent;
-                }
-                Assert.IsNotNull(directory, "the tests run inside the repository");
-                return directory.FullName;
-            }
-        }
-
         /// <summary>The example projects (scripts/fetch-sample-data.sh RMC-BestFit), by path.</summary>
         public static IReadOnlyList<string> Examples()
         {
-            string folder = Path.Combine(RepositoryRoot, "sample-data", "RMC-BestFit", "examples");
+            string folder = SharedControlsTesting.ExamplesFolder;
             Assert.IsTrue(Directory.Exists(folder), $"no example projects in {folder}: run scripts/fetch-sample-data.sh RMC-BestFit");
             return Directory.GetFiles(folder, "*.bestfit", SearchOption.AllDirectories).OrderBy(path => path, StringComparer.Ordinal).ToList();
         }
@@ -93,14 +65,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         public static void Start()
         {
             var resources = Application.Current.Resources;
-            for (int i = 0; i < ApplicationDictionaries.Length; i++)
-            {
-                var source = new Uri(ApplicationDictionaries[i]);
-                var dictionary = new ResourceInclude(source) { Source = source };
-                // Before any theme dictionaries, which ThemeManager adds at the end, as the application's.
-                resources.MergedDictionaries.Insert(i, dictionary);
-                _dictionaries.Add(dictionary);
-            }
+            SharedControlsTesting.AddAppResources();
             resources["BestFit"] = _bestFitIcon ??= LoadBitmap("avares://XGoodFit/Resources/BestFit_Icon.ico");
             resources["USACE"] = _usaceLogo ??= LoadBitmap("avares://XGoodFit/Resources/USACE.png");
 
@@ -237,16 +202,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             finally
             {
                 ThemeManager.SetTheme(ThemeColor.Light);
-                foreach (IStyle style in _captureStyles)
-                {
-                    Application.Current.Styles.Remove(style);
-                }
-                _captureStyles.Clear();
-                foreach (ResourceInclude dictionary in _dictionaries)
-                {
-                    Application.Current.Resources.MergedDictionaries.Remove(dictionary);
-                }
-                _dictionaries.Clear();
+                Application.Current.Styles.Remove(_titleBar);
+                SharedControlsTesting.RemoveAppResources();
                 Application.Current.Resources.Remove("BestFit");
                 Application.Current.Resources.Remove("USACE");
                 try
@@ -334,38 +291,12 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         /// </summary>
         public static void UseCaptureStyles()
         {
-            IStyle overlay = new Style(x => x.Is<Popup>())
-            {
-                Setters = { new Setter(Popup.ShouldUseOverlayLayerProperty, true) },
-            };
-            IStyle titleBar = new Style(x => x.Is<Window>().PropertyEquals(Window.IsExtendedIntoWindowDecorationsProperty, false).Template().OfType<Grid>().Name("TitleBar"))
+            SharedControlsTesting.OverlayPopups();
+            _titleBar = new Style(x => x.Is<Window>().PropertyEquals(Window.IsExtendedIntoWindowDecorationsProperty, false).Template().OfType<Grid>().Name("TitleBar"))
             {
                 Setters = { new Setter(Visual.IsVisibleProperty, true) },
             };
-            Application.Current.Styles.Add(overlay);
-            Application.Current.Styles.Add(titleBar);
-            _captureStyles.Add(overlay);
-            _captureStyles.Add(titleBar);
-        }
-
-        /// <summary>Renders <paramref name="window"/> to artifacts/screenshots/<paramref name="name"/>.png.</summary>
-        public static string Capture(Window window, string name)
-        {
-            Settle();
-            string folder = Path.Combine(RepositoryRoot, "artifacts", "screenshots");
-            Directory.CreateDirectory(folder);
-            string path = Path.Combine(folder, name + ".png");
-            using var frame = window.CaptureRenderedFrame() ?? throw new InvalidOperationException("No frame was rendered.");
-            frame.Save(path, new PngBitmapEncoderOptions());
-            return path;
-        }
-
-        /// <summary>Lets layout run and animations finish (the headless render timer uses real time), then renders.</summary>
-        public static void Settle()
-        {
-            Dispatcher.UIThread.RunJobs();
-            Thread.Sleep(300);
-            Frame();
+            Application.Current.Styles.Add(_titleBar);
         }
 
         /// <summary>Runs the queued jobs and renders a frame, so that input hits what's shown.</summary>
@@ -404,18 +335,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         {
             Window.WindowOpenedEvent.AddClassHandler<Window>((window, _) => _opened.Add(window));
             Window.WindowClosedEvent.AddClassHandler<Window>((window, _) => _opened.Remove(window));
-        }
-
-        /// <summary>Runs <paramref name="answer"/> on the next window of type T that opens, once it's shown.</summary>
-        public static IDisposable WhenOpened<T>(Action<T> answer) where T : Window
-        {
-            IDisposable handler = null;
-            handler = Window.WindowOpenedEvent.AddClassHandler<T>((window, _) =>
-            {
-                handler?.Dispose();
-                Dispatcher.UIThread.Post(() => answer(window), DispatcherPriority.Background);
-            });
-            return handler;
         }
 
         /// <summary>Clicks the button of <paramref name="window"/> that shows <paramref name="content"/>.</summary>

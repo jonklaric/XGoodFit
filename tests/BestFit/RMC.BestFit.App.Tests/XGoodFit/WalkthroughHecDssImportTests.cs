@@ -133,7 +133,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                         string shownPath = null, title = null, file = null;
                         int rows = 0;
                         using (session.Expect<DSSPathSelectorWindow>())
-                        using (BestFitShell.WhenOpened<DSSPathSelectorWindow>(opened =>
+                        using (WindowAnswers.WhenOpened<DSSPathSelectorWindow>(opened =>
                         {
                             selector = opened;
                             title = opened.Title;

@@ -159,13 +159,7 @@ public static class ProjectRoundTrip
                 Directory.Delete(folder, recursive: true);
                 return;
             }
-            catch (IOException) when (attempt < 20)
-            {
-                GC.Collect();
-                GC.WaitForPendingFinalizers();
-                Thread.Sleep(100);
-            }
-            catch (UnauthorizedAccessException) when (attempt < 20)
+            catch (Exception ex) when (attempt < 20 && ex is IOException or UnauthorizedAccessException)
             {
                 GC.Collect();
                 GC.WaitForPendingFinalizers();

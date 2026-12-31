@@ -48,7 +48,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                 UserSettings.ColorTheme = theme.ToString();
                 ThemeManager.SetTheme(theme);
                 ElementNode.FindElementNode(composite, node).IsSelected = true;
-                BestFitShell.Capture(window, "composite-main-" + theme.ToString().ToLowerInvariant());
+                SharedControlsTesting.Capture(window, "composite-main-" + theme.ToString().ToLowerInvariant());
             }
             ThemeManager.SetTheme(ThemeColor.Light);
         }, capture: true);
@@ -84,7 +84,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                     Select(CompositeAnalysisViewTests.Tab(view, 1));
                     Select(CompositeAnalysisViewTests.Tab(view, 0));
                     // An unsaved analysis would be asked about: close the question, and fail below.
-                    using (BestFitShell.WhenOpened<Window>(dialog => dialog.Close()))
+                    using (WindowAnswers.WhenOpened<Window>(dialog => dialog.Close()))
                         Documents(window).Single(d => d.Content == view).Close();
                     BestFitShell.Frame();
                     Assert.IsFalse(window.GetVisualDescendants().Any(v => v == view), "the document closed");
@@ -110,7 +110,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             double[,] intervals = (double[,])saved.ConfidenceIntervals.Clone();
 
             // An error message would wait for an answer: close it and fail.
-            using (BestFitShell.WhenOpened<Window>(dialog => { dialogs.Add(dialog.Title); dialog.Close(); }))
+            using (WindowAnswers.WhenOpened<Window>(dialog => { dialogs.Add(dialog.Title); dialog.Close(); }))
             {
                 BestFitShell.StartClick(properties.EstimateButton);
                 Assert.AreEqual(Visibility.Visible, properties.CancelButton.Visibility, "the Cancel button replaces Estimate while it runs");

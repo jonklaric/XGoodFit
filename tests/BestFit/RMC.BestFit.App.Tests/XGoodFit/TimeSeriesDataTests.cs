@@ -42,11 +42,10 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         private readonly List<BestFitProject> _projects = new List<BestFitProject>();
         private readonly List<Window> _windows = new List<Window>();
         private readonly List<string> _folders = new List<string>();
-        private CultureScope _culture;
+        private IDisposable _culture;
 
-        // The examples were saved in en-US (see CultureScope).
         [TestInitialize]
-        public void Initialize() => _culture = new CultureScope("en-US");
+        public void Initialize() => _culture = ViewTesting.UseExamplesCulture();
 
         [TestCleanup]
         public void Cleanup()
@@ -442,7 +441,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             // HEC's test files list too; a file HEC-DSS 7 can't open says so.
             foreach (string name in new[] { "MoRiverObs7.dss", "BALDEAGLE7.DSS" })
             {
-                string file = Path.Combine(RepositoryRoot, "sample-data", "dss-test-data", name);
+                string file = Path.Combine(Screenshots.RepositoryRoot, "sample-data", "dss-test-data", name);
                 if (!File.Exists(file))
                 {
                     string message = $"These tests need HEC's DSS test data (scripts/fetch-sample-data.sh dss-test-data): {file}";

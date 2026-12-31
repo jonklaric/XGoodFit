@@ -28,7 +28,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         /// <returns>The capture's JSON.</returns>
         internal static JsonElement Read(string example, string name)
         {
-            string path = Path.Combine(Path.GetDirectoryName(ViewTesting.Example(example)), "screenshots", name + ".json.gz");
+            string path = Path.Combine(Path.GetDirectoryName(SharedControlsTesting.Example(example)), "screenshots", name + ".json.gz");
             using var file = File.OpenRead(path);
             using var gzip = new GZipStream(file, CompressionMode.Decompress);
             return JsonDocument.Parse(gzip).RootElement.Clone();

@@ -38,34 +38,34 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                 // The analysis selected again (the menus below select other nodes), as a click would
                 // without the slow second click that renames.
                 ElementNode.FindElementNode(analysis, node).IsSelected = true;
-                BestFitShell.Capture(window, "bootstrap-main-viglione-" + suffix);
+                SharedControlsTesting.Capture(window, "bootstrap-main-viglione-" + suffix);
 
                 // The Project menu, with its Univariate Analyses submenu.
                 var projectMenu = window.FindControl<MenuItem>("ProjectMenu");
                 projectMenu.Open();
-                BestFitShell.Settle();
+                Screenshots.Settle();
                 node.ProjectMenuItems[3].Open();
-                BestFitShell.Capture(window, "bootstrap-project-menu-" + suffix);
+                SharedControlsTesting.Capture(window, "bootstrap-project-menu-" + suffix);
                 mainMenu.Close();
 
                 window.FindControl<MenuItem>("HelpMenu").Open();
-                BestFitShell.Capture(window, "bootstrap-help-menu-" + suffix);
+                SharedControlsTesting.Capture(window, "bootstrap-help-menu-" + suffix);
                 mainMenu.Close();
 
                 // The explorer's menus: a collection's (its New items and Batch Run) and an analysis's.
                 ElementNodeCollection analyses = node.ChildNodes.OfType<ElementNodeCollection>().Single(c => c.ElementCollection is UnivariateAnalysisCollection);
                 window.RightClick(analyses.NodeHeader);
-                BestFitShell.Capture(window, "bootstrap-explorer-collection-menu-" + suffix);
+                SharedControlsTesting.Capture(window, "bootstrap-explorer-collection-menu-" + suffix);
                 analyses.ContextMenu.Close();
 
                 ElementNode analysisNode = ElementNode.FindElementNode(analysis, node);
                 window.RightClick(analysisNode.NodeHeader);
-                BestFitShell.Capture(window, "bootstrap-explorer-element-menu-" + suffix);
+                SharedControlsTesting.Capture(window, "bootstrap-explorer-element-menu-" + suffix);
                 analysisNode.ContextMenu.Close();
 
                 ElementNodeCollection bivariate = node.ChildNodes.OfType<ElementNodeCollection>().Single(c => c.ElementCollection is BivariateAnalysisCollection);
                 window.RightClick(bivariate.NodeHeader);
-                BestFitShell.Capture(window, "bootstrap-explorer-bivariate-menu-" + suffix);
+                SharedControlsTesting.Capture(window, "bootstrap-explorer-bivariate-menu-" + suffix);
                 bivariate.ContextMenu.Close();
             }
         }, capture: true);
@@ -75,7 +75,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         {
             BatchRunWindow batch = null;
             ElementNodeCollection analyses = node.ChildNodes.OfType<ElementNodeCollection>().Single(c => c.ElementCollection is UnivariateAnalysisCollection);
-            using (BestFitShell.WhenOpened<BatchRunWindow>(opened => batch = opened))
+            using (WindowAnswers.WhenOpened<BatchRunWindow>(opened => batch = opened))
             {
                 BestFitShell.Click(analyses.CustomContextItems.Single(m => (string)m.Header == "Batch Run..."));
                 BestFitShell.Frame();
@@ -88,7 +88,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                 string suffix = theme.ToString().ToLowerInvariant();
                 UserSettings.ColorTheme = theme.ToString();
                 ThemeManager.SetTheme(theme);
-                BestFitShell.Capture(batch, "bootstrap-batch-run-" + suffix);
+                SharedControlsTesting.Capture(batch, "bootstrap-batch-run-" + suffix);
                 if (!ran)
                 {
                     // One run, of the first two analyses, then the window in each theme.
@@ -102,7 +102,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                     BestFitShell.WaitUntil(() => summary.Text.StartsWith("Batch run finished", StringComparison.Ordinal), BestFitShell.RunLimit, "the batch run");
                     ran = true;
                 }
-                BestFitShell.Capture(batch, "bootstrap-batch-run-finished-" + suffix);
+                SharedControlsTesting.Capture(batch, "bootstrap-batch-run-finished-" + suffix);
             }
         }, capture: true);
 
@@ -117,17 +117,17 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                 // The Help menu's items, made again for the theme (MainWindow.ThemeChanged).
                 MenuItem about = node.HelpMenuItems.Last();
                 MenuItem terms = node.HelpMenuItems[4];
-                using (BestFitShell.WhenOpened<AboutWindow>(opened =>
+                using (WindowAnswers.WhenOpened<AboutWindow>(opened =>
                 {
-                    BestFitShell.Capture(opened, "bootstrap-about-" + suffix);
+                    SharedControlsTesting.Capture(opened, "bootstrap-about-" + suffix);
                     opened.Close();
                 }))
                 {
                     BestFitShell.Click(about);
                 }
-                using (BestFitShell.WhenOpened<TermsAndConditionsWindow>(opened =>
+                using (WindowAnswers.WhenOpened<TermsAndConditionsWindow>(opened =>
                 {
-                    BestFitShell.Capture(opened, "bootstrap-terms-" + suffix);
+                    SharedControlsTesting.Capture(opened, "bootstrap-terms-" + suffix);
                     opened.Close();
                 }))
                 {

@@ -49,9 +49,9 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                 ThemeManager.SetTheme(theme);
                 ElementNode.FindElementNode(analysis, node).IsSelected = true;
                 CoincidentFrequencyViewTests.Select(view, 0);
-                BestFitShell.Capture(window, "coincident-main-grid-" + theme.ToString().ToLowerInvariant());
+                SharedControlsTesting.Capture(window, "coincident-main-grid-" + theme.ToString().ToLowerInvariant());
                 CoincidentFrequencyViewTests.Select(view, 1);
-                BestFitShell.Capture(window, "coincident-main-plot-" + theme.ToString().ToLowerInvariant());
+                SharedControlsTesting.Capture(window, "coincident-main-plot-" + theme.ToString().ToLowerInvariant());
             }
             ThemeManager.SetTheme(ThemeColor.Light);
         }, capture: true);
@@ -88,7 +88,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                 CoincidentFrequencyViewTests.Select(view, 2);
                 CoincidentFrequencyViewTests.Select(view, 0);
                 // An unsaved analysis would be asked about: close the question, and fail below.
-                using (BestFitShell.WhenOpened<Window>(dialog => dialog.Close()))
+                using (WindowAnswers.WhenOpened<Window>(dialog => dialog.Close()))
                     Documents(window).Single(d => d.Content == view).Close();
                 BestFitShell.Frame();
                 Assert.IsFalse(window.GetVisualDescendants().Any(v => v == view), "the document closed");
@@ -128,7 +128,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             double[,] intervals = (double[,])saved.ConfidenceIntervals.Clone();
 
             // An error message would wait for an answer: close it and fail.
-            using (BestFitShell.WhenOpened<Window>(dialog => { dialogs.Add(dialog.Title); dialog.Close(); }))
+            using (WindowAnswers.WhenOpened<Window>(dialog => { dialogs.Add(dialog.Title); dialog.Close(); }))
             {
                 BestFitShell.StartClick(properties.EstimateButton);
                 Assert.AreEqual(Visibility.Visible, properties.CancelButton.Visibility, "the Cancel button replaces Estimate while it runs");

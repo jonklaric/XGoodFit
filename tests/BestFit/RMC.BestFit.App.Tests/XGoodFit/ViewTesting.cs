@@ -28,46 +28,9 @@ namespace RMC.BestFit.App.Tests.XGoodFit
     /// </remarks>
     internal static class ViewTesting
     {
-        /// <summary>The examples folder, sample-data/RMC-BestFit/examples, or null if it isn't there.</summary>
-        internal static string ExamplesFolder { get; } = FindExamples();
-
-        private static string FindExamples()
-        {
-            for (var directory = new DirectoryInfo(AppContext.BaseDirectory); directory != null; directory = directory.Parent)
-            {
-                string candidate = Path.Combine(directory.FullName, "sample-data", "RMC-BestFit", "examples");
-                if (Directory.Exists(candidate)) return candidate;
-            }
-            return null;
-        }
-
-        /// <summary>The full path of an example, or an inconclusive (or failed, where required) test if it's missing.</summary>
-        /// <param name="relativePath">The example's path under the examples folder, with forward slashes.</param>
-        /// <returns>The path.</returns>
-        internal static string Example(string relativePath)
-        {
-            string path = ExamplesFolder == null ? null : Path.Combine(ExamplesFolder, relativePath.Replace('/', Path.DirectorySeparatorChar));
-            if (path == null || !File.Exists(path))
-            {
-                string message = "These tests need RMC-BestFit's example projects (scripts/fetch-sample-data.sh RMC-BestFit): " + relativePath;
-                if (Environment.GetEnvironmentVariable("XGOODFIT_REQUIRE_HECDSS") == "1") Assert.Fail(message);
-                Assert.Inconclusive(message);
-            }
-            return path;
-        }
-
         /// <summary>Opens a copy of an example. Dispose the result to close it and delete the copy.</summary>
         /// <param name="relativePath">The example's path under the examples folder.</param>
-        internal static OpenedProject Open(string relativePath) => new OpenedProject(Example(relativePath));
-
-        /// <summary>Every element of a project, collection by collection.</summary>
-        /// <param name="project">The project.</param>
-        /// <returns>The elements.</returns>
-        internal static IEnumerable<IElement> Elements(IProject project) =>
-            (project.ElementCollections ?? Enumerable.Empty<IElementCollection>()).SelectMany(ElementsOf);
-
-        private static IEnumerable<IElement> ElementsOf(IElementCollection collection) =>
-            collection.Concat((collection.ElementCollections ?? Enumerable.Empty<IElementCollection>()).SelectMany(ElementsOf));
+        internal static OpenedProject Open(string relativePath) => new OpenedProject(relativePath);
 
         /// <summary>
         /// Adds what the application's ThemeService adds and WpfTestHost doesn't: the theme's window defaults
@@ -95,16 +58,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         /// upstream reads saved dates in the current culture (a project saved in en-US loses its dates in en-AU).
         /// </summary>
         /// <returns>Dispose it to restore the culture.</returns>
-        internal static IDisposable UseExamplesCulture()
-        {
-            System.Globalization.CultureInfo culture = System.Globalization.CultureInfo.CurrentCulture, uiCulture = System.Globalization.CultureInfo.CurrentUICulture;
-            System.Globalization.CultureInfo.CurrentCulture = System.Globalization.CultureInfo.CurrentUICulture = new System.Globalization.CultureInfo("en-US");
-            return new Removal(() =>
-            {
-                System.Globalization.CultureInfo.CurrentCulture = culture;
-                System.Globalization.CultureInfo.CurrentUICulture = uiCulture;
-            });
-        }
+        internal static IDisposable UseExamplesCulture() => new CultureScope("en-US");
 
         private sealed class Removal : IDisposable
         {
@@ -173,50 +127,21 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         /// <summary>An opened copy of an example project.</summary>
         internal sealed class OpenedProject : IDisposable
         {
-            private readonly string _folder;
-
-            internal OpenedProject(string example)
-            {
-                _folder = Directory.CreateTempSubdirectory("xgoodfit-app-tests-").FullName;
-                string copy = Path.Combine(_folder, Path.GetFileName(example));
-                File.Copy(example, copy);
-                Project = (BestFitProject)Activator.CreateInstance(typeof(BestFitProject), nonPublic: true);
-                Project.FullFileName = copy;
-                Project.Open();
-            }
+            internal OpenedProject(string example) => Project = SharedControlsTesting.Open(example);
 
             internal BestFitProject Project { get; }
 
             /// <summary>The project's elements of a type.</summary>
-            internal IEnumerable<T> Elements<T>() => ViewTesting.Elements(Project).OfType<T>();
+            internal IEnumerable<T> Elements<T>() => SharedControlsTesting.Elements(Project).OfType<T>();
 
             /// <summary>The project's element of a type with a name.</summary>
             internal T Element<T>(string name) where T : IElement => Elements<T>().Single(e => e.Name == name);
 
-            /// <summary>
-            /// Closes the project, has the Messenger forget its messages (which keep their sources, the elements, and
-            /// so the project and the views on it), as the application does when it opens the next project
-            /// (MainWindow.OpenProject), and deletes the copy.
-            /// </summary>
+            /// <summary>Closes the project, deletes the copy, and collects the views on it.</summary>
             public void Dispose()
             {
-                Project.Close();
-                FrameworkInterfaces.Messaging.Messenger.GetInstance().Clear();
+                SharedControlsTesting.Close(Project);
                 Collect();
-                SQLiteConnection.ClearAllPools();
-                for (int attempt = 0; attempt < 20 && Directory.Exists(_folder); attempt++)
-                {
-                    try
-                    {
-                        Directory.Delete(_folder, recursive: true);
-                    }
-                    catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
-                    {
-                        GC.Collect();
-                        GC.WaitForPendingFinalizers();
-                        Thread.Sleep(100);
-                    }
-                }
             }
         }
     }

@@ -109,7 +109,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
 
             // Every tab, then the document closes: the analysis is as it was.
             foreach (TabItem tab in tabs) UnivariateAnalysisTesting.Select(tab);
-            using (BestFitShell.WhenOpened<Window>(dialog => dialog.Close()))
+            using (WindowAnswers.WhenOpened<Window>(dialog => dialog.Close()))
                 Documents(window).Single(d => d.Content == view).Close();
             BestFitShell.Frame();
             Assert.IsFalse(window.GetVisualDescendants().Any(v => v == view), "the document closed");
@@ -154,7 +154,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             double[] mode = (double[])saved.ModeCurve.Clone();
             double[,] intervals = (double[,])saved.ConfidenceIntervals.Clone();
             var dialogs = new List<string>();
-            using (BestFitShell.WhenOpened<Window>(dialog => { dialogs.Add(dialog.Title); dialog.Close(); }))
+            using (WindowAnswers.WhenOpened<Window>(dialog => { dialogs.Add(dialog.Title); dialog.Close(); }))
             {
                 BestFitShell.StartClick(estimate);
                 Assert.IsTrue(ShellPublicVariables.SimulationInProgress);
@@ -204,7 +204,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                 UserSettings.ColorTheme = theme.ToString();
                 ThemeManager.SetTheme(theme);
                 ElementNode.FindElementNode(element, node).IsSelected = true;
-                BestFitShell.Capture(window, prefix + "-main-" + theme.ToString().ToLowerInvariant());
+                SharedControlsTesting.Capture(window, prefix + "-main-" + theme.ToString().ToLowerInvariant());
             }
             ThemeManager.SetTheme(ThemeColor.Light);
         }, capture: true);

@@ -47,11 +47,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
 
         private static Style _overlayPopups;
 
-        /// <summary>The repository's root (where XGoodFit.slnx is).</summary>
-        public static string RepositoryRoot { get; } = FindRepositoryRoot();
-
         /// <summary>RMC-BestFit's examples (scripts/fetch-sample-data.sh RMC-BestFit).</summary>
-        public static string ExamplesFolder => Path.Combine(RepositoryRoot, "sample-data", "RMC-BestFit", "examples");
+        public static string ExamplesFolder => Path.Combine(Screenshots.RepositoryRoot, "sample-data", "RMC-BestFit", "examples");
 
         /// <summary>
         /// An example's file. Without the sample data the test is inconclusive, or fails where
@@ -93,19 +90,23 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             string folder = Path.GetDirectoryName(project.FullFileName);
             project.Close();
             FrameworkInterfaces.Messaging.Messenger.GetInstance().Clear();
+            DeleteFolder(folder);
+        }
+
+        /// <summary>Deletes a test's temporary folder, retrying while SQLite or HEC-DSS let go of its files.</summary>
+        public static void DeleteFolder(string folder)
+        {
             SQLiteConnection.ClearAllPools();
-            for (int attempt = 0; attempt < 10 && Directory.Exists(folder); attempt++)
+            for (int attempt = 0; attempt < 20 && Directory.Exists(folder); attempt++)
             {
                 try
                 {
                     Directory.Delete(folder, recursive: true);
                 }
-                catch (IOException)
+                catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
                 {
-                    Thread.Sleep(100);
-                }
-                catch (UnauthorizedAccessException)
-                {
+                    GC.Collect();
+                    GC.WaitForPendingFinalizers();
                     Thread.Sleep(100);
                 }
             }
@@ -128,28 +129,33 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         /// </summary>
         public static void UseAppResources(ThemeColor theme)
         {
-            var merged = Application.Current.Resources.MergedDictionaries;
-            if (_included.Count == 0)
-            {
-                foreach (var (assembly, path) in AppDictionaries)
-                {
-                    var source = new Uri($"avares://{assembly}/{path}");
-                    var dictionary = new ResourceInclude(source) { Source = source };
-                    merged.Insert(_included.Count, dictionary);
-                    _included.Add(dictionary);
-                }
-            }
+            if (_included.Count == 0) AddAppResources();
             OxyPlotThemeManager.SuppressThemeChangeWarning = true;
             ThemeManager.SetTheme(theme);
         }
 
-        /// <summary>
-        /// Lets the test's closed views go (see <see cref="ViewTesting.Collect"/>), removes the dictionaries
-        /// <see cref="UseAppResources"/> added, and draws popups in their windows again.
-        /// </summary>
+        /// <summary>Merges App.axaml's dictionaries, before any theme dictionaries, which ThemeManager adds at the end.</summary>
+        public static void AddAppResources()
+        {
+            foreach (var (assembly, path) in AppDictionaries)
+            {
+                var source = new Uri($"avares://{assembly}/{path}");
+                var dictionary = new ResourceInclude(source) { Source = source };
+                Application.Current.Resources.MergedDictionaries.Insert(_included.Count, dictionary);
+                _included.Add(dictionary);
+            }
+        }
+
+        /// <summary>Collects the test's closed views (see <see cref="ViewTesting.Collect"/>), then <see cref="RemoveAppResources"/>.</summary>
         public static void ReleaseAppResources()
         {
             ViewTesting.Collect();
+            RemoveAppResources();
+        }
+
+        /// <summary>Removes what <see cref="AddAppResources"/> and <see cref="OverlayPopups"/> added.</summary>
+        public static void RemoveAppResources()
+        {
             foreach (var dictionary in _included)
                 Application.Current.Resources.MergedDictionaries.Remove(dictionary);
             _included.Clear();
@@ -237,18 +243,10 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         }
 
         /// <summary>Saves the window's rendered frame to artifacts/screenshots/<paramref name="name"/>.png.</summary>
-        public static string Capture(Window window, string name)
+        public static void Capture(Window window, string name)
         {
-            // The headless render timer uses real time: let the hover and expander transitions finish.
             Settle();
-            Thread.Sleep(250);
-            Settle();
-            string folder = Path.Combine(RepositoryRoot, "artifacts", "screenshots");
-            Directory.CreateDirectory(folder);
-            string path = Path.Combine(folder, name + ".png");
-            using var frame = window.CaptureRenderedFrame() ?? throw new InvalidOperationException("No frame was rendered.");
-            frame.Save(path, new PngBitmapEncoderOptions());
-            return path;
+            Screenshots.Save(window, name + ".png");
         }
 
         /// <summary>A native RMC-BestFit plot export's capture data (screenshots/*.json.gz beside an example).</summary>
@@ -258,14 +256,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             using var stream = new GZipStream(File.OpenRead(path), CompressionMode.Decompress);
             using var document = JsonDocument.Parse(stream);
             return document.RootElement.Clone();
-        }
-
-        private static string FindRepositoryRoot()
-        {
-            var directory = new DirectoryInfo(AppContext.BaseDirectory);
-            while (directory != null && !File.Exists(Path.Combine(directory.FullName, "XGoodFit.slnx")))
-                directory = directory.Parent;
-            return directory?.FullName ?? AppContext.BaseDirectory;
         }
     }
 }

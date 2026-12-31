@@ -164,7 +164,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                     (Type type, string title, string stem) = NewItems[(string)item.Header];
                     int count = collection.Count;
                     NameDialog dialog = null;
-                    using (BestFitShell.WhenOpened<NameDialog>(opened =>
+                    using (WindowAnswers.WhenOpened<NameDialog>(opened =>
                     {
                         dialog = opened;
                         BestFitShell.ClickButton(opened, "OK");
@@ -186,12 +186,12 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             // Cancel adds nothing; the Project menu's items do the same as the explorer's.
             var univariate = node.ChildNodes.OfType<ElementNodeCollection>().Single(c => c.ElementCollection is UnivariateAnalysisCollection).ElementCollection;
             int before = univariate.Count;
-            using (BestFitShell.WhenOpened<NameDialog>(opened => BestFitShell.ClickButton(opened, "Cancel")))
+            using (WindowAnswers.WhenOpened<NameDialog>(opened => BestFitShell.ClickButton(opened, "Cancel")))
             {
                 BestFitShell.Click(node.ProjectMenuItems[3].Items.OfType<MenuItem>().Single(i => (string)i.Header == "New Bulletin 17C Analysis..."));
             }
             Assert.AreEqual(before, univariate.Count, "Cancel adds nothing");
-            using (BestFitShell.WhenOpened<NameDialog>(opened =>
+            using (WindowAnswers.WhenOpened<NameDialog>(opened =>
             {
                 opened.Text = "Annual Peaks B17C";
                 BestFitShell.ClickButton(opened, "OK");
@@ -221,7 +221,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                 Assert.IsTrue(commands.Single(m => (string)m.Header == header).IsEnabled, header);
             }
             int count = collection.Count;
-            using (BestFitShell.WhenOpened<NameDialog>(opened => BestFitShell.ClickButton(opened, "OK")))
+            using (WindowAnswers.WhenOpened<NameDialog>(opened => BestFitShell.ClickButton(opened, "OK")))
             {
                 BestFitShell.Click(commands.Single(m => (string)m.Header == "Copy..."));
             }
@@ -258,7 +258,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             Assert.IsTrue(originalNode.ContextMenu.IsOpen, "a right click opens the node's menu");
             CollectionAssert.AreEqual(new Node[] { originalNode }, originalNode.ParentTreeView.SelectedNodes.ToArray(), "and selects the node");
             MessageBoxWindow question = null;
-            using (BestFitShell.WhenOpened<MessageBoxWindow>(opened =>
+            using (WindowAnswers.WhenOpened<MessageBoxWindow>(opened =>
             {
                 question = opened;
                 BestFitShell.ClickButton(opened, "OK");
@@ -279,7 +279,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         {
             BatchRunWindow batch = null;
             ElementNodeCollection analyses = node.ChildNodes.OfType<ElementNodeCollection>().Single(c => c.ElementCollection is UnivariateAnalysisCollection);
-            using (BestFitShell.WhenOpened<BatchRunWindow>(opened => batch = opened))
+            using (WindowAnswers.WhenOpened<BatchRunWindow>(opened => batch = opened))
             {
                 BestFitShell.Click(analyses.CustomContextItems.Single(m => (string)m.Header == "Batch Run..."));
                 BestFitShell.Frame();
@@ -355,7 +355,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             TermsAndConditionsWindow terms = null;
             bool linksEnabled = false;
             string firstParagraph = null;
-            using (BestFitShell.WhenOpened<TermsAndConditionsWindow>(opened =>
+            using (WindowAnswers.WhenOpened<TermsAndConditionsWindow>(opened =>
             {
                 terms = opened;
                 var box = opened.FindControl<global::WpfCompat.Controls.RichTextBox>("TCURichTextBox");
@@ -374,7 +374,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             // credit and disclaimer (plan §1.1) where upstream names the Risk Management Center.
             AboutWindow about = null;
             string title = null;
-            using (BestFitShell.WhenOpened<AboutWindow>(opened =>
+            using (WindowAnswers.WhenOpened<AboutWindow>(opened =>
             {
                 about = opened;
                 title = opened.Title;

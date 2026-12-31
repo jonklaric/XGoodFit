@@ -15,29 +15,6 @@ using static RMC.BestFit.App.Tests.XGoodFit.SharedControlsTesting;
 namespace RMC.BestFit.App.Tests.XGoodFit
 {
     /// <summary>
-    /// Sets the thread's culture for a test, and restores it. The examples were saved in en-US, and RMC-BestFit
-    /// reads their dates in the current culture (as the file-compatibility suite notes), so the tests that open
-    /// them run in en-US, as the native screenshots' machine did.
-    /// </summary>
-    internal sealed class CultureScope : IDisposable
-    {
-        private readonly CultureInfo _culture = CultureInfo.CurrentCulture;
-        private readonly CultureInfo _uiCulture = CultureInfo.CurrentUICulture;
-
-        public CultureScope(string name)
-        {
-            CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo(name);
-            CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(name);
-        }
-
-        public void Dispose()
-        {
-            CultureInfo.CurrentCulture = _culture;
-            CultureInfo.CurrentUICulture = _uiCulture;
-        }
-    }
-
-    /// <summary>
     /// XGoodFit addition: the Time Series Data examples (sample-data/RMC-BestFit/examples/1-time-series-data), the
     /// elements their native screenshots show, and the Time Series Data views shown on them as the application
     /// shows them.
@@ -97,28 +74,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         /// <summary>A native screenshot's file beside the example (name with its -native or -current suffix, and extension).</summary>
         public static string NativeScreenshot(string example, string file) =>
             example.Substring(0, example.LastIndexOf('/')) + "/screenshots/" + file;
-
-        /// <summary>Deletes a test's temporary folder, retrying while HEC-DSS or SQLite let go of its files.</summary>
-        public static void DeleteFolder(string folder)
-        {
-            for (int attempt = 0; attempt < 10 && System.IO.Directory.Exists(folder); attempt++)
-            {
-                try
-                {
-                    System.IO.Directory.Delete(folder, recursive: true);
-                }
-                catch (System.IO.IOException)
-                {
-                    GC.Collect();
-                    GC.WaitForPendingFinalizers();
-                    System.Threading.Thread.Sleep(100);
-                }
-                catch (UnauthorizedAccessException)
-                {
-                    System.Threading.Thread.Sleep(100);
-                }
-            }
-        }
 
         /// <summary>
         /// Shows the document view on an element in a window, as MainProjectNode makes it, with a tab selected.

@@ -92,7 +92,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
 
                     // Every tab, then the document closes: the analysis is as it was.
                     foreach (TabItem tab in tabs) UnivariateAnalysisTesting.Select(tab);
-                    using (BestFitShell.WhenOpened<Window>(dialog => dialog.Close()))
+                    using (WindowAnswers.WhenOpened<Window>(dialog => dialog.Close()))
                         Documents(window).Single(d => d.Content == view).Close();
                     BestFitShell.Frame();
                     Assert.IsFalse(window.GetVisualDescendants().Any(v => v == view), "the document closed");
@@ -116,7 +116,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             double[] mode = (double[])saved.ModeCurve.Clone(), mean = (double[])saved.MeanCurve.Clone();
             double[,] intervals = (double[,])saved.ConfidenceIntervals.Clone();
 
-            using (BestFitShell.WhenOpened<Window>(dialog => { dialogs.Add(dialog.Title); dialog.Close(); }))
+            using (WindowAnswers.WhenOpened<Window>(dialog => { dialogs.Add(dialog.Title); dialog.Close(); }))
             {
                 Click(properties.EstimateButton);
                 Assert.IsTrue(ShellPublicVariables.SimulationInProgress);
@@ -160,7 +160,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             double dic = saved.DIC;
             double[] mode = (double[])saved.ModeCurve.Clone();
 
-            using (BestFitShell.WhenOpened<Window>(dialog => { dialogs.Add(dialog.Title); dialog.Close(); }))
+            using (WindowAnswers.WhenOpened<Window>(dialog => { dialogs.Add(dialog.Title); dialog.Close(); }))
             {
                 BestFitShell.StartClick(properties.EstimateButton);
                 Assert.AreEqual(Visibility.Visible, properties.CancelButton.Visibility, "the Cancel button replaces Estimate while it runs");
@@ -201,7 +201,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                 UserSettings.ColorTheme = theme.ToString();
                 ThemeManager.SetTheme(theme);
                 ElementNode.FindElementNode(b17c, node).IsSelected = true;
-                BestFitShell.Capture(window, "univariate-main-b17c-" + theme.ToString().ToLowerInvariant());
+                SharedControlsTesting.Capture(window, "univariate-main-b17c-" + theme.ToString().ToLowerInvariant());
             }
             ThemeManager.SetTheme(ThemeColor.Light);
         }, capture: true);

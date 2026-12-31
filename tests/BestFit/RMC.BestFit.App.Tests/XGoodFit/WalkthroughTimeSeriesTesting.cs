@@ -183,7 +183,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             MenuItem item = collection.ContextMenu.Items.OfType<MenuItem>().Single(m => m.Header as string == "New Time Series...");
             NameDialog dialog = null;
             using (session.Expect<NameDialog>())
-            using (BestFitShell.WhenOpened<NameDialog>(opened =>
+            using (WindowAnswers.WhenOpened<NameDialog>(opened =>
             {
                 dialog = opened;
                 opened.Text = name;

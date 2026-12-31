@@ -82,8 +82,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             Assert.IsNotNull(properties, name + ": its properties are shown");
             Assert.AreSame(element, node.GetControlElement(properties), name + ": the properties are its own");
             ShowEveryTab(properties);
-            Directory.CreateDirectory(Path.Combine(BestFitShell.RepositoryRoot, "artifacts", "screenshots", "examples", example));
-            BestFitShell.Capture(window, $"examples/{example}/{index:00}-{FileName(element.Name)}");
+            SharedControlsTesting.Capture(window, $"examples/{example}/{index:00}-{FileName(element.Name)}");
 
             document.Close();
             BestFitShell.Frame();

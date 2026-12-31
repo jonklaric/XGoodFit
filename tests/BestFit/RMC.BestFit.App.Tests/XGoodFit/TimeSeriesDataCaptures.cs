@@ -39,11 +39,10 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         private readonly List<BestFitProject> _projects = new List<BestFitProject>();
         private readonly List<Window> _windows = new List<Window>();
 
-        private CultureScope _culture;
+        private IDisposable _culture;
 
-        // The examples were saved, and their screenshots taken, in en-US (see TimeSeriesDataTesting.CultureScope).
         [TestInitialize]
-        public void Initialize() => _culture = new CultureScope("en-US");
+        public void Initialize() => _culture = ViewTesting.UseExamplesCulture();
 
         [TestCleanup]
         public void Cleanup()
@@ -92,7 +91,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                     }
                     if (theme == ThemeColor.Light)
                     {
-                        string export = Path.Combine(RepositoryRoot, "artifacts", "screenshots", $"time-series-data-{shot.Name}-export.png");
+                        string export = Path.Combine(Screenshots.RepositoryRoot, "artifacts", "screenshots", $"time-series-data-{shot.Name}-export.png");
                         Directory.CreateDirectory(Path.GetDirectoryName(export));
                         view.GetCurrentPlot().SaveBitmap(export, 1000, 650, OxyColors.White);
                     }

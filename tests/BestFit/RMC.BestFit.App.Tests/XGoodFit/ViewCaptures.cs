@@ -71,14 +71,14 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                 Window window = ViewTesting.Show(control, 1200, 700);
                 try
                 {
-                    Save(window, $"input-data-chronology-{theme}");
+                    SharedControlsTesting.Capture(window, $"input-data-chronology-{theme}");
                     control.FindControl<RadioButton>("FrequencyPlotRadioButton").IsChecked = true;
-                    Save(window, $"input-data-frequency-{theme}");
+                    SharedControlsTesting.Capture(window, $"input-data-frequency-{theme}");
                     control.FindControl<RadioButton>("ChronologyPlotRadioButton").IsChecked = true;
                     foreach (string tab in new[] { "SummaryStatisticsTab", "HypothesisTestsTab", "SeasonalityTab", "DensityTab", "HistogramTab", "QQTab", "ACFTab", "PACFTab" })
                     {
                         control.FindControl<TabItem>(tab).IsSelected = true;
-                        Save(window, $"input-data-{tab.Replace("Tab", "").ToLowerInvariant()}-{theme}");
+                        SharedControlsTesting.Capture(window, $"input-data-{tab.Replace("Tab", "").ToLowerInvariant()}-{theme}");
                     }
                 }
                 finally
@@ -104,18 +104,18 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                 try
                 {
                     control.FindControl<TabItem>("ThresholdDiagnosticsTab").IsSelected = true;
-                    Save(window, $"input-data-pot-mrl-{theme}");
+                    SharedControlsTesting.Capture(window, $"input-data-pot-mrl-{theme}");
                     control.FindControl<RadioButton>("ModifiedScalePlotRadioButton").IsChecked = true;
-                    Save(window, $"input-data-pot-modified-scale-{theme}");
+                    SharedControlsTesting.Capture(window, $"input-data-pot-modified-scale-{theme}");
                     control.FindControl<RadioButton>("ShapePlotRadioButton").IsChecked = true;
-                    Save(window, $"input-data-pot-shape-{theme}");
+                    SharedControlsTesting.Capture(window, $"input-data-pot-shape-{theme}");
                     control.FindControl<RadioButton>("MRLPlotRadioButton").IsChecked = true;
 
                     var usgs = new InputDataControl { Element = peakElement };
                     window.Content = usgs;
                     ViewTesting.Settle();
                     usgs.FindControl<TabItem>("USGSTextFileTab").IsSelected = true;
-                    Save(window, $"input-data-usgs-text-{theme}");
+                    SharedControlsTesting.Capture(window, $"input-data-usgs-text-{theme}");
                 }
                 finally
                 {
@@ -144,7 +144,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                     Window window = ViewTesting.Show(new InputDataPropertiesControl { Element = element }, 650, 800);
                     try
                     {
-                        Save(window, $"input-data-properties-{label}-{theme}");
+                        SharedControlsTesting.Capture(window, $"input-data-properties-{label}-{theme}");
                     }
                     finally
                     {
@@ -167,22 +167,22 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                 Window window = ViewTesting.Show(control, 1200, 700);
                 try
                 {
-                    Save(window, $"fitting-analysis-frequency-{theme}");
+                    SharedControlsTesting.Capture(window, $"fitting-analysis-frequency-{theme}");
                     foreach (string plot in new[] { "PDF", "CDF", "PP", "QQ" })
                     {
                         control.FindControl<RadioButton>(plot + "PlotRadioButton").IsChecked = true;
-                        Save(window, $"fitting-analysis-{plot.ToLowerInvariant()}-{theme}");
+                        SharedControlsTesting.Capture(window, $"fitting-analysis-{plot.ToLowerInvariant()}-{theme}");
                     }
                     control.FindControl<TabItem>("TabularResultsTab").IsSelected = true;
-                    Save(window, $"fitting-analysis-tabular-{theme}");
+                    SharedControlsTesting.Capture(window, $"fitting-analysis-tabular-{theme}");
 
                     var properties = new FittingAnalysisPropertiesControl { Element = element };
                     window.Width = 400;
                     window.Height = 700;
                     window.Content = properties;
-                    Save(window, $"fitting-analysis-properties-general-{theme}");
+                    SharedControlsTesting.Capture(window, $"fitting-analysis-properties-general-{theme}");
                     properties.FindControl<TabItem>("Options_TabItem").IsSelected = true;
-                    Save(window, $"fitting-analysis-properties-options-{theme}");
+                    SharedControlsTesting.Capture(window, $"fitting-analysis-properties-options-{theme}");
                 }
                 finally
                 {
@@ -220,27 +220,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                     Application.Current.RequestedThemeVariant = ThemeVariant.Light;
                 }
             }
-        }
-
-        // Renders the window to artifacts/screenshots/<name>.png, once layout, bindings and the plots have settled.
-        internal static void Save(Window window, string name)
-        {
-            ViewTesting.Settle();
-            Thread.Sleep(150);
-            ViewTesting.Settle();
-            using var frame = window.CaptureRenderedFrame() ?? throw new InvalidOperationException("No frame was rendered.");
-            frame.Save(Path.Combine(ScreenshotFolder(), name + ".png"), new PngBitmapEncoderOptions());
-        }
-
-        // The repository's artifacts/screenshots folder.
-        internal static string ScreenshotFolder()
-        {
-            var directory = new DirectoryInfo(AppContext.BaseDirectory);
-            while (directory != null && !File.Exists(Path.Combine(directory.FullName, "XGoodFit.slnx")))
-                directory = directory.Parent;
-            string folder = Path.Combine(directory?.FullName ?? AppContext.BaseDirectory, "artifacts", "screenshots");
-            Directory.CreateDirectory(folder);
-            return folder;
         }
     }
 }
