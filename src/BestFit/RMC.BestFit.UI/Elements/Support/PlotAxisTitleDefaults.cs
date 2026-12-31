@@ -6,13 +6,8 @@ using Avalonia.Data;
 using Avalonia.Data.Converters;
 using OxyPlot.Wpf;
 
-// XGoodFit port: Avalonia's binding API. A binding is cleared by disposing its expression, which
-// removes it, as WPF's BindingOperations.ClearBinding did; clearing the value alone would leave it
-// bound. WPF also clears a one-way binding when its target is given a local value, which is how
-// the user's edit of a bound title (in the plot properties editor) detaches the axis; Avalonia keeps
-// the binding, which would put the label back at its next change. So TitleBinding stops the binding
-// from setting the title again once anything else sets it, and IsDefaultManaged counts such a
-// released binding as cleared. (Disposing it would reset the title.)
+// XGoodFit port: Avalonia's binding API. A binding is cleared by disposing its expression (clearing the
+// value alone would leave it bound), and TitleBinding detaches a title that something else sets.
 
 namespace RMC.BestFit.UI
 {
@@ -149,9 +144,7 @@ namespace RMC.BestFit.UI
                 return false;
             }
 
-            // XGoodFit port: the binding's converter formats the label (as StringFormat would) and
-            // notes each title it gives the axis, so that a title set by anything else releases the
-            // binding, as WPF's local value cleared it.
+            // XGoodFit port: the binding's converter formats the label, as StringFormat would (see TitleBinding).
             if (TitleBindings.TryGetValue(axis, out var previous)) previous.Detach();
             var titleBinding = new TitleBinding(axis, stringFormat);
             var binding = new Binding(sourcePropertyName)
@@ -219,8 +212,6 @@ namespace RMC.BestFit.UI
             /// <summary>Whether a title set by something else has released the binding.</summary>
             public bool IsReleased { get; private set; }
 
-            /// <summary>Creates the binding's converter for an axis.</summary>
-            /// <param name="axis">The bound axis.</param>
             /// <param name="stringFormat">The format of the title, or null for the label itself.</param>
             public TitleBinding(Axis axis, string stringFormat)
             {
@@ -257,7 +248,6 @@ namespace RMC.BestFit.UI
                 ((AvaloniaObject)_axis).PropertyChanged -= Axis_PropertyChanged;
             }
 
-            /// <inheritdoc/>
             public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
             {
                 if (IsReleased) return BindingOperations.DoNothing;
@@ -267,7 +257,6 @@ namespace RMC.BestFit.UI
                 return title;
             }
 
-            /// <inheritdoc/>
             public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) =>
                 BindingOperations.DoNothing;
         }
