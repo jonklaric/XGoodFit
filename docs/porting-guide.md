@@ -224,7 +224,7 @@ XML. Code that uses it changes only where Avalonia's types differ:
 | `PropertyChanged` (`INotifyPropertyChanged`) | The same event, declared `new` over Avalonia's; cast to `AvaloniaObject` for Avalonia's |
 | `OnMouse*`, `OnManipulation*` overrides | `OnPointerPressed`, `Moved`, `Released`, `WheelChanged`, `Entered`, `Exited`; no touch gestures |
 | `public override OnApplyTemplate()` | `protected override OnApplyTemplate(TemplateAppliedEventArgs)` |
-| Clipboard copy | `SetTextAsync` / `SetBitmapAsync`, not awaited |
+| Clipboard copy | WpfCompat's `SetTextAndFlushAsync` / `SetBitmapAndFlushAsync`, not awaited |
 | `PlotCommands`, `ApplicationCommands.Copy` | WpfCompat's routed commands: `((RoutedCommand)command).Execute(parameter, plot)` |
 | `DrawingVisualHost.Visual` (WPF's `DrawingVisual`) | The port's `DrawingVisual`; `RenderOpen()` returns a `DrawingRecorder` |
 | `TextFormattingMode` on render contexts | Removed |

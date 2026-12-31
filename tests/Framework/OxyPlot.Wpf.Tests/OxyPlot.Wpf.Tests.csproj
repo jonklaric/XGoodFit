@@ -19,6 +19,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Compile Include="../WpfCompat.Tests/RecordingClipboard.cs" Link="RecordingClipboard.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
     <!-- Plot settings written by the WPF fork, to compare with the port's (see Fixtures/README.md). -->
     <None Include="Fixtures/**" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>

@@ -16,6 +16,7 @@ namespace OxyPlot.Wpf
     using Avalonia.Media;
     using Avalonia.Threading;
     using Avalonia.VisualTree;
+    using WpfCompat;
     using WpfCompat.Input;
 
     /// <summary>
@@ -248,7 +249,7 @@ namespace OxyPlot.Wpf
 
             var exporter = new PngExporter() { Width = (int)this.Bounds.Width, Height = (int)this.Bounds.Height };
             var bitmap = exporter.ExportToBitmap(this.ActualModel);
-            _ = TopLevel.GetTopLevel(this)?.Clipboard?.SetBitmapAsync(bitmap);
+            _ = TopLevel.GetTopLevel(this)?.Clipboard?.SetBitmapAndFlushAsync(bitmap);
         }
 
 

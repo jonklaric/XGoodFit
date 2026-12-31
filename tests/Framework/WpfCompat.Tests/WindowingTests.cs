@@ -1,4 +1,6 @@
+using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Media.Imaging;
 using Avalonia.Platform.Storage;
 using Avalonia.Threading;
 
@@ -126,6 +128,25 @@ public sealed class WindowingTests
             Clipboard.SetText("1\t2\n3\t4");
             Assert.IsTrue(Clipboard.ContainsText());
             Assert.AreEqual("1\t2\n3\t4", Clipboard.GetText());
+            window.Close();
+        });
+    }
+
+    /// <summary>On Windows, a clipboard that isn't flushed loses what was copied when the application closes.</summary>
+    [TestMethod]
+    public void Clipboard_FlushesWhatIsCopied()
+    {
+        HeadlessSession.Run(() =>
+        {
+            Input.CommandManager.InvalidateRequerySuggested();
+            var text = new TextBox();
+            var window = new Window { Content = text };
+            window.Show();
+            text.Focus();
+            using var image = new RenderTargetBitmap(new PixelSize(1, 1));
+            string[] setAndFlushed = ["SetDataAsync", "FlushAsync"];
+            CollectionAssert.AreEqual(setAndFlushed, RecordingClipboard.Record(() => Clipboard.SetText("1")));
+            CollectionAssert.AreEqual(setAndFlushed, RecordingClipboard.Record(() => Clipboard.SetImage(image)));
             window.Close();
         });
     }

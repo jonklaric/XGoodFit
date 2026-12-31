@@ -23,6 +23,7 @@ namespace OxyPlot.Wpf
     using Avalonia.Media;
     using Avalonia.Threading;
     using Avalonia.VisualTree;
+    using WpfCompat;
     using WpfCompat.Input;
     using CursorType = OxyPlot.CursorType;
 
@@ -643,7 +644,7 @@ namespace OxyPlot.Wpf
         /// <param name="text">The text.</param>
         public void SetClipboardText(string text)
         {
-            _ = TopLevel.GetTopLevel(this)?.Clipboard?.SetTextAsync(text);
+            _ = TopLevel.GetTopLevel(this)?.Clipboard?.SetTextAndFlushAsync(text);
         }
 
         /// <summary>
