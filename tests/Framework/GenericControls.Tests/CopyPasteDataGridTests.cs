@@ -508,6 +508,38 @@ public sealed class CopyPasteDataGridTests
     }
 
     [TestMethod]
+    public void Editing_WritesOnlyTextThatWasEdited()
+    {
+        HeadlessSession.Run(() =>
+        {
+            var rows = Rows(3);
+            var (window, grid) = ShowGrid(rows, g => g.AutoGeneratingColumn += (_, e) =>
+                ((ReflectionBinding)((DataGridTextColumn)e.Column).Binding!).StringFormat = e.PropertyName == nameof(GridRow.Value) ? "F0" : null);
+            rows[0].Value = 10.25;
+            void EditAndEnter(string? text)
+            {
+                grid.CurrentCell = new DataGridCellInfo(rows[0], grid.Columns[1], 0, 1);
+                Settle();
+                window.KeyPressQwerty(PhysicalKey.F2, RawInputModifiers.None);
+                Settle();
+                var editor = (TextBox)Cell(grid, 0, 1).Content!;
+                Assert.AreEqual("10", editor.Text);
+                editor.SelectAll();
+                window.Type(text ?? "");
+                window.KeyPressQwerty(PhysicalKey.Enter, RawInputModifiers.None);
+                Settle();
+                Assert.AreEqual("1,1", string.Join(" ", grid.SelectedCells.Select(c => $"{c.RowIndex},{c.Column.DisplayIndex}")), "Enter commits and moves down");
+            }
+
+            EditAndEnter(null);
+            Assert.AreEqual(10.25, rows[0].Value, "nothing was typed, so the rounded text isn't written");
+            EditAndEnter("10");
+            Assert.AreEqual(10, rows[0].Value, "typed text is written, though it's the text the cell showed");
+            window.Close();
+        });
+    }
+
+    [TestMethod]
     public void Keyboard_MovesTheCellSelection_AsInWpf()
     {
         HeadlessSession.Run(() =>

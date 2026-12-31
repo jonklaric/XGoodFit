@@ -210,6 +210,8 @@ namespace GenericControls
             AddHandler(PointerPressedEvent, Navigation_End, RoutingStrategies.Tunnel, handledEventsToo: true);
             CurrentCellChanged += (sender, e) => SelectForNavigation();
             SelectedCellsChanged += (sender, e) => NoteSelectionAnchor();
+            // XGoodFit port: a cell whose text nobody edited isn't written back, as in WPF (see the end of the class).
+            AddHandler(TextBox.TextChangingEvent, (sender, e) => _cellTextEdited = true);
             // XGoodFit port: the cells show their values through one-way bindings, as WPF's do (DataGridDisplayBinding).
             DataGridDisplayBinding.Register();
             // XGoodFit port: the row of column headers is as high as the headers at their columns' widths (DataGridColumnHeaderHeight).
@@ -2050,6 +2052,40 @@ namespace GenericControls
         {
             if (!_selectingForNavigation && SelectedCells.Count == 1)
                 _selectionAnchor = SelectedCells[0];
+        }
+
+        // Whether the text of the cell being edited has changed since its editor was shown.
+        private bool _cellTextEdited;
+
+        // Whether the grid is ending an edit that changed nothing.
+        private bool _endingUneditedCell;
+
+        /// <inheritdoc/>
+        protected override void OnPreparingCellForEdit(DataGridPreparingCellForEditEventArgs e)
+        {
+            base.OnPreparingCellForEdit(e);
+            _cellTextEdited = false;
+        }
+
+        // WPF's bindings write a cell's text back only once it's been edited. ProDataGrid's commit always writes it,
+        // which rounds the value to the text shown, or sets it to itself. So an unedited cell's commit is a cancel.
+        /// <inheritdoc/>
+        protected override void OnCellEditEnding(DataGridCellEditEndingEventArgs e)
+        {
+            if (_endingUneditedCell)
+                return;
+            base.OnCellEditEnding(e);
+            if (e.Cancel || _cellTextEdited || e.EditAction != DataGridEditAction.Commit || e.EditingElement is not TextBox)
+                return;
+            _endingUneditedCell = true;
+            try
+            {
+                CancelEdit(DataGridEditingUnit.Cell);
+            }
+            finally
+            {
+                _endingUneditedCell = false;
+            }
         }
 
         // WPF's MultiSelector.CanSelectMultipleItems: whether the selection mode allows several items.

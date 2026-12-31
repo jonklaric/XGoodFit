@@ -23,6 +23,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Data;
+using Avalonia.Data.Converters;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Media;
@@ -858,8 +859,12 @@ namespace RMC_BestFit
                 Header = header,
                 // XGoodFit port: a compiled binding to the row view's string indexer, which converts in WPF's binding
                 // culture (FormattingCulture, plan §5.2) where WPF's names none. Avalonia's reflection binding can't
-                // choose among DataRowView's three indexers, so its "[" + raw + "]" shows nothing.
+                // choose among DataRowView's three indexers, so its "[" + raw + "]" shows nothing. WPF binds the column,
+                // a double; the indexer is an object, so the text is converted here, or the table would read it in
+                // the machine's culture.
                 Binding = CompiledBinding.Create<System.Data.DataRowView, object>(row => row[raw],
+                    converter: new FuncValueConverter<object, object>(value => value,
+                        text => DefaultValueConverter.Instance.ConvertBack(text, typeof(double), null, FormattingCulture.Current)),
                     stringFormat: "G",
                     updateSourceTrigger: Avalonia.Data.UpdateSourceTrigger.LostFocus,
                     converterCulture: FormattingCulture.Current),

@@ -188,6 +188,40 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             Assert.AreEqual("104", CompositeAnalysisViewTests.CellText(grid, 0, 1));
         }
 
+        /// <summary>
+        /// On a comma-decimal machine: Enter in a response cell nobody typed in keeps the results, and a typed
+        /// value is read as the cells show theirs, with a point.
+        /// </summary>
+        [STATestMethod]
+        public void ResponseGrid_KeepsAnUntouchedCell_AndReadsWhatIsTypedAsItShowsIt()
+        {
+            using var culture = new CultureScope("de-DE");
+            UseAppResources(ThemeColor.Light);
+            var element = Element<CoincidentFrequencyAnalysis>(OpenProject(SumOfNormals), NearZero);
+            var grid = Host(new CoincidentFrequencyControl { Element = element }).BivariateDataGrid;
+            void EditAndEnter(string text)
+            {
+                grid.Focus();
+                grid.CurrentCell = new DataGridCellInfo(grid.Items[2], grid.Columns[3], 2, 3);
+                Settle();
+                _windows[0].KeyPressQwerty(PhysicalKey.F2, RawInputModifiers.None);
+                Settle();
+                ((TextBox)grid.GetCell(2, 3).Content).SelectAll();
+                foreach (char c in text) _windows[0].KeyTextInput(c.ToString());
+                _windows[0].KeyPressQwerty(PhysicalKey.Enter, RawInputModifiers.None);
+                Settle();
+            }
+
+            EditAndEnter("");
+            Assert.AreEqual(170, element.BivariateResponse[2, 3]);
+            Assert.IsTrue(element.IsEstimated, "nothing was typed, so the results stay");
+            Assert.IsFalse(element.UndoManager.CanUndo);
+
+            EditAndEnter("170.5");
+            Assert.AreEqual(170.5, element.BivariateResponse[2, 3]);
+            Assert.AreEqual("170.5", CompositeAnalysisViewTests.CellText(grid, 2, 3));
+        }
+
         [STATestMethod]
         public void ResultsTables_ShowTheProbabilitiesAndStatistics_InUsFormats()
         {
