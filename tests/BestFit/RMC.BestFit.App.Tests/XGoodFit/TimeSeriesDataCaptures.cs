@@ -79,7 +79,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                         _projects.Add(project);
                     }
                     var element = Element<TimeSeriesElement>(project, shot.Element);
-                    if (element.TimeSeries.Count > 200000 && Environment.GetEnvironmentVariable("XGOODFIT_LARGE_TESTS") != "1") continue;
+                    if (element.TimeSeries.Count > WalkthroughTimeSeriesTesting.LargeRecord && Environment.GetEnvironmentVariable("XGOODFIT_LARGE_TESTS") != "1") continue;
                     var (view, window) = ShowView(element, shot.Tab);
                     _windows.Add(window);
                     var selector = view.FindControl<AlternativeTimeSeriesControl>("AlternativeTimeSeriesSelector");

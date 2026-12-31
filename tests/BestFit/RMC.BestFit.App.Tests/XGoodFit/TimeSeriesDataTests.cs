@@ -24,6 +24,7 @@ using RMC_BestFit;
 using WpfCompat;
 using static RMC.BestFit.App.Tests.XGoodFit.SharedControlsTesting;
 using static RMC.BestFit.App.Tests.XGoodFit.TimeSeriesDataTesting;
+using static RMC.BestFit.App.Tests.XGoodFit.WalkthroughTimeSeriesTesting;
 using Wpf = OxyPlot.Wpf;
 
 namespace RMC.BestFit.App.Tests.XGoodFit
@@ -61,13 +62,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             _culture = null;
         }
 
-        /// <summary>
-        /// Views of the largest records (over 200,000 observations) are left to <see cref="LargestRecords_DrawAsRmcBestFitDid_AndShowingThemChangesNothing"/>:
-        /// NumericControls' table makes a validating row for each observation, as upstream's does, so a view of a
-        /// million holds over a gigabyte, too much for the default run on a small CI machine.
-        /// </summary>
-        private const int LargeRecord = 200000;
-
         [STATestMethod]
         public void Plots_DrawTheStoredSeries_AsRmcBestFitDid()
         {
@@ -79,8 +73,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         [TestCategory("Large")]
         public void LargestRecords_DrawAsRmcBestFitDid_AndShowingThemChangesNothing()
         {
-            if (Environment.GetEnvironmentVariable("XGOODFIT_LARGE_TESTS") != "1")
-                Assert.Inconclusive("Views of the examples' largest records take several gigabytes: set XGOODFIT_LARGE_TESTS=1 to run this test.");
+            RequireLarge();
             UseAppResources(ThemeColor.Light);
             ForEachNativePlot(large: true);
             foreach (string example in Examples)
@@ -402,7 +395,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             Assert.AreEqual(TimeInterval.OneYear, element.TimeSeries.TimeInterval);
             Assert.AreEqual(element.TimeSeries[0].Index.AddYears(1), element.TimeSeries[1].Index);
             Assert.AreEqual(element.TimeSeries.Count, grid.Items.Count);
-            Assert.AreEqual(element.TimeSeries[1].Index.ToString("g", CultureInfo.GetCultureInfo("en-US")), GridText(grid, 1, 1), "the table shows the new dates");
+            Assert.AreEqual(element.TimeSeries[1].Index.ToString("g", CultureInfo.GetCultureInfo("en-US")), CellText(grid.GetCell(1, 1)), "the table shows the new dates");
         }
 
         [STATestMethod]
@@ -471,15 +464,10 @@ namespace RMC.BestFit.App.Tests.XGoodFit
 
             WithUiContext(() =>
             {
-                ClickButton(properties.ProcessDataButton);
+                BestFitShell.StartClick(properties.ProcessDataButton);
                 Assert.IsFalse(properties.ProcessDataButton.IsEnabled, "the button waits for the download");
-                for (int i = 0; i < 600 && !properties.ProcessDataButton.IsEnabled; i++)
-                {
-                    System.Threading.Thread.Sleep(100);
-                    Settle();
-                }
+                BestFitShell.WaitUntil(() => properties.ProcessDataButton.IsEnabled, TimeSpan.FromSeconds(60), "the download to finish, or time out with a message");
             });
-            Assert.IsTrue(properties.ProcessDataButton.IsEnabled, "the download finished, or timed out with a message");
             Assert.IsTrue(element.TimeSeries.Count >= 69, "the record has at least the saved peaks");
             CollectionAssert.AreEqual(stored, element.TimeSeries.Select(o => (o.Index, o.Value)).Take(20).ToList(), "the early peaks are the saved ones");
             var line = view.TimeSeriesPlot.Series.OfType<Wpf.LineSeries>().Single();
@@ -805,12 +793,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         private static double Number(JsonElement value) =>
             value.ValueKind == JsonValueKind.Number ? value.GetDouble() : double.Parse(value.GetString() ?? "NaN", CultureInfo.InvariantCulture);
 
-        private static void ClickButton(Button button)
-        {
-            button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-            Settle();
-        }
-
         private static void Select(DataGrid grid, params (int Row, int Column)[] cells)
         {
             var items = grid.CollectionView.Cast<object>().ToList();
@@ -824,12 +806,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             Settle();
         }
 
-        private static DataGridCell Cell(DataGrid grid, int row, int column) =>
-            grid.GetVisualDescendants().OfType<DataGridCell>()
-                .Single(c => c.OwningRow is { } r && r.IsVisible && r.Index == row && c.OwningColumn?.DisplayIndex == column && grid.Columns.Contains(c.OwningColumn));
-
-        private static string GridText(DataGrid grid, int row, int column) => CellText(Cell(grid, row, column));
-
         private static string CellText(DataGridCell cell) => cell.GetVisualDescendants().OfType<TextBlock>().FirstOrDefault()?.Text ?? "";
 
         // Edits a cell as a user does: F2, the text, Enter.
@@ -840,33 +816,19 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             Settle();
             window.KeyPressQwerty(PhysicalKey.F2, RawInputModifiers.None);
             Settle();
-            var editor = (TextBox)Cell(grid, row, column).Content;
+            var editor = (TextBox)grid.GetCell(row, column).Content;
             editor.SelectAll();
             foreach (char c in text) window.KeyTextInput(c.ToString());
             window.KeyPressQwerty(PhysicalKey.Enter, RawInputModifiers.None);
             Settle();
         }
 
-        // Runs an answer on the next window of type T that opens, once it's ready (a modal window runs its own loop).
-        private static IDisposable WhenOpened<T>(Action<T> answer) where T : Window
-        {
-            IDisposable handler = null;
-            handler = Window.WindowOpenedEvent.AddClassHandler<T>((window, _) =>
-            {
-                handler?.Dispose();
-                Dispatcher.UIThread.Post(() => answer(window), DispatcherPriority.Background);
-            });
-            return handler;
-        }
-
         // Answers the next message box with the button given, and gives back its title and text.
         private static IDisposable AnswerMessageBox(string button, Action<string, string> seen) =>
-            WhenOpened<MessageBoxWindow>(window =>
+            WindowAnswers.WhenOpened<MessageBoxWindow>(window =>
             {
                 seen(window.Title, window.FindControl<TextBlock>("MessageText")?.Text ?? "");
-                window.FindControl<StackPanel>("ButtonPanel").Children.OfType<Button>()
-                    .Single(b => (b.Content as string ?? (b.Content as TextBlock)?.Text) == button)
-                    .RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                BestFitShell.ClickButton(window, button);
             });
     }
 }

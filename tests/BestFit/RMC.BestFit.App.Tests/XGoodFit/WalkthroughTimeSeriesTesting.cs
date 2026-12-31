@@ -23,7 +23,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
     {
         /// <summary>
         /// Records over this many observations open in category Large only: a view costs about 1 KB per observation
-        /// (NumericControls' table makes a row for each, as upstream's), as TimeSeriesDataTests has it.
+        /// (NumericControls' table makes a validating row for each, as upstream's), too much for a small CI machine.
         /// </summary>
         internal const int LargeRecord = 200000;
 
