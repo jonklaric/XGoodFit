@@ -1,5 +1,4 @@
 using System.ComponentModel;
-using System.Globalization;
 using System.Runtime.CompilerServices;
 using Avalonia;
 using Avalonia.Data;
@@ -19,24 +18,13 @@ namespace WpfCompat.Data;
 /// <para>
 /// Avalonia's <c>MultiBinding</c> is one-way. This one binds each of its bindings to a hidden attached
 /// property of the target element, so they resolve names and data contexts as bindings on the element
-/// itself do, and gives the target a binding to an object that holds the converted value:
+/// itself do.
 /// </para>
-/// <list type="bullet">
-/// <item>When a binding's value changes, the converter's <see cref="IMultiValueConverter.Convert"/>
-/// gives the target its new value.</item>
-/// <item>When the target changes otherwise, as when the user edits it, <see cref="IMultiValueConverter.ConvertBack"/>
-/// gives each binding a value, and the bindings that are two-way write theirs to their sources. As in
-/// WPF, the value the target was just given isn't converted back (Avalonia's bindings write it back; a
-/// converter that shows an automatic colour as the colour it will be would then fix the colour). A
-/// binding whose mode is Default takes the multi-binding's, as in WPF. A value of
-/// <see cref="BindingOperations.DoNothing"/> leaves its binding as it is.</item>
-/// <item>The converter's result <see cref="AvaloniaProperty.UnsetValue"/> gives the target the
-/// <see cref="FallbackValue"/>, and null the <see cref="TargetNullValue"/>, when they're set.</item>
-/// </list>
 /// <para>
-/// The target types passed to <c>ConvertBack</c> are those of the bindings' current values (WPF passes
-/// their source properties' types). Conversions use <see cref="ConverterCulture"/>, or WpfCompat's
-/// <see cref="FormattingCulture"/> as WPF's bindings use en-US.
+/// As in WPF, the value the target was just given isn't converted back (Avalonia's bindings write it back;
+/// a converter that shows an automatic colour as the colour it will be would then fix the colour), and a
+/// binding whose mode is Default takes the multi-binding's. The target types passed to <c>ConvertBack</c>
+/// are those of the bindings' current values (WPF passes their source properties' types).
 /// </para>
 /// <para>XGoodFit addition, for upstream's two-way multi-bindings (OxyPlotControls' colour editors).</para>
 /// </remarks>
@@ -49,23 +37,11 @@ public sealed class MultiBinding
     /// <summary>The converter: WPF's two-way <see cref="IMultiValueConverter"/>.</summary>
     public IMultiValueConverter? Converter { get; set; }
 
-    /// <summary>The parameter passed to the converter.</summary>
-    public object? ConverterParameter { get; set; }
-
-    /// <summary>The culture passed to the converter; WpfCompat's <see cref="FormattingCulture"/> when null.</summary>
-    public CultureInfo? ConverterCulture { get; set; }
-
     /// <summary>The direction: OneWay or TwoWay (Default is the target property's default).</summary>
     public BindingMode Mode { get; set; }
 
     /// <summary>When the target updates the sources (the target binding's trigger).</summary>
     public UpdateSourceTrigger UpdateSourceTrigger { get; set; }
-
-    /// <summary>The target's value when the converter returns <see cref="AvaloniaProperty.UnsetValue"/>.</summary>
-    public object? FallbackValue { get; set; } = AvaloniaProperty.UnsetValue;
-
-    /// <summary>The target's value when the converter returns null.</summary>
-    public object? TargetNullValue { get; set; } = AvaloniaProperty.UnsetValue;
 
     /// <summary>Binds the bindings to the element being loaded, and returns the binding for its property.</summary>
     public BindingBase ProvideValue(IServiceProvider serviceProvider)
@@ -101,7 +77,7 @@ public sealed class MultiBinding
     // properties of the target.
     private sealed class Expression : INotifyPropertyChanged
     {
-        private readonly MultiBinding _binding;
+        private readonly IMultiValueConverter _converter;
         private readonly AvaloniaObject _target;
         private readonly Type _targetType;
         private readonly AttachedProperty<object?>[] _slots;
@@ -113,7 +89,7 @@ public sealed class MultiBinding
 
         public Expression(MultiBinding binding, AvaloniaObject target, Type targetType, BindingMode mode)
         {
-            _binding = binding;
+            _converter = binding.Converter ?? throw new InvalidOperationException("WpfCompat's MultiBinding needs a converter.");
             _target = target;
             _targetType = targetType;
             _twoWay = mode is BindingMode.TwoWay or BindingMode.OneWayToSource;
@@ -165,8 +141,6 @@ public sealed class MultiBinding
             }
         }
 
-        private CultureInfo Culture => _binding.ConverterCulture ?? FormattingCulture.Current;
-
         private void OnTargetPropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
         {
             int index = Array.IndexOf(_slots, e.Property);
@@ -188,32 +162,16 @@ public sealed class MultiBinding
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Value)));
         }
 
-        private object? Convert()
-        {
-            if (_binding.Converter is not { } converter)
-            {
-                return AvaloniaProperty.UnsetValue;
-            }
-            object? value = converter.Convert(_values.ToArray(), _targetType, _binding.ConverterParameter, Culture);
-            if (value == AvaloniaProperty.UnsetValue && _binding.FallbackValue != AvaloniaProperty.UnsetValue)
-            {
-                return _binding.FallbackValue;
-            }
-            if (value is null && _binding.TargetNullValue != AvaloniaProperty.UnsetValue)
-            {
-                return _binding.TargetNullValue;
-            }
-            return value;
-        }
+        private object? Convert() => _converter.Convert(_values.ToArray(), _targetType, null, FormattingCulture.Current);
 
         private void UpdateSources(object? value)
         {
-            if (!_twoWay || _binding.Converter is not { } converter)
+            if (!_twoWay)
             {
                 return;
             }
             Type[] types = _values.Select(v => v?.GetType() ?? typeof(object)).ToArray();
-            object?[]? values = converter.ConvertBack(value!, types, _binding.ConverterParameter, Culture);
+            object?[]? values = _converter.ConvertBack(value!, types, null, FormattingCulture.Current);
             if (values is null)
             {
                 return;
