@@ -10,7 +10,7 @@ using Avalonia.Controls.Templates;
 using Avalonia.Headless;
 using Avalonia.Input;
 using Avalonia.Interactivity;
-using Avalonia.Media;
+using Avalonia.Styling;
 using Avalonia.VisualTree;
 using WpfCompat;
 using static GenericControls.Tests.GridTesting;
@@ -640,6 +640,41 @@ public sealed class CopyPasteDataGridTests
     }
 
     [TestMethod]
+    [DataRow("CopyPasteDataGridCellStyle")]
+    [DataRow("DataGridCellStyle")]
+    public void TheBlankPartOfACell_TakesTheMouse(string cellTheme)
+    {
+        HeadlessSession.Run(() =>
+        {
+            UseAppResources();
+            var (window, grid) = ShowGrid(Rows(3), g =>
+            {
+                g.CellTheme = (ControlTheme)Application.Current!.FindResource(cellTheme)!;
+                g.ColumnWidth = new DataGridLength(100);
+            });
+            AvaloniaHeadlessPlatform.ForceRenderTimerTick(); // the mouse finds only what has been rendered
+            string Selected() => string.Join(" ", grid.SelectedCells.Select(c => $"{c.RowIndex},{c.Column.DisplayIndex}").Order());
+            Point Blank(int row, int column) => window.CenterOf(Cell(grid, row, column));
+
+            window.Click(Cell(grid, 1, 1));
+            Settle();
+            Assert.AreEqual("1,1", Selected());
+
+            window.MouseDown(Blank(0, 0), MouseButton.Left);
+            window.MouseMove(Blank(1, 1), RawInputModifiers.LeftMouseButton);
+            window.MouseUp(Blank(1, 1), MouseButton.Left);
+            Settle();
+            Assert.AreEqual("0,0 0,1 1,0 1,1", Selected(), "dragging selects the rectangle of cells");
+
+            window.Click(Cell(grid, 2, 1));
+            window.Click(Cell(grid, 2, 1));
+            Settle();
+            Assert.IsInstanceOfType<TextBox>(Cell(grid, 2, 1).Content, "a double click edits the cell");
+            window.Close();
+        });
+    }
+
+    [TestMethod]
     [DataRow(PhysicalKey.Tab, RawInputModifiers.None, "1,0")]
     [DataRow(PhysicalKey.Enter, RawInputModifiers.Shift, "0,1")]
     public void AGridInACellsPopup_IsEditedWithTheMouse_AndTakesItsKeys(PhysicalKey key, RawInputModifiers modifiers, string innerCell)
@@ -662,7 +697,6 @@ public sealed class CopyPasteDataGridTests
             // Shift+Enter moves up, so it starts from the second row.
             int row = key == PhysicalKey.Tab ? 0 : 1;
             DataGridCell cell = Cell(inner, row, key == PhysicalKey.Tab ? 2 : 1);
-            cell.Background = Brushes.Transparent; // as the distribution popup's cells
             Settle();
             AvaloniaHeadlessPlatform.ForceRenderTimerTick(); // the mouse finds only what has been rendered
             TopLevel root = TopLevel.GetTopLevel(inner)!;
