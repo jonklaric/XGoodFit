@@ -44,23 +44,23 @@ Keep the handlers the toolbar adds, and remove them when it lets go of the plot:
 
 ```csharp
 // one record per wired annotation
-private readonly List<(OxyPlot.Annotations.Annotation Target, EventHandler<OxyMouseDownEventArgs> Down,
+private readonly List<(Wpf.Annotation Annotation, OxyPlot.Annotations.Annotation Target, EventHandler<OxyMouseDownEventArgs> Down,
     EventHandler<OxyMouseEventArgs> Move, EventHandler<OxyMouseEventArgs> Up)> _annotationHandlers = new();
 
-private void DetachAnnotationHandlers()
+private void DetachAnnotationHandlers(Func<Wpf.Annotation, bool> which)
 {
-    foreach (var h in _annotationHandlers)
+    foreach (var h in _annotationHandlers.Where(h => which(h.Annotation)).ToList())
     {
         h.Target.MouseDown -= h.Down;
         h.Target.MouseMove -= h.Move;
         h.Target.MouseUp -= h.Up;
+        _annotationHandlers.Remove(h);
+        _annotationsWithMouseHandlers.Remove(h.Annotation);
     }
-    _annotationHandlers.Clear();
-    _annotationsWithMouseHandlers.Clear();
 }
 ```
 
-Call it in `InitializePlot`'s old-plot branch and for annotations removed from the collection (`e.OldItems`, and `Reset`). `Unloaded` needs it too, with the removal of the plot's other handlers (model, collection and layout), and `Loaded` then wires them all again if the plot is still set. Or route the three events through one weak handler per annotation. No compatibility risk: dragging works the same on the current plot.
+Call it for every annotation in `InitializePlot`'s old-plot branch, and for only the removed ones when the collection changes (`e.OldItems`; after a `Reset`, those no longer in the collection), so that the others can still be dragged. `Unloaded` needs it for every annotation too, with the removal of the plot's other handlers (model, collection and layout), and `Loaded` then wires them all again if the plot is still set. Or route the three events through one weak handler per annotation. No compatibility risk: dragging works the same on the current plot.
 
 ## How XGoodFit handles it
 

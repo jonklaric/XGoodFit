@@ -40,6 +40,7 @@ Because the subclass's method is declared `new`, not `override`, the base class'
 
 - `OnCloseWindow` is documented as "Prevents window closure if a simulation is currently in progress", so the window is meant to stay open during a run.
 - The window is modeless (`Show()`), so after it closes the user is back in the main window with the run still going. `ShellPublicVariables.SimulationInProgress` stays `true` until the run ends, and the main window's `Document_Closing` and `MainWindow_Closing` then cancel every close without a message. Batch runs of Bayesian analyses can take a long time.
+- For the same reason a second batch window can be opened and started beside the first (found by reading). The flag is one `bool`, which each run clears when it ends, so once the shorter run has ended, the shell lets the user close the project or open another while the longer one still works on it.
 
 ## Where in the source
 
@@ -67,6 +68,7 @@ Because the subclass's method is declared `new`, not `override`, the base class'
    }
    ```
 2. Handle `Closing` as well, so Alt+F4 and the taskbar's Close are covered: either cancel it during a run, or ask whether to cancel the run and, if so, call `_cancellationTokenSource.Cancel()` and `_runner.Cancel()` before closing.
+3. Count the runs in progress instead of keeping one `bool`, or refuse to start a batch while another runs.
 
 Asking (2) is friendlier than refusing silently. No compatibility risk.
 

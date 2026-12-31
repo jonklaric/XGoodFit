@@ -163,7 +163,7 @@ These leads are still to be checked and written up:
 
 ## Considered and excluded
 
-| Lead | Target | Why it's not an upstream issue |
+| Lead | Target | Why it's not an upstream issue (or not a separate one) |
 |---|---|---|
 | Project `LastModified` written one save late | RMC-BestFit | The cascade does stamp it after the row is written, but the app saves only dirty projects (`MainWindow.SaveProject`), and any element edit makes the project dirty, so it's stamped before writing. Only code calling `Project.Save()` on a clean project, as XGoodFit's reference tool did, writes the previous save's time. |
 | The default connection converts files to WAL and leaves `-wal`/`-shm` files | WPF-Framework (DatabaseManager) / RMC-BestFit | Deliberate ("Designed to optimize insertion time"). All 32 examples are already WAL, the side files are removed on close, and a read-only copy opens fine. What remains is SQLite's documented caveat for several machines on one network share, which wasn't observed. |

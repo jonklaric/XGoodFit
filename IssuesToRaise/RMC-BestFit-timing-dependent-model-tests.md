@@ -41,4 +41,4 @@ Both tests are about behaviour (analyses run concurrently; cancellation is honou
 
 ## How XGoodFit handles it
 
-XGoodFit (a port of RMC-BestFit to Avalonia) runs the model tests unchanged except for four, which it leaves out: these two; `Documentation_LocalLinksResolve`, whose links lead to folders XGoodFit doesn't copy; and `XYOrdinatesChange_EstimatedAnalysis_PreservesMcmcResults`, which has [its own issue](RMC-BestFit-reprocess-race-clears-isestimated.md): [`scripts/run-upstream-tests.sh` lines 57-70](https://github.com/jonklaric/XGoodFit/blob/fcb3902c2937662ed5f1b3869e0ea019e88e3c63/scripts/run-upstream-tests.sh#L57-L70).
+XGoodFit (a port of RMC-BestFit to Avalonia) runs the model tests unchanged, but leaves out a few, these two among them: [`scripts/run-upstream-tests.sh` lines 57-70](https://github.com/jonklaric/XGoodFit/blob/fcb3902c2937662ed5f1b3869e0ea019e88e3c63/scripts/run-upstream-tests.sh#L57-L70).

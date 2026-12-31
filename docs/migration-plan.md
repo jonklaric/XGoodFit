@@ -276,7 +276,7 @@ Its tests compare the plot XML, byte for byte, with what the WPF fork writes. `O
   - Not covered: text that RMC-BestFit stores as given keeps the line ends it was given through RMC-BestFit's save, such as a multi-line description typed on macOS or Linux (the text reads the same). The project's dock and explorer layouts are written only by the GUI, so these files don't contain them. D13's fixed date format will remove the narrow no-break spaces; this job checks that RMC-BestFit still reads the dates.
 - Performance benchmarks versus WPF: large time-series grids, MCMC plots, startup.
 - Keyboard and accessibility pass.
-- A "known differences" page (D12).
+- A "known differences" page (D12): **done** ([`docs/differences-from-rmc-bestfit.md`](differences-from-rmc-bestfit.md)); each new difference is added to it.
 - RC → beta testers → 1.0.
 
 ---
@@ -391,7 +391,7 @@ USACE is actively developing BestFit (2.0.1 shipped recently).
 
 | # | Decision | Answer | What it changes |
 |---|---|---|---|
-| D12 | Upstream bugs that lose data | Fix them in the port, and document every such change | The fixes (and every other deliberate difference) will be listed in `docs/differences-from-rmc-bestfit.md`, not written yet; upstream's other bugs stay as they are and are documented in `IssuesToRaise/` |
+| D12 | Upstream bugs that lose data | Fix them in the port, and document every such change | The fixes (and every other deliberate difference) are listed in [`docs/differences-from-rmc-bestfit.md`](differences-from-rmc-bestfit.md); upstream's other bugs stay as they are and are documented in `IssuesToRaise/` |
 | D13 | Dates in project files | A fixed format for now: what RMC-BestFit writes on a US machine (`M/d/yyyy h:mm:ss tt`, UTC) | Project and element dates load and save the same in every culture; choosing an import's date format comes after the port (§13) |
 | D14 | Icon | An XGoodFit logo broadly like RMC-BestFit's, with an X: distinct, and cross-platform | Replaces the stand-in icon in the packages and the window |
 | D15 | Upstream issues | Keep collecting them in `IssuesToRaise/`; the user contacts USACE/HEC-RMC about how to report them | Nothing is posted upstream |
