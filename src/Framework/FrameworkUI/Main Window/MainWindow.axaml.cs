@@ -3064,7 +3064,7 @@ namespace FrameworkUI
             this.CommandBindings.Add(new CommandBinding(ApplicationCommands.Undo, UndoCommandBinding_Executed, UndoCommandBinding_CanExecute));
             this.CommandBindings.Add(new CommandBinding(ApplicationCommands.Redo, RedoCommandBinding_Executed, RedoCommandBinding_CanExecute));
 
-            KeyModifiers command = Application.Current?.PlatformSettings?.HotkeyConfiguration.CommandModifiers ?? KeyModifiers.Control;
+            KeyModifiers command = ApplicationCommands.CommandKey();
             KeyBindings.Add(new KeyBinding { Gesture = new KeyGesture(Key.N, command | KeyModifiers.Shift), Command = ApplicationCommands.New });
             KeyBindings.Add(new KeyBinding { Gesture = new KeyGesture(Key.O, command | KeyModifiers.Shift), Command = ApplicationCommands.Open });
             KeyBindings.Add(new KeyBinding { Gesture = new KeyGesture(Key.S, command), Command = ApplicationCommands.Save });

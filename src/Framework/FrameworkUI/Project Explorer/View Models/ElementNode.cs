@@ -91,14 +91,10 @@ namespace FrameworkUI.ProjectExplorer
         /// <summary>
         /// Context menu items.
         /// </summary>
-        private readonly MenuItem _editMenuItem = new MenuItem() { Header = "Edit...", InputGesture = new KeyGesture(Key.E, CommandModifiers()) };
-        private readonly MenuItem _copyMenuItem = new MenuItem() { Header = "Copy...", InputGesture = new KeyGesture(Key.C, CommandModifiers()) };
+        private readonly MenuItem _editMenuItem = new MenuItem() { Header = "Edit...", InputGesture = new KeyGesture(Key.E, ApplicationCommands.CommandKey()) };
+        private readonly MenuItem _copyMenuItem = new MenuItem() { Header = "Copy...", InputGesture = new KeyGesture(Key.C, ApplicationCommands.CommandKey()) };
         private readonly MenuItem _renameMenuItem = new MenuItem() { Header = "Rename...", InputGesture = new KeyGesture(Key.F2) };
         private readonly MenuItem _deleteMenuItem = new MenuItem() { Header = "Delete...", InputGesture = new KeyGesture(Key.Delete) };
-
-        // XGoodFit port: the platform's command key, which WpfCompat's Keyboard reports as Control.
-        private static KeyModifiers CommandModifiers() =>
-            Avalonia.Application.Current?.PlatformSettings?.HotkeyConfiguration.CommandModifiers ?? KeyModifiers.Control;
 
         /// <summary>
         /// Event is raised when the element node is selected.

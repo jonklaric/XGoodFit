@@ -827,7 +827,7 @@ namespace GenericControls
         private void Me_KeyDown(object sender, KeyEventArgs e)
         {
             // XGoodFit port: the platform's command key (Ctrl, or Cmd on macOS), held with the key.
-            if ((e.KeyModifiers & (Application.Current?.PlatformSettings?.HotkeyConfiguration.CommandModifiers ?? KeyModifiers.Control)) != 0)
+            if ((e.KeyModifiers & ApplicationCommands.CommandKey()) != 0)
             {
                 if (e.Key == Key.V)
                     PasteClipboard();

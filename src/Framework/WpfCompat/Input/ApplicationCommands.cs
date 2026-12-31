@@ -102,6 +102,7 @@ public static class ApplicationCommands
         new(() => new RoutedUICommand(text, name, typeof(ApplicationCommands),
             gestures.Select(g => new KeyGesture(g.Key, g.Modifiers is KeyModifiers modifiers ? modifiers : CommandKey()))));
 
-    private static KeyModifiers CommandKey() =>
+    /// <summary>The platform's command key: Ctrl, or Cmd on macOS.</summary>
+    public static KeyModifiers CommandKey() =>
         Application.Current?.PlatformSettings?.HotkeyConfiguration.CommandModifiers ?? KeyModifiers.Control;
 }
