@@ -180,18 +180,6 @@ internal static class TestSupport
         Settle();
     }
 
-    /// <summary>Runs <paramref name="answer"/> on the next window of type T that opens, once it's ready.</summary>
-    public static IDisposable WhenOpened<T>(Action<T> answer) where T : Window
-    {
-        IDisposable? handler = null;
-        handler = Window.WindowOpenedEvent.AddClassHandler<T>((window, _) =>
-        {
-            handler?.Dispose();
-            Dispatcher.UIThread.Post(() => answer(window), DispatcherPriority.Background);
-        });
-        return handler;
-    }
-
     /// <summary>Clicks a button as the user does, raising its Click event.</summary>
     public static void RaiseClick(this Button button) => button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
 

@@ -137,18 +137,6 @@ internal static class PlotTesting
         return new DataPoint(x.InverseTransform(local.X), y.InverseTransform(local.Y));
     }
 
-    /// <summary>Runs <paramref name="answer"/> on the next window of type T that opens, once it's ready (see GenericControls.Tests).</summary>
-    public static IDisposable WhenOpened<T>(Action<T> answer) where T : Window
-    {
-        IDisposable? handler = null;
-        handler = Window.WindowOpenedEvent.AddClassHandler<T>((window, _) =>
-        {
-            handler?.Dispose();
-            Dispatcher.UIThread.Post(() => answer(window), DispatcherPriority.Background);
-        });
-        return handler;
-    }
-
     /// <summary>
     /// Answers any message box that opens with its last button (OK, No or Cancel), keeping its text: a failed save
     /// shows one, which would otherwise wait for a click forever.

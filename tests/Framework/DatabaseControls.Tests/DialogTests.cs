@@ -57,7 +57,7 @@ public sealed class DialogTests
             string[] notFound = [];
             string title = "";
 
-            using (TestSupport.WhenOpened<FindAndReplace>(find =>
+            using (WhenOpened<FindAndReplace>(find =>
             {
                 title = find.Title ?? "";
                 find.FindText.Text = "Item 4";
@@ -77,7 +77,7 @@ public sealed class DialogTests
                 // Case.
                 find.MatchCaseCheckbox.IsChecked = true;
                 find.FindText.Text = "item 9";
-                using (TestSupport.WhenOpened<MessageBoxWindow>(box =>
+                using (WhenOpened<MessageBoxWindow>(box =>
                 {
                     notFound = box.GetVisualDescendants().OfType<TextBlock>().Select(t => t.Text ?? "").ToArray();
                     box.ButtonWithContent("OK").RaiseClick();
@@ -116,7 +116,7 @@ public sealed class DialogTests
             object? previewHeader = null;
             bool? createNew = null;
 
-            using (TestSupport.WhenOpened<FieldCalculator>(fc =>
+            using (WhenOpened<FieldCalculator>(fc =>
             {
                 TestSupport.Settle(); // the viewer restores the last expression once the window has rendered
                 createNew = fc.CreateNewFieldRadioButton.IsChecked;
@@ -147,7 +147,7 @@ public sealed class DialogTests
             // The calculator opens again with the last expression.
             string reopened = "";
             bool parsed = false;
-            using (TestSupport.WhenOpened<FieldCalculator>(fc =>
+            using (WhenOpened<FieldCalculator>(fc =>
             {
                 TestSupport.Settle();
                 reopened = fc.ExpressionCalculator.GetExpressionText();
@@ -177,7 +177,7 @@ public sealed class DialogTests
             bool fieldsShown = true;
             bool? selectedOnly = null;
 
-            using (TestSupport.WhenOpened<FieldCalculator>(fc =>
+            using (WhenOpened<FieldCalculator>(fc =>
             {
                 fieldsShown = fc.FieldSelectionGrid.IsVisible;
                 selectedOnly = fc.UseSelectedRange.IsChecked;
@@ -238,7 +238,7 @@ public sealed class DialogTests
             TestSupport.Settle();
             fc.NewFieldName.Text = "Value";
             string[] message = [];
-            using (TestSupport.WhenOpened<MessageBoxWindow>(box =>
+            using (WhenOpened<MessageBoxWindow>(box =>
             {
                 message = box.GetVisualDescendants().OfType<TextBlock>().Select(t => t.Text ?? "").ToArray();
                 box.ButtonWithContent("OK").RaiseClick();
@@ -266,7 +266,7 @@ public sealed class DialogTests
             bool fieldsShown = true;
             string[] previewHeaders = [];
 
-            using (TestSupport.WhenOpened<FieldCalculator>(fc =>
+            using (WhenOpened<FieldCalculator>(fc =>
             {
                 TestSupport.Settle(); // the viewer restores the last expression once the window has rendered
                 title = fc.Title ?? "";
@@ -309,7 +309,7 @@ public sealed class DialogTests
             window.Click(headers[2].Centre());
             window.Click(headers[4].Centre(), Avalonia.Input.RawInputModifiers.Shift);
 
-            using (TestSupport.WhenOpened<FieldCalculator>(fc =>
+            using (WhenOpened<FieldCalculator>(fc =>
             {
                 TestSupport.Settle(); // the viewer restores the last expression once the window has rendered
                 Assert.IsTrue(fc.UseSelectedRange.IsChecked, "it applies to the selected rows only");

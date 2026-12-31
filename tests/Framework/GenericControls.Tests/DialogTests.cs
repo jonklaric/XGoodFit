@@ -4,7 +4,6 @@ using Avalonia.Interactivity;
 using Avalonia.Markup.Xaml;
 using Avalonia.Markup.Xaml.Styling;
 using Avalonia.Media;
-using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Themes;
 using WpfCompat;
@@ -34,18 +33,6 @@ public sealed class DialogTests
                 });
             _resourcesAdded = true;
         }
-    }
-
-    // Runs answer on the next dialog of type T that opens, once its content is ready.
-    private static IDisposable WhenOpened<T>(Action<T> answer) where T : Window
-    {
-        IDisposable? handler = null;
-        handler = Window.WindowOpenedEvent.AddClassHandler<T>((window, _) =>
-        {
-            handler?.Dispose();
-            Dispatcher.UIThread.Post(() => answer(window), DispatcherPriority.Background);
-        });
-        return handler;
     }
 
     private static Button ButtonWithContent(Window window, string content) =>

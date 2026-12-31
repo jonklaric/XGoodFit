@@ -84,7 +84,7 @@ public sealed class TableViewerDataTests
             Assert.AreEqual("9.75", viewer.CellText(7, 1), "the block pastes from the selected cell on");
 
             string[] texts = [];
-            using (TestSupport.WhenOpened<MessageBoxWindow>(box =>
+            using (WhenOpened<MessageBoxWindow>(box =>
             {
                 texts = box.GetVisualDescendants().OfType<TextBlock>().Select(t => t.Text ?? "").ToArray();
                 box.ButtonWithContent("OK").RaiseClick();

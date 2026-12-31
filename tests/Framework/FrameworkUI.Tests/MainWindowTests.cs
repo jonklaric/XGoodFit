@@ -271,7 +271,7 @@ public sealed class MainWindowTests
                 window.DoubleClick(ElementNode.FindElementNode(series[1], controller)!.NodeHeader);
 
                 string[]? listed = null;
-                using (Dialogs.WhenOpened<OpenWindowsDialog>(dialog =>
+                using (WhenOpened<OpenWindowsDialog>(dialog =>
                 {
                     listed = dialog.Windows.Collection.Select(w => w.Name).ToArray();
                     dialog.MyDataGrid.SelectedItem = dialog.Windows.Collection[0];
@@ -308,7 +308,7 @@ public sealed class MainWindowTests
                 element.IsDirty = true;
 
                 string[]? listed = null;
-                using (Dialogs.WhenOpened<SaveElementsDialog>(dialog =>
+                using (WhenOpened<SaveElementsDialog>(dialog =>
                 {
                     listed = dialog.ElementItems.Select(i => i.Element.Name).ToArray();
                     Dialogs.Click(dialog, "Cancel");
@@ -320,7 +320,7 @@ public sealed class MainWindowTests
                 Assert.IsTrue(window.IsVisible, "Cancel keeps the window open");
                 Assert.AreEqual(0, element.Saves);
 
-                using (Dialogs.WhenOpened<SaveElementsDialog>(dialog => Dialogs.Click(dialog, "Save")))
+                using (WhenOpened<SaveElementsDialog>(dialog => Dialogs.Click(dialog, "Save")))
                 {
                     window.Close();
                 }
@@ -348,7 +348,7 @@ public sealed class MainWindowTests
             {
                 var element = (TestElement)project.Collection("Fitting Analysis")[0];
                 element.IsDirty = true;
-                using (Dialogs.WhenOpened<SaveElementsDialog>(dialog => Dialogs.Click(dialog, "Don't Save")))
+                using (WhenOpened<SaveElementsDialog>(dialog => Dialogs.Click(dialog, "Don't Save")))
                 {
                     window.Close();
                 }
@@ -376,7 +376,7 @@ public sealed class MainWindowTests
             {
                 project.IsDirty = true;
                 string? message = null;
-                using (Dialogs.WhenOpened<MessageBoxWindow>(box =>
+                using (WhenOpened<MessageBoxWindow>(box =>
                 {
                     message = Dialogs.Text(box);
                     Dialogs.Click(box, "Yes");
@@ -571,7 +571,7 @@ public sealed class MainWindowTests
             string? Open(MainWindow window)
             {
                 string? message = null;
-                using (Dialogs.WhenOpened<MessageBoxWindow>(box => { message = Dialogs.Text(box); box.Close(); }))
+                using (WhenOpened<MessageBoxWindow>(box => { message = Dialogs.Text(box); box.Close(); }))
                 {
                     window.OpenRecentProject(file);
                 }
@@ -654,7 +654,7 @@ public sealed class MainWindowTests
             var (window, _) = Shell.Open(ExplorerTests.SampleProject());
             try
             {
-                using (Dialogs.WhenOpened<OptionsDialog>(dialog =>
+                using (WhenOpened<OptionsDialog>(dialog =>
                 {
                     Assert.AreEqual("Light", dialog.GeneralOptions.ColorThemeComboBox.SelectedItem, "the dialog shows the settings");
                     dialog.GeneralOptions.ColorThemeComboBox.SelectedItem = "Dark";

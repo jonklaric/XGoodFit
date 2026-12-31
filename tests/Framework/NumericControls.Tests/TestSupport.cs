@@ -120,18 +120,6 @@ internal static class TestSupport
         Settle();
     }
 
-    /// <summary>Runs <paramref name="answer"/> on the next window of type T that opens, once it's ready.</summary>
-    public static IDisposable WhenOpened<T>(Action<T> answer) where T : Window
-    {
-        IDisposable? handler = null;
-        handler = Window.WindowOpenedEvent.AddClassHandler<T>((window, _) =>
-        {
-            handler?.Dispose();
-            Dispatcher.UIThread.Post(() => answer(window), DispatcherPriority.Background);
-        });
-        return handler;
-    }
-
     /// <summary>Answers the next message box with its first button, and gives back its text.</summary>
     /// <remarks>The window's named elements are internal to GenericControls: they're found by name.</remarks>
     public static IDisposable AnswerMessageBox(Action<string> message) =>
