@@ -1758,7 +1758,7 @@ namespace FrameworkUI
         /// <summary>
         /// Save project.
         /// </summary>
-        /// <returns>False if the project needed Save As, and that was cancelled or failed.</returns>
+        /// <returns>False if saving failed or Save As was cancelled.</returns>
         public bool SaveProject()
         {
             // If this is a temporary project, then force a Save As...
@@ -1768,33 +1768,47 @@ namespace FrameworkUI
             }
             // Save project
             Mouse.OverrideCursor = Cursors.Wait;
-            // Save window layout
-            if (UserSettings.SaveWindowLayout == true)
+            try
             {
-                SaveLayout();
-            }
-            // Capturing the project-explorer layout may flip LayoutDirty if the window
-            // arrangement has changed since last save. Skip the full save pipeline when
-            // nothing is dirty — Ctrl+S on a clean project is a no-op so that
-            // LastModified is not stamped for an edit-free session.
-            ProjectNode.Project.ProjectExplorerLayout = ProjectNode.SaveToXElement().ToString();
-            if (ProjectNode.Project.IsDirty || ProjectNode.Project.LayoutDirty)
-            {
-                ProjectNode.Project.Save();
-                // Update recent file name
-                if (RecentFiles.Collection.Count > 0)
+                // Save window layout
+                if (UserSettings.SaveWindowLayout == true)
                 {
-                    if (RecentFiles.Collection[0].FilePath != ProjectNode.Project.FullFileName)
-                    {
-                        RecentFiles.Collection[0].FilePath = ProjectNode.Project.FullFileName;
-                    }
+                    SaveLayout();
                 }
-                // Log Event
-                FrameworkInterfaces.Messaging.Messenger.GetInstance().Add(new BasicMessageItem(MessageType.Event, $"The project '{ProjectNode.Project.Name}' was saved.", ProjectNode.Project, "Project", ProjectNode.Project.Name, nameof(SaveProject)));
+                // Capturing the project-explorer layout may flip LayoutDirty if the window
+                // arrangement has changed since last save. Skip the full save pipeline when
+                // nothing is dirty — Ctrl+S on a clean project is a no-op so that
+                // LastModified is not stamped for an edit-free session.
+                ProjectNode.Project.ProjectExplorerLayout = ProjectNode.SaveToXElement().ToString();
+                if (!ProjectNode.Project.IsDirty && !ProjectNode.Project.LayoutDirty) return true;
+                ProjectNode.Project.Save();
+            }
+            // XGoodFit fix: a failed Ctrl+S must leave the project open, also when saving on exit.
+            catch (Exception ex)
+            {
+                Debug.WriteLine(ex.ToString());
+                ShowSaveError(ex);
+                return false;
+            }
+            finally
+            {
+                Mouse.OverrideCursor = null;
             }
 
-            Mouse.OverrideCursor = null;
+            // Update recent file name
+            if (RecentFiles.Collection.Count > 0 && RecentFiles.Collection[0].FilePath != ProjectNode.Project.FullFileName)
+            {
+                RecentFiles.Collection[0].FilePath = ProjectNode.Project.FullFileName;
+            }
+            // Log Event
+            FrameworkInterfaces.Messaging.Messenger.GetInstance().Add(new BasicMessageItem(MessageType.Event, $"The project '{ProjectNode.Project.Name}' was saved.", ProjectNode.Project, "Project", ProjectNode.Project.Name, nameof(SaveProject)));
             return true;
+        }
+
+        private static void ShowSaveError(Exception ex)
+        {
+            Mouse.OverrideCursor = null;
+            GenericControls.MessageBox.Show("The project could not be saved. " + ex.Message, "Save Project Error", MessageBoxButton.OK, MessageBoxImage.Error);
         }
 
         /// <summary>
@@ -1863,8 +1877,7 @@ namespace FrameworkUI
                         ProjectNode.Project.FullFileName = previousFile;
                         ProjectNode.Project.Name = previousName;
                     }
-                    Mouse.OverrideCursor = null;
-                    GenericControls.MessageBox.Show("The project could not be saved. " + ex.Message, "Save Project Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                    ShowSaveError(ex);
                     return false;
                 }
                 finally
@@ -2001,7 +2014,7 @@ namespace FrameworkUI
         /// <param name="discardChanges">Set to <c>true</c> if the user chose Don't Save, or No.</param>
         /// <returns>
         /// <c>true</c> if the caller should proceed (user saved or chose not to save, or
-        /// nothing was dirty); <c>false</c> if the user cancelled.
+        /// nothing was dirty); <c>false</c> if the user cancelled or saving failed.
         /// </returns>
         /// <remarks>
         /// XGoodFit fix: a project without a file of its own is saved with Save As. Upstream carries on when that's

@@ -2,6 +2,7 @@ using AvalonDock.Layout;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
+using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.Threading;
@@ -375,6 +376,47 @@ public sealed class MainWindowTests
                 window.Close();
             }
             Assert.IsFalse(window.IsVisible);
+        });
+    }
+
+    [TestMethod]
+    public void Save_WhenTheFileCantBeWritten_KeepsTheChangesForAnotherTry()
+    {
+        Shell.Run((window, controller, project) =>
+        {
+            GiveFocus(window, controller);
+            string file = project.ReadOnlyFile = project.FullFileName;
+            project.IsDirty = true;
+            var modifier = WpfCompat.Input.ApplicationCommands.CommandKey() == KeyModifiers.Meta
+                ? RawInputModifiers.Meta : RawInputModifiers.Control;
+            string? error = null;
+            using (WhenOpened<MessageBoxWindow>(box =>
+            {
+                error = Dialogs.Text(box);
+                Dialogs.Click(box, "OK");
+            }))
+            {
+                window.Press(Key.S, modifier);
+            }
+
+            StringAssert.Contains(error, "The project could not be saved. It's read-only.");
+            Assert.IsNull(WpfCompat.Input.Mouse.OverrideCursor);
+            Assert.AreEqual(file, project.FullFileName);
+            Assert.IsTrue(project.IsDirty);
+
+            // Answering Yes on exit tries the same save and must cancel the close if it fails.
+            using (Window.WindowOpenedEvent.AddClassHandler<MessageBoxWindow>((box, _) => Dispatcher.UIThread.Post(() =>
+                Dialogs.Click(box, Dialogs.Text(box).Contains("unsaved changes") ? "Yes" : "OK"), DispatcherPriority.Background)))
+            {
+                window.Close();
+            }
+            Assert.IsTrue(window.IsVisible);
+            Assert.IsTrue(project.IsDirty);
+            CollectionAssert.AreEqual(new[] { "Save", "Save" }, project.Calls);
+
+            project.ReadOnlyFile = null;
+            Assert.IsTrue(window.SaveProject());
+            Assert.IsFalse(project.IsDirty);
         });
     }
 
