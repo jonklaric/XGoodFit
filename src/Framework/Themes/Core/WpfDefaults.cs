@@ -38,11 +38,8 @@ namespace Themes
         /// Changes the default values that differ between the frameworks. Safe to call more than once.
         /// </summary>
         /// <remarks>
-        /// WPF shapes draw their stroke 1 pixel wide unless told otherwise. Avalonia's draw none,
-        /// except <see cref="Line"/> and <see cref="Polyline"/>, so a ported shape with a stroke and
-        /// no thickness would draw nothing. Paths and polygons get WPF's default here. Rectangles and
-        /// ellipses get theirs from a style, as Avalonia insets their fill by half the stroke thickness
-        /// even without a stroke, which WPF doesn't.
+        /// Paths and polygons get WPF's default stroke here; Resources/Defaults.axaml says why, and gives
+        /// rectangles and ellipses theirs.
         /// </remarks>
         public static void Apply()
         {

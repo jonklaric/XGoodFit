@@ -391,12 +391,8 @@
     - The editing TextBox style that upstream puts in the cell template's resources never reaches an
       editor (WPF and ProDataGrid give each column's editor its own style), so it isn't ported.
       DataGridEditingTextBoxStyle, which columns set, is.
-    - Column header styles set ColumnHeaderContent.Template where upstream sets ContentTemplate, which
-      ProDataGrid binds to the column's HeaderTemplate (see Themes' DataGrid.axaml).
-    - Thumbs aren't in the header templates: ProDataGrid resizes columns from the header's edges, and
-      its rows don't resize, so the gripper styles aren't ported either.
-    - IsKeyboardFocusWithin on a cell is :focus and :focus-within, Selector.IsSelectionActive is
-      WpfSelector.IsSelectionActive, and IsMouseOver is :pointerover (see Themes' DataGrid.axaml).
+    - Header content templates, header thumbs and the cells' focus, selection and mouse conditions are as in
+      Themes' DataGrid.axaml. Rows don't resize, so the gripper styles aren't ported either.
     -->
 
     <!-- ═══════════════════════════════════════════════════════════════════════════ -->

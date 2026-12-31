@@ -30,8 +30,6 @@
         <Setter Property="BorderBrush" Value="{DynamicResource TabControl.Border}"/>
         <Setter Property="BorderThickness" Value="0"/>
         <Setter Property="Padding" Value="2"/>
-        <Setter Property="HorizontalContentAlignment" Value="Center"/>
-        <Setter Property="VerticalContentAlignment" Value="Center"/>
 
         <!-- TabStripPlacement Top -->
         <Setter Property="Template">
@@ -100,10 +98,6 @@
     <!-- Style for Tab Item -->
     <ControlTheme x:Key="TabItemStyle" TargetType="TabItem">
         <Setter Property="Foreground" Value="Black"/>
-        <Setter Property="Margin" Value="0"/>
-        <Setter Property="Padding" Value="6,2,6,2"/>
-        <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
-        <Setter Property="VerticalContentAlignment" Value="Stretch"/>
         <Setter Property="Template">
             <ControlTemplate>
                 <Grid>
@@ -297,10 +291,6 @@
 
     <ControlTheme x:Key="VerticalTabItemStyle" TargetType="TabItem">
         <Setter Property="Foreground" Value="Black"/>
-        <Setter Property="Margin" Value="0"/>
-        <Setter Property="Padding" Value="6,2,6,2"/>
-        <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
-        <Setter Property="VerticalContentAlignment" Value="Stretch"/>
         <Setter Property="Template">
             <ControlTemplate>
                 <Grid>

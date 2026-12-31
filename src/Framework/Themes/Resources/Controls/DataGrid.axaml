@@ -26,15 +26,10 @@
       DataGridDefaultTheme and DataGridRowDefaultTheme (with the cell's, DataGridCellDefaultTheme),
       and upstream's styles are based on them. The templates keep WPF's layout and ProDataGrid's part
       names: ProDataGrid finds its parts by name.
-    - WPF draws the grid lines when it renders: each cell its right edge, and the cells presenter the
-      bottom of the row, across the whole row, on the bottom pixel the cells leave for it. ProDataGrid
-      draws them with template parts whose brush it sets once, which misses a theme change while the
-      grid is out of view. So the templates draw their own lines (RightGridLine, BottomGridLine) bound
-      to the grid's brushes and GridLinesVisibility (DataGridGridLines), placed as WPF draws them: the
-      row's line lies over its cells' last pixel, which the cells leave while the grid shows horizontal
-      lines, so a row's height includes its line, and every column has its right line. The trailing
-      space after the last column is the rows' background (UseLightweightFiller), as WPF has no filler
-      cells.
+    - WPF draws the grid lines when it renders. ProDataGrid draws them with template parts whose brush it
+      sets once, which misses a theme change while the grid is out of view. So the templates draw their
+      own lines, as DataGridGridLines says, and every column has its right line. The trailing space after
+      the last column is the rows' background (UseLightweightFiller), as WPF has no filler cells.
     - The text columns' elements: WPF's DataGridTextColumn gives its TextBlock a 2-pixel margin at each
       side and its editing TextBox no border or padding (DefaultElementStyle and
       DefaultEditingElementStyle). ProDataGrid looks those styles up by key: DataGridCellTextBlockTheme,
@@ -52,10 +47,8 @@
     - The column header grippers (PART_LeftHeaderGripper, PART_RightHeaderGripper) aren't in the
       template: ProDataGrid resizes columns from the header's edges itself, and a Thumb there would
       take its pointer events, so the gripper styles aren't ported either.
-    - ProDataGrid binds a column header's ContentTemplate to its column's HeaderTemplate, null or not,
-      which hides the ContentTemplate a header style sets. The header styles set
-      ColumnHeaderContent.Template instead, and the header template shows ColumnHeaderContent's
-      EffectiveTemplate: the column's template if it has one, else the style's, as WPF does.
+    - The header styles set ColumnHeaderContent.Template where WPF's set ContentTemplate, which
+      ProDataGrid binds to the column's HeaderTemplate.
     - The select-all button (WPF's DataGridSelectAllButtonStyle, a ComponentResourceKey) is ProDataGrid's
       top-left corner header, a DataGridColumnHeader; it selects every cell when pressed, as WPF's
       SelectAll command does. Its key is a string.
@@ -64,9 +57,8 @@
     -->
 
     <!--
-    XGoodFit port: WPF's own DataGridCell style (Aero2), the theme of a cell no style sets. WPF's
-    TextBlock.TextAlignment and IsKeyboardFocusWithin are Avalonia's TextBlock.TextAlignment and
-    :focus or :focus-within; the high-contrast triggers aren't ported.
+    XGoodFit port: WPF's own DataGridCell style (Aero2), the theme of a cell no style sets. The
+    high-contrast triggers aren't ported.
     -->
     <ControlTheme x:Key="DataGridCellDefaultTheme" TargetType="DataGridCell">
         <Setter Property="Background" Value="Transparent"/>
@@ -187,8 +179,8 @@
     <!--
     Base Column Header Style
     XGoodFit port: the sort arrow shows for ProDataGrid's :sortascending and :sortdescending, which
-    follow the column's SortDirection as WPF's triggers do. WPF's IsKeyboardFocusWithin is
-    :focus-within. A Control's content alignment defaults to Left and Top in WPF; the header sets both.
+    follow the column's SortDirection as WPF's triggers do. A Control's content alignment defaults to
+    Left and Top in WPF; the header sets both.
     -->
     <ControlTheme x:Key="ColumnHeaderStyle" TargetType="DataGridColumnHeader">
         <Setter Property="MinHeight" Value="24"/>
@@ -441,8 +433,7 @@
     upstream's grid styles build on. The template is
     Aero2's: the select-all corner, the column headers, the rows under both, and the scroll bars.
     ProDataGrid scrolls the rows itself, so the parts are ProDataGrid's (PART_RowsPresenter and the
-    legacy scroll bars) rather than a ScrollViewer. The grid's IsKeyboardFocusWithin is WPF's
-    Selector.IsSelectionActive for its rows and cells (see the notes above).
+    legacy scroll bars) rather than a ScrollViewer.
     -->
     <ControlTheme x:Key="DataGridDefaultTheme" TargetType="DataGrid">
         <Setter Property="Background" Value="{DynamicResource SystemColors.ControlBrush}"/>
@@ -478,8 +469,6 @@
                         headers, across the whole row of headers (PART_FillerColumnHeader). It is as wide as
                         the rows' cells, which leaves its right edge out of view; the margin does that here.
                         It is in view when the headers are, as it is in the presenter in WPF.
-                        ProDataGrid's own filler header, to the right of the columns, is hidden by the header
-                        styles (it is the one header that is IsEnabled="False").
                         -->
                         <DataGridColumnHeader Name="FillerColumnHeader" Grid.Column="1" Margin="0,0,-1,0"
                                               IsHitTestVisible="False" Focusable="False"
@@ -518,9 +507,7 @@
     <ControlTheme x:Key="{x:Type DataGrid}" TargetType="DataGrid" BasedOn="{StaticResource DataGridStyle}"/>
 
     <!--
-    XGoodFit port: the styles WPF's DataGridTextColumn and DataGridCheckBoxColumn give the elements they
-    create (DefaultElementStyle and DefaultEditingElementStyle), under the keys ProDataGrid's columns
-    look up (see the notes above).
+    XGoodFit port: the styles of the elements the text and check box columns create (see the notes above).
     -->
     <ControlTheme x:Key="DataGridCellTextBlockTheme" TargetType="TextBlock">
         <Setter Property="Margin" Value="2,0,2,0"/>

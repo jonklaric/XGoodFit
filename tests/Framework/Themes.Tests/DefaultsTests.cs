@@ -63,7 +63,7 @@ public sealed class DefaultsTests
             }
 
             // Cambria's italic f(x) in the function icons.
-            Assert.IsTrue(fonts.TryGetGlyphTypeface(new Typeface(ThemeFonts.Caladea, FontStyle.Italic, FontWeight.SemiBold), out GlyphTypeface? italic));
+            Assert.IsTrue(fonts.TryGetGlyphTypeface(new Typeface(ThemeFonts.Substitutes["Cambria"], FontStyle.Italic, FontWeight.SemiBold), out GlyphTypeface? italic));
             Assert.AreEqual(FontStyle.Italic, italic.Style);
             if (!OperatingSystem.IsWindows())
             {
