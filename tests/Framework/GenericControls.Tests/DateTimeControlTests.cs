@@ -67,6 +67,34 @@ public sealed class DateTimeControlTests
     }
 
     [TestMethod]
+    [DataRow(false)]
+    [DataRow(true)]
+    public void DateAndTimeTextBox_LeftWithoutTyping_KeepsItsSeconds(bool is24Hour)
+    {
+        HeadlessSession.Run(() =>
+        {
+            var box = new DateAndTimeTextBoxControl { SelectedDateTime = Evening, Is24Hour = is24Hour, Width = 250, Height = 22 };
+            Window window = TestInput.Show(box, out TextBox elsewhere);
+
+            box.DateTimeTextBox.Focus();
+            elsewhere.Focus();
+            Assert.AreEqual(Evening, box.SelectedDateTime);
+
+            // Text that isn't a date is marked until the box is left with its date again.
+            string shown = box.DateTimeTextBox.Text!;
+            foreach (string text in new[] { "not a date", shown })
+            {
+                box.DateTimeTextBox.Focus();
+                box.DateTimeTextBox.SelectAll();
+                window.Type(text);
+                elsewhere.Focus();
+                Assert.AreEqual(text != shown, DataValidationErrors.GetHasErrors(box.DateTimeTextBox), text);
+            }
+            window.Close();
+        });
+    }
+
+    [TestMethod]
     public void DateAndTimeTextBox_OpensAPickerOnItsDate_WhosePicksItTakes()
     {
         HeadlessSession.Run(() =>

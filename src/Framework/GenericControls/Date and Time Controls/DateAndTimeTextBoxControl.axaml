@@ -39,13 +39,14 @@
             VerticalAlignment="Stretch"
             VerticalContentAlignment="Center"
             KeyUp="Textbox_KeyUp"
+            LostFocus="Textbox_LostFocus"
             Classes.is24Hour="{Binding ElementName=DateAndTimeTextBoxSelector, Path=Is24Hour}">
             <TextBox.Styles>
                 <Style Selector="TextBox:not(.is24Hour)">
-                    <Setter Property="Text" Value="{Binding SelectedDateTime, ElementName=DateAndTimeTextBoxSelector, Mode=TwoWay, UpdateSourceTrigger=LostFocus, StringFormat='MM/dd/yyyy hh:mm tt', ConverterCulture={x:Static wpf:FormattingCulture.Current}}"/>
+                    <Setter Property="Text" Value="{Binding SelectedDateTime, ElementName=DateAndTimeTextBoxSelector, Mode=TwoWay, UpdateSourceTrigger=Explicit, StringFormat='MM/dd/yyyy hh:mm tt', ConverterCulture={x:Static wpf:FormattingCulture.Current}}"/>
                 </Style>
                 <Style Selector="TextBox.is24Hour">
-                    <Setter Property="Text" Value="{Binding SelectedDateTime, ElementName=DateAndTimeTextBoxSelector, Mode=TwoWay, UpdateSourceTrigger=LostFocus, StringFormat='MM/dd/yyyy HH:mm', ConverterCulture={x:Static wpf:FormattingCulture.Current}}"/>
+                    <Setter Property="Text" Value="{Binding SelectedDateTime, ElementName=DateAndTimeTextBoxSelector, Mode=TwoWay, UpdateSourceTrigger=Explicit, StringFormat='MM/dd/yyyy HH:mm', ConverterCulture={x:Static wpf:FormattingCulture.Current}}"/>
                 </Style>
             </TextBox.Styles>
         </TextBox>
