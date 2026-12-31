@@ -136,6 +136,34 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         }
 
         [TestMethod]
+        public void PlotProperties_OpenedAgain_StillFollowTheTheme()
+        {
+            HeadlessSession.Run(() =>
+            {
+                BestFitShell.Start();
+                MainWindow window = null;
+                try
+                {
+                    (window, MainProjectNode node, BestFitProject project) = BestFitShell.Open(BestFitShell.Example(Example));
+                    window.DoubleClick(ElementNode.FindElementNode(Analysis(project, CoincidentFrequencyViewTests.NearZero), node).NodeHeader);
+                    var view = Shown<CoincidentFrequencyControl>(window);
+                    CoincidentFrequencyViewTests.Select(view, 1);
+                    var plotProperties = view.FrequencyPlotToolbar.FindControl<Button>("PropertiesButton");
+                    for (int click = 0; click < 3; click++) Click(plotProperties);
+                    var panel = Shown<OxyPlotPropertiesControl>(window);
+
+                    ThemeManager.SetTheme(ThemeColor.Dark);
+                    Assert.AreEqual(Application.Current.FindResource("PropertyGrid.Content.Background"), panel.Background);
+                }
+                finally
+                {
+                    BestFitShell.Close(window);
+                    Release();
+                }
+            });
+        }
+
+        [TestMethod]
         public void Estimate_RunsTheAnalysis_AndGivesTheSavedResults()
         {
             HeadlessSession.Run(() =>

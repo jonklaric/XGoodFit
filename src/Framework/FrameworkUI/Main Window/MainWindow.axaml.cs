@@ -1121,7 +1121,8 @@ namespace FrameworkUI
             if (_propertiesWindowDock == null) return;
             if (_propertiesWindowDock.Content != null && _propertiesWindowDock.Content.Equals(control) == false)
             {
-                ClearAllBindings((UIElement)_propertiesWindowDock.Content);
+                // XGoodFit port: not upstream's ClearAllBindings. No panel binds its own properties, and disposing of
+                // Avalonia's bindings would stop the plot properties panel, shown again, from following the theme.
                 ProjectNode.PropertiesClosed((UIElement)_propertiesWindowDock.Content);
             }
             _propertiesWindowDock.Content = control;
@@ -3125,21 +3126,6 @@ namespace FrameworkUI
         /// <remarks>XGoodFit addition.</remarks>
         private static string[]? DroppedFiles(DragEventArgs e) =>
             e.DataTransfer?.TryGetFiles()?.Select(file => file.TryGetLocalPath()).OfType<string>().ToArray();
-
-        /// <summary>
-        /// Removes every binding set on <paramref name="target"/>: WPF's <c>BindingOperations.ClearAllBindings</c>.
-        /// </summary>
-        /// <param name="target">The object to clear.</param>
-        /// <remarks>XGoodFit addition: Avalonia has no such call, so each of the object's properties' bindings is disposed of.</remarks>
-        private static void ClearAllBindings(AvaloniaObject target)
-        {
-            var properties = AvaloniaPropertyRegistry.Instance.GetRegistered(target)
-                .Concat(AvaloniaPropertyRegistry.Instance.GetRegisteredAttached(target.GetType()));
-            foreach (AvaloniaProperty property in properties)
-            {
-                BindingOperations.GetBindingExpressionBase(target, property)?.Dispose();
-            }
-        }
 
         /// <summary>
         /// A menu's items around those of a menu item collection: what upstream's CompositeCollections did.
