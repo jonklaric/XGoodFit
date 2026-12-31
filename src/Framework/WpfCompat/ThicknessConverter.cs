@@ -17,36 +17,14 @@ namespace WpfCompat;
 /// <c>,</c>). NaN is written as <c>Auto</c>. For example <c>8,8,8,8</c>.</item>
 /// <item>From text: one value (every side), two (left and right, then top and bottom) or four,
 /// separated by the list separator or white space. Each may be <c>Auto</c> or carry a unit:
-/// <c>px</c>, <c>in</c>, <c>cm</c> or <c>pt</c>. From a number: the same thickness on every side.</item>
+/// <c>px</c>, <c>in</c>, <c>cm</c> or <c>pt</c>.</item>
 /// </list>
 /// </remarks>
 public class ThicknessConverter : TypeConverter
 {
     /// <inheritdoc/>
-    public override bool CanConvertFrom(ITypeDescriptorContext? context, Type sourceType) =>
-        Type.GetTypeCode(sourceType) switch
-        {
-            TypeCode.String or TypeCode.Decimal or TypeCode.Single or TypeCode.Double or TypeCode.Int16
-                or TypeCode.Int32 or TypeCode.Int64 or TypeCode.UInt16 or TypeCode.UInt32 or TypeCode.UInt64 => true,
-            _ => false,
-        };
-
-    /// <inheritdoc/>
-    public override bool CanConvertTo(ITypeDescriptorContext? context, Type? destinationType) =>
-        destinationType == typeof(string) || base.CanConvertTo(context, destinationType);
-
-    /// <inheritdoc/>
-    public override object ConvertFrom(ITypeDescriptorContext? context, CultureInfo? culture, object value)
-    {
-        ArgumentNullException.ThrowIfNull(value);
-        culture ??= CultureInfo.CurrentCulture;
-        return value switch
-        {
-            string s => FromString(s, culture),
-            double d => new Thickness(d),
-            _ => new Thickness(Convert.ToDouble(value, culture)),
-        };
-    }
+    public override object ConvertFrom(ITypeDescriptorContext? context, CultureInfo? culture, object value) =>
+        value is string s ? FromString(s, culture ?? CultureInfo.CurrentCulture) : throw GetConvertFromException(value);
 
     /// <inheritdoc/>
     public override object? ConvertTo(ITypeDescriptorContext? context, CultureInfo? culture, object? value, Type destinationType)
@@ -128,14 +106,7 @@ public class ThicknessConverter : TypeConverter
             return 0;
         }
 
-        try
-        {
-            return double.Parse(span, culture) * factor;
-        }
-        catch (FormatException)
-        {
-            throw new FormatException($"'{span.ToString()}' is not a valid length.");
-        }
+        return double.Parse(span, culture) * factor;
     }
 
     private static readonly (string Unit, double Factor)[] Units =

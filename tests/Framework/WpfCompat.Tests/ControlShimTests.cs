@@ -220,8 +220,8 @@ public sealed class ControlShimTests
     {
         CollectionAssert.AreEqual(
             new[] { "Thin", "ExtraLight", "Light", "Normal", "Medium", "SemiBold", "Bold", "ExtraBold", "Black", "ExtraBlack", "350" },
-            new[] { FontWeights.Thin, FontWeights.UltraLight, FontWeights.Light, FontWeights.Regular, FontWeights.Medium, FontWeights.DemiBold,
-                    FontWeights.Bold, FontWeights.UltraBold, FontWeights.Heavy, FontWeights.UltraBlack, (FontWeight)350 }
+            new[] { FontWeight.Thin, FontWeight.UltraLight, FontWeight.Light, FontWeight.Regular, FontWeight.Medium, FontWeight.DemiBold,
+                    FontWeight.Bold, FontWeight.UltraBold, FontWeight.Heavy, FontWeight.UltraBlack, (FontWeight)350 }
                 .Select(FontWeights.ToString).ToArray());
         Assert.AreEqual("SemiBold", FontWeights.NameConverter.Convert(FontWeights.SemiBold, typeof(string), null, System.Globalization.CultureInfo.InvariantCulture));
     }
