@@ -415,6 +415,56 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         }
 
         /// <summary>
+        /// Adds an element as the walkthroughs say: right-click its collection in the explorer, choose
+        /// <paramref name="command"/>, and enter a name. Its document opens, with its properties beside it.
+        /// </summary>
+        internal static TElement NewElement<TCollection, TElement, TView>(WalkthroughSession session, string command, string name)
+            where TElement : class, IElement where TView : Control
+        {
+            ElementNodeCollection collection = session.Node.ChildNodes.OfType<ElementNodeCollection>().Single(c => c.ElementCollection is TCollection);
+            int count = collection.ElementCollection.Count;
+            session.Window.RightClick(collection.NodeHeader);
+            Assert.IsTrue(collection.ContextMenu.IsOpen, "a right click opens the collection's menu");
+            MenuItem item = collection.ContextMenu.Items.OfType<MenuItem>().Single(m => m.Header as string == command);
+            NameDialog dialog = null;
+            using (session.Expect<NameDialog>())
+            using (WindowAnswers.WhenOpened<NameDialog>(opened =>
+            {
+                dialog = opened;
+                opened.Text = name;
+                BestFitShell.ClickButton(opened, "OK");
+            }))
+            {
+                BestFitShell.Click(item);
+            }
+            collection.ContextMenu.Close();
+            BestFitShell.Frame();
+            Assert.IsNotNull(dialog, command + " asks for a name");
+            Assert.AreEqual(count + 1, collection.ElementCollection.Count, command + " adds an element");
+            var added = (TElement)collection.ElementCollection[count];
+            Assert.AreEqual(name, added.Name);
+            session.OpenDocument<TView>(added);
+            Assert.AreSame(added, session.Node.GetControlElement(session.Properties), "its properties show");
+            return added;
+        }
+
+        /// <summary>Picks the item of a properties row's combo box that shows <paramref name="text"/>, as a user does.</summary>
+        internal static void Choose(ContentPropertyControl row, string text)
+        {
+            object content = row.InnerContent;
+            var box = content as ComboBox ?? (ComboBox)((Border)content).Child;
+            object item = box.Items.Cast<object>().SingleOrDefault(i => ItemText(i) == text);
+            Assert.IsNotNull(item, row.Title + " offers " + text + ": " + string.Join(", ", box.Items.Cast<object>().Select(ItemText)));
+            box.SelectedItem = item;
+            BestFitShell.Frame();
+        }
+
+        private static string ItemText(object item) =>
+            item.GetType().GetProperty("DisplayName")?.GetValue(item) as string
+            ?? item.GetType().GetProperty("Name")?.GetValue(item) as string
+            ?? item.ToString();
+
+        /// <summary>
         /// A text as Windows writes it: ICU's en-US times (Linux, macOS) put a narrow no-break space before AM and PM where
         /// Windows has a plain space.
         /// </summary>
@@ -446,6 +496,35 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             int end = point + 1;
             while (end < text.Length && char.IsDigit(text[end])) end++;
             return end - point - 1;
+        }
+
+        /// <summary>
+        /// Each figure of a walkthrough (<paramref name="prefix"/>*.plotspec.json.gz) is what the view of its element shows,
+        /// series by series and point by point.
+        /// </summary>
+        /// <param name="folder">The figures' folder under the examples folder, with a trailing slash.</param>
+        /// <param name="show">Shows a figure's plot in the view, by its plotId (and the figure's file, for a failure), and gives it.</param>
+        /// <returns>The figures compared, by file name.</returns>
+        internal static List<string> AssertFigures<TView>(WalkthroughSession session, string folder, string prefix, Func<TView, string, string, Wpf.Plot> show)
+            where TView : Control
+        {
+            var compared = new List<string>();
+            foreach (string path in Directory.GetFiles(Path.Combine(SharedControlsTesting.ExamplesFolder, folder), prefix + "*.plotspec.json.gz").OrderBy(f => f, StringComparer.Ordinal))
+            {
+                string file = Path.GetFileName(path);
+                JsonElement figure = Data(folder + file);
+                var view = session.OpenDocument<TView>(figure.GetProperty("source").GetProperty("id").GetString());
+                try
+                {
+                    AssertFigureData(show(view, figure.GetProperty("plotId").GetString(), file), figure, file);
+                    compared.Add(file);
+                }
+                finally
+                {
+                    session.CloseDocuments();
+                }
+            }
+            return compared;
         }
 
         /// <summary>
