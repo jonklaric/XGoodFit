@@ -47,7 +47,7 @@ public static class Keyboard
         InputElement.LostFocusEvent.AddClassHandler<InputElement>((_, _) => _modifiers = KeyModifiers.None, handledEventsToo: true);
     }
 
-    /// <summary>Starts following the modifier keys. Called by the first use of <see cref="Modifiers"/>.</summary>
+    /// <summary>Starts following the modifier keys. Called by <see cref="CommandManager"/>.</summary>
     public static void Initialize()
     {
     }

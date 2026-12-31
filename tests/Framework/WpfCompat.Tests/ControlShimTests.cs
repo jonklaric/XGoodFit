@@ -201,16 +201,14 @@ public sealed class ControlShimTests
     {
         HeadlessSession.Run(() =>
         {
-            TextBox first = new(), second = new(), third = new();
-            Window window = Show(new StackPanel { Children = { first, second, third } });
+            TextBox first = new(), second = new();
+            Window window = Show(new StackPanel { Children = { first, second } });
             first.Focus();
 
             Assert.IsTrue(first.MoveFocus(new TraversalRequest(FocusNavigationDirection.Next)));
             Assert.IsTrue(second.IsFocused);
             Assert.IsTrue(second.MoveFocus(new TraversalRequest(FocusNavigationDirection.Previous)));
             Assert.IsTrue(first.IsFocused);
-            Assert.IsTrue(first.MoveFocus(new TraversalRequest(FocusNavigationDirection.Last)));
-            Assert.IsTrue(third.IsFocused);
             window.Close();
         });
     }

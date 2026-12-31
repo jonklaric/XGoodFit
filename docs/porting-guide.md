@@ -139,7 +139,7 @@ Templates and themes:
 | `PropertyChangedCallback` | `OnPropertyChanged` override, or `Property.Changed.AddClassHandler<T>(…)` in a static constructor (put it before the callback's doc comment) |
 | `CoerceValueCallback` | the `coerce:` parameter of `Register` |
 | `RoutedEvent` / `EventManager.RegisterRoutedEvent` | `RoutedEvent.Register<TOwner, TArgs>` |
-| `PreviewMouseLeftButtonDown += H` and the other WPF mouse events | `this.AddPreviewMouseLeftButtonDownHandler(H)` (WpfCompat.Input's `MouseEvents`: WPF's button filter and routing). `H` takes Avalonia's pointer arguments, with WPF's `ChangedButton`, `LeftButton`, `RightButton` and `OriginalSource` as extension properties. Wheel deltas are notches (WPF: 120 per notch) |
+| `PreviewMouseLeftButtonDown += H` and the other WPF mouse events | `this.AddPreviewMouseLeftButtonDownHandler(H)` (WpfCompat.Input's `MouseEvents`: WPF's button filter and routing). `H` takes Avalonia's pointer arguments, with WPF's `ChangedButton`, `LeftButton` and `OriginalSource` as extension properties. Wheel deltas are notches (WPF: 120 per notch) |
 | `Keyboard.Modifiers`, `ModifierKeys` | WpfCompat.Input's (Command counts as Control on macOS) |
 | `Checked="H"` / `Unchecked="H"` on toggle buttons and check boxes | `toggle.AddCheckedHandler(H)` / `AddUncheckedHandler(H)` in the code-behind (WpfCompat): Avalonia 12 only has `IsCheckedChanged` |
 | `RichTextBox` (editable) | AvaloniaEdit's `TextEditor` (see ExpressionParserControls' `ExpressionControl`) |
