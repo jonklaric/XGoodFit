@@ -1,8 +1,7 @@
 #!/usr/bin/env bash
-# Builds XGoodFit's installable, self-updating packages with Velopack (decision D7; migration plan
-# Phase 8 and §9). For each runtime it builds the HEC-DSS natives, publishes the application
-# self-contained with them (not trimmed: the application relies on reflection), and packs it with
-# Velopack's vpk tool (.config/dotnet-tools.json):
+# Builds XGoodFit's installable, self-updating packages with Velopack. For each runtime it builds the
+# HEC-DSS natives, publishes the application self-contained with them (not trimmed: the application
+# relies on reflection), and packs it with Velopack's vpk tool (.config/dotnet-tools.json):
 #   win-x64    Setup.exe, a portable zip
 #   osx-*      an .app bundle (Info.plist with the .bestfit type, hardened runtime) as a .pkg
 #              installer and a portable zip, signed ad hoc unless Developer ID signing is set up
@@ -12,7 +11,6 @@
 # Usage: scripts/package.sh [options] [rid...]
 #   rid                  win-x64, osx-arm64, osx-x64 or linux-x64 (default: this machine's). Each OS
 #                        packs its own runtimes; a Mac packs both of its.
-#   --app <project>      the application to package (default: APP_PROJECT below)
 #   --version <version>  the version, SemVer 2 (default: Version in Directory.Build.props)
 #   --delta-from <dir>   a folder with the previous release's full package for each runtime, in
 #                        <dir>/<rid> (as `dotnet vpk download github` leaves it), for delta packages
@@ -28,7 +26,7 @@
 set -euo pipefail
 
 # The application to package: XGoodFit, the port of RMC.BestFit.App.
-APP_PROJECT="src/BestFit/RMC.BestFit.App/RMC.BestFit.App.csproj"
+app="src/BestFit/RMC.BestFit.App/RMC.BestFit.App.csproj"
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 start_dir="$(pwd)"
@@ -43,7 +41,6 @@ absolute() {
   esac
 }
 
-app="$APP_PROJECT"
 version=""
 delta_from=""
 release_notes=""
@@ -51,8 +48,7 @@ skip_natives=0
 rids=""
 while [ $# -gt 0 ]; do
   case "$1" in
-    -h|--help) sed -n '2,27p' "${BASH_SOURCE[0]}"; exit 0 ;;
-    --app) app="$(absolute "${2:?--app needs a project}")"; shift ;;
+    -h|--help) sed -n '2,25p' "${BASH_SOURCE[0]}"; exit 0 ;;
     --version) version="${2:?--version needs a version}"; shift ;;
     --delta-from) delta_from="$(absolute "${2:?--delta-from needs a folder}")"; shift ;;
     --release-notes) release_notes="$(absolute "${2:?--release-notes needs a file}")"; shift ;;
@@ -85,7 +81,6 @@ for rid in $rids; do
   [ "${rid%%-*}" = "$host_os" ] || die "$rid packages are made on ${rid%%-*} (this is $host_os)."
 done
 cd "$root"
-[ -f "$app" ] || die "no application project at $app"
 [ -z "$release_notes" ] || [ -f "$release_notes" ] || die "no release notes at $release_notes"
 
 # Paths handed to Windows programs (dotnet.exe) must be Windows paths.

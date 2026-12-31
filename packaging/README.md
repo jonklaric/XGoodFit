@@ -55,8 +55,7 @@ application headlessly (its `capture` mode) with its home and temporary folders 
 
 ## The application
 
-`APP_PROJECT` in `scripts/package.sh` names the project to package,
-`src/BestFit/RMC.BestFit.App/RMC.BestFit.App.csproj`. What the packages rely on:
+The packages hold XGoodFit, the project `src/BestFit/RMC.BestFit.App`. What they rely on:
 
 1. `PlatformStartup.BuildVelopackApp(args)?.Run();` is the first line of `Main` (XGoodFit.Platform).
    `vpk` refuses a Windows application whose own code doesn't call `VelopackApp…Run()`.
