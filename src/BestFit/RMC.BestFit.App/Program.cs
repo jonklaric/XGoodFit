@@ -17,7 +17,6 @@ namespace RMC_BestFit
         /// which renders the application headlessly to PNG files instead (<see cref="Capture"/>), for
         /// <c>scripts/check-package.sh</c>.
         /// </param>
-        /// <returns>The exit code.</returns>
         [STAThread]
         public static int Main(string[] args)
         {
@@ -35,7 +34,6 @@ namespace RMC_BestFit
         }
 
         /// <summary>Configures the application (also for Avalonia's previewer).</summary>
-        /// <returns>The application's builder.</returns>
         public static AppBuilder BuildAvaloniaApp() =>
             AppBuilder.Configure<App>().UsePlatformDetect().UseThemeFonts().LogToTrace();
     }
