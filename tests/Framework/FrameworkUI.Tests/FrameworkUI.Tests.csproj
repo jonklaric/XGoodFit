@@ -5,4 +5,8 @@
     <ProjectReference Include="../../../src/Framework/FrameworkUI/FrameworkUI.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Compile Include="../WpfCompat.Tests/RecordingClipboard.cs" Link="RecordingClipboard.cs" />
+  </ItemGroup>
+
 </Project>

@@ -312,6 +312,13 @@ public sealed class MainWindowTests
         });
     }
 
+    /// <summary>On Windows, a clipboard that isn't flushed loses what a text box copied when the application closes.</summary>
+    [TestMethod]
+    public void Closing_FlushesTheClipboard()
+    {
+        Shell.Run((window, _, _) => CollectionAssert.Contains(WpfCompat.Tests.RecordingClipboard.Record(window.Close), "FlushAsync"));
+    }
+
     [TestMethod]
     public void Layout_IsSavedToTheProject_AndRestoredWithItsDocuments()
     {

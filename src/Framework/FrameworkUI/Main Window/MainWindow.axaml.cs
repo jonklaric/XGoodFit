@@ -1923,6 +1923,10 @@ namespace FrameworkUI
             // Save Recent Files — same shutdown-resilience rationale.
             try { RecentFiles.SaveToXML(); }
             catch (Exception ex) { Debug.WriteLine($"[Closing] RecentFiles.SaveToXML failed: {ex.Message}"); }
+
+            // XGoodFit port: WPF's text boxes flush what they copy. Avalonia's don't, and Windows drops it when the program ends.
+            try { if (Clipboard is { } clipboard) Modal.Wait(clipboard.FlushAsync()); }
+            catch (Exception ex) { Debug.WriteLine($"[Closing] Flushing the clipboard failed: {ex.Message}"); }
         }
 
         /// <summary>
