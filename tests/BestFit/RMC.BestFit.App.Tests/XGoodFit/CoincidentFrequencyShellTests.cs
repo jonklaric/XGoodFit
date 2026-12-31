@@ -29,7 +29,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
     public sealed class CoincidentFrequencyShellTests
     {
         private const string Example = "sum-two-normals";
-        private static readonly ThemeColor[] Themes = { ThemeColor.Light, ThemeColor.Dark, ThemeColor.Blue };
 
         // The capture runs first (MSTest runs a class's tests in the order they're declared): three themes restyle
         // whatever earlier shell tests left alive, which costs memory.
@@ -44,17 +43,14 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             IElement analysis = Analysis(project, CoincidentFrequencyViewTests.NearZero);
             window.DoubleClick(ElementNode.FindElementNode(analysis, node).NodeHeader);
             var view = Shown<CoincidentFrequencyControl>(window);
-            foreach (ThemeColor theme in Themes)
+            InEveryTheme(theme =>
             {
-                UserSettings.ColorTheme = theme.ToString();
-                ThemeManager.SetTheme(theme);
                 ElementNode.FindElementNode(analysis, node).IsSelected = true;
                 CoincidentFrequencyViewTests.Select(view, 0);
-                SharedControlsTesting.Capture(window, "coincident-main-grid-" + theme.ToString().ToLowerInvariant());
+                SharedControlsTesting.Capture(window, "coincident-main-grid-" + theme);
                 CoincidentFrequencyViewTests.Select(view, 1);
-                SharedControlsTesting.Capture(window, "coincident-main-plot-" + theme.ToString().ToLowerInvariant());
-            }
-            ThemeManager.SetTheme(ThemeColor.Light);
+                SharedControlsTesting.Capture(window, "coincident-main-plot-" + theme);
+            });
         }, capture: true);
 
         [TestMethod]

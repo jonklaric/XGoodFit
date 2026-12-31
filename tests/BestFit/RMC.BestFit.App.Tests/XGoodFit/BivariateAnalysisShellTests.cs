@@ -28,8 +28,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
     [DoNotParallelize]
     public sealed class BivariateAnalysisShellTests
     {
-        private static readonly ThemeColor[] Themes = { ThemeColor.Light, ThemeColor.Dark, ThemeColor.Blue };
-
         [TestMethod]
         public void TheDocument_ShowsTheAnalysis_ItsPropertiesAndItsPlotsProperties_AndClosingItChangesNothing() => BestFitShell.Run("bivariate-distribution-examples", (window, node, project) =>
         {
@@ -108,13 +106,11 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         {
             IElement amh = project.ElementCollections.OfType<BivariateAnalysisCollection>().Single().First(e => e.Name == "AMH Copula");
             window.DoubleClick(ElementNode.FindElementNode(amh, node).NodeHeader);
-            foreach (ThemeColor theme in Themes)
+            InEveryTheme(theme =>
             {
-                UserSettings.ColorTheme = theme.ToString();
-                ThemeManager.SetTheme(theme);
                 ElementNode.FindElementNode(amh, node).IsSelected = true;
-                SharedControlsTesting.Capture(window, "bivariate-main-amh-" + theme.ToString().ToLowerInvariant());
-            }
+                SharedControlsTesting.Capture(window, "bivariate-main-amh-" + theme);
+            });
         }, capture: true);
 
         private static BivariateAnalysis Analysis(BestFitProject project, string name) =>

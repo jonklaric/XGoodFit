@@ -30,7 +30,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
     public sealed class CompositeAnalysisShellTests
     {
         private const string Example = "mixed-population-examples";
-        private static readonly ThemeColor[] Themes = { ThemeColor.Light, ThemeColor.Dark, ThemeColor.Blue };
 
         // The capture runs first (MSTest runs a class's tests in the order they're declared): three themes restyle
         // whatever earlier shell tests left alive, which costs memory.
@@ -44,14 +43,11 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         {
             IElement composite = Analysis(project, CompositeAnalysisViewTests.Competing);
             window.DoubleClick(ElementNode.FindElementNode(composite, node).NodeHeader);
-            foreach (ThemeColor theme in Themes)
+            InEveryTheme(theme =>
             {
-                UserSettings.ColorTheme = theme.ToString();
-                ThemeManager.SetTheme(theme);
                 ElementNode.FindElementNode(composite, node).IsSelected = true;
-                SharedControlsTesting.Capture(window, "composite-main-" + theme.ToString().ToLowerInvariant());
-            }
-            ThemeManager.SetTheme(ThemeColor.Light);
+                SharedControlsTesting.Capture(window, "composite-main-" + theme);
+            });
         }, capture: true);
 
         [TestMethod]

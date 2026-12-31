@@ -27,7 +27,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
     /// </summary>
     [TestClass]
     [DoNotParallelize]
-    public sealed class UnivariateAnalysisShellTests
+    public sealed class UnivariateAnalysisShellTests : AnalysisShellTestBase
     {
         private const string Example = "sinnemahoning-move3-b17c";
         private static readonly ThemeColor[] Themes = { ThemeColor.Light, ThemeColor.Dark, ThemeColor.Blue };
@@ -38,69 +38,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             var univariate = Analysis<UnivariateAnalysis>(project, "LPIII - No Extension");
             var b17c = Analysis<B17CAnalysis>(project, "B17C - LPIII - No Extension");
             foreach (IElement element in new IElement[] { univariate, b17c })
-            {
                 for (int opened = 0; opened < 2; opened++)
-                {
-                    // The explorer opens the document, with the element's properties beside it; a closed one
-                    // opens again (upstream's MainProjectNode leaves the closed view holding its element).
-                    window.DoubleClick(ElementNode.FindElementNode(element, node).NodeHeader);
-                    Control view;
-                    Wpf.Plot frequency;
-                    Button plotProperties, densityProperties;
-                    Wpf.Plot density;
-                    List<TabItem> tabs;
-                    if (element is UnivariateAnalysis analysis)
-                    {
-                        var shown = Shown<UnivariateAnalysisControl>(window);
-                        Assert.AreSame(analysis, shown.Element);
-                        Assert.AreSame(analysis, Shown<UnivariateAnalysisPropertiesControl>(window).Element);
-                        (view, frequency, plotProperties) = (shown, analysis.FrequencyPlot, shown.FrequencyPlotToolbar.FindControl<Button>("PropertiesButton"));
-                        Assert.AreSame(frequency, shown.FrequencyPlotHost.Content);
-                        Assert.AreSame(frequency, shown.GetCurrentPlot());
-                        UnivariateAnalysisTesting.Select(shown.KernelDensityTabItem);
-                        (densityProperties, density) = (shown.KernelDensityControl.PlotToolbar.FindControl<Button>("PropertiesButton"), analysis.BayesianPlots.KernelDensityPlot);
-                        tabs = ((TabControl)shown.DistributionResultsTabItem.Parent).Items.Cast<TabItem>().ToList();
-                        UnivariateAnalysisTesting.Select(shown.DistributionResultsTabItem);
-                    }
-                    else
-                    {
-                        var shown = Shown<B17CAnalysisControl>(window);
-                        Assert.AreSame(b17c, shown.Element);
-                        Assert.AreSame(b17c, Shown<B17CAnalysisPropertiesControl>(window).Element);
-                        (view, frequency, plotProperties) = (shown, b17c.FrequencyPlot, shown.FrequencyPlotToolbar.FindControl<Button>("PropertiesButton"));
-                        Assert.AreSame(frequency, shown.FrequencyPlotHost.Content);
-                        Assert.AreSame(frequency, shown.GetCurrentPlot());
-                        UnivariateAnalysisTesting.Select(shown.KernelDensityTabItem);
-                        (densityProperties, density) = (shown.KernelDensityControl.PlotToolbar.FindControl<Button>("PropertiesButton"), b17c.BayesianPlots.KernelDensityPlot);
-                        tabs = ((TabControl)shown.DistributionResultsTabItem.Parent).Items.Cast<TabItem>().ToList();
-                        UnivariateAnalysisTesting.Select(shown.DistributionResultsTabItem);
-                    }
-                    Assert.AreEqual(4, frequency.Series.Count, element.Name + ": the curves and the observations");
-
-                    // The plot toolbar's Properties button shows the plot's properties in the panel, and closes
-                    // them again, which gives the analysis its properties back.
-                    Click(plotProperties);
-                    Assert.AreSame(frequency, Shown<OxyPlotPropertiesControl>(window).Plot);
-                    Assert.IsFalse(((IElement)element).IsDirty, "showing the plot's properties changes nothing");
-                    Click(plotProperties);
-                    Assert.IsFalse(window.GetVisualDescendants().OfType<OxyPlotPropertiesControl>().Any(c => c.IsEffectivelyVisible), "the plot's properties closed");
-
-                    // A diagnostic plot's toolbar shows its plot's properties.
-                    UnivariateAnalysisTesting.Select(tabs.Single(t => (string)t.Header == "Kernel Density"));
-                    Click(densityProperties);
-                    Assert.AreSame(density, Shown<OxyPlotPropertiesControl>(window).Plot);
-                    Click(densityProperties);
-
-                    // Every tab, then the document closes: the analysis is as it was.
-                    foreach (TabItem tab in tabs) UnivariateAnalysisTesting.Select(tab);
-                    using (WindowAnswers.WhenOpened<Window>(dialog => dialog.Close()))
-                        Documents(window).Single(d => d.Content == view).Close();
-                    BestFitShell.Frame();
-                    Assert.IsFalse(window.GetVisualDescendants().Any(v => v == view), "the document closed");
-                    Assert.IsFalse(element.IsDirty, element.Name + " is unchanged");
-                    Assert.IsFalse(((ElementBase)element).UndoManager.CanUndo, element.Name + " has nothing to undo");
-                }
-            }
+                    ShowAndClose(window, node, element);
             Assert.IsFalse(project.IsDirty, "the project is unchanged");
         });
 
@@ -140,30 +79,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         [TestMethod]
         public void Estimate_RunsTheBayesianAnalysis_AndItsSeedGivesTheSavedFit() => BestFitShell.Run(Example, (window, node, project) =>
         {
-            Application.Current.MainWindow = window;
             var univariate = Analysis<UnivariateAnalysis>(project, "LPIII - No Extension");
-            window.DoubleClick(ElementNode.FindElementNode(univariate, node).NodeHeader);
-            var view = Shown<UnivariateAnalysisControl>(window);
-            var properties = Shown<UnivariateAnalysisPropertiesControl>(window);
-            var saved = univariate.AnalysisResults;
-            double dic = saved.DIC;
-            double[] mode = (double[])saved.ModeCurve.Clone();
-
-            Estimate(properties.EstimateButton, properties.CancelButton, properties.QuantilePriorsExpander);
-
-            // The saved sampler settings and seed give the saved fit again, which the view shows.
-            Assert.IsTrue(univariate.IsEstimated);
-            var results = univariate.AnalysisResults;
-            Assert.AreNotSame(saved, results, "a new run");
-            UnivariateAnalysisTesting.AssertClose(dic, results.DIC, "the DIC");
-            for (int i = 0; i < mode.Length; i++)
-                UnivariateAnalysisTesting.AssertClose(mode[i], results.ModeCurve[i], "the point estimate's curve at " + i);
-            BestFitShell.Frame();
-            UnivariateAnalysisTesting.Select(UnivariateAnalysisTesting.TabularResults(view.FrequencyResultsTabItem));
-            var statistic = view.SummaryStatisticsTable.Items.Cast<SummaryStatistic>().Single(s => s.Name == "DIC");
-            Assert.AreEqual(results.DIC, statistic.Value);
-            BestFitShell.Frame();
-            Assert.IsNull(WpfCompat.Input.Mouse.OverrideCursor, "the wait cursor is gone");
+            EstimateAgain(window, node, univariate);
         });
 
         /// <summary>
@@ -172,19 +89,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         /// </summary>
         [TestMethod]
         [TestCategory("Capture")]
-        public void CaptureTheMainWindow_WithTheB17CAnalysisOpen_InEveryTheme() => BestFitShell.Run(Example, (window, node, project) =>
-        {
-            var b17c = Analysis<B17CAnalysis>(project, "B17C - LPIII - No Extension");
-            window.DoubleClick(ElementNode.FindElementNode(b17c, node).NodeHeader);
-            foreach (ThemeColor theme in Themes)
-            {
-                UserSettings.ColorTheme = theme.ToString();
-                ThemeManager.SetTheme(theme);
-                ElementNode.FindElementNode(b17c, node).IsSelected = true;
-                SharedControlsTesting.Capture(window, "univariate-main-b17c-" + theme.ToString().ToLowerInvariant());
-            }
-            ThemeManager.SetTheme(ThemeColor.Light);
-        }, capture: true);
+        public void CaptureTheMainWindow_WithTheB17CAnalysisOpen_InEveryTheme() =>
+            CaptureInEveryTheme(Example, "B17C - LPIII - No Extension", "univariate-main-b17c");
 
         private static T Analysis<T>(BestFitProject project, string name) where T : IElement =>
             project.ElementCollections.OfType<UnivariateAnalysisCollection>().Single().OfType<T>().Single(e => e.Name == name);

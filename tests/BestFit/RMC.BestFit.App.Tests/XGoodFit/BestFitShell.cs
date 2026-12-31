@@ -301,6 +301,21 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             Application.Current.Styles.Add(_titleBar);
         }
 
+        /// <summary>
+        /// Runs steps that take screenshots in each theme, set as the Options dialog sets it, with the theme's name for
+        /// the files', and goes back to Light.
+        /// </summary>
+        public static void InEveryTheme(Action<string> steps)
+        {
+            foreach (ThemeColor theme in SharedControlsTesting.Themes)
+            {
+                UserSettings.ColorTheme = theme.ToString();
+                ThemeManager.SetTheme(theme);
+                steps(theme.ToString().ToLowerInvariant());
+            }
+            ThemeManager.SetTheme(ThemeColor.Light);
+        }
+
         /// <summary>Runs the queued jobs and renders a frame, so that input hits what's shown.</summary>
         public static void Frame()
         {

@@ -43,6 +43,9 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             ("GenericControls", "Resources/ResourceDictionary.axaml"),
         };
 
+        /// <summary>The themes the captures show the views in.</summary>
+        public static readonly ThemeColor[] Themes = { ThemeColor.Light, ThemeColor.Dark, ThemeColor.Blue };
+
         private static readonly List<ResourceInclude> _included = new List<ResourceInclude>();
 
         private static Style _overlayPopups;

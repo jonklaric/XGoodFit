@@ -21,8 +21,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
     [TestCategory("Capture")]
     public sealed class BootstrapCaptures
     {
-        private static readonly ThemeColor[] Themes = [ThemeColor.Light, ThemeColor.Blue, ThemeColor.Dark];
-
         [TestMethod]
         public void MainWindow_WithAnExample_ItsMenusAndContextMenus() => BestFitShell.Run("viglione-et-al-2013", (window, node, project) =>
         {
@@ -30,11 +28,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             IElement analysis = project.ElementCollections.OfType<UnivariateAnalysisCollection>().Single().First(e => e.Name == "MCMC - Systematic (1951-2005)");
             window.DoubleClick(ElementNode.FindElementNode(analysis, node).NodeHeader);
             var mainMenu = window.FindControl<Menu>("MainMenu");
-            foreach (ThemeColor theme in Themes)
+            BestFitShell.InEveryTheme(suffix =>
             {
-                string suffix = theme.ToString().ToLowerInvariant();
-                UserSettings.ColorTheme = theme.ToString();
-                ThemeManager.SetTheme(theme);
                 // The analysis selected again (the menus below select other nodes), as a click would
                 // without the slow second click that renames.
                 ElementNode.FindElementNode(analysis, node).IsSelected = true;
@@ -67,7 +62,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                 window.RightClick(bivariate.NodeHeader);
                 SharedControlsTesting.Capture(window, "bootstrap-explorer-bivariate-menu-" + suffix);
                 bivariate.ContextMenu.Close();
-            }
+            });
         }, capture: true);
 
         [TestMethod]
@@ -83,11 +78,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             var grid = batch.FindControl<CopyPasteDataGrid>("MyDataGrid");
             var summary = batch.FindControl<TextBlock>("SummaryTextBlock");
             bool ran = false;
-            foreach (ThemeColor theme in Themes)
+            BestFitShell.InEveryTheme(suffix =>
             {
-                string suffix = theme.ToString().ToLowerInvariant();
-                UserSettings.ColorTheme = theme.ToString();
-                ThemeManager.SetTheme(theme);
                 SharedControlsTesting.Capture(batch, "bootstrap-batch-run-" + suffix);
                 if (!ran)
                 {
@@ -103,17 +95,14 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                     ran = true;
                 }
                 SharedControlsTesting.Capture(batch, "bootstrap-batch-run-finished-" + suffix);
-            }
+            });
         }, capture: true);
 
         [TestMethod]
         public void AboutAndTermsWindows() => BestFitShell.Run(null, (window, node, _) =>
         {
-            foreach (ThemeColor theme in Themes)
+            BestFitShell.InEveryTheme(suffix =>
             {
-                string suffix = theme.ToString().ToLowerInvariant();
-                UserSettings.ColorTheme = theme.ToString();
-                ThemeManager.SetTheme(theme);
                 // The Help menu's items, made again for the theme (MainWindow.ThemeChanged).
                 MenuItem about = node.HelpMenuItems.Last();
                 MenuItem terms = node.HelpMenuItems[4];
@@ -133,7 +122,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                 {
                     BestFitShell.Click(terms);
                 }
-            }
+            });
         }, capture: true);
     }
 }
