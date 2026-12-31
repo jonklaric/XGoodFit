@@ -24,8 +24,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
     [DoNotParallelize]
     public sealed class ReleaseTests
     {
-        private const string BlockMaximum = "2-input-data/1-block-maximum/usgs-block-max-example.bestfit";
-
         /// <summary>
         /// A main window <see cref="BestFitShell"/> opened and closed is let go, with its explorer, the example's
         /// element and the element's document: the application's project, a singleton, doesn't keep them
@@ -102,7 +100,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         [MethodImpl(MethodImplOptions.NoInlining)]
         private static WeakReference[] ShowAndCloseAView()
         {
-            using var opened = ViewTesting.Open(BlockMaximum);
+            using var opened = ViewTesting.Open(InputDataViewTests.BlockMaximum);
             var element = opened.Element<InputData>("USGS - 01134500 - Block Max - Calendar Year");
             var control = new InputDataControl { Element = element };
             Window window = ViewTesting.Show(control);

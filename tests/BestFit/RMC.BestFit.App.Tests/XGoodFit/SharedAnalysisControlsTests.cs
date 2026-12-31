@@ -42,23 +42,17 @@ namespace RMC.BestFit.App.Tests.XGoodFit
     [DoNotParallelize]
     public sealed class SharedAnalysisControlsTests : AnalysisViewTestBase
     {
-        internal const string Viglione = "4-univariate-distribution-analysis/1-univariate-analysis/1-information-expansion/viglione-et-al-2013.bestfit";
         internal const string ViglioneElement = "MCMC - Systematic (1951-2001)";
         internal const string ViglioneQuantilePriors = "MCMC - Systematic (1951-2001) + 3 Quantile Priors";
-        internal const string Mixture = "4-univariate-distribution-analysis/4-mixture-analysis/mixture-distribution-examples.bestfit";
         internal const string MixtureElement = "Mixture Distribution - 2 Normals";
-        internal const string B17C = "4-univariate-distribution-analysis/2-bulletin-17C-analysis/1-bulletin17C-examples/bulletin-17c-examples.bestfit";
-        internal const string Waimea = "5-bivariate-distribution-analysis/2-coincident-frequency/waimea-river-stage-frequency.bestfit";
         private const string ViglioneShots = "4-univariate-distribution-analysis/1-univariate-analysis/1-information-expansion/screenshots/viglione-et-al-2013-";
         private const string MixtureShots = "4-univariate-distribution-analysis/4-mixture-analysis/screenshots/mixture-";
-
-
 
         [STATestMethod]
         public void DiagnosticPlots_DrawTheStoredResults_AsRmcBestFitDid()
         {
             UseAppResources(ThemeColor.Light);
-            var element = Element<UnivariateAnalysis>(OpenProject(Viglione), ViglioneElement);
+            var element = Element<UnivariateAnalysis>(OpenProject(UnivariateAnalysisViewTests.Viglione), ViglioneElement);
             BayesianAnalysis analysis = element.BayesianAnalysis;
             BayesianController plots = element.BayesianPlots;
             string location = analysis.ParameterNames[0];
@@ -143,7 +137,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         public void MixtureDiagnostics_PlotTheStoredCoordinates_AsRmcBestFitDid()
         {
             UseAppResources(ThemeColor.Light);
-            var element = Element<MixtureAnalysis>(OpenProject(Mixture), MixtureElement);
+            var element = Element<MixtureAnalysis>(OpenProject(PointProcessMixtureTesting.MixtureExample), MixtureElement);
             BayesianAnalysis analysis = element.BayesianAnalysis;
             BayesianController plots = element.BayesianPlots;
 
@@ -166,7 +160,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         public void StatisticsTable_ShowsTheSummaryStatistics_InUsFormats()
         {
             UseAppResources(ThemeColor.Light);
-            var element = Element<UnivariateAnalysis>(OpenProject(Viglione), ViglioneElement);
+            var element = Element<UnivariateAnalysis>(OpenProject(UnivariateAnalysisViewTests.Viglione), ViglioneElement);
             BayesianAnalysis analysis = element.BayesianAnalysis;
             var density = Host(element, new KernelDensityControl(), c => c.SetPlot(element.BayesianPlots.KernelDensityPlot), c => c.Analysis = analysis);
             var statistics = analysis.Results.ParameterResults[0].SummaryStatistics;
@@ -185,7 +179,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             Assert.AreEqual(((1 - alpha) * 100).ToString("F1") + "%", density.KDEDataGrid.Columns[6].Header);
 
             // B17C's simple view hides the MCMC diagnostics' columns and the prior's check box.
-            var b17c = Element<B17CAnalysis>(OpenProject(B17C), "Example #1");
+            var b17c = Element<B17CAnalysis>(OpenProject(B17CAnalysisViewTests.Bulletin17C), "Example #1");
             var simple = Host(b17c, new HistogramControl { SimpleView = true }, c => c.SetPlot(b17c.BayesianPlots.HistogramPlot), c => c.Analysis = b17c.BayesianAnalysis);
             Assert.IsFalse(simple.KDEDataGrid.Columns[0].IsVisible);
             Assert.IsFalse(simple.KDEDataGrid.Columns[1].IsVisible);
@@ -197,7 +191,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         public void Reports_ShowTheAnalysesReports_OnAWidePage()
         {
             UseAppResources(ThemeColor.Light);
-            var element = Element<UnivariateAnalysis>(OpenProject(Viglione), ViglioneElement);
+            var element = Element<UnivariateAnalysis>(OpenProject(UnivariateAnalysisViewTests.Viglione), ViglioneElement);
             var mcmc = new MCMCReportControl { Analysis = element.BayesianAnalysis };
             Host(mcmc, 900, 600);
             Assert.AreEqual(element.BayesianAnalysis.GenerateReport(), ReportText(mcmc.ReportTextBox));
@@ -206,7 +200,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             StringAssert.Contains(ReportText(mcmc.ReportTextBox), element.BayesianAnalysis.ParameterNames[0]);
 
             // B17C's GMM report is the one the project stored (a loaded analysis has no optimizer).
-            var b17c = Element<B17CAnalysis>(OpenProject(B17C), "Example #1");
+            var b17c = Element<B17CAnalysis>(OpenProject(B17CAnalysisViewTests.Bulletin17C), "Example #1");
             var gmm = new GMMReportControl { Element = b17c };
             Host(gmm, 900, 600);
             Assert.IsFalse(string.IsNullOrEmpty(b17c.GMMReport));
@@ -217,7 +211,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         public void ParameterSets_ListEveryRetainedDraw()
         {
             UseAppResources(ThemeColor.Light);
-            var element = Element<UnivariateAnalysis>(OpenProject(Viglione), ViglioneElement);
+            var element = Element<UnivariateAnalysis>(OpenProject(UnivariateAnalysisViewTests.Viglione), ViglioneElement);
             BayesianAnalysis analysis = element.BayesianAnalysis;
             var sets = new ParameterSetsControl { Analysis = analysis };
             Host(sets, 800, 500);
@@ -229,7 +223,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                 CollectionAssert.AreEqual(analysis.Results.Output[row].Values.Cast<object>().Append(analysis.Results.Output[row].Fitness).ToArray(), rows[row]);
 
             // A mixture's stored draws leave out the last weight, which the table derives (upstream's K-1 rule).
-            var mixture = Element<MixtureAnalysis>(OpenProject(Mixture), MixtureElement);
+            var mixture = Element<MixtureAnalysis>(OpenProject(PointProcessMixtureTesting.MixtureExample), MixtureElement);
             var mixtureSets = new ParameterSetsControl { Analysis = mixture.BayesianAnalysis };
             Host(mixtureSets, 800, 500);
             var mixtureView = mixtureSets.ParameterSetTableViewer.DataView;
@@ -239,7 +233,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             Assert.AreEqual(Visibility.Collapsed, mixtureSets.InvalidMixtureDrawWarning.Visibility);
 
             // B17C's parameter sets have no likelihood column.
-            var b17c = Element<B17CAnalysis>(OpenProject(B17C), "Example #1");
+            var b17c = Element<B17CAnalysis>(OpenProject(B17CAnalysisViewTests.Bulletin17C), "Example #1");
             var b17cSets = new ParameterSetsControl { ShowLikelihoodColumn = false, Analysis = b17c.BayesianAnalysis };
             Host(b17cSets, 800, 500);
             CollectionAssert.DoesNotContain(b17cSets.ParameterSetTableViewer.DataView.ColumnNames, "Log-Likelihood");
@@ -249,7 +243,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         public void BayesianOptionsAndOutput_ShowAndEditTheAnalysis_WithUndo()
         {
             UseAppResources(ThemeColor.Light);
-            var element = Element<UnivariateAnalysis>(OpenProject(Viglione), ViglioneElement);
+            var element = Element<UnivariateAnalysis>(OpenProject(UnivariateAnalysisViewTests.Viglione), ViglioneElement);
             BayesianAnalysis analysis = element.BayesianAnalysis;
 
             var options = new BayesianOptionsControl { Analysis = analysis };
@@ -304,7 +298,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         {
             UseAppResources(ThemeColor.Light);
             OverlayPopups();
-            var project = OpenProject(Viglione);
+            var project = OpenProject(UnivariateAnalysisViewTests.Viglione);
             var element = Element<UnivariateAnalysis>(project, ViglioneElement);
 
             // Parameter priors: one row per parameter, its prior's label on the button that edits it.
@@ -372,7 +366,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             Assert.AreEqual(alpha, three.UnivariateDistribution.QuantilePriors[0].Alpha);
 
             // Mixture analyses hide the single quantile check box.
-            var mixture = Element<MixtureAnalysis>(OpenProject(Mixture), MixtureElement);
+            var mixture = Element<MixtureAnalysis>(OpenProject(PointProcessMixtureTesting.MixtureExample), MixtureElement);
             var mixtureQuantiles = new QuantilePriorsControl { ShowSingleQuantileCheckBox = false, Model = mixture.MixtureDistribution };
             Host(mixtureQuantiles, 320, 240);
             Assert.AreEqual(Visibility.Collapsed, mixtureQuantiles.UseSingleQuantile.Visibility);
@@ -382,7 +376,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         public void Ordinates_ShowAndEditTheElementsValues_WithUndo()
         {
             UseAppResources(ThemeColor.Light);
-            var element = Element<CoincidentFrequencyAnalysis>(OpenProject(Waimea), "CFA - Normal - Conditional");
+            var element = Element<CoincidentFrequencyAnalysis>(OpenProject(CoincidentFrequencyViewTests.Waimea), "CFA - Normal - Conditional");
             var ordinates = new OrdinatesControl { RowItemType = typeof(XOrdinateRowItem), Ordinates = element.XValues };
             Host(ordinates, 300, 400);
             var rows = (IList)ordinates.DataGrid.ItemsSource;
@@ -404,7 +398,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         public void TraceControl_DrawsOnlyWhileItIsVisibleInAWindow()
         {
             UseAppResources(ThemeColor.Light);
-            var element = Element<UnivariateAnalysis>(OpenProject(Viglione), ViglioneElement);
+            var element = Element<UnivariateAnalysis>(OpenProject(UnivariateAnalysisViewTests.Viglione), ViglioneElement);
             BayesianController plots = element.BayesianPlots;
             var trace = new MarkovChainTraceControl();
             using (element.SuspendPlotBridges()) trace.SetPlot(plots.MarkovChainTracePlot);
@@ -440,7 +434,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         public void PreviewClicks_TellTheViewWhetherThePlotOrToolbarWasClicked()
         {
             UseAppResources(ThemeColor.Light);
-            var element = Element<UnivariateAnalysis>(OpenProject(Viglione), ViglioneElement);
+            var element = Element<UnivariateAnalysis>(OpenProject(UnivariateAnalysisViewTests.Viglione), ViglioneElement);
             var histogram = Host(element, new HistogramControl(), c => c.SetPlot(element.BayesianPlots.HistogramPlot), c => c.Analysis = element.BayesianAnalysis);
             Window window = _windows.Last();
             var clicks = new List<(bool Plot, bool Toolbar, Wpf.Plot Clicked)>();

@@ -21,7 +21,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
     public sealed class FittingAnalysisViewTests : ExampleViewTestBase
     {
         /// <summary>The example with distribution fitting analyses.</summary>
-        internal const string Viglione = "4-univariate-distribution-analysis/1-univariate-analysis/1-information-expansion/viglione-et-al-2013.bestfit";
+        internal const string Viglione = UnivariateAnalysisViewTests.Viglione;
 
         internal static readonly string[] PlotRadioButtons = { "PDFPlotRadioButton", "CDFPlotRadioButton", "PPPlotRadioButton", "QQPlotRadioButton", "FrequencyPlotRadioButton" };
 
@@ -255,8 +255,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             Assert.IsFalse(reopened.IsValid);
         }
 
-        // A number as upstream's grid columns show it (DoubleToNAConverter, then the format).
-        private static string Formatted(double value, string format, IFormatProvider culture) =>
+        /// <summary>A number as upstream's grid columns show it (DoubleToNAConverter, then the format).</summary>
+        internal static string Formatted(double value, string format, IFormatProvider culture) =>
             double.IsNaN(value) ? "N/A" : double.IsPositiveInfinity(value) ? "+∞" : double.IsNegativeInfinity(value) ? "-∞" : value.ToString(format, culture);
     }
 }

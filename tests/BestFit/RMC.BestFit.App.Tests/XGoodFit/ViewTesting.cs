@@ -60,7 +60,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         /// <returns>Dispose it to restore the culture.</returns>
         internal static IDisposable UseExamplesCulture() => new CultureScope("en-US");
 
-        private sealed class Removal : IDisposable
+        /// <summary>Runs an action once, when disposed.</summary>
+        internal sealed class Removal : IDisposable
         {
             private Action _remove;
 

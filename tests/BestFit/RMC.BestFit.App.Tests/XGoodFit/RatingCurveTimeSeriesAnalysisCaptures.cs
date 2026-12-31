@@ -33,7 +33,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             {
                 foreach (string suffix in EveryTheme())
                 {
-
                     // New Madrid: native exports of its rating curve, residuals and zero-flow stage trace.
                     var element = Element<RatingCurveAnalysis>(mississippi, NewMadrid);
                     var view = new RatingCurveAnalysisControl { Element = element };
@@ -89,7 +88,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             {
                 foreach (string suffix in EveryTheme())
                 {
-
                     // The airline passengers: native exports of its series plot and intercept chain ACF.
                     var element = Element<TimeSeriesAnalysis>(classic, Airline);
                     var view = new TimeSeriesAnalysisControl { Element = element };

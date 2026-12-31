@@ -33,7 +33,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         {
             foreach (string suffix in EveryTheme())
             {
-                var project = Open(SharedAnalysisControlsTests.Viglione);
+                var project = Open(UnivariateAnalysisViewTests.Viglione);
                 try
                 {
                     var element = Element<UnivariateAnalysis>(project, SharedAnalysisControlsTests.ViglioneElement);
@@ -60,9 +60,9 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         {
             foreach (string suffix in EveryTheme())
             {
-                var viglione = Open(SharedAnalysisControlsTests.Viglione);
-                var b17c = Open(SharedAnalysisControlsTests.B17C);
-                var waimea = Open(SharedAnalysisControlsTests.Waimea);
+                var viglione = Open(UnivariateAnalysisViewTests.Viglione);
+                var b17c = Open(B17CAnalysisViewTests.Bulletin17C);
+                var waimea = Open(CoincidentFrequencyViewTests.Waimea);
                 try
                 {
                     var element = Element<UnivariateAnalysis>(viglione, SharedAnalysisControlsTests.ViglioneElement);
@@ -87,7 +87,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         {
             foreach (string suffix in EveryTheme())
             {
-                var project = Open(SharedAnalysisControlsTests.Viglione);
+                var project = Open(UnivariateAnalysisViewTests.Viglione);
                 try
                 {
                     var element = Element<UnivariateAnalysis>(project, SharedAnalysisControlsTests.ViglioneElement);

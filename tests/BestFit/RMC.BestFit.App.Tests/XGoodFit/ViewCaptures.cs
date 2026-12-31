@@ -27,10 +27,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
     [DoNotParallelize]
     public sealed class ViewCaptures : ExampleViewTestBase
     {
-        private const string BlockMaximum = "2-input-data/1-block-maximum/usgs-block-max-example.bestfit";
-        private const string PeakDischarge = "2-input-data/2-usgs-peak-discharge/usgs-peak-download-example.bestfit";
-        private const string UsgsPot = "2-input-data/3-peaks-over-threshold/usgs-peaks-over-threshold-example.bestfit";
-
         /// <summary>The themes, by their colour dictionaries' names.</summary>
         internal static readonly string[] Themes = { "Light", "Blue", "Dark" };
 
@@ -39,7 +35,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         [TestCategory("Capture")]
         public void InputData_EveryTabAndPlot()
         {
-            using var opened = ViewTesting.Open(BlockMaximum);
+            using var opened = ViewTesting.Open(InputDataViewTests.BlockMaximum);
             var element = opened.Element<InputData>("USGS - 01134500 - Block Max - Calendar Year");
             ForEachTheme(theme =>
             {
@@ -69,8 +65,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         [TestCategory("Capture")]
         public void InputData_ThresholdDiagnosticsAndUsgsText()
         {
-            using var pot = ViewTesting.Open(UsgsPot);
-            using var peak = ViewTesting.Open(PeakDischarge);
+            using var pot = ViewTesting.Open(InputDataViewTests.UsgsPot);
+            using var peak = ViewTesting.Open(InputDataViewTests.PeakDischarge);
             var potElement = pot.Element<InputData>("USGS - 11274500 - Peaks-Over-Threshold");
             var peakElement = peak.Element<InputData>("USGS - 01134500 - Peak Discharge");
             ForEachTheme(theme =>
@@ -107,9 +103,9 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         {
             var examples = new (string Example, string Element, string Name)[]
             {
-                (BlockMaximum, "USGS - 01134500 - Block Max - Calendar Year", "block-max"),
-                (PeakDischarge, "USGS - 01134500 - Peak Discharge", "peak-download"),
-                (UsgsPot, "USGS - 11274500 - Peaks-Over-Threshold", "usgs-pot"),
+                (InputDataViewTests.BlockMaximum, "USGS - 01134500 - Block Max - Calendar Year", "block-max"),
+                (InputDataViewTests.PeakDischarge, "USGS - 01134500 - Peak Discharge", "peak-download"),
+                (InputDataViewTests.UsgsPot, "USGS - 11274500 - Peaks-Over-Threshold", "usgs-pot"),
             };
             foreach (var (example, name, label) in examples)
             {

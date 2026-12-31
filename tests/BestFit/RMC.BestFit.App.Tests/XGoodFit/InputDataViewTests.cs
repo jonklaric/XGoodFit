@@ -21,14 +21,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
     public sealed class InputDataViewTests : ExampleViewTestBase
     {
         /// <summary>The examples with input data elements that the tests open.</summary>
-        internal static readonly string[] InputDataExamples =
-        {
-            "2-input-data/1-block-maximum/usgs-block-max-example.bestfit",
-            "2-input-data/2-usgs-peak-discharge/usgs-peak-download-example.bestfit",
-            "2-input-data/3-peaks-over-threshold/ghcn-peaks-over-threshold-example.bestfit",
-            "2-input-data/3-peaks-over-threshold/usgs-peaks-over-threshold-example.bestfit",
-            "4-univariate-distribution-analysis/1-univariate-analysis/1-information-expansion/viglione-et-al-2013.bestfit",
-        };
+        internal static readonly string[] InputDataExamples = { BlockMaximum, PeakDischarge, GhcnPot, UsgsPot, UnivariateAnalysisViewTests.Viglione };
 
         /// <summary>The main tab control's tabs, in order.</summary>
         internal static readonly string[] Tabs =
@@ -97,10 +90,10 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             }
         }
 
-        private const string BlockMaximum = "2-input-data/1-block-maximum/usgs-block-max-example.bestfit";
-        private const string PeakDischarge = "2-input-data/2-usgs-peak-discharge/usgs-peak-download-example.bestfit";
+        internal const string BlockMaximum = "2-input-data/1-block-maximum/usgs-block-max-example.bestfit";
+        internal const string PeakDischarge = "2-input-data/2-usgs-peak-discharge/usgs-peak-download-example.bestfit";
         private const string GhcnPot = "2-input-data/3-peaks-over-threshold/ghcn-peaks-over-threshold-example.bestfit";
-        private const string UsgsPot = "2-input-data/3-peaks-over-threshold/usgs-peaks-over-threshold-example.bestfit";
+        internal const string UsgsPot = "2-input-data/3-peaks-over-threshold/usgs-peaks-over-threshold-example.bestfit";
 
         /// <summary>
         /// Each plot RMC-BestFit's native screenshots show of the examples' input data has the same series, points
@@ -194,8 +187,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                 for (int row = 0; row < 5; row++)
                 {
                     Assert.AreEqual(exactOnly.ElementAt(row).Key, CellText(statistics, row, 0));
-                    Assert.AreEqual(Formatted(exactOnly.ElementAt(row).Value, culture), CellText(statistics, row, 1));
-                    Assert.AreEqual(Formatted(allData.ElementAt(row).Value, culture), CellText(statistics, row, 2));
+                    Assert.AreEqual(FittingAnalysisViewTests.Formatted(exactOnly.ElementAt(row).Value, "#,##0.####", culture), CellText(statistics, row, 1));
+                    Assert.AreEqual(FittingAnalysisViewTests.Formatted(allData.ElementAt(row).Value, "#,##0.####", culture), CellText(statistics, row, 2));
                 }
 
                 control.FindControl<TabItem>("HypothesisTestsTab").IsSelected = true;
@@ -410,10 +403,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         /// <summary>The text a grid cell shows.</summary>
         internal static string CellText(GenericControls.CopyPasteDataGrid grid, int row, int column) =>
             ((TextBlock)grid.GetCell(row, column).Content).Text;
-
-        // A number as upstream's summary statistics columns show it (DoubleToNAConverter, then the format).
-        private static string Formatted(double value, IFormatProvider culture) =>
-            double.IsNaN(value) ? "N/A" : double.IsPositiveInfinity(value) ? "+∞" : double.IsNegativeInfinity(value) ? "-∞" : value.ToString("#,##0.####", culture);
 
         // A property row's combo box: its inner content, or the combo box in its border.
         private static ComboBox Combo(Control properties, string row)

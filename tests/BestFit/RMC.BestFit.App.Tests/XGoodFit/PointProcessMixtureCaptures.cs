@@ -32,7 +32,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             {
                 foreach (string suffix in EveryTheme())
                 {
-
                     // Big Bear Lake: native exports of its frequency plot (POT and AMS data), kernel density, trace and
                     // autocorrelation of the location.
                     var element = Element<PointProcessAnalysis>(project, BigBear);
@@ -85,7 +84,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             {
                 foreach (string suffix in EveryTheme())
                 {
-
                     // The two-Normal fit: native exports of its frequency plot, and the first weight's kernel density,
                     // trace and autocorrelation.
                     var element = Element<MixtureAnalysis>(project, TwoNormals);

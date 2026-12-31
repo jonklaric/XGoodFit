@@ -86,12 +86,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         internal IDisposable Expect<T>() where T : Window
         {
             _expected.Add(typeof(T));
-            return new Expected(() => _expected.Remove(typeof(T)));
-        }
-
-        private sealed class Expected(Action end) : IDisposable
-        {
-            public void Dispose() => end();
+            return new ViewTesting.Removal(() => _expected.Remove(typeof(T)));
         }
 
         /// <summary>Closes the window, if a test opened it, on the UI thread.</summary>
