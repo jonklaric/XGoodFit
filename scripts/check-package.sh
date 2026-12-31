@@ -68,7 +68,9 @@ check_windows() {
   [ -f "$out/$app_id-$rid-Setup.exe" ] || die "no Setup.exe"
   ok "$app_id-$rid-Setup.exe ($(du -h "$out/$app_id-$rid-Setup.exe" | cut -f1))"
   [ -f "$zip" ] || die "no portable zip"
-  unzip -q "$zip" -d "$work/portable"
+  # Windows' own tar, which reads zip files: Git Bash has no unzip any more, and its own tar can't read them.
+  mkdir -p "$work/portable"
+  "$(cygpath -u "${SYSTEMROOT:-C:\\Windows}")/System32/tar.exe" -xf "$(native_path "$zip")" -C "$(native_path "$work/portable")"
   [ -f "$work/portable/$product.exe" ] && [ -f "$work/portable/Update.exe" ] && [ -f "$work/portable/current/sq.version" ] ||
     die "the portable zip lacks Velopack's launcher, updater or manifest"
   [ -f "$work/portable/current/runtimes/$rid/native/hecdss.dll" ] || die "no hecdss.dll in the portable zip"
