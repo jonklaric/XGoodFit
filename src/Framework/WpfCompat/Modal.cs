@@ -17,18 +17,24 @@ namespace WpfCompat;
 /// </remarks>
 public static class Modal
 {
-    /// <summary>Waits for <paramref name="task"/>, keeping the user interface responsive, and returns its result.</summary>
-    public static T Wait<T>(Task<T> task)
+    /// <summary>
+    /// Waits for <paramref name="task"/>, keeping the user interface responsive, and returns its result, or the
+    /// default if the application ends first: its shutdown ends the frame, and the task may never finish.
+    /// </summary>
+    public static T? Wait<T>(Task<T> task)
     {
         WaitCore(task);
-        return task.GetAwaiter().GetResult();
+        return task.IsCompleted ? task.GetAwaiter().GetResult() : default;
     }
 
-    /// <summary>Waits for <paramref name="task"/>, keeping the user interface responsive.</summary>
+    /// <summary>Waits for <paramref name="task"/>, or until the application ends, keeping the user interface responsive.</summary>
     public static void Wait(Task task)
     {
         WaitCore(task);
-        task.GetAwaiter().GetResult();
+        if (task.IsCompleted)
+        {
+            task.GetAwaiter().GetResult();
+        }
     }
 
     /// <summary>

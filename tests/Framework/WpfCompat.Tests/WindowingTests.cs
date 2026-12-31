@@ -76,6 +76,19 @@ public sealed class WindowingTests
         });
     }
 
+    [TestMethod]
+    public void Wait_EndsWithoutAResult_WhenTheApplicationEnds()
+    {
+        HeadlessSession.Run(() =>
+        {
+            // A file dialog nobody answers. A shutdown ends the waiting frames, as ExitAllFrames does.
+            var dialog = new TaskCompletionSource<string[]>();
+            using var hung = new Timer(_ => dialog.TrySetException(new TimeoutException("still waiting")), null, 10_000, Timeout.Infinite);
+            Dispatcher.UIThread.Post(Dispatcher.UIThread.ExitAllFrames);
+            Assert.IsNull(Modal.Wait(dialog.Task));
+        });
+    }
+
     private sealed class FilterProbe : FileDialog
     {
         public IReadOnlyList<FilePickerFileType> Types => FileTypes();

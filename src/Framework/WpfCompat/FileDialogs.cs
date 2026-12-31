@@ -64,8 +64,8 @@ public abstract class FileDialog
     {
         TopLevel topLevel = (owner ?? Modal.ActiveWindow()) as TopLevel
             ?? throw new InvalidOperationException("A file dialog needs a window to belong to.");
-        string[] paths = Modal.Wait(PickAsync(topLevel.StorageProvider));
-        if (paths.Length == 0)
+        string[]? paths = Modal.Wait(PickAsync(topLevel.StorageProvider));
+        if (paths is not { Length: > 0 })
         {
             return false;
         }
@@ -182,8 +182,8 @@ public sealed class OpenFolderDialog
     {
         TopLevel topLevel = (owner ?? Modal.ActiveWindow()) as TopLevel
             ?? throw new InvalidOperationException("A folder dialog needs a window to belong to.");
-        string[] paths = Modal.Wait(PickAsync(topLevel.StorageProvider));
-        if (paths.Length == 0)
+        string[]? paths = Modal.Wait(PickAsync(topLevel.StorageProvider));
+        if (paths is not { Length: > 0 })
         {
             return false;
         }
