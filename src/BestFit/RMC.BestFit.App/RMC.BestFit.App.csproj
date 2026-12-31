@@ -2,9 +2,7 @@
 
   <!--
     Avalonia port of upstream/RMC-BestFit/src/RMC.BestFit.App, RMC-BestFit's desktop application, as
-    XGoodFit (docs/migration-plan.md, Phase 7). Nearly every upstream file is WPF code, so the project
-    opts in to upstream files (Directory.Build.targets): only the ported copies and the upstream files
-    listed in UpstreamCompileInclude compile.
+    XGoodFit (docs/migration-plan.md, Phase 7).
 
     Branding (plan §1.1): the executable is XGoodFitProductName, and the window title, About box and
     file filters show that name (ShellPublicVariables.SoftwareName is the assembly title). Projects
@@ -21,7 +19,6 @@
     - Resources/BestFitStyles.xaml: nothing merges it or uses its keys (upstream dead code, D10).
     - The post-build step that moves the libraries to a libraries folder (for AssemblyResolver) and
       deletes AvalonDock's satellite folders.
-
   -->
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
