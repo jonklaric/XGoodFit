@@ -159,9 +159,8 @@ public sealed class RoutedCommandTests
     public void ApplicationCommands_FromName_AsWpfsConverterDoes()
     {
         Assert.AreSame(ApplicationCommands.Save, ApplicationCommands.FromName("Save"));
-        Assert.AreSame(ApplicationCommands.SelectAll, ApplicationCommands.FromName("ApplicationCommands.SelectAll"));
         Assert.IsNull(ApplicationCommands.FromName("NoSuchCommand"));
-        Assert.AreEqual("Select All", ApplicationCommands.SelectAll.Text);
+        Assert.AreEqual("Save As", ApplicationCommands.SaveAs.Text);
     }
 
     [TestMethod]

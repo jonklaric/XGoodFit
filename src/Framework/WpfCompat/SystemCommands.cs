@@ -1,4 +1,3 @@
-using Avalonia;
 using Avalonia.Controls;
 using WpfCompat.Input;
 
@@ -23,9 +22,6 @@ public static class SystemCommands
     /// <summary>Restores a window to its normal size.</summary>
     public static RoutedCommand RestoreWindowCommand { get; } = new("RestoreWindow", typeof(SystemCommands));
 
-    /// <summary>Shows a window's system menu.</summary>
-    public static RoutedCommand ShowSystemMenuCommand { get; } = new("ShowSystemMenu", typeof(SystemCommands));
-
     /// <summary>Closes <paramref name="window"/>.</summary>
     public static void CloseWindow(Window window) => window.Close();
 
@@ -37,12 +33,4 @@ public static class SystemCommands
 
     /// <summary>Restores <paramref name="window"/> to its normal size.</summary>
     public static void RestoreWindow(Window window) => window.WindowState = WindowState.Normal;
-
-    /// <summary>
-    /// Shows <paramref name="window"/>'s system menu. Avalonia has no cross-platform system menu, so
-    /// this does nothing; upstream's windows don't call it.
-    /// </summary>
-    public static void ShowSystemMenu(Window window, Point screenLocation)
-    {
-    }
 }

@@ -133,7 +133,7 @@ public static class CommandManager
     internal static bool CanExecute(RoutedCommand command, object? parameter, IInputElement? target)
     {
         target ??= FocusedTarget();
-        var args = new CanExecuteRoutedEventArgs(command, parameter, target);
+        var args = new CanExecuteRoutedEventArgs();
         foreach ((InputElement element, CommandBinding binding) in Route(command, target))
         {
             binding.OnCanExecute(element, args);
@@ -163,8 +163,7 @@ public static class CommandManager
     // The bindings for a command from the target up, in order.
     private static IEnumerable<(InputElement Element, CommandBinding Binding)> Route(ICommand command, IInputElement? target)
     {
-        var visited = new HashSet<Visual>();
-        for (Visual? visual = target as Visual; visual != null && visited.Add(visual); visual = Parent(visual))
+        for (Visual? visual = target as Visual; visual != null; visual = Parent(visual))
         {
             if (visual is InputElement element && element.GetValue(CommandBindingsProperty) is { Count: > 0 } bindings)
             {

@@ -17,7 +17,6 @@ public sealed class ExecutedRoutedEventArgs : EventArgs
         Command = command;
         Parameter = parameter;
         Source = source;
-        OriginalSource = source;
     }
 
     /// <summary>The command being executed.</summary>
@@ -29,9 +28,6 @@ public sealed class ExecutedRoutedEventArgs : EventArgs
     /// <summary>The element the command was executed on.</summary>
     public object? Source { get; }
 
-    /// <summary>The element the command was executed on (WPF distinguishes it for events that cross templates).</summary>
-    public object? OriginalSource { get; }
-
     /// <summary>Whether a binding has handled the command; stops the routing.</summary>
     public bool Handled { get; set; }
 }
@@ -39,34 +35,8 @@ public sealed class ExecutedRoutedEventArgs : EventArgs
 /// <summary>The arguments of a routed command's can-execute query: WPF's <c>CanExecuteRoutedEventArgs</c>.</summary>
 public sealed class CanExecuteRoutedEventArgs : EventArgs
 {
-    internal CanExecuteRoutedEventArgs(ICommand command, object? parameter, object? source)
-    {
-        Command = command;
-        Parameter = parameter;
-        Source = source;
-        OriginalSource = source;
-    }
-
-    /// <summary>The command being queried.</summary>
-    public ICommand Command { get; }
-
-    /// <summary>The command parameter.</summary>
-    public object? Parameter { get; }
-
-    /// <summary>The element the command is queried on.</summary>
-    public object? Source { get; }
-
-    /// <summary>The element the command is queried on.</summary>
-    public object? OriginalSource { get; }
-
     /// <summary>Whether the command can run.</summary>
     public bool CanExecute { get; set; }
-
-    /// <summary>
-    /// Whether the input event that invoked the command should carry on routing. Kept for source
-    /// compatibility; in WPF it only affects key gestures.
-    /// </summary>
-    public bool ContinueRouting { get; set; }
 
     /// <summary>Whether a binding has answered the query; stops the routing.</summary>
     public bool Handled { get; set; }
@@ -79,11 +49,6 @@ public sealed class CanExecuteRoutedEventArgs : EventArgs
 /// </summary>
 public class CommandBinding
 {
-    /// <summary>Creates an empty binding.</summary>
-    public CommandBinding()
-    {
-    }
-
     /// <summary>Creates a binding for <paramref name="command"/>.</summary>
     public CommandBinding(ICommand command)
     {
@@ -148,7 +113,7 @@ public class CommandBinding
             return;
         }
 
-        var canExecuteArgs = new CanExecuteRoutedEventArgs(e.Command, e.Parameter, e.Source);
+        var canExecuteArgs = new CanExecuteRoutedEventArgs();
         OnCanExecute(sender, canExecuteArgs);
         if (canExecuteArgs.CanExecute)
         {
