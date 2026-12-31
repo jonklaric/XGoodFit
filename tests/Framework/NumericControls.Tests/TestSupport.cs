@@ -43,7 +43,6 @@ internal static class TestSupport
     /// <summary>Shows <paramref name="content"/> in a focused window and lays it out.</summary>
     public static Window Show(Control content, double width = 500, double height = 400)
     {
-        UseAppResources();
         // The clipboard belongs to the window with the focus, which WpfCompat's command manager tracks.
         WpfCompat.Input.CommandManager.InvalidateRequerySuggested();
         var window = new Window { Width = width, Height = height, Content = content };

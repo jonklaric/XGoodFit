@@ -34,8 +34,8 @@ public sealed class DistributionSelectorControlTests
         UnivariateDistributionFactory.CreateDistribution(UnivariateDistributionType.Pert),
     ];
 
-    // RMC-BestFit's prior distributions (InputDataControl's and ParameterPriorsControl's popups).
-    private static List<UnivariateDistributionBase> BestFitPriors() =>
+    // RMC-BestFit's prior distributions (InputDataControl's and QuantilePriorsControl's popups).
+    internal static List<UnivariateDistributionBase> BestFitPriors() =>
     [
         new GammaDistribution(), new GeneralizedBeta(), new LnNormal(), new LogNormal(), new Normal(),
         new Pert(), new StudentT(), new Triangular(), new TruncatedNormal(), new Uniform(),
