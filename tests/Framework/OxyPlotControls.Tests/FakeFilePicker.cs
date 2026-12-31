@@ -7,8 +7,9 @@ using Avalonia.Platform.Storage;
 namespace OxyPlotControls.Tests;
 
 /// <summary>
-/// Answers the file pickers behind WpfCompat's file dialogs, as a user would: the save picker returns
-/// <see cref="SavePath"/> (or is cancelled when it's null) and records the options it was shown with.
+/// Answers the file pickers behind WpfCompat's file dialogs, as a user would: in the save picker, types
+/// <see cref="SavePath"/> (or cancels when it's null) and picks <see cref="SaveType"/>. It records the options
+/// it was shown with, and returns what Avalonia's Linux pickers make of the name.
 /// </summary>
 /// <remarks>
 /// A window's <c>StorageProvider</c> asks Avalonia's locator for an <see cref="IStorageProviderFactory"/>
@@ -44,8 +45,11 @@ internal sealed class FakeFilePicker : IStorageProviderFactory
         }
     }
 
-    /// <summary>The path the next save picker returns; null cancels it.</summary>
+    /// <summary>The path typed in the next save picker; null cancels it.</summary>
     public string? SavePath { get; set; }
+
+    /// <summary>The file type picked in the next save picker, counting from 0.</summary>
+    public int SaveType { get; set; }
 
     /// <summary>The options the last save picker was shown with.</summary>
     public FilePickerSaveOptions? LastSaveOptions { get; private set; }
@@ -61,9 +65,11 @@ internal sealed class FakeFilePicker : IStorageProviderFactory
             case "get_CanSave":
             case "get_CanPickFolder":
                 return true;
-            case "SaveFilePickerAsync":
+            case "SaveFilePickerWithResultAsync":
                 LastSaveOptions = (FilePickerSaveOptions)args[0]!;
-                return Task.FromResult(SavePath == null ? null : File(SavePath));
+                FilePickerFileType type = LastSaveOptions.FileTypeChoices![SaveType];
+                IStorageFile? file = SavePath == null ? null : File(WithExtension(SavePath, LastSaveOptions.DefaultExtension, type));
+                return Task.FromResult(new SaveFilePickerResult { File = file, SelectedFileType = type });
             case "TryGetFolderFromPathAsync":
             case "TryGetWellKnownFolderAsync":
                 return Task.FromResult<IStorageFolder?>(null);
@@ -73,6 +79,11 @@ internal sealed class FakeFilePicker : IStorageProviderFactory
                 throw new NotSupportedException("The fake file picker doesn't support " + method.Name);
         }
     }
+
+    // What Avalonia's Linux pickers do to the typed name once the dialog has closed.
+    private static string WithExtension(string path, string? defaultExtension, FilePickerFileType type) =>
+        (string)typeof(IStorageProvider).Assembly.GetType("Avalonia.Platform.Storage.FileIO.StorageProviderHelpers", throwOnError: true)!
+            .GetMethod("NameWithExtension", BindingFlags.Static | BindingFlags.Public)!.Invoke(null, [path, defaultExtension, type])!;
 
     // A file that is only its path, which WpfCompat's dialogs read (TryGetLocalPath).
     private static IStorageFile? File(string path)

@@ -21,12 +21,13 @@ public sealed class ExportTests
     }
 
     // Clicks the toolbar's Save Plot Image button, and in the dialog picks the size (an item of its size
-    // list), the report theme, and Save As; the file picker answers with path.
-    private static (List<string> Messages, string? SuggestedName) SaveImage(Window window, OxyPlotToolbar toolbar, string path, int sizeIndex, bool reportTheme)
+    // list), the report theme, and Save As; the file picker answers with path and the type (an item of its type list).
+    private static (List<string> Messages, string? SuggestedName) SaveImage(Window window, OxyPlotToolbar toolbar, string path, int sizeIndex, bool reportTheme, int type = 0)
     {
         var messages = new List<string>();
         FakeFilePicker picker = FakeFilePicker.Instance;
         picker.SavePath = path;
+        picker.SaveType = type;
         using var closer = CloseMessageBoxes(messages);
         using var answer = WhenOpened<SavePlotImageDialog>(dialog =>
         {
@@ -110,6 +111,30 @@ public sealed class ExportTests
             Assert.AreEqual(0, messages.Count, string.Join(Environment.NewLine, messages));
             byte[] pdf = File.ReadAllBytes(path);
             Assert.AreEqual("%PDF", System.Text.Encoding.ASCII.GetString(pdf, 0, 4));
+            window.Close();
+        });
+    }
+
+    [TestMethod]
+    [DataRow("Flow at St. Louis", 1, "Flow at St. Louis.pdf")]
+    [DataRow("Flow at St. Louis", 2, "Flow at St. Louis.svg")]
+    [DataRow("Site 2.5", 0, "Site 2.5.png")]
+    [DataRow("Site 2.5.PDF", 0, "Site 2.5.PDF")]
+    public void SaveImage_KeepsANameWithADot_AndAddsTheChosenTypesExtension(string typed, int type, string expected)
+    {
+        if (!OperatingSystem.IsLinux())
+        {
+            Assert.Inconclusive("The dialogs of Windows and macOS add the extension themselves.");
+        }
+        HeadlessSession.Run(() =>
+        {
+            var (window, _, toolbar, _) = ShowDemo();
+            string path = TempFile(typed);
+
+            var (messages, _) = SaveImage(window, toolbar, path, sizeIndex: 0, reportTheme: false, type);
+
+            Assert.AreEqual(0, messages.Count, string.Join(Environment.NewLine, messages));
+            Assert.AreEqual(expected, string.Join(", ", Directory.GetFiles(Path.GetDirectoryName(path)!).Select(Path.GetFileName)));
             window.Close();
         });
     }

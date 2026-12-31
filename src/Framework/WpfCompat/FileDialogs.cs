@@ -142,17 +142,51 @@ public sealed class SaveFileDialog : FileDialog
     protected override async Task<string[]> PickAsync(IStorageProvider storage)
     {
         IReadOnlyList<FilePickerFileType> types = FileTypes();
-        IStorageFile? file = await storage.SaveFilePickerAsync(new FilePickerSaveOptions
+        // Avalonia's Linux pickers add an extension after their dialog has closed, and none to a name with a dot in it.
+        // Without a default one, and with a first pattern that has none, they return the name as typed.
+        bool onLinux = OperatingSystem.IsLinux();
+        FilePickerFileType[] choices = types.Select(t => !onLinux ? t : new FilePickerFileType(t.Name) { Patterns = ["*.", .. t.Patterns!] }).ToArray();
+        SaveFilePickerResult result = await storage.SaveFilePickerWithResultAsync(new FilePickerSaveOptions
         {
             Title = Title,
             SuggestedFileName = string.IsNullOrEmpty(FileName) ? null : Path.GetFileName(FileName),
-            DefaultExtension = DefaultExtension(),
-            FileTypeChoices = types.Count == 0 ? null : types,
-            SuggestedFileType = types.ElementAtOrDefault(FilterIndex - 1),
+            DefaultExtension = onLinux ? null : DefaultExtension(),
+            FileTypeChoices = choices.Length == 0 ? null : choices,
+            SuggestedFileType = choices.ElementAtOrDefault(FilterIndex - 1),
             ShowOverwritePrompt = OverwritePrompt,
             SuggestedStartLocation = await StartFolderAsync(storage),
         });
-        return file is null ? [] : Paths([file]);
+        if (result.File?.TryGetLocalPath() is not { } path)
+        {
+            return [];
+        }
+        int chosen = Array.IndexOf(choices, result.SelectedFileType);
+        if (chosen >= 0)
+        {
+            FilterIndex = chosen + 1;
+        }
+        return [onLinux ? WithExtension(path, types) : path];
+    }
+
+    /// <summary>
+    /// <paramref name="path"/> with the chosen type's extension added, unless it ends in one of the offered ones.
+    /// Text after another dot isn't an extension: "Flow at St. Louis", "Site 2.5".
+    /// </summary>
+    private string WithExtension(string path, IReadOnlyList<FilePickerFileType> types)
+    {
+        static IEnumerable<string> Extensions(FilePickerFileType type) =>
+            type.Patterns!.Where(p => p.StartsWith("*.") && p != "*.*").Select(p => p[1..]);
+
+        if (types.SelectMany(Extensions).Any(e => path.EndsWith(e, StringComparison.OrdinalIgnoreCase)))
+        {
+            return path;
+        }
+        string? extension = types.Skip(FilterIndex - 1).Take(1).SelectMany(Extensions).FirstOrDefault();
+        if (extension is null && !Path.HasExtension(path) && DefaultExtension() is { } defaultExtension)
+        {
+            extension = "." + defaultExtension;
+        }
+        return path + extension;
     }
 }
 
