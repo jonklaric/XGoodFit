@@ -83,17 +83,12 @@ namespace OxyPlot.Wpf
     /// XGoodFit addition; see <see cref="DrawingVisual"/>. As in WPF, every <c>Push</c> is matched by a
     /// <see cref="Pop"/>, and nothing shows until <see cref="Close"/>.
     /// </remarks>
-    public sealed class DrawingRecorder : IDisposable
+    public sealed class DrawingRecorder
     {
         private readonly DrawingVisual visual;
 
         private readonly List<Action<DrawingContext, Stack<DrawingContext.PushedState>>> commands =
             new List<Action<DrawingContext, Stack<DrawingContext.PushedState>>>();
-
-        /// <summary>
-        /// Whether the recording has been closed.
-        /// </summary>
-        private bool closed;
 
         internal DrawingRecorder(DrawingVisual visual)
         {
@@ -156,18 +151,6 @@ namespace OxyPlot.Wpf
         }
 
         /// <summary>
-        /// Draws part of an image.
-        /// </summary>
-        /// <param name="imageSource">The image.</param>
-        /// <param name="sourceRectangle">The part of the image, in its own units.</param>
-        /// <param name="destinationRectangle">Where to draw it.</param>
-        /// <remarks>WPF draws part of an image through a cropped bitmap.</remarks>
-        public void DrawImage(IImage imageSource, Rect sourceRectangle, Rect destinationRectangle)
-        {
-            this.Add((dc, _) => dc.DrawImage(imageSource, sourceRectangle, destinationRectangle));
-        }
-
-        /// <summary>
         /// Clips what follows to a geometry, until the matching <see cref="Pop"/>.
         /// </summary>
         /// <param name="clipGeometry">The clip.</param>
@@ -212,31 +195,8 @@ namespace OxyPlot.Wpf
         /// <summary>
         /// Finishes the recording, which then replaces the visual's drawing.
         /// </summary>
-        public void Close()
-        {
-            if (this.closed)
-            {
-                return;
-            }
+        public void Close() => this.visual.Commit(this.commands);
 
-            this.closed = true;
-            this.visual.Commit(this.commands);
-        }
-
-        /// <inheritdoc/>
-        public void Dispose()
-        {
-            this.Close();
-        }
-
-        private void Add(Action<DrawingContext, Stack<DrawingContext.PushedState>> command)
-        {
-            if (this.closed)
-            {
-                throw new InvalidOperationException("The drawing has been closed.");
-            }
-
-            this.commands.Add(command);
-        }
+        private void Add(Action<DrawingContext, Stack<DrawingContext.PushedState>> command) => this.commands.Add(command);
     }
 }
