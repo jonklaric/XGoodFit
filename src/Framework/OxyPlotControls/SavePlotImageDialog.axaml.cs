@@ -164,14 +164,8 @@ namespace OxyPlotControls
 
                 var drawing = new GeometryDrawing { Brush = iconBrush, Geometry = geometry };
                 var drawingImage = new DrawingImage(drawing);
-                // XGoodFit port: a window icon is a bitmap in Avalonia; draw the vector icon at 16 x 16
-                // device-independent pixels, twice the pixels for high-DPI title bars.
-                var bitmap = new RenderTargetBitmap(new PixelSize(32, 32), new Vector(192, 192));
-                using (var context = bitmap.CreateDrawingContext())
-                {
-                    context.DrawImage(drawingImage, new Rect(0, 0, 16, 16));
-                }
-                Icon = new WindowIcon(bitmap);
+                // XGoodFit port: a window icon is a bitmap in Avalonia, so the vector icon is drawn into one.
+                Icon = WindowIconSource.ToWindowIcon(drawingImage);
             }
             catch
             {
