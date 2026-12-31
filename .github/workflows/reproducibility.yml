@@ -5,8 +5,9 @@ name: Reproducibility
 # (tools/Reproducibility); on Windows, upstream's own WPF RMC-BestFit 2.0.1 does the same (tools/BestFitFileCompat.Wpf
 # rerun). A last job compares every run with the saved results (RMC-BestFit 2.0.x, Windows), with XGoodFit's Windows
 # run, and XGoodFit with RMC-BestFit on Windows, and writes the report to the job summary and an artifact; it fails if
-# any difference is unexplained. Upstream's long verification suite runs beside them on each OS. Long, so weekly and by
-# hand, not on every push.
+# any difference is unexplained. Upstream's long verification suite runs beside them on each OS. Long (about 400
+# job-minutes), so weekly and by hand, not on every push; and a week that changed nothing the results depend on is
+# skipped, but for the month's first, which catches a change in .NET or the runners.
 
 on:
   workflow_dispatch:
@@ -21,6 +22,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
   group: reproducibility-${{ github.ref }}
@@ -32,10 +34,56 @@ env:
   VSTEST_CONNECTION_TIMEOUT: '600'
 
 jobs:
+  # Whether to run at all: by hand, always. On schedule, when a file the results depend on differs from the commit the
+  # workflow last ran on, and in the month's first week. A week that is skipped says so in its summary.
+  changes:
+    name: Is there anything new to check?
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      run: ${{ steps.decide.outputs.run }}
+    steps:
+      # Every commit, without the files: only their hashes are compared.
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          filter: blob:none
+          sparse-checkout: .github
+
+      - name: Decide
+        id: decide
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          decide() { echo "run=$1" >> "$GITHUB_OUTPUT"; echo "$2" | tee -a "$GITHUB_STEP_SUMMARY"; exit 0; }
+          [ "$GITHUB_EVENT_NAME" = schedule ] || decide true "Started by hand."
+          [ "$(date -u +%-d)" -gt 7 ] || decide true "The month's first week: a full run."
+          read -r last conclusion url <<< "$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/reproducibility.yml/runs?branch=$GITHUB_REF_NAME&status=completed&per_page=1" \
+            --jq '.workflow_runs[0] | "\(.head_sha) \(.conclusion) \(.html_url)"')"
+          if [ -z "${last:-}" ] || ! git cat-file -e "$last^{commit}" 2>/dev/null; then decide true "No earlier run to compare with."; fi
+          # What the tools build and read. The rest (views, their tests, docs, packaging) can't change a result.
+          inputs=(upstream src/BestFit/RMC.BestFit.UI src/Framework src/Hec.Dss tools/Reproducibility tools/BestFitFileCompat.Wpf
+            scripts/run-upstream-tests.sh scripts/fetch-sample-data.sh sample-data.lock global.json NuGet.config
+            Directory.Build.props Directory.Build.targets Directory.Build.rsp Directory.Packages.props
+            .github/workflows/reproducibility.yml)
+          for path in "${inputs[@]}"; do
+            if [ "$(git rev-parse -q --verify "$last:$path")" != "$(git rev-parse -q --verify "HEAD:$path")" ]; then
+              decide true "$path changed since the last run, on ${last:0:7}."
+            fi
+          done
+          same="nothing the results depend on changed since the last run, on ${last:0:7}. Run the workflow by hand to check anyway."
+          [ "$conclusion" != success ] || decide false "Skipped: $same"
+          # A failure stays a failure, without paying for it again: re-run that run's failed jobs, or fix what failed.
+          echo "::error::Skipped, and the last run ended in $conclusion ($url): $same"
+          exit 1
+
   # Each OS's rerun in two parts of about equal length (on a 16-thread laptop the whole took 12 minutes): the
   # Bayesian univariate examples, and the rest. Each part writes its own JSON; the report adds them up.
   rerun:
     name: Re-estimate the examples (${{ matrix.platform.name }}, ${{ matrix.part.name }})
+    needs: changes
+    if: needs.changes.outputs.run == 'true'
     runs-on: ${{ matrix.platform.os }}
     timeout-minutes: 75
     strategy:
@@ -95,6 +143,8 @@ jobs:
   # the same files of tools/Reproducibility. XGoodFit's Windows run must equal it, value for value.
   rmc-bestfit:
     name: RMC-BestFit re-estimates the examples (${{ matrix.part.name }})
+    needs: changes
+    if: needs.changes.outputs.run == 'true'
     runs-on: windows-latest
     timeout-minutes: 75
     strategy:
@@ -144,9 +194,9 @@ jobs:
 
   report:
     name: Reproducibility report
-    needs: [rerun, rmc-bestfit]
+    needs: [changes, rerun, rmc-bestfit]
     # Compare whatever the runs that finished wrote.
-    if: ${{ !cancelled() }}
+    if: ${{ !cancelled() && needs.changes.outputs.run == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -196,6 +246,8 @@ jobs:
   # tests (half its time) and the rest. Exclusions, if any, are documented in the script.
   verification:
     name: Upstream verification suite (${{ matrix.platform.name }}, ${{ matrix.part.name }})
+    needs: changes
+    if: needs.changes.outputs.run == 'true'
     runs-on: ${{ matrix.platform.os }}
     timeout-minutes: 120
     strategy:
