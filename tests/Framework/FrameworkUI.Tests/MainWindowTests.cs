@@ -476,6 +476,8 @@ public sealed class MainWindowTests
             try
             {
                 StringAssert.Contains(Open(second), "xgf-explorer is already open in another instance");
+                string relative = Path.GetRelativePath(Environment.CurrentDirectory, file);
+                StringAssert.Contains(Open(second, relative), "is already open in another instance", relative);
                 Assert.AreNotEqual(file, project.FullFileName, "the second window keeps its project");
 
                 // As when the user cancels a legacy project's migration.
@@ -494,12 +496,12 @@ public sealed class MainWindowTests
             }
 
             // The message it answers, if there is one.
-            string? Open(MainWindow window)
+            string? Open(MainWindow window, string? spelling = null)
             {
                 string? message = null;
                 using (WhenOpened<MessageBoxWindow>(box => { message = Dialogs.Text(box); box.Close(); }))
                 {
-                    window.OpenRecentProject(file);
+                    window.OpenRecentProject(spelling ?? file);
                 }
                 return message;
             }

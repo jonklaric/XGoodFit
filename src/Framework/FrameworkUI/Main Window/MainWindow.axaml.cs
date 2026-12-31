@@ -3055,9 +3055,10 @@ namespace FrameworkUI
             }
         }
 
-        // Named by a hash: a path can be longer than a file name may be.
+        // Named by a hash of the full path, since the command line can give a relative one: a path can be longer than a file
+        // name may be.
         private static string LockFileName(string fullFileName) =>
-            Path.Combine(ShellPublicVariables.UserSettingsFolderPath, Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(fullFileName))) + ".lock");
+            Path.Combine(ShellPublicVariables.UserSettingsFolderPath, Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(Path.GetFullPath(fullFileName)))) + ".lock");
 
         /// <summary>
         /// Sets up what upstream's XAML sets up besides the window's elements.
