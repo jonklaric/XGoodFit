@@ -131,7 +131,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                     Assert.AreEqual(years, Shown(properties.TotalYears), name + ": the exposure");
                     Assert.AreEqual(seasonal, Ticked(properties.IsSeasonal), name + ": seasonal");
                     Assert.AreEqual(seasonal, properties.StartMonth.IsEffectivelyVisible, name + ": the start month shows");
-                    Assert.AreEqual(month, SelectedName((ComboBox)properties.StartMonth.InnerContent), name + ": the block year's start");
+                    Assert.AreEqual(month, ((MonthItem)((ComboBox)properties.StartMonth.InnerContent).SelectedItem).DisplayName, name + ": the block year's start");
                     if (seasonal)
                     {
                         Assert.AreEqual("Water Year", Shown(properties.TimeBlock), name + ": the block");
@@ -215,10 +215,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                 UnivariateAnalysisTesting.AssertClose(expected.GetProperty("y")[i].GetDouble(), bars[i].Value, $"month {i + 1}'s share");
             }
         }
-
-        // The name a combo box of the panel shows for its selected item (its display name), even when the panel hides it.
-        private static string SelectedName(ComboBox combo) =>
-            combo.SelectedItem?.GetType().GetProperty("DisplayName")?.GetValue(combo.SelectedItem) as string ?? combo.SelectedItem?.ToString();
 
         // The walkthrough's table of saved frequency results (inches of daily precipitation).
         private static readonly BayesianResult[] Results =

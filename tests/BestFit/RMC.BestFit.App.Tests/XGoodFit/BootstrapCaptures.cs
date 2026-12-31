@@ -1,7 +1,6 @@
 using System;
 using System.Linq;
 using Avalonia.Controls;
-using Avalonia.Controls.Primitives;
 using FrameworkInterfaces;
 using FrameworkUI;
 using FrameworkUI.ProjectExplorer;
@@ -38,7 +37,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                     // As upstream's screenshot: MCMC - Systematic (1951-2005) open and selected.
                     IElement analysis = project.ElementCollections.OfType<UnivariateAnalysisCollection>().Single().First(e => e.Name == "MCMC - Systematic (1951-2005)");
                     window.DoubleClick(ElementNode.FindElementNode(analysis, node).NodeHeader);
-                    var mainMenu = window.FindControl<Menu>("MainMenu")!;
+                    var mainMenu = window.FindControl<Menu>("MainMenu");
                     foreach (ThemeColor theme in Themes)
                     {
                         string suffix = theme.ToString().ToLowerInvariant();
@@ -50,14 +49,14 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                         BestFitShell.Capture(window, "bootstrap-main-viglione-" + suffix);
 
                         // The Project menu, with its Univariate Analyses submenu.
-                        var projectMenu = window.FindControl<MenuItem>("ProjectMenu")!;
+                        var projectMenu = window.FindControl<MenuItem>("ProjectMenu");
                         projectMenu.Open();
                         BestFitShell.Settle();
                         node.ProjectMenuItems[3].Open();
                         BestFitShell.Capture(window, "bootstrap-project-menu-" + suffix);
                         mainMenu.Close();
 
-                        window.FindControl<MenuItem>("HelpMenu")!.Open();
+                        window.FindControl<MenuItem>("HelpMenu").Open();
                         BestFitShell.Capture(window, "bootstrap-help-menu-" + suffix);
                         mainMenu.Close();
 
@@ -65,17 +64,17 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                         ElementNodeCollection analyses = node.ChildNodes.OfType<ElementNodeCollection>().Single(c => c.ElementCollection is UnivariateAnalysisCollection);
                         window.RightClick(analyses.NodeHeader);
                         BestFitShell.Capture(window, "bootstrap-explorer-collection-menu-" + suffix);
-                        analyses.ContextMenu!.Close();
+                        analyses.ContextMenu.Close();
 
                         ElementNode analysisNode = ElementNode.FindElementNode(analysis, node);
                         window.RightClick(analysisNode.NodeHeader);
                         BestFitShell.Capture(window, "bootstrap-explorer-element-menu-" + suffix);
-                        analysisNode.ContextMenu!.Close();
+                        analysisNode.ContextMenu.Close();
 
                         ElementNodeCollection bivariate = node.ChildNodes.OfType<ElementNodeCollection>().Single(c => c.ElementCollection is BivariateAnalysisCollection);
                         window.RightClick(bivariate.NodeHeader);
                         BestFitShell.Capture(window, "bootstrap-explorer-bivariate-menu-" + suffix);
-                        bivariate.ContextMenu!.Close();
+                        bivariate.ContextMenu.Close();
                     }
                 }
                 finally
@@ -103,8 +102,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                         BestFitShell.Click(analyses.CustomContextItems.Single(m => (string)m.Header == "Batch Run..."));
                         BestFitShell.Frame();
                     }
-                    var grid = batch.FindControl<CopyPasteDataGrid>("MyDataGrid")!;
-                    var summary = batch.FindControl<TextBlock>("SummaryTextBlock")!;
+                    var grid = batch.FindControl<CopyPasteDataGrid>("MyDataGrid");
+                    var summary = batch.FindControl<TextBlock>("SummaryTextBlock");
                     bool ran = false;
                     foreach (ThemeColor theme in Themes)
                     {
@@ -121,7 +120,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                                 grid.SelectedItems.Add(row);
                             }
                             BestFitShell.Frame();
-                            batch.FindControl<Button>("SimulateButton")!.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+                            batch.FindControl<Button>("SimulateButton").RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
                             BestFitShell.WaitUntil(() => summary.Text.StartsWith("Batch run finished", StringComparison.Ordinal), BestFitShell.RunLimit, "the batch run");
                             ran = true;
                         }

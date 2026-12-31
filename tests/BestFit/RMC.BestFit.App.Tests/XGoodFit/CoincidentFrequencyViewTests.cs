@@ -14,7 +14,6 @@ using Avalonia.VisualTree;
 using FrameworkUI;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using OxyPlot;
-using RMC.BestFit.Estimation;
 using RMC.BestFit.UI;
 using RMC_BestFit;
 using WpfCompat.Input;

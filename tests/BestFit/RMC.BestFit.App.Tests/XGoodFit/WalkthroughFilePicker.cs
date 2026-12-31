@@ -40,9 +40,9 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                 if (_instance == null)
                 {
                     _instance = new WalkthroughFilePicker();
-                    object locator = typeof(AvaloniaLocator).GetProperty("CurrentMutable", BindingFlags.Public | BindingFlags.Static)!.GetValue(null)!;
-                    object helper = locator.GetType().GetMethod("Bind")!.MakeGenericMethod(typeof(IStorageProviderFactory)).Invoke(locator, null)!;
-                    helper.GetType().GetMethod("ToConstant")!.MakeGenericMethod(typeof(WalkthroughFilePicker)).Invoke(helper, new object[] { _instance });
+                    object locator = typeof(AvaloniaLocator).GetProperty("CurrentMutable", BindingFlags.Public | BindingFlags.Static).GetValue(null);
+                    object helper = locator.GetType().GetMethod("Bind").MakeGenericMethod(typeof(IStorageProviderFactory)).Invoke(locator, null);
+                    helper.GetType().GetMethod("ToConstant").MakeGenericMethod(typeof(WalkthroughFilePicker)).Invoke(helper, new object[] { _instance });
                 }
                 return _instance;
             }
@@ -50,9 +50,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
 
         /// <summary>The file the next open picker returns; null cancels it.</summary>
         public string OpenPath { get; set; }
-
-        /// <summary>The options the last open picker was shown with.</summary>
-        public FilePickerOpenOptions LastOpenOptions { get; private set; }
 
         /// <inheritdoc/>
         public IStorageProvider CreateProvider(TopLevel topLevel) => _provider;
@@ -66,7 +63,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                 case "get_CanPickFolder":
                     return true;
                 case "OpenFilePickerAsync":
-                    LastOpenOptions = (FilePickerOpenOptions)args[0];
                     IReadOnlyList<IStorageFile> files = OpenPath == null ? Array.Empty<IStorageFile>() : new[] { File(OpenPath) };
                     return Task.FromResult(files);
                 case "TryGetFolderFromPathAsync":

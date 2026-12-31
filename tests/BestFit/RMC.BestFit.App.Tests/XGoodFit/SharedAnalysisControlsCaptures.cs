@@ -6,7 +6,6 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Layout;
 using Avalonia.LogicalTree;
 using Avalonia.VisualTree;
-using FrameworkInterfaces;
 using FrameworkUI;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using RMC.BestFit.UI;
@@ -142,9 +141,9 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             }
         }
 
-        private static void CapturePlot<T>(IElement element, ThemeColor theme, string name, T control, Action<T> setPlot, Action<T> setAnalysis) where T : Control
+        private static void CapturePlot<T>(UnivariateAnalysis element, ThemeColor theme, string name, T control, Action<T> setPlot, Action<T> setAnalysis) where T : Control
         {
-            using (Suspend(element)) setPlot(control);
+            using (element.SuspendPlotBridges()) setPlot(control);
             setAnalysis(control);
             CaptureControl(theme, name, control, 1000, 650);
         }
@@ -180,9 +179,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             };
             return options;
         }
-
-        private static IDisposable Suspend(object element) =>
-            (IDisposable)element.GetType().GetMethod("SuspendPlotBridges").Invoke(element, null);
 
         private static string Name(ThemeColor theme) => theme.ToString().ToLowerInvariant();
     }

@@ -41,7 +41,7 @@ namespace RMC.BestFit.App.Tests
             var options = BestFitApplication.CreateUpdateOptions();
             SemanticVersion version = SemanticVersion.Parse(XGoodFitVersion);
 
-            string informationalVersion = typeof(BestFitApplication).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()!.InformationalVersion;
+            string informationalVersion = typeof(BestFitApplication).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>().InformationalVersion;
             Assert.AreEqual(SemanticVersion.Parse(informationalVersion).ToString(), options.CurrentVersion.ToString());
             Assert.IsTrue(options.RequireSha256Checksum);
             Assert.AreEqual("jonklaric", options.GitHubOwner);
@@ -64,7 +64,7 @@ namespace RMC.BestFit.App.Tests
             Assert.AreEqual(XGoodFitVersion, informationalVersion.Split('+')[0]);
             Assert.AreEqual(numericVersion, assembly.GetName().Version);
             Assert.AreEqual(numericVersion.ToString(), fileVersion);
-            Assert.AreEqual("XGoodFit", assembly.GetCustomAttribute<AssemblyTitleAttribute>()!.Title, "the About box and window title show the assembly title");
+            Assert.AreEqual("XGoodFit", assembly.GetCustomAttribute<AssemblyTitleAttribute>().Title, "the About box and window title show the assembly title");
         }
 
         /// <summary>
@@ -72,6 +72,6 @@ namespace RMC.BestFit.App.Tests
         /// assembly is built with too (without the build metadata the informational version adds).
         /// </summary>
         private static string XGoodFitVersion =>
-            typeof(ReleaseMetadataTests).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()!.InformationalVersion.Split('+')[0];
+            typeof(ReleaseMetadataTests).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>().InformationalVersion.Split('+')[0];
     }
 }

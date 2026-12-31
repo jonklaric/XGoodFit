@@ -91,7 +91,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         /// </summary>
         public static void Start()
         {
-            var resources = Application.Current!.Resources;
+            var resources = Application.Current.Resources;
             for (int i = 0; i < ApplicationDictionaries.Length; i++)
             {
                 var source = new Uri(ApplicationDictionaries[i]);
@@ -144,7 +144,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             window.ProjectMenuItems = [];
             window.ToolsMenuItems = [];
             window.HelpMenuItems = [];
-            var node = new MainProjectNode(project) { Theme = (ControlTheme)Application.Current!.FindResource("TreeViewItemStyle")! };
+            var node = new MainProjectNode(project) { Theme = (ControlTheme)Application.Current.FindResource("TreeViewItemStyle") };
             window.ProjectNode = node;
             // Plot toolbars ask before re-theming their plots, a modal question nobody answers in a test.
             OxyPlotControls.OxyPlotThemeManager.SuppressThemeChangeWarning = true;
@@ -221,15 +221,15 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                 ThemeManager.SetTheme(ThemeColor.Light);
                 foreach (IStyle style in _captureStyles)
                 {
-                    Application.Current!.Styles.Remove(style);
+                    Application.Current.Styles.Remove(style);
                 }
                 _captureStyles.Clear();
                 foreach (ResourceInclude dictionary in _dictionaries)
                 {
-                    Application.Current!.Resources.MergedDictionaries.Remove(dictionary);
+                    Application.Current.Resources.MergedDictionaries.Remove(dictionary);
                 }
                 _dictionaries.Clear();
-                Application.Current!.Resources.Remove("BestFit");
+                Application.Current.Resources.Remove("BestFit");
                 Application.Current.Resources.Remove("USACE");
                 try
                 {
@@ -332,7 +332,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             {
                 Setters = { new Setter(Visual.IsVisibleProperty, true) },
             };
-            Application.Current!.Styles.Add(overlay);
+            Application.Current.Styles.Add(overlay);
             Application.Current.Styles.Add(titleBar);
             _captureStyles.Add(overlay);
             _captureStyles.Add(titleBar);
@@ -460,7 +460,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         public static void Click(this TopLevel window, Visual visual)
         {
             Frame();
-            Point at = visual.TranslatePoint(new Point(visual.Bounds.Width / 2, visual.Bounds.Height / 2), window)!.Value;
+            Point at = visual.TranslatePoint(new Point(visual.Bounds.Width / 2, visual.Bounds.Height / 2), window).Value;
             window.MouseMove(at);
             Press(window, at, MouseButton.Left);
             window.MouseUp(at, MouseButton.Left);
@@ -483,7 +483,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         public static void RightClick(this TopLevel window, Visual visual)
         {
             Frame();
-            Point at = visual.TranslatePoint(new Point(visual.Bounds.Width / 2, visual.Bounds.Height / 2), window)!.Value;
+            Point at = visual.TranslatePoint(new Point(visual.Bounds.Width / 2, visual.Bounds.Height / 2), window).Value;
             window.MouseMove(at);
             Press(window, at, MouseButton.Right);
             window.MouseUp(at, MouseButton.Right);
@@ -529,7 +529,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                 item.IsSelected = true;
                 Frame();
             }
-            Point centre = visual.TranslatePoint(new Point(visual.Bounds.Width / 2, visual.Bounds.Height / 2), window)!.Value;
+            Point centre = visual.TranslatePoint(new Point(visual.Bounds.Width / 2, visual.Bounds.Height / 2), window).Value;
             for (int attempt = 1; ; attempt++)
             {
                 bool continuesCount = Environment.TickCount64 - _lastPress.Time < 1000

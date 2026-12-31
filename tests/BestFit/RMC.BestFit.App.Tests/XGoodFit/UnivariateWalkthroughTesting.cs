@@ -9,7 +9,6 @@ using AvalonDock;
 using AvalonDock.Layout;
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Controls.Primitives;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using FrameworkInterfaces;
@@ -73,7 +72,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                     // As a user who chose three decimal digits in Tools > Options > Defaults (OptionsDialog's OK sets this).
                     UserSettings.DefaultValueDigits = 3;
                     // Upstream's Estimate button disables the main window's menus and panes while an analysis runs.
-                    Application.Current!.MainWindow = Window;
+                    Application.Current.MainWindow = Window;
                 }
                 bool done = false;
                 try
@@ -105,7 +104,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             if (Window == null) return;
             void close()
             {
-                Application.Current!.MainWindow = null;
+                Application.Current.MainWindow = null;
                 BestFitShell.Close(Window);
                 // The shell's project, a singleton, keeps the example until another opens: let it go.
                 BestFitProject.GetInstance().Close();
@@ -188,11 +187,9 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         /// Presses an analysis's Estimate button, as a click does, and waits for the run to finish (the button shows again);
         /// no dialog may open.
         /// </summary>
-        /// <returns>How long the run took.</returns>
-        internal static TimeSpan Estimate(Button estimate, TimeSpan timeout)
+        internal static void Estimate(Button estimate, TimeSpan timeout)
         {
             var dialogs = new List<string>();
-            var watch = System.Diagnostics.Stopwatch.StartNew();
             using (BestFitShell.WhenOpened<Window>(dialog => { dialogs.Add(dialog.Title); dialog.Close(); }))
             {
                 BestFitShell.StartClick(estimate);
@@ -200,8 +197,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                 BestFitShell.WaitUntil(() => estimate.Visibility == Visibility.Visible && !ShellPublicVariables.SimulationInProgress, timeout, "the analysis to finish");
             }
             CollectionAssert.AreEqual(Array.Empty<string>(), dialogs, "no message");
-            Console.WriteLine("Estimate took " + watch.Elapsed);
-            return watch.Elapsed;
         }
 
         /// <summary>

@@ -143,7 +143,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             IElementCollection collection = element.ParentCollection;
             ElementNode node = NodeOf(element);
             Window.RightClick(node.NodeHeader);
-            Assert.IsTrue(node.ContextMenu!.IsOpen, "a right click opens the node's menu");
+            Assert.IsTrue(node.ContextMenu.IsOpen, "a right click opens the node's menu");
             MessageBoxWindow question = null;
             using (Expect<MessageBoxWindow>())
             using (BestFitShell.WhenOpened<MessageBoxWindow>(opened =>

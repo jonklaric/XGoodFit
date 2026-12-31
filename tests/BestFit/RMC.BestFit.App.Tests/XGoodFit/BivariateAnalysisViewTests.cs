@@ -1,7 +1,5 @@
 using System;
-using System.Collections;
 using System.Collections.Generic;
-using System.Collections.Specialized;
 using System.ComponentModel;
 using System.Globalization;
 using System.Linq;
@@ -18,7 +16,6 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Numerics.Distributions.Copulas;
 using OxyPlot;
 using RMC.BestFit.Estimation;
-using RMC.BestFit.Models;
 using RMC.BestFit.UI;
 using RMC_BestFit;
 using WpfCompat.Media.Media3D;

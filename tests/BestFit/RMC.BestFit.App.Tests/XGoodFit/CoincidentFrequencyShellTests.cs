@@ -179,7 +179,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                     double[] z = (double[])analysis.ZOutputValues.Clone();
                     double[] mode = (double[])saved.ModeCurve.Clone(), mean = (double[])saved.MeanCurve.Clone();
                     double[,] intervals = (double[,])saved.ConfidenceIntervals.Clone();
-                    var watch = System.Diagnostics.Stopwatch.StartNew();
 
                     // An error message would wait for an answer: close it and fail.
                     using (BestFitShell.WhenOpened<Window>(dialog => { dialogs.Add(dialog.Title); dialog.Close(); }))
@@ -193,7 +192,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                         BestFitShell.WaitUntil(() => properties.EstimateButton.Visibility == Visibility.Visible, BestFitShell.RunLimit, "the analysis to finish");
                     }
                     CollectionAssert.AreEqual(Array.Empty<string>(), dialogs, "no message");
-                    Console.WriteLine("Estimate took " + watch.Elapsed);
 
                     // The panel and shell are back, and the view shows the new results: the upstream fits' saved draws
                     // give the saved probabilities again.

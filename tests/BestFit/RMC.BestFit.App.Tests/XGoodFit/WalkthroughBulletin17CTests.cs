@@ -108,7 +108,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         {
             Example.Run(() =>
             {
-                foreach (var (number, fallbacks, limits, clips) in Bootstraps.Where(b => b.Number != 2))
+                foreach (var (number, fallbacks, limits, clips) in Bootstraps)
                 {
                     string name = "Example #" + number + " - BCB";
                     var (view, _) = Example.Open<B17CAnalysis, B17CAnalysisControl, B17CAnalysisPropertiesControl>(name);
@@ -221,11 +221,11 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                 Assert.AreEqual(clips, ReportWord(report, "Pivot z-limit Clips:"), label + ": pivot z-limit clips");
         }
 
-        // The walkthrough's BCB table: optimizer fallbacks, candidate evaluation-limit statuses and pivot z-limit clips. Example
-        // #2's row isn't in the project (see Example2Bcb_HasNoSavedResult_AndItsEstimateIsntTheWalkthroughs).
+        // The walkthrough's BCB table: optimizer fallbacks, candidate evaluation-limit statuses and pivot z-limit clips, without
+        // Example #2's, whose fit has no saved result (see Example2Bcb_HasNoSavedResult_AndItsEstimateIsntTheWalkthroughs).
         private static readonly (int Number, string Fallbacks, string Limits, string Clips)[] Bootstraps =
         {
-            (1, "77", "0", null), (2, "33", "3", "5"), (3, "122", "17", "12"), (4, "1", "0", null), (5, "15", "0", "1"), (6, "86", "16", "19"), (7, "267", "42", "26"),
+            (1, "77", "0", null), (3, "122", "17", "12"), (4, "1", "0", null), (5, "15", "0", "1"), (6, "86", "16", "19"), (7, "267", "42", "26"),
         };
 
         // The walkthrough's table of saved results (cfs).

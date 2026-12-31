@@ -81,9 +81,9 @@ namespace RMC_BestFit
                     Settle();
                 }
 
-                var mainMenu = mainWindow.FindControl<Menu>("MainMenu")!;
-                var projectMenu = mainWindow.FindControl<MenuItem>("ProjectMenu")!;
-                var helpMenu = mainWindow.FindControl<MenuItem>("HelpMenu")!;
+                var mainMenu = mainWindow.FindControl<Menu>("MainMenu");
+                var projectMenu = mainWindow.FindControl<MenuItem>("ProjectMenu");
+                var helpMenu = mainWindow.FindControl<MenuItem>("HelpMenu");
                 foreach (ThemeColor theme in Themes)
                 {
                     // As Tools > Options switches it.

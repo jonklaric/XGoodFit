@@ -11,7 +11,6 @@ using FrameworkUI;
 using GenericControls;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Numerics.Data;
-using RMC.BestFit.Estimation;
 using RMC.BestFit.Models;
 using RMC.BestFit.UI;
 using RMC_BestFit;

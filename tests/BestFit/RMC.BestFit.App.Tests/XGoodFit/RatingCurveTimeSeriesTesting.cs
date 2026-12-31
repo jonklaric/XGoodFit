@@ -5,7 +5,6 @@ using System.Globalization;
 using System.Linq;
 using System.Reflection;
 using System.Text.Json;
-using System.Text.RegularExpressions;
 using Avalonia.Controls;
 using FrameworkInterfaces;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
@@ -150,23 +149,11 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             var corrections = figure.TryGetProperty("displayCorrections", out JsonElement c) && c.ValueKind == JsonValueKind.Array
                 ? c.EnumerateArray().Select(e => e.GetString()).ToList() : new List<string>();
             bool intervals = corrections.Any(s => s.StartsWith("Prediction intervals include residual", StringComparison.Ordinal));
-            var relabelled = new Dictionary<string, string>();
-            foreach (string correction in corrections)
-            {
-                var match = Regex.Match(correction, @"labeled (.+) rather than (.+)\.$");
-                if (match.Success) relabelled[match.Groups[1].Value] = match.Groups[2].Value;
-            }
-            string Title(string name)
-            {
-                if (relabelled.TryGetValue(name, out string original)) return original;
-                return intervals ? name.Replace("Prediction Intervals", "Credible Intervals", StringComparison.Ordinal) : name;
-            }
-
             var matched = new List<string>();
             foreach (JsonElement expected in figure.GetProperty("series").EnumerateArray())
             {
                 string name = expected.GetProperty("name").GetString();
-                string title = Title(name);
+                string title = intervals ? name.Replace("Prediction Intervals", "Credible Intervals", StringComparison.Ordinal) : name;
                 string kind = expected.GetProperty("kind").GetString();
                 var series = plot.Series.Where(s => s.Title == title).ToList();
                 if (series.Count == 0 && kind == "line")

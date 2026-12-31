@@ -187,7 +187,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             ElementNodeCollection collection = session.Node.ChildNodes.OfType<ElementNodeCollection>().Single(c => c.ElementCollection is TimeSeriesCollection);
             int count = collection.ElementCollection.Count;
             session.Window.RightClick(collection.NodeHeader);
-            Assert.IsTrue(collection.ContextMenu!.IsOpen, "a right click opens the collection's menu");
+            Assert.IsTrue(collection.ContextMenu.IsOpen, "a right click opens the collection's menu");
             MenuItem item = collection.ContextMenu.Items.OfType<MenuItem>().Single(m => m.Header as string == "New Time Series...");
             NameDialog dialog = null;
             using (session.Expect<NameDialog>())

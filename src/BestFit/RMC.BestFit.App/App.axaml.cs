@@ -198,7 +198,7 @@ namespace RMC_BestFit
             // Create and Show the Main Window
             // XGoodFit port: the tree item style is a control theme, the node's Theme.
             FrameworkUI.MainWindow mainWindow = new FrameworkUI.MainWindow();
-            mainWindow.ProjectNode = new MainProjectNode(project) { Theme = (ControlTheme)Current!.FindResource("TreeViewItemStyle") };
+            mainWindow.ProjectNode = new MainProjectNode(project) { Theme = (ControlTheme)Current.FindResource("TreeViewItemStyle") };
 
             // Sync theme warning suppression from persisted settings to OxyPlotThemeManager
             OxyPlotControls.OxyPlotThemeManager.SuppressThemeChangeWarning = FrameworkUI.UserSettings.SuppressThemeChangeWarning;

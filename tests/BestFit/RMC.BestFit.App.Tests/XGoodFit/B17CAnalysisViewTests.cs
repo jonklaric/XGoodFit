@@ -3,23 +3,17 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Globalization;
 using System.Linq;
-using System.Text.Json;
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Headless;
-using Avalonia.Input;
-using FrameworkInterfaces;
 using FrameworkUI;
 using GenericControls;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Numerics.Distributions;
 using RMC.BestFit.Estimation;
-using RMC.BestFit.Models;
 using RMC.BestFit.UI;
 using RMC_BestFit;
 using static RMC.BestFit.App.Tests.XGoodFit.SharedControlsTesting;
 using static RMC.BestFit.App.Tests.XGoodFit.UnivariateAnalysisTesting;
-using ModelAnalyses = RMC.BestFit.Analyses;
 using Wpf = OxyPlot.Wpf;
 
 namespace RMC.BestFit.App.Tests.XGoodFit

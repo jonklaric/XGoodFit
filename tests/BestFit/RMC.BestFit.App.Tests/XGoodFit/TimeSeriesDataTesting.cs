@@ -166,9 +166,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         /// <summary>A date as WPF's binding culture (en-US) shows it.</summary>
         public static string UsDate(DateTime date) => date.ToString(FormattingCulture.Current);
 
-        /// <summary>The plot's series' titles, in order.</summary>
-        public static string Titles(OxyPlot.Wpf.Plot plot) => string.Join(" | ", plot.Series.Select(s => s.Title));
-
         /// <summary>An OxyPlot data point's text, for comparisons.</summary>
         public static string Text(DataPoint point) => point.X.ToString("R", CultureInfo.InvariantCulture) + "," + point.Y.ToString("R", CultureInfo.InvariantCulture);
 

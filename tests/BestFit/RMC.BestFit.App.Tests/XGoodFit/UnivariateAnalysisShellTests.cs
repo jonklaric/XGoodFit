@@ -136,7 +136,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                     Application.Current.MainWindow = window;
                     var b17c = Analysis<B17CAnalysis>(project, "B17C - LPIII - No Extension");
                     window.DoubleClick(ElementNode.FindElementNode(b17c, node).NodeHeader);
-                    var view = Shown<B17CAnalysisControl>(window);
                     var properties = Shown<B17CAnalysisPropertiesControl>(window);
                     var saved = b17c.AnalysisResults;
                     double[] mode = (double[])saved.ModeCurve.Clone(), mean = (double[])saved.MeanCurve.Clone();
@@ -199,7 +198,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                     var saved = univariate.AnalysisResults;
                     double dic = saved.DIC;
                     double[] mode = (double[])saved.ModeCurve.Clone();
-                    var watch = System.Diagnostics.Stopwatch.StartNew();
 
                     using (BestFitShell.WhenOpened<Window>(dialog => { dialogs.Add(dialog.Title); dialog.Close(); }))
                     {
@@ -209,7 +207,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                         BestFitShell.WaitUntil(() => properties.EstimateButton.Visibility == Visibility.Visible, BestFitShell.RunLimit, "the analysis to finish");
                     }
                     CollectionAssert.AreEqual(Array.Empty<string>(), dialogs, "no message");
-                    Console.WriteLine("Estimate took " + watch.Elapsed);
 
                     // The saved sampler settings and seed give the saved fit again, which the view shows.
                     Assert.IsFalse(ShellPublicVariables.SimulationInProgress);

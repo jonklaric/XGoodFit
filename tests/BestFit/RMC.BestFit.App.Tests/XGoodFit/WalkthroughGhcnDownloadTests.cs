@@ -1,6 +1,5 @@
 using System;
 using System.Linq;
-using Avalonia.Controls;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using RMC.BestFit.UI;
 using RMC_BestFit;

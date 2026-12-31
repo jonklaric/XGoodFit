@@ -102,7 +102,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                                 // the node shows their ElementImage, the same drawing.
                                 string key = element.ElementImageResourceKey ?? element.GetType().GetProperty(nameof(IElement.ElementImageResourceKey))?.GetValue(element) as string;
                                 Assert.IsNotNull(key, $"{name}: {element.Name}'s icon key");
-                                var icon = Application.Current!.FindResource(key) as IImage;
+                                var icon = Application.Current.FindResource(key) as IImage;
                                 Assert.IsNotNull(icon, $"{name}: {key}");
                                 Assert.AreEqual(Signature(icon), Signature(elementNode.NodeHeader.StaticImage), $"{name}: {element.Name}'s icon");
                             }
@@ -134,7 +134,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                         CollectionAssert.AreEqual(expected, collection.CustomContextItems.Select(item => item.Header as string).ToList(), collection.NodeHeader.HeaderText);
 
                         // The context menu shows them first, with their icons, all enabled.
-                        collection.ContextMenu!.Open(collection);
+                        collection.ContextMenu.Open(collection);
                         BestFitShell.Frame();
                         List<MenuItem> shown = collection.ContextMenu.Items.OfType<MenuItem>().ToList();
                         CollectionAssert.AreEqual(expected, shown.Take(expected.Length).Select(item => item.Header as string).ToList());
@@ -173,7 +173,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                     CollectionAssert.AreEqual(ExplorerItems[typeof(UnivariateAnalysisCollection)].Take(5).ToArray(), univariate.Items.OfType<MenuItem>().Select(item => item.Header as string).ToArray());
 
                     // The main window's Project menu shows them above its own items.
-                    var projectMenu = window.FindControl<MenuItem>("ProjectMenu")!;
+                    var projectMenu = window.FindControl<MenuItem>("ProjectMenu");
                     List<object> menu = projectMenu.Items.Cast<object>().ToList();
                     int separator = menu.IndexOf(window.FindControl<Control>("ProjectMenuSeparator"));
                     CollectionAssert.AreEqual(node.ProjectMenuItems.ToList(), menu.Take(separator).ToList());
@@ -184,7 +184,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                         Assert.IsTrue(item.IsEffectivelyEnabled, (string)item.Header);
                         Assert.IsNotNull(((Image)item.Icon).Source, (string)item.Header);
                     }
-                    window.FindControl<Menu>("MainMenu")!.Close();
+                    window.FindControl<Menu>("MainMenu").Close();
                 }
                 finally
                 {
@@ -275,7 +275,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                     Assert.IsTrue(originalNode.IsSelected);
 
                     // Copy... asks for the copy's name, then adds a copy of the same kind.
-                    List<MenuItem> commands = originalNode.ContextMenu!.Items.OfType<MenuItem>().ToList();
+                    List<MenuItem> commands = originalNode.ContextMenu.Items.OfType<MenuItem>().ToList();
                     foreach (string header in new[] { "Edit...", "Copy...", "Rename...", "Delete..." })
                     {
                         Assert.IsTrue(commands.Single(m => (string)m.Header == header).IsEnabled, header);
@@ -293,7 +293,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
 
                     // Rename... edits the name in the tree.
                     window.Click(copyNode.NodeHeader);
-                    BestFitShell.Click(copyNode.ContextMenu!.Items.OfType<MenuItem>().Single(m => (string)m.Header == "Rename..."));
+                    BestFitShell.Click(copyNode.ContextMenu.Items.OfType<MenuItem>().Single(m => (string)m.Header == "Rename..."));
                     Assert.IsTrue(copyNode.IsInEditMode);
                     BestFitShell.Frame();
                     foreach (char c in "MCMC copy")
@@ -310,12 +310,12 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                     // Copy... opened) as it does one the project opened with.
                     window.RightClick(copyNode.NodeHeader);
                     CollectionAssert.AreEqual(new Node[] { copyNode }, copyNode.ParentTreeView.SelectedNodes.ToArray(), "a right click selects the copy");
-                    copyNode.ContextMenu!.Close();
+                    copyNode.ContextMenu.Close();
 
                     // Delete... (from the node's context menu, which a right click opens and selects the node
                     // for) asks first, then removes it.
                     window.RightClick(originalNode.NodeHeader);
-                    Assert.IsTrue(originalNode.ContextMenu!.IsOpen, "a right click opens the node's menu");
+                    Assert.IsTrue(originalNode.ContextMenu.IsOpen, "a right click opens the node's menu");
                     CollectionAssert.AreEqual(new Node[] { originalNode }, originalNode.ParentTreeView.SelectedNodes.ToArray(), "and selects the node");
                     MessageBoxWindow question = null;
                     using (BestFitShell.WhenOpened<MessageBoxWindow>(opened =>
@@ -324,7 +324,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                         BestFitShell.ClickButton(opened, "OK");
                     }))
                     {
-                        BestFitShell.Click(originalNode.ContextMenu!.Items.OfType<MenuItem>().Single(m => (string)m.Header == "Delete..."));
+                        BestFitShell.Click(originalNode.ContextMenu.Items.OfType<MenuItem>().Single(m => (string)m.Header == "Delete..."));
                     }
                     originalNode.ContextMenu.Close();
                     Assert.IsNotNull(question, "Delete asks first");
@@ -363,18 +363,18 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                     List<IElement> expected = analyses.ElementCollection.Where(a => a.IsValid || (a is CompositeAnalysis c && c.IsBatchEligible)).ToList();
                     CollectionAssert.AreEqual(expected, batch.Analyses.ToList(), "the valid (or batch-eligible) analyses");
 
-                    var grid = batch.FindControl<CopyPasteDataGrid>("MyDataGrid")!;
+                    var grid = batch.FindControl<CopyPasteDataGrid>("MyDataGrid");
                     var rows = ((IEnumerable<BatchRunItemViewModel>)grid.ItemsSource).ToList();
-                    Assert.IsFalse(batch.FindControl<Button>("SimulateButton")!.IsEnabled, "nothing selected yet");
+                    Assert.IsFalse(batch.FindControl<Button>("SimulateButton").IsEnabled, "nothing selected yet");
 
                     // Select the first B17C analysis and estimate it.
                     BatchRunItemViewModel row = rows.First(r => r.Element is B17CAnalysis);
                     grid.SelectedItem = row;
                     BestFitShell.Frame();
-                    Assert.IsTrue(batch.FindControl<Button>("SimulateButton")!.IsEnabled);
-                    Assert.IsTrue(batch.FindControl<Button>("DeselectButton")!.IsEnabled);
-                    batch.FindControl<Button>("SimulateButton")!.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
-                    var summary = batch.FindControl<TextBlock>("SummaryTextBlock")!;
+                    Assert.IsTrue(batch.FindControl<Button>("SimulateButton").IsEnabled);
+                    Assert.IsTrue(batch.FindControl<Button>("DeselectButton").IsEnabled);
+                    batch.FindControl<Button>("SimulateButton").RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+                    var summary = batch.FindControl<TextBlock>("SummaryTextBlock");
                     BestFitShell.WaitUntil(() => summary.Text.StartsWith("Batch run finished", StringComparison.Ordinal), BestFitShell.RunLimit, "the batch run");
 
                     Assert.AreEqual("Batch run finished: 1 Analysis (1 Succeeded)", summary.Text);
@@ -383,16 +383,16 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                     Assert.AreNotEqual(string.Empty, row.DurationText);
                     Assert.IsTrue(((IAnalysisElement)row.Element).IsEstimated);
                     Assert.IsFalse(ShellPublicVariables.SimulationInProgress);
-                    Assert.IsTrue(grid.IsEnabled && batch.FindControl<Button>("SelectButton")!.IsEnabled, "the window is usable again");
-                    Assert.AreEqual(Visibility.Visible, batch.FindControl<Button>("SimulateButton")!.Visibility);
-                    Assert.AreEqual(Visibility.Hidden, batch.FindControl<Button>("CancelButton")!.Visibility);
+                    Assert.IsTrue(grid.IsEnabled && batch.FindControl<Button>("SelectButton").IsEnabled, "the window is usable again");
+                    Assert.AreEqual(Visibility.Visible, batch.FindControl<Button>("SimulateButton").Visibility);
+                    Assert.AreEqual(Visibility.Hidden, batch.FindControl<Button>("CancelButton").Visibility);
 
                     // Select All and Deselect All.
                     BestFitShell.ClickButton(batch, "Select All");
                     Assert.AreEqual(rows.Count, grid.SelectedItems.Count);
                     BestFitShell.ClickButton(batch, "Deselect All");
                     Assert.AreEqual(0, grid.SelectedItems.Count);
-                    Assert.IsFalse(batch.FindControl<Button>("SimulateButton")!.IsEnabled);
+                    Assert.IsFalse(batch.FindControl<Button>("SimulateButton").IsEnabled);
                 }
                 finally
                 {
@@ -415,7 +415,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                     List<MenuItem> items = node.HelpMenuItems.ToList();
                     CollectionAssert.AreEqual(new[] { "RMC-BestFit User Guide", "RMC-BestFit Technical Reference", "RMC-BestFit Example Projects", null, "RMC-BestFit Terms & Conditions for Use", "About " + ApplicationAttributes.Title },
                         items.Select(item => item.Header as string).ToArray());
-                    List<object> helpMenu = window.FindControl<MenuItem>("HelpMenu")!.Items.Cast<object>().ToList();
+                    List<object> helpMenu = window.FindControl<MenuItem>("HelpMenu").Items.Cast<object>().ToList();
                     CollectionAssert.AreEqual(items, helpMenu.Skip(helpMenu.IndexOf(items[0])).Take(6).ToList(), "the Help menu shows them");
 
                     // The online resources: upstream's addresses (RMC-BestFit's documentation), which the
@@ -423,9 +423,9 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                     string[] urls = items.Take(3).Select(item => BestFitShell.Captured(BestFitShell.ClickHandlers(item).Single(), "url") as string).ToArray();
                     CollectionAssert.AreEqual(new[] { OnlineHelpLauncher.UserGuideUrl, OnlineHelpLauncher.TechnicalReferenceUrl, OnlineHelpLauncher.ExampleProjectsUrl }, urls);
 
-                    window.FindControl<MenuItem>("HelpMenu")!.Open();
+                    window.FindControl<MenuItem>("HelpMenu").Open();
                     BestFitShell.Frame();
-                    Assert.AreEqual(Signature(Application.Current!.FindResource("HelpImage") as IImage), Signature(((Image)items[0].Icon).Source), "User Guide has the Help icon");
+                    Assert.AreEqual(Signature(Application.Current.FindResource("HelpImage") as IImage), Signature(((Image)items[0].Icon).Source), "User Guide has the Help icon");
                     Assert.IsNull(items[1].Icon);
                     Assert.IsNull(items[2].Icon);
                     MenuItem separator = items[3];
@@ -436,7 +436,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                     Assert.AreSame(Application.Current.FindResource("MenuPopupDefaultSeparator"), line.Background);
                     Assert.IsInstanceOfType(items[4].Icon, typeof(Viewbox), "Terms has its icon");
                     Assert.IsInstanceOfType(items[5].Icon, typeof(Viewbox), "About has its icon");
-                    window.FindControl<Menu>("MainMenu")!.Close();
+                    window.FindControl<Menu>("MainMenu").Close();
 
                     // Terms & Conditions for Use: the 0BSD license and citation, read-only, its links live.
                     TermsAndConditionsWindow terms = null;
@@ -445,7 +445,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                     using (BestFitShell.WhenOpened<TermsAndConditionsWindow>(opened =>
                     {
                         terms = opened;
-                        var box = opened.FindControl<global::WpfCompat.Controls.RichTextBox>("TCURichTextBox")!;
+                        var box = opened.FindControl<global::WpfCompat.Controls.RichTextBox>("TCURichTextBox");
                         linksEnabled = box.IsDocumentEnabled && box.IsReadOnly;
                         firstParagraph = string.Concat(((global::WpfCompat.Documents.Paragraph)box.Document.Blocks[0]).Inlines.OfType<global::WpfCompat.Documents.Run>().Select(r => r.Text));
                         opened.Close();

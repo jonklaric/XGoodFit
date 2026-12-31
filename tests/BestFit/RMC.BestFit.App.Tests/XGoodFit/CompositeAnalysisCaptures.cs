@@ -1,4 +1,3 @@
-using System.Linq;
 using Avalonia.Controls;
 using FrameworkUI;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
