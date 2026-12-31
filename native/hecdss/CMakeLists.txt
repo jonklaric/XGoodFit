@@ -2,46 +2,26 @@
 # runtime identifier per build tree. native/build-hecdss.sh drives it; native/README.md explains it.
 #
 # This project stands in for HEC's top-level CMakeLists.txt (upstream/hec-dss, tag 7-JA-7) and uses
-# HEC's own heclib, hecdss and test CMake files unchanged. It differs from HEC's top level in four
-# ways, so that the library depends on nothing beyond the operating system and the build needs no
-# network access:
-#   - zlib is the vendored copy (upstream/zlib, v1.3.1, the tag HEC's deps/CMakeLists.txt fetches),
-#     not a download. HEC's FetchContent step is not used at all.
-#   - zlib is linked statically on every OS. HEC's deps/zlib/CMakeLists.txt aliases ZLIB::ZLIBSTATIC
-#     to zlib's *shared* library on Linux and macOS, so HEC's own builds there need a separate libz
-#     (on macOS through an rpath that HEC doesn't ship). Here ZLIB::ZLIBSTATIC is the static library,
-#     as HEC's MSVC branch already uses.
-#   - MSVC links its C runtime statically (/MT), so hecdss.dll doesn't need the Visual C++
-#     redistributable. HEC's /NODEFAULTLIB:MSVCRTD,LIBCMT executable flags don't apply here; they
-#     would remove the static runtime from the test programs.
-#   - On Linux, the symbols of the static heclib and zlib aren't exported from libhecdss.so
-#     (--exclude-libs), so only hecdss.c's API is exported, as on Windows, and nothing else in the
-#     process can interpose zlib or heclib functions.
-# The Java library (javaHeclib) isn't built: find_package(JNI) is never called.
+# HEC's own heclib, hecdss and test CMake files unchanged. native/README.md lists the differences.
 
 cmake_minimum_required(VERSION 3.16)
 project(heclib LANGUAGES C)
 
 get_filename_component(_xgf_repo_root "${CMAKE_CURRENT_SOURCE_DIR}/../.." ABSOLUTE)
-set(XGF_HECDSS_SOURCE_DIR "${_xgf_repo_root}/upstream/hec-dss" CACHE PATH "HEC-DSS sources (7-JA-7)")
-set(XGF_ZLIB_SOURCE_DIR "${_xgf_repo_root}/upstream/zlib" CACHE PATH "zlib sources (v1.3.1)")
+set(XGF_HECDSS_SOURCE_DIR "${_xgf_repo_root}/upstream/hec-dss")
+set(XGF_ZLIB_SOURCE_DIR "${_xgf_repo_root}/upstream/zlib")
 option(XGF_HECDSS_TESTS "Build and register HEC's C tests (needs DSS_TEST_DATA_DIR)" OFF)
 
-foreach(_xgf_file "${XGF_HECDSS_SOURCE_DIR}/heclib/hecdss/hecdss.h" "${XGF_ZLIB_SOURCE_DIR}/zlib.h")
-  if(NOT EXISTS "${_xgf_file}")
-    message(FATAL_ERROR "Missing ${_xgf_file}: is the vendored source in upstream/?")
-  endif()
-endforeach()
-
 if(MSVC)
+  # HEC's /NODEFAULTLIB:MSVCRTD,LIBCMT flags are left out: they would remove this static runtime from
+  # the test programs.
   set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 endif()
 # zlib is linked into a shared library.
 set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 
-# zlib, built by its own CMakeLists.txt from a copy in the build tree. When it is built out of source,
-# zlib's CMakeLists.txt renames zconf.h in its *source* folder (it generates its own zconf.h), which
-# would modify upstream/zlib. The copy leaves out zconf.h, so nothing is renamed anywhere.
+# zlib is built from a copy without zconf.h, because its CMakeLists.txt renames that file in its
+# source folder, which would modify upstream/zlib.
 set(_xgf_zlib_copy "${CMAKE_CURRENT_BINARY_DIR}/zlib-src")
 file(COPY "${XGF_ZLIB_SOURCE_DIR}/" DESTINATION "${_xgf_zlib_copy}" PATTERN "zconf.h" EXCLUDE)
 set(ZLIB_BUILD_EXAMPLES OFF CACHE BOOL "zlib's example programs aren't needed" FORCE)
@@ -53,6 +33,7 @@ add_library(ZLIB::ZLIBSTATIC ALIAS zlibstatic)
 add_subdirectory("${XGF_HECDSS_SOURCE_DIR}/heclib" heclib)
 
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+  # Only hecdss.c's API is exported, so nothing else in the process can replace zlib or heclib functions.
   target_link_options(hecdss PRIVATE "LINKER:--exclude-libs,ALL")
 endif()
 
