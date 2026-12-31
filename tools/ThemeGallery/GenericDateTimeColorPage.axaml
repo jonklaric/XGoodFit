@@ -21,7 +21,7 @@
                     <StackPanel>
                         <TextBlock Text="ClockControl" HorizontalAlignment="Center" Margin="0,0,0,10"
                                    FontWeight="SemiBold" Foreground="{DynamicResource EnvironmentWindowText}"/>
-                        <cntrls:ClockControl x:Name="Clock" HorizontalAlignment="Center"
+                        <cntrls:ClockControl HorizontalAlignment="Center"
                                              HasSeconds="True" Is24Hour="False"
                                              Time="{Binding DateTimeProperty, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                              Width="200" Height="200"/>

@@ -66,7 +66,6 @@
         </StackPanel>
 
         <TabControl x:Name="Pages" Margin="10,0,10,10">
-            <!-- Standard controls. Those whose themes aren't ported yet keep Avalonia's Simple theme (Phase 3). -->
             <TabItem x:Name="ControlsPage" Header="Controls">
                 <ScrollViewer>
                     <WrapPanel Margin="0,10,0,0">
@@ -281,25 +280,13 @@
             <TabItem x:Name="DataGridPage" Header="DataGrid">
                 <Grid Margin="15" ColumnDefinitions="*,20,*" Background="{DynamicResource EnvironmentWindowBackground}">
                     <Grid.Styles>
-                        <Style Selector="TextBlock.section">
-                            <Setter Property="FontSize" Value="14"/>
-                            <Setter Property="FontWeight" Value="SemiBold"/>
-                            <Setter Property="Foreground" Value="{DynamicResource EnvironmentWindowText}"/>
-                            <Setter Property="Margin" Value="0,10,0,8"/>
-                        </Style>
-                        <Style Selector="TextBlock.description">
-                            <Setter Property="FontSize" Value="11"/>
-                            <Setter Property="Foreground" Value="{DynamicResource EnvironmentWindowText}"/>
-                            <Setter Property="Opacity" Value="0.7"/>
-                            <Setter Property="TextWrapping" Value="Wrap"/>
-                            <Setter Property="Margin" Value="0,0,0,8"/>
-                        </Style>
+                        <StyleInclude Source="avares://ThemeGallery/GenericPageStyles.axaml"/>
                     </Grid.Styles>
-                    <DockPanel x:Name="CopyPastePanel" Grid.Column="0">
+                    <DockPanel Grid.Column="0">
                         <TextBlock DockPanel.Dock="Top" Classes="section" Text="CopyPasteDataGrid"/>
                         <TextBlock DockPanel.Dock="Top" Classes="description"
                                    Text="DataGrid with built-in copy/paste support (Ctrl+C, Ctrl+V). Right-click for context menu."/>
-                        <gc:DataGridToolbar x:Name="CPToolbar" DockPanel.Dock="Top"
+                        <gc:DataGridToolbar DockPanel.Dock="Top"
                                             DataGrid="{Binding #CPDataGrid}"
                                             ToolOrientation="Horizontal" Margin="0,0,0,5"/>
                         <gc:CopyPasteDataGrid x:Name="CPDataGrid"
@@ -309,7 +296,7 @@
                                               SelectionUnit="CellOrRowHeader"
                                               CanUserAddInsertDeleteRows="True"/>
                     </DockPanel>
-                    <DockPanel x:Name="ValidationPanel" Grid.Column="2">
+                    <DockPanel Grid.Column="2">
                         <TextBlock DockPanel.Dock="Top" Classes="section" Text="ValidationDataGrid"/>
                         <TextBlock DockPanel.Dock="Top" Classes="description"
                                    Text="Each row checks its values: names must be unique, and values must be positive and increasing."/>
