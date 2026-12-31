@@ -5,9 +5,8 @@ using WpfCompat.Data;
 namespace WpfCompat.Tests;
 
 /// <summary>
-/// A WPF binding doesn't write back the value it has just shown; an Avalonia binding does, so a
-/// converter that shows a default for a missing value (NaN as 12) replaces the value. WpfCompat's
-/// TwoWayConverter and MultiBinding keep WPF's behaviour, and still write the user's edits back.
+/// WpfCompat's TwoWayConverter and MultiBinding don't write back the value a binding has just shown
+/// (see <see cref="TwoWayConverter"/>), and still write the user's edits back.
 /// </summary>
 [TestClass]
 public sealed class TwoWayConverterTests

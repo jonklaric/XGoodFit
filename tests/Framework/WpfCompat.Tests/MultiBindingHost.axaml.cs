@@ -10,13 +10,10 @@ namespace WpfCompat.Tests;
 /// <summary>XGoodFit addition: three string sources and two text boxes that join them (see MultiBindingTests).</summary>
 public partial class MultiBindingHost : UserControl
 {
-    /// <summary>The first source.</summary>
     public static readonly StyledProperty<string?> FirstProperty = AvaloniaProperty.Register<MultiBindingHost, string?>(nameof(First), "a");
 
-    /// <summary>The second source.</summary>
     public static readonly StyledProperty<string?> SecondProperty = AvaloniaProperty.Register<MultiBindingHost, string?>(nameof(Second), "b");
 
-    /// <summary>The third source.</summary>
     public static readonly StyledProperty<string?> ThirdProperty = AvaloniaProperty.Register<MultiBindingHost, string?>(nameof(Third), "c");
 
     /// <summary>A size shown through the plain converter.</summary>
@@ -31,13 +28,11 @@ public partial class MultiBindingHost : UserControl
     /// <summary>A size shown through the multi-binding.</summary>
     public static readonly StyledProperty<double> MultiSizeProperty = AvaloniaProperty.Register<MultiBindingHost, double>(nameof(MultiSize), double.NaN);
 
-    /// <summary>Creates the host.</summary>
     public MultiBindingHost()
     {
         InitializeComponent();
     }
 
-    /// <summary>Shows a host in a window.</summary>
     public static MultiBindingHost Show()
     {
         var host = new MultiBindingHost();
@@ -47,25 +42,18 @@ public partial class MultiBindingHost : UserControl
         return host;
     }
 
-    /// <summary>The first source.</summary>
     public string? First { get => GetValue(FirstProperty); set => SetValue(FirstProperty, value); }
 
-    /// <summary>The second source.</summary>
     public string? Second { get => GetValue(SecondProperty); set => SetValue(SecondProperty, value); }
 
-    /// <summary>The third source.</summary>
     public string? Third { get => GetValue(ThirdProperty); set => SetValue(ThirdProperty, value); }
 
-    /// <summary>A size shown through the plain converter.</summary>
     public double RawSize { get => GetValue(RawSizeProperty); set => SetValue(RawSizeProperty, value); }
 
-    /// <summary>A size shown through the wrapped converter.</summary>
     public double Size { get => GetValue(SizeProperty); set => SetValue(SizeProperty, value); }
 
-    /// <summary>Another size shown through the same wrapped converter resource.</summary>
     public double OtherSize { get => GetValue(OtherSizeProperty); set => SetValue(OtherSizeProperty, value); }
 
-    /// <summary>A size shown through the multi-binding.</summary>
     public double MultiSize { get => GetValue(MultiSizeProperty); set => SetValue(MultiSizeProperty, value); }
 }
 
@@ -75,14 +63,12 @@ public sealed class JoinConverter : IMultiValueConverter
     /// <summary>The cultures the converter was given.</summary>
     public static List<CultureInfo> Cultures { get; } = [];
 
-    /// <inheritdoc/>
     public object Convert(object[] values, Type targetType, object parameter, CultureInfo culture)
     {
         Cultures.Add(culture);
         return string.Join("|", values.Select(v => v as string ?? "?"));
     }
 
-    /// <inheritdoc/>
     public object[] ConvertBack(object value, Type[] targetTypes, object parameter, CultureInfo culture) =>
         ((string)value).Split('|').Select(s => s == "-" ? BindingOperations.DoNothing : (object)s).ToArray();
 }
@@ -90,11 +76,9 @@ public sealed class JoinConverter : IMultiValueConverter
 /// <summary>Shows a NaN size as 12, as OxyPlotControls' font size converter does; converts text back to a number.</summary>
 public sealed class DefaultSizeConverter : Avalonia.Data.Converters.IValueConverter
 {
-    /// <inheritdoc/>
     public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture) =>
         value is double size && !double.IsNaN(size) ? size : 12.0;
 
-    /// <inheritdoc/>
     public object? ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
         double.TryParse(value as string, NumberStyles.Float, culture, out double size) ? size : double.NaN;
 }
@@ -102,11 +86,9 @@ public sealed class DefaultSizeConverter : Avalonia.Data.Converters.IValueConver
 /// <summary>The same, for a multi-binding of one size.</summary>
 public sealed class DefaultSizesConverter : IMultiValueConverter
 {
-    /// <inheritdoc/>
     public object Convert(object[] values, Type targetType, object parameter, CultureInfo culture) =>
         values[0] is double size && !double.IsNaN(size) ? size : 12.0;
 
-    /// <inheritdoc/>
     public object[] ConvertBack(object value, Type[] targetTypes, object parameter, CultureInfo culture) =>
         [double.TryParse(value as string, NumberStyles.Float, culture, out double size) ? size : double.NaN];
 }

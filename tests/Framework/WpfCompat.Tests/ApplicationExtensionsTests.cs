@@ -3,11 +3,6 @@ using Avalonia.Controls;
 
 namespace WpfCompat.Tests;
 
-/// <summary>
-/// WpfCompat's <c>Application.MainWindow</c>: without a desktop lifetime (the headless session has none), the
-/// window set last, as WPF's property holds it, so code that disables the main window while it works
-/// (BestFit's Estimate buttons) can run in tests.
-/// </summary>
 [TestClass]
 public sealed class ApplicationExtensionsTests
 {
