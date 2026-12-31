@@ -358,7 +358,8 @@ Watch for others when porting:
 - **Avalonia's selectors drop a moved item from their selection:** WpfCompat's live-sorted view
   announces the moves of the items the moved one passes instead.
 - **A two-way target that can't keep a null it's shown gives back its default** (a value type's default,
-  a brush of the default colour): `TwoWayConverter` treats that as an echo.
+  a brush of the default colour): `TwoWayConverter` treats that as an echo. Give the `TwoWayConverter` a
+  two-way binding's `TargetNullValue` and `StringFormat`: on the binding they apply after the converter.
 - **Closing a test window brings `SimpleTheme`'s window font back,** and plots on hidden tabs inherit it:
   take the content out first, as the shell does.
 - **A plain ProDataGrid** shows no rows when given unlimited height (in a ScrollViewer or an Auto row),

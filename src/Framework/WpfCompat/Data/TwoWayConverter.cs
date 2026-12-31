@@ -49,10 +49,27 @@ public sealed class TwoWayConverter : IValueConverter
     [Content]
     public IValueConverter? Converter { get; set; }
 
+    /// <summary>
+    /// What's shown for null. Set here instead of on the binding, which would replace the null after this
+    /// converter, so that its echo looked like an edit.
+    /// </summary>
+    public object? TargetNullValue { get; set; }
+
+    /// <summary>The format of the value shown, set here instead of on the binding for the same reason.</summary>
+    public string? StringFormat { get; set; }
+
     /// <inheritdoc/>
     public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
     {
         object? shown = Converter is null ? value : Converter.Convert(value, targetType, parameter, culture);
+        if (shown is null)
+        {
+            shown = TargetNullValue;
+        }
+        else if (StringFormat is not null)
+        {
+            shown = string.Format(culture, StringFormat, shown);
+        }
         _shown = shown;
         _hasShown = true;
         return shown;

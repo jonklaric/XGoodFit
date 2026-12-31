@@ -276,6 +276,27 @@ public sealed class EditorTests
         });
     }
 
+    /// <summary>The font box shows Segoe UI for an axis without a font, which must stay without one.</summary>
+    [TestMethod]
+    public void ShowingAnAxisWithoutAFont_AfterOneWithAFont_ChangesNothing()
+    {
+        HeadlessSession.Run(() =>
+        {
+            var (window, plot, _, properties) = ShowDemo();
+            plot.Axes[0].TitleFont = "Selawik";
+            var axes = Page<AxesControl>(properties, AxesPage);
+            axes.AxesPropertyControlComboBox.SelectedIndex = 0;
+            Settle();
+            Assert.AreEqual("Selawik", Editor<FontSelectorControl>(axes.AxisPropertiesControl, "Font").FontFamilyString);
+
+            axes.AxesPropertyControlComboBox.SelectedIndex = 1;
+            Settle();
+
+            Assert.IsNull(plot.Axes[1].TitleFont);
+            window.Close();
+        });
+    }
+
     /// <summary>The reverse check box is a two-way MultiBinding (WpfCompat's) over the axis's start and end positions.</summary>
     [TestMethod]
     public void AxisEditor_Reverse_SwapsTheAxisPositions_AndBack()
