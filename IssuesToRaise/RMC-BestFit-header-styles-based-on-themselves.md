@@ -4,7 +4,7 @@
 
 **Type:** bug (resource growth) · **Severity:** low
 
-**Verification:** verified by reading the source; not measured.
+**Verification:** reproduced on 2026-12-31 in upstream's own application, built from this commit and hosted off-screen.
 
 ## Summary
 
@@ -20,7 +20,7 @@ headerStyle.Setters.Add(new Setter(ToolTipProperty, new TextBlock() { Text = "Th
 ExactDataColumn.HeaderStyle = headerStyle;
 ```
 
-After *n* refreshes, `ExactDataColumn.HeaderStyle` is *n* styles deep, each with an identical setter. Walking `HeaderStyle.BasedOn` in a debugger after a few edits shows it.
+After *n* refreshes, `ExactDataColumn.HeaderStyle` is *n* styles deep, each with an identical setter. In the application, `ExactDataColumn`'s header style went from 2 levels to 13 after ten changes of the plotting parameter with **Summary Statistics** showing. In the Univariate panel, ticking and unticking **Nonstationary** five times took `ParameterNameColumn` from 3 levels to 13 and `TrendModelColumn` from 3 to 8.
 
 ## Why this is an issue and not intended behaviour
 

@@ -4,7 +4,7 @@
 
 **Type:** bug · **Severity:** low
 
-**Verification:** reproduced. A throwaway MSTest test created a `UnivariateAnalysis` element with 30 years of input data, set `UnivariateDistribution.IsNonstationary = true` once (what the panel's check box does through its two-way binding), and undid it. It ran in XGoodFit's port of the element, whose only changes from upstream's file are the UI types (Avalonia's brushes and images for WPF's); the model library and the undo manager's logic are upstream's, compiled unchanged.
+**Verification:** reproduced. A throwaway MSTest test created a `UnivariateAnalysis` element with 30 years of input data, set `UnivariateDistribution.IsNonstationary = true` once (what the panel's check box does through its two-way binding), and undid it. It ran in XGoodFit's port of the element, whose only changes from upstream's file are the UI types (Avalonia's brushes and images for WPF's); the model library and the undo manager's logic are upstream's, compiled unchanged. On 2026-12-31 it was reproduced in upstream's own application, built from this commit and hosted off-screen, through the panel's check box. Also seen the same day by hand in the running application: the first Undo left the box ticked with the time index at 0, the second unticked it.
 
 ## Summary
 
@@ -23,7 +23,7 @@ after Undo #1: IsNonstationary=True, ParameterTimeIndex=0, undo stack=1 [Change 
 after Undo #2: IsNonstationary=False, ParameterTimeIndex=0, undo stack=0 []
 ```
 
-The intermediate state is one a user can act on: estimating it fits a nonstationary model and reports the frequency curve at year 0, far outside the data.
+The intermediate state is of no use to the user. In the application the analysis is invalid in it, because year 0 is outside the data, so it can't be estimated until the user presses Undo again or sets the time index.
 
 ## Why this is an issue and not intended behaviour
 

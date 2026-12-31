@@ -4,7 +4,7 @@
 
 **Type:** user interface · **Severity:** low
 
-**Verification:** verified by reading the source; not run.
+**Verification:** reproduced on 2026-12-31 in upstream's own application, built from this commit and hosted off-screen: all three. Also seen the same day by hand in the running application, for the Univariate Analysis list: a new, unestimated analysis could be ticked, which drew nothing, and the names weren't in alphabetical order.
 
 ## Summary
 
@@ -16,9 +16,9 @@ Three small binding problems in the lists that let users overlay other analyses 
 
 ## Details and how to reproduce
 
-1. In an analysis view with alternatives (for example Mixture, Point Process or Rating Curve), add an analysis that hasn't been estimated. Expected: its check box is disabled until it's estimated. Actual, by reading: it's enabled, and a binding error for `Analysis` is logged.
-2. Create alternatives named "C", "A" and "B". Expected: the list shows A, B, C. Actual, by reading: it isn't sorted by name.
-3. In the Time Series view's alternative list, import data into a time series that was empty. Expected: its check box becomes enabled. Actual, by reading: it stays disabled until the list is rebuilt. Clearing a series' data leaves its check box enabled in the same way.
+1. In an analysis view with alternatives (for example Mixture, Point Process or Rating Curve), add an analysis that hasn't been estimated. Expected: its check box is disabled until it's estimated. Actual: it's enabled, and the binding's status is `PathError` for every analysis, estimated or not.
+2. Create alternatives named "C", "A" and "B". Expected: the list shows A, B, C. Actual: C, A, B, the order they were created in.
+3. In the Time Series view's alternative list, clear a time series' data. Expected: its check box is disabled. Actual: it stays enabled until the list is rebuilt. The other way round is the same: with a time series whose rows were all deleted before the list was built, the check box is disabled, and importing data doesn't enable it. (A new time series isn't such a case. It starts with one placeholder row, so its check box is enabled from the start.)
 
 ## Why this is an issue and not intended behaviour
 
@@ -43,7 +43,7 @@ Each binding names what it means to do, and the analogous code elsewhere works: 
        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(e.PropertyName));
    }
    ```
-   The binding: [`AlternativeTimeSeriesControl.xaml` line 17](https://github.com/USACE-RMC/RMC-BestFit/blob/bfce2ddbebb8d75e6cf6e21c4fef8ecfb5058269/src/RMC.BestFit.App/GUI/TimeSeriesData/TimeSeries/AlternativeTimeSeriesControl.xaml#L17).
+   The placeholder row of a new time series: [`TimeSeriesElement.cs` lines 1905-1915](https://github.com/USACE-RMC/RMC-BestFit/blob/bfce2ddbebb8d75e6cf6e21c4fef8ecfb5058269/src/RMC.BestFit.UI/Elements/TimeSeriesData/TimeSeriesElement.cs#L1905-L1915). The binding: [`AlternativeTimeSeriesControl.xaml` line 17](https://github.com/USACE-RMC/RMC-BestFit/blob/bfce2ddbebb8d75e6cf6e21c4fef8ecfb5058269/src/RMC.BestFit.App/GUI/TimeSeriesData/TimeSeries/AlternativeTimeSeriesControl.xaml#L17).
 
 ## Suggested fix
 

@@ -4,7 +4,7 @@
 
 **Type:** user interface · **Severity:** low
 
-**Verification:** verified by reading the source and the examples' figure data; not run.
+**Verification:** reproduced on 2026-12-31 in upstream's own application, built from this commit and hosted off-screen: all three labels. The figure data was read. Also seen the same day by hand in the running application.
 
 ## Summary
 

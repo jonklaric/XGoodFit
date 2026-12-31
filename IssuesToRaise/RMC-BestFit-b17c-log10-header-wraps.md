@@ -4,11 +4,11 @@
 
 **Type:** user interface · **Severity:** low
 
-**Verification:** reproduced (WPF text layout). A throwaway WPF program on Windows 11, .NET 10.0.14, measured the header's text as the theme draws it: a bold Segoe UI 12 `TextBlock` with `TextWrapping="Wrap"`, in the width the header leaves. It wasn't checked in the running application.
+**Verification:** reproduced (WPF text layout). A throwaway WPF program on Windows 11, .NET 10.0.14, measured the header's text as the theme draws it: a bold Segoe UI 12 `TextBlock` with `TextWrapping="Wrap"`, in the width the header leaves. On 2026-12-31 the wrap was confirmed in upstream's own application, built from this commit and hosted off-screen. Also seen by hand in the running application the same day.
 
 ## Summary
 
-The **Quantile Information** grid's "Log₁₀" column is fixed at 44 px, and its header uses `Center_ColumnHeaderStyle`, whose text wraps. The header's template leaves 30 px for the text, and "Log₁₀" is 30.48 px wide (30.00 px with Display text formatting). WPF wraps it in both modes, so the header shows "Log₁" over "₀" and the header row is twice as tall as the other grids'.
+The **Quantile Information** grid's "Log₁₀" column is fixed at 44 px, and its header uses `Center_ColumnHeaderStyle`, whose text wraps. The header's template leaves 30 px for the text, and "Log₁₀" is 30.48 px wide (30.00 px with Display text formatting). WPF wraps it in both modes, so the header shows "Log₁" over "₀" and the header row is about 1.7 times as tall as the other grids' (40.7 px against 24 px on a display at 150% scaling).
 
 ## Details and how to reproduce
 

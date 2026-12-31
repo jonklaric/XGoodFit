@@ -4,13 +4,13 @@
 
 **Type:** bug (race condition; also test reliability) · **Severity:** medium
 
-**Verification:** reproduced. A small program against upstream's own `RMC.BestFit.dll` (built from this commit) followed the element's code path 20 times per case. Deleting two XY rows during a reprocess cleared `IsEstimated` in 13 of 20 runs; clearing the grid during a reprocess did so in 12 of 20. The same edit with nothing else touching the ordinates lost nothing (0 of 20). The upstream test failed once on a GitHub Windows runner in XGoodFit's CI. On a 12-core laptop it passed 150 isolated runs and 4 full parallel suite runs, so the test itself needs a loaded machine to lose the race; the program above doesn't.
+**Verification:** reproduced. A small program against upstream's own `RMC.BestFit.dll` (built from this commit) followed the element's code path 20 times per case. Deleting two XY rows during a reprocess cleared `IsEstimated` in 13 of 20 runs; clearing the grid during a reprocess did so in 12 of 20. The same edit with nothing else touching the ordinates lost nothing (0 of 20). The upstream test failed once on a GitHub Windows runner in XGoodFit's CI. On a 12-core laptop it passed 150 isolated runs and 4 full parallel suite runs, so the test itself needs a loaded machine to lose the race; the program above doesn't. On 2026-12-31 it was reproduced in upstream's own application, hosted off-screen (see "In the application", below).
 
-Related: [Switching a bivariate analysis's point estimator can mark the fit as not estimated](RMC-BestFit-bivariate-point-estimator-race-clears-isestimated.md), the same reprocess losing the same state when the element's validation sorts the marginals' series under it.
+Related: [Switching a bivariate analysis's point estimator can mark the fit as not estimated](RMC-BestFit-bivariate-point-estimator-race-clears-isestimated.md), the same reprocess losing the same state when the element's validation sorts the marginals' series under it. [A bivariate analysis with more X-Y rows than results crashes the application](RMC-BestFit-bivariate-adding-xy-rows-during-reprocess-crashes.md): what can follow from this one. Once `IsEstimated` is cleared this way, adding a row and coming back to the document closes the application.
 
 ## Summary
 
-When an estimated bivariate analysis's XY ordinates change, `ReprocessIfEstimated` rebuilds the joint-frequency results on a thread-pool thread. That background run reads the live `XYOrdinates` collection and the shared `AnalysisResults` object while the UI thread can still change both. If a row is removed, or the grid cleared, during the run, it throws. Its `catch` then sets `IsEstimated = false`, so a valid MCMC fit is reported as not estimated and the user has to run the analysis again.
+When an estimated bivariate analysis's XY ordinates change, `ReprocessIfEstimated` rebuilds the joint-frequency results on a thread-pool thread. That background run reads the live `XYOrdinates` collection and the shared `AnalysisResults` object while the UI thread can still change both. If a row is removed, or the grid cleared, during the run, it throws. Its `catch` then sets `IsEstimated = false`, so a valid MCMC fit is reported as not estimated. The draws and results are still there, but nothing says so, and the visible remedy is to run the analysis again.
 
 ## Details and how to reproduce
 
@@ -46,7 +46,28 @@ There are two ways the background run fails:
 1. **The ordinates change under it.** `CreateFrequencyAnalysisResultsAsync` reads `int n = XYOrdinates.Count;` and then indexes `XYOrdinates[i]` in its loop. That is the same collection the UI thread is editing, so a deleted row gives an index out of range. The UI thread also mutates a `List` the pool thread is reading.
 2. **The results object is cleared under it.** `ClearFrequencyAnalysisResults()` sets `AnalysisResults = null` without taking `_reprocessGate`. The background loop then dereferences `AnalysisResults.MeanCurve[i]` and gets a `NullReferenceException`.
 
-Either exception lands in `ReprocessIfEstimated`'s `catch`, which sets `IsEstimated = false`. The reprocess queued by the edit itself then returns at once, because `ReprocessIfEstimated` starts with `if (!IsEstimated) return;`. So the state is lost for good.
+Either exception lands in `ReprocessIfEstimated`'s `catch`, which sets `IsEstimated = false`. The reprocess queued by the edit itself then returns at once, because `ReprocessIfEstimated` starts with `if (!IsEstimated) return;`. So the flag stays cleared for the rest of the session.
+
+### In the application
+
+Deleting rows one at a time through the real element, with 10,000 stored draws. One reprocess takes about 10 ms per row on a 16-thread laptop, and the second delete has to land inside the first one's reprocess:
+
+| Rows | Time between two single deletes | Fit reported as not estimated |
+|---|---|---|
+| 6 | 50 ms | 5 of 6 |
+| 6 | 150 ms | 0 of 6 |
+| 6 | 500 ms | 0 of 4 |
+| 25 | 300 ms | 0 of 4 |
+| 50 | 250 ms | 4 of 4 |
+| 50 | 500 ms | 0 of 4 |
+| 100 | 300 ms | 3 of 3 |
+| 200 | 700 ms | 2 of 3 |
+
+So with short tables a person is too slow to hit it, and with about 100 rows or more, or on a slower or busier machine, deleting rows one after another does. Deleting several selected rows at once is a single change and is safe (0 of 6).
+
+What is lost is only the flag. After two deletes on 60 rows `IsEstimated` was false, although the reprocess queued by the second delete had finished and the results were complete for the 58 rows left. After saving and reopening the project the analysis was estimated again: `NormalizeRestoredEstimatedState` ([lines 184-197](https://github.com/USACE-RMC/RMC-BestFit/blob/bfce2ddbebb8d75e6cf6e21c4fef8ecfb5058269/src/RMC.BestFit/Analyses/Bivariate/BivariateAnalysis.cs#L184-L197)) sets the flag when the stored draws and results are there. Reopening currently [resets the X-Y ordinates](RMC-BestFit-bivariate-xy-ordinates-not-reloaded.md), though.
+
+### The upstream test
 
 The upstream test races in a third way: setting `XYOrdinates` starts the background reprocess, and the test then calls `CreateFrequencyAnalysisResultsAsync()` itself, outside the gate. Both runs set `AnalysisResults = null` and fill a new object on the shared property, so one can null it while the other is writing, and the test's final `Assert.IsTrue(analysis.IsEstimated)` fails.
 
@@ -54,8 +75,8 @@ The upstream test races in a third way: setting `XYOrdinates` starts the backgro
 
 - `ClearFrequencyAnalysisResults` is documented to leave "the Bayesian MCMC output … and `IsEstimated` intact … the fit survives" ([lines 270-283](https://github.com/USACE-RMC/RMC-BestFit/blob/bfce2ddbebb8d75e6cf6e21c4fef8ecfb5058269/src/RMC.BestFit/Analyses/Bivariate/BivariateAnalysis.cs#L270-L283)), and `XYOrdinates_CollectionChanged` says it preserves the underlying MCMC fit "either way". The race breaks both promises.
 - `_reprocessGate` exists precisely to stop reprocesses and `RunAsync` from trampling each other ([`AnalysisBase.cs` lines 52-64](https://github.com/USACE-RMC/RMC-BestFit/blob/bfce2ddbebb8d75e6cf6e21c4fef8ecfb5058269/src/RMC.BestFit/Analyses/Support/AnalysisBase.cs#L52-L64)). The clear methods and the inputs the reprocess reads aren't covered by it.
-- The user's cost is real: re-running the MCMC for a bivariate analysis takes minutes, and the reason isn't shown (the exception only goes to `Debug.WriteLine`).
-- With no concurrent edit the same steps never lose the state (0 of 20), so the loss is timing, not data.
+- The user's cost is real: a user who sees the fit gone will run the MCMC again, which takes minutes for a bivariate analysis, and the reason isn't shown (the exception only goes to `Debug.WriteLine`).
+- With no concurrent edit the same steps never clear the flag (0 of 20), so the cause is timing, not data.
 
 ## Where in the source
 

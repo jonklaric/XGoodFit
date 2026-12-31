@@ -4,7 +4,7 @@
 
 **Type:** data loss · **Severity:** high
 
-**Verification:** reproduced. A small program against upstream's own `RMC.BestFit.dll` (built from this commit) used the real `ExactSeries`, `IntervalSeries` and data classes, and repeated what a row item's setter and `InputDataControl`'s Replace handler do. Not checked in the running WPF application.
+**Verification:** reproduced. A small program against upstream's own `RMC.BestFit.dll` (built from this commit) used the real `ExactSeries`, `IntervalSeries` and data classes, and repeated what a row item's setter and `InputDataControl`'s Replace handler do. On 2026-12-31 it was reproduced in upstream's own application, built from this commit and hosted off-screen: the real view, its Add Row(s) and its row items, with the project saved and reopened. Also seen the same day by hand in the running application: a 5 typed in the third of three new rows appeared in the first row as well, and was 0 after the project was saved and reopened.
 
 ## Summary
 
@@ -27,7 +27,17 @@ Exact data, three new rows; user types 5 in row 2, 7 in row 1, 9 in row 0
    model holds 9, 7, 0
 ```
 
-Interval data compares only the year and the most likely value, not the bounds. With two rows for the same year and most likely value, changing the second row's lower bound overwrites the first row with a copy of the second, in the grid and in the model. The first row's bounds are lost, and the model's second row keeps its old bound although the grid shows the new one:
+In the application the same steps gave the same result, and after saving and reopening the third row was still 0.
+
+Interval data compares only the year and the most likely value, not the bounds. So two rows for the same year and most likely value can't even be typed in. While the second row is being filled from left to right, it becomes equal to the first as soon as its most likely value is entered, and its upper bound then goes to the first row:
+
+```
+typed 2000; 5, 10, 15 in row 1, then 2000; 8, 10, 12 in row 2, left to right, top to bottom
+   grid shows  2000; 8, 10, 12 | 2000; 8, 10, 12
+   model holds 2000; 8, 10, 12 | 2000; 8, 10, 0
+```
+
+Changing such a row later does the same. With two rows for the same year and most likely value, changing the second row's lower bound overwrites the first row with a copy of the second, in the grid and in the model. The first row's bounds are lost, and the model's second row keeps its old bound although the grid shows the new one:
 
 ```
 Interval data (2000; 5, 10, 15) and (2000; 8, 10, 12); user changes row 1's lower bound to 9
@@ -50,7 +60,7 @@ grid[row] = clone;
 grid[e.NewStartingIndex + i] = (Data)e.NewItems[i];
 ```
 
-Editing new rows from the top down doesn't trigger it, because the first equal row is then always the one being edited. Any other order does, as does editing the second of two rows with the same index and value.
+Filling new rows from the top down doesn't trigger it for exact data, because the first equal row is then always the one being edited. That holds whether the years or the values are typed first. Any other order does, as does editing the second of two rows with the same index and value.
 
 ## Why this is an issue and not intended behaviour
 

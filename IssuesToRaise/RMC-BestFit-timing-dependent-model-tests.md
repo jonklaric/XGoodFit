@@ -4,7 +4,7 @@
 
 **Type:** test reliability · **Severity:** low
 
-**Verification:** verified by reading the source. Both failed intermittently on GitHub-hosted CI runners while XGoodFit ran the suite on Windows and Linux. They didn't fail on a 12-core Windows laptop: 0 of 60 isolated runs each, and 4 full parallel suite runs.
+**Verification:** verified by reading the source. Both failed intermittently on GitHub-hosted CI runners while XGoodFit ran the suite on Windows and Linux. They didn't fail on a 12-core Windows laptop: 0 of 60 isolated runs each, and 4 full parallel suite runs. On 2026-12-31 they didn't fail on a 16-thread Windows laptop either: 3 of 3 runs passed on an idle machine, and 162 of 162 under load.
 
 ## Summary
 

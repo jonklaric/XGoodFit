@@ -1,10 +1,10 @@
 # Three bit-for-bit tests fail on arm64: their reference values were recorded on x64
 
-**Target:** [USACE-RMC/Numerics](https://github.com/USACE-RMC/Numerics), `Test_Numerics` (`Sampling/MCMC/Test_NUTS_GradientReuse.cs`, `Distributions/Univariate/Test_LegacyParameterConstraints.cs`). Found in 2.2.0 at commit [`7e8e8d1`](https://github.com/USACE-RMC/Numerics/tree/v2.2.0) (tag `v2.2.0`), still `main` on 2026-10-30.
+**Target:** [USACE-RMC/Numerics](https://github.com/USACE-RMC/Numerics), `Test_Numerics` (`Sampling/MCMC/Test_NUTS_GradientReuse.cs`, `Distributions/Univariate/Test_LegacyParameterConstraints.cs`). Found in 2.2.0 at commit [`7e8e8d1`](https://github.com/USACE-RMC/Numerics/tree/v2.2.0) (tag `v2.2.0`). [2.3.0](https://github.com/USACE-RMC/Numerics/tree/v2.3.0) (2026-11-10), and `main` on 2026-12-31, still compare these three exactly.
 
 **Type:** test reliability · **Severity:** low
 
-**Verification:** verified by reading the source. The failures were seen in XGoodFit's CI on GitHub's hosted macOS arm64 runner (.NET 10); not reproduced on another arm64 machine.
+**Verification:** verified by reading the source. The failures were seen in XGoodFit's CI on GitHub's hosted macOS arm64 runner (.NET 10); not reproduced on another arm64 machine. They were seen with 2.2.0; 2.3.0's versions of the tests, two of them with new reference values, were only read.
 
 ## Summary
 
@@ -32,7 +32,9 @@ The authors already treat these values as platform-dependent: the Weibull test k
 
 ## Suggested fix
 
-Keep the strict check where the reference was recorded and add a tolerance elsewhere. For example, assert bitwise equality when `RuntimeInformation.ProcessArchitecture == Architecture.X64`, and otherwise compare with a relative tolerance of about 1e-10. Alternatively record per-architecture references, as the `NETFRAMEWORK` branch already does. The gradient-count test that depends on the trajectory may need the same treatment.
+2.3.0 already has the tool for this: `CLibraryRounding.AreEqual` ([`Test_Numerics/Utilities/CLibraryRounding.cs`](https://github.com/USACE-RMC/Numerics/blob/f97fb00975d9f766eaca7c0446631baf1996fff8/Test_Numerics/Utilities/CLibraryRounding.cs#L44-L50)) is exact on Windows and allows a stated number of units in the last place elsewhere, and other tests with recorded values now use it. These three could too. (It would still be exact on Windows on Arm.)
+
+More generally: keep the strict check where the reference was recorded and add a tolerance elsewhere. For example, assert bitwise equality when `RuntimeInformation.ProcessArchitecture == Architecture.X64`, and otherwise compare with a relative tolerance of about 1e-10. Alternatively record per-architecture references, as the `NETFRAMEWORK` branch already does. The gradient-count test that depends on the trajectory may need the same treatment.
 
 ## How XGoodFit handles it
 

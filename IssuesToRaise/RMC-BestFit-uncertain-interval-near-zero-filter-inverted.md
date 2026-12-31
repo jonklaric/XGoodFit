@@ -4,7 +4,7 @@
 
 **Type:** user interface · **Severity:** low
 
-**Verification:** verified by reading the source; not run.
+**Verification:** reproduced on 2026-12-31 in upstream's own views, built from this commit and hosted off-screen: seven of the eight, by reading which points each plot series was given on both axis types. Fitting Analysis was only read. Also seen the same day by hand in the running application, with an interval observation in an Input Data element, as in the steps below.
 
 ## Summary
 
@@ -17,14 +17,15 @@ logAxis == true ? ExactSeries.Where(x => ... && x.Value > 1E-16) : ExactSeries.W
 logAxis == true ? UncertainSeries : UncertainSeries.Where(x => x.Value > 1E-16)
 ```
 
-So an uncertain or interval observation whose value is zero goes to a log axis, which can't show it, and is left out of a linear axis, which could. The same two lines are in eight views.
+So an uncertain or interval observation whose (most likely) value is zero or less goes to a log axis, which can't show it, and is left out of a linear axis, which could. The same two lines are in eight views.
 
 ## Details and how to reproduce
 
-1. In an Input Data element, add an interval observation with a most-likely value of 0 (for example a no-flow year: lower 0, most likely 0, upper 50).
-2. Open the frequency plot and change its Y axis to linear.
-3. Expected: the interval is drawn at zero. Actual, by reading: it's missing.
-4. With the default logarithmic Y axis the point is given to the series. OxyPlot skips the marker, but `ScatterErrorSeries.Render` transforms the error bar's ends without checking them, so a zero bound goes to an infinite screen position.
+1. In an Input Data element, add an interval observation with a lower value of -5, a most likely value of 0 and an upper value of 50. (With a lower value of 0 it isn't valid input: "The lower value must be less than the most likely value.") An uncertain observation centred on 0, such as Normal with mean 0 and standard deviation 1, behaves the same way.
+2. Show the frequency plot. In its axis settings, make the Y axis linear, with a minimum of -10. The observation's bar is drawn, because changing the axis doesn't give the plot its data again.
+3. Change a value in another row, or close the element and open it again. Either one gives the plot its data again.
+4. Expected: the bar stays. Actual: it's gone. The plot's series is given 0 of the 1 point.
+5. With the default logarithmic Y axis the point is given to the series (1 of 1), and the upper part of its bar is drawn. OxyPlot skips the marker, but `ScatterErrorSeries.Render` transforms the error bar's ends without checking them, so a bound of zero or less has no screen position.
 
 The analyses aren't affected; only the plotted data is.
 

@@ -4,7 +4,7 @@
 
 **Type:** data loss · **Severity:** medium
 
-**Verification:** reproduced. A throwaway MSTest test built a Mixture composite with two components, "Comp A" and "Comp B", weighted 0.5 each, in a collection with a third analysis, "Comp C". It switched row 0 to Comp C (what the row's combo box does), edited row 1's weight, and undid once. It ran in XGoodFit's port of the element, whose only changes from upstream's file are the UI types (Avalonia's brushes and images for WPF's); `WeightedUnivariateAnalysis` and the undo manager are upstream's, compiled unchanged. XGoodFit's port of the view also showed it on the Mixture of Flood Types example: switch a row's analysis, edit a weight, undo, and the original analysis comes back.
+**Verification:** reproduced. A throwaway MSTest test built a Mixture composite with two components, "Comp A" and "Comp B", weighted 0.5 each, in a collection with a third analysis, "Comp C". It switched row 0 to Comp C (what the row's combo box does), edited row 1's weight, and undid once. It ran in XGoodFit's port of the element, whose only changes from upstream's file are the UI types (Avalonia's brushes and images for WPF's); `WeightedUnivariateAnalysis` and the undo manager are upstream's, compiled unchanged. XGoodFit's port of the view also showed it on the Mixture of Flood Types example: switch a row's analysis, edit a weight, undo, and the original analysis comes back. On 2026-12-31 the same was reproduced in upstream's own application, built from this commit and hosted off-screen, on that example. Also seen the same day by hand in the running application, with "Mixture of Flood Types": Undo stayed disabled after the component change, and one Undo after a weight change took both back.
 
 ## Summary
 
@@ -73,4 +73,4 @@ if (e.PropertyName == nameof(WeightedUnivariateAnalysis.UnivariateAnalysis))
 
 ## How XGoodFit handles it
 
-XGoodFit fixes this in its port: the project owner decided to fix upstream bugs that lose users' work and to record each change in [`docs/differences-from-rmc-bestfit.md`](../docs/differences-from-rmc-bestfit.md).
+XGoodFit keeps the element's code as upstream, so it has the same gap for now. The project owner has decided to fix upstream bugs that lose users' work in the port.

@@ -4,7 +4,7 @@
 
 **Type:** user interface · **Severity:** low
 
-**Verification:** verified by reading the source; not run.
+**Verification:** reproduced on 2026-12-31 in upstream's own application, built from this commit and hosted off-screen. Also seen the same day by hand in the running application, with weights of 1.5 and 1. The Message Window does report them.
 
 ## Summary
 
@@ -14,7 +14,7 @@ The Composite properties panel gives its **Weight** column a cell style with a t
 
 1. Open "Mixture of Flood Types" in `examples/4-univariate-distribution-analysis/5-composite-analysis/mixed-population-examples.bestfit` (or any composite with **Composite Type = Mixture**, where the Weight column is shown and editable).
 2. Type 1.5 in a row's **Weight**.
-3. Expected: the cell turns red with the tool tip. Actual, by reading: it doesn't. A binding error for `IsWeightValid` is logged.
+3. Expected: the cell turns red with the tool tip. Actual: it looks the same as before and has no tool tip. A binding error for `IsWeightValid` is logged.
 
 The model still rejects it: `CompositeAnalysis`'s validation adds "Error: Weights for each univariate analysis must be between 0 and 1.", which the Message Window shows.
 

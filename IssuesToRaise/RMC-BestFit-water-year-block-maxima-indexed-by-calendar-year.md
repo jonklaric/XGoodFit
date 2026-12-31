@@ -1,10 +1,12 @@
 # Water-year block maxima are indexed by the event's calendar year, so years repeat and go missing
 
-**Target:** [USACE-RMC/RMC-BestFit](https://github.com/USACE-RMC/RMC-BestFit), `src/RMC.BestFit/Models/DataFrame/DataFrame.cs` (`CreateBlockSeries`) and `src/RMC.BestFit/Models/DataFrame/DataTypes/ExactData.cs`, with the example `examples/2-input-data/1-block-maximum`. Found in 2.0.1 at commit [`bfce2dd`](https://github.com/USACE-RMC/RMC-BestFit/tree/bfce2ddbebb8d75e6cf6e21c4fef8ecfb5058269), still `main` on 2026-10-31.
+**Target:** [USACE-RMC/RMC-BestFit](https://github.com/USACE-RMC/RMC-BestFit), `src/RMC.BestFit/Models/DataFrame/DataFrame.cs` (`CreateBlockSeries`) and `src/RMC.BestFit/Models/DataFrame/DataTypes/ExactData.cs`, with the example `examples/2-input-data/1-block-maximum`. Found in 2.0.1 at commit [`bfce2dd`](https://github.com/USACE-RMC/RMC-BestFit/tree/bfce2ddbebb8d75e6cf6e21c4fef8ecfb5058269), still `main` on 2026-12-31. Updating Numerics to [2.3.0](https://github.com/USACE-RMC/Numerics/tree/v2.3.0) doesn't change it.
 
 **Type:** wrong result · **Severity:** medium
 
-**Verification:** reproduced. A throwaway MSTest test against upstream's `RMC.BestFit` and Numerics 2.2.0, compiled unchanged, read the example's daily series (decompressed from the shipped project file) and called `DataFrame.CreateBlockSeries(series, TimeBlockWindow.WaterYear)`. The result matches the water-year element saved in the shipped project, which was read separately.
+**Verification:** reproduced. A throwaway MSTest test against upstream's `RMC.BestFit` and Numerics 2.2.0, compiled unchanged, read the example's daily series (decompressed from the shipped project file) and called `DataFrame.CreateBlockSeries(series, TimeBlockWindow.WaterYear)`. The result matches the water-year element saved in the shipped project, which was read separately. Repeated on 2026-12-31 with RMC-BestFit 2.0.1's compiled code, with Numerics 2.2.0 and with 2.3.0: the same seven years repeat and the same seven are missing. The running application's table for the example's water-year element shows the same.
+
+Related: [Water-year block maxima report some month-end peaks on an earlier date](RMC-BestFit-water-year-peak-dates-moved-from-month-end.md), a separate problem with the same block series.
 
 ## Summary
 

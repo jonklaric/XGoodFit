@@ -1,6 +1,6 @@
 # With low outliers, Distribution Fitting can't reach the Exponential's maximum: its location is capped at the smallest flow, outliers included
 
-**Target:** [USACE-RMC/RMC-BestFit](https://github.com/USACE-RMC/RMC-BestFit), `RMC.BestFit` (`Models/UnivariateDistribution/UnivariateDistribution.cs`), with [USACE-RMC/Numerics](https://github.com/USACE-RMC/Numerics)' `Exponential.GetParameterConstraints`. Found in RMC-BestFit 2.0.1 at commit [`bfce2dd`](https://github.com/USACE-RMC/RMC-BestFit/tree/bfce2ddbebb8d75e6cf6e21c4fef8ecfb5058269) and Numerics 2.2.0 at [`7e8e8d1`](https://github.com/USACE-RMC/Numerics/tree/v2.2.0), both still `main` on 2026-10-31.
+**Target:** [USACE-RMC/RMC-BestFit](https://github.com/USACE-RMC/RMC-BestFit), `RMC.BestFit` (`Models/UnivariateDistribution/UnivariateDistribution.cs`), with [USACE-RMC/Numerics](https://github.com/USACE-RMC/Numerics)' `Exponential.GetParameterConstraints`. Found in RMC-BestFit 2.0.1 at commit [`bfce2dd`](https://github.com/USACE-RMC/RMC-BestFit/tree/bfce2ddbebb8d75e6cf6e21c4fef8ecfb5058269) and Numerics 2.2.0 at [`7e8e8d1`](https://github.com/USACE-RMC/Numerics/tree/v2.2.0). RMC-BestFit's was still `main` on 2026-12-31. Numerics [2.3.0](https://github.com/USACE-RMC/Numerics/tree/v2.3.0) (2026-11-10) doesn't change it: with it, the fit is the same.
 
 **Type:** wrong result · **Severity:** medium
 
@@ -19,7 +19,7 @@ The example `5-bivariate-distribution-analysis/2-coincident-frequency/waimea-riv
 | Saved in the example (an earlier build) | 4,265.92 | 9,631.00 | −639.329 | 1,282.66 | 48,618 cfs | 137,323 cfs |
 | RMC-BestFit 2.0.1, estimated again | 1,470.00 | 11,844.86 | −649.345 | 1,302.69 | 56,018 cfs | 165,113 cfs |
 
-The log-likelihoods are RMC.BestFit 2.0.1's own `UnivariateDistribution.DataLogLikelihood` for these data, evaluated at both parameter sets. With the scale at its best for each location, the profile log-likelihood rises steadily from ξ = 0 (−655.3) to ξ ≈ 4,266 (−639.33), and is −∞ above the smallest retained flow (4,740). Nelder–Mead started from the saved fit stays there. So the saved fit is the maximum, and 2.0.1's is on the bound: 2.0.1's differential evolution, and its Nelder–Mead and MLSL from the default start, all stop at ξ = 1,470.00, 10 log-likelihood units lower. The 1% AEP flow is 15% too high, and the Exponential drops from 8th to 15th of the 15 candidates by AIC. The best candidate (Kappa-4) and every other distribution's fit are unchanged, to 1e-9 in AIC.
+The log-likelihoods are RMC.BestFit 2.0.1's own `UnivariateDistribution.DataLogLikelihood` for these data, evaluated at both parameter sets. With the scale at its best for each location, the profile log-likelihood rises steadily from ξ = 0 (−655.3) to ξ ≈ 4,266 (−639.33), and is −∞ above the smallest retained flow (4,740). Nelder–Mead started from the saved fit stays there. So the saved fit is the maximum, and 2.0.1's is on the bound: 2.0.1's differential evolution, and its Nelder–Mead and MLSL from the default start, all stop at ξ = 1,470.00, 10 log-likelihood units lower. The 1% AEP flow is 15% too high, and the Exponential drops from 8th to 15th of the 15 candidates by AIC. The best candidate (Kappa-4) and every other distribution's fit are unchanged, to 4e-6 in AIC (3e-9 relative).
 
 ## Why this is an issue and not intended behaviour
 

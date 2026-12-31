@@ -4,13 +4,13 @@
 
 **Type:** bug (race condition; also test reliability) · **Severity:** medium
 
-**Verification:** reproduced. A throwaway MSTest test against upstream's `RMC.BestFit` library, compiled unchanged, built an estimated bivariate analysis (two Normal marginals with 80 paired values, a Normal copula, injected MCMC draws, as upstream's `BivariateAnalysisXYOrdinatesReprocessTests.CreateInjectedAnalysis` does) and switched its point estimator. Straight after, on the same thread, it called `GetSampleDataAlignmentCounts()`, which is what the element's validation does for the same notification, after a delay swept from 0 to 1 ms. That cleared `IsEstimated` in 3 of 400 runs on an idle 16-core laptop. Without the validation call it never did (0 of 400). Each failure was an `InvalidOperationException`, "Collection was modified; enumeration operation may not execute.", thrown in `UpdatePointEstimateResultsAsync`'s worker. It was first seen through upstream's `PointEstimatorControlContractTests` (its Bivariate row): run after other test classes on a two-core machine it failed in about a third of runs, and on a Windows CI runner it failed in its own process too.
+**Verification:** reproduced. A throwaway MSTest test against upstream's `RMC.BestFit` library, compiled unchanged, built an estimated bivariate analysis (two Normal marginals with 80 paired values, a Normal copula, injected MCMC draws, as upstream's `BivariateAnalysisXYOrdinatesReprocessTests.CreateInjectedAnalysis` does) and switched its point estimator. Straight after, on the same thread, it called `GetSampleDataAlignmentCounts()`, which is what the element's validation does for the same notification, after a delay swept from 0 to 1 ms. That cleared `IsEstimated` in 3 of 400 runs on an idle 16-core laptop. Without the validation call it never did (0 of 400). Each failure was an `InvalidOperationException`, "Collection was modified; enumeration operation may not execute.", thrown in `UpdatePointEstimateResultsAsync`'s worker. It was first seen through upstream's `PointEstimatorControlContractTests` (its Bivariate row): run after other test classes on a two-core machine it failed in about a third of runs, and on a Windows CI runner it failed in its own process too. On 2026-12-31 it was reproduced in upstream's own application, hosted off-screen, where it's far more frequent (see "In the application", below).
 
 Related: [Editing XY ordinates during a background reprocess clears `IsEstimated`](RMC-BestFit-reprocess-race-clears-isestimated.md), the same reprocess pattern losing the same state through another input.
 
 ## Summary
 
-Changing the point estimator of an estimated bivariate analysis starts `UpdatePointEstimateResultsAsync` on a thread-pool thread, which enumerates both marginals' exact series to compute the RMSE. The same `PointEstimator` notification also reaches the element's `SetIsValid` on the UI thread, through `BayesianController`'s handler. `SetIsValid` validates the marginals with `GetSampleDataAlignmentCounts`, which sorts both exact series in place. `List.Sort` invalidates any enumeration of the list, even when the order doesn't change. If the sort lands while the worker is enumerating, the worker throws, and `ReprocessIfEstimated`'s `catch` sets `IsEstimated = false`. A valid MCMC fit is then reported as not estimated, and the user has to run it again.
+Changing the point estimator of an estimated bivariate analysis starts `UpdatePointEstimateResultsAsync` on a thread-pool thread, which enumerates both marginals' exact series to compute the RMSE. The same `PointEstimator` notification also reaches the element's `SetIsValid` on the UI thread, through `BayesianController`'s handler. `SetIsValid` validates the marginals with `GetSampleDataAlignmentCounts`, which sorts both exact series in place. `List.Sort` invalidates any enumeration of the list, even when the order doesn't change. If the sort lands while the worker is enumerating, the worker throws, and `ReprocessIfEstimated`'s `catch` sets `IsEstimated = false`. A valid MCMC fit is then reported as not estimated. Its draws and results are still there, but nothing says so, and the visible remedy is to run the analysis again.
 
 ## Details and how to reproduce
 
@@ -44,11 +44,25 @@ validation call after the switch: True; IsEstimated cleared in 3 of 400 runs (En
 
 On a busy or slower machine the window is wider, as the test failures show.
 
+### In the application
+
+The same switch on the real element, with its panel and view open (a shipped bivariate example with 10,000 stored draws, 16-thread laptop):
+
+| How the estimator was switched | Fit reported as not estimated |
+|---|---|
+| Property set on the element, 80 ms between switches (three runs) | 5 of 57, 6 of 69 and 6 of 75 switches |
+| The same, 300 ms between switches | 1 of 27 |
+| Through the Output tab's bound combo box, 520 ms or more between switches (two runs) | on the 19th and the 31st switch |
+
+So one ordinary click is enough, a few times in a hundred. In one of the 57 switches the exception came out on the UI thread instead, in `GetEligibleExactData`, where the sort and the worker's enumeration met the other way round.
+
+What is lost is only the element's flag. After a failed switch `IsEstimated` was false, but the Bayesian analysis was still estimated, with all 10,000 draws and the frequency results. After saving and reopening the project the analysis was estimated again: `NormalizeRestoredEstimatedState` ([`BivariateAnalysis.cs` lines 184-197](https://github.com/USACE-RMC/RMC-BestFit/blob/bfce2ddbebb8d75e6cf6e21c4fef8ecfb5058269/src/RMC.BestFit/Analyses/Bivariate/BivariateAnalysis.cs#L184-L197)) sets the flag when the stored draws and results are there. Nothing tells the user that, and reopening currently [resets the analysis's X-Y ordinates](RMC-BestFit-bivariate-xy-ordinates-not-reloaded.md).
+
 ## Why this is an issue and not intended behaviour
 
 - Switching the point estimator is documented to keep the fit: "PointEstimator changes update the point-estimate output without re-running the chain" ([`BivariateAnalysis.cs` lines 229-233](https://github.com/USACE-RMC/RMC-BestFit/blob/bfce2ddbebb8d75e6cf6e21c4fef8ecfb5058269/src/RMC.BestFit/Analyses/Bivariate/BivariateAnalysis.cs#L229-L233)). Losing `IsEstimated` here is the failure path, not the design.
 - A validation read shouldn't mutate shared data. `GetEligibleExactData`'s remarks say it sorts the underlying series "matching the historical behavior of `SetSampleData`", but nothing about validation needs the stored order to change; it needs sorted copies.
-- The cost is the same as in the related issue: re-running a bivariate MCMC takes minutes, and the reason isn't shown (the exception only goes to `Debug.WriteLine`).
+- The cost is the same as in the related issue: a user who sees the fit gone will run it again, which takes minutes for a bivariate MCMC, and the reason isn't shown (the exception only goes to `Debug.WriteLine`).
 
 ## Where in the source
 
@@ -72,4 +86,4 @@ Fix 1 alone removes this race. None of this changes what's saved.
 
 ## How XGoodFit handles it
 
-XGoodFit fixes this in its port: the project owner decided to fix upstream bugs that lose users' work and to record each change in [`docs/differences-from-rmc-bestfit.md`](../docs/differences-from-rmc-bestfit.md). Until that fix was in, its test script ran `PointEstimatorControlContractTests` in a process of its own with retries, and said why: [`scripts/run-app-tests.sh` lines 92-105](https://github.com/jonklaric/XGoodFit/blob/149b96b320911b89c8b64cc786b3a4d1828896e6/scripts/run-app-tests.sh#L92-L105).
+XGoodFit compiles the model library unchanged, so it has the race for now; the project owner has decided to fix upstream bugs that lose users' work in the port. Its test script runs `PointEstimatorControlContractTests` in a process of its own with retries, and says why: [`scripts/run-app-tests.sh` lines 92-105](https://github.com/jonklaric/XGoodFit/blob/149b96b320911b89c8b64cc786b3a4d1828896e6/scripts/run-app-tests.sh#L92-L105).

@@ -4,7 +4,7 @@
 
 **Type:** user interface · **Severity:** low
 
-**Verification:** verified by reading the source; not run.
+**Verification:** reproduced on 2026-12-31 in upstream's own application, built from this commit and hosted off-screen. Also seen the same day by hand in the running application: the points went back only when the document was closed and reopened.
 
 ## Summary
 
@@ -14,7 +14,15 @@ The Point Process view plots the input data's annual-maximum equivalents: a copy
 
 1. Open a point-process analysis with input data, for example in `examples/4-univariate-distribution-analysis/3-point-process-analysis/point-process-examples.bestfit`, and show its frequency plot.
 2. Untick **Use Defaults** and change **Total Years**, for example to half its value. The AMS points move, because λ changes.
-3. Press Undo. Expected: the points return to where they were. Actual, by reading: the model's Total Years is restored, but the plot keeps the AMS points computed for the undone value.
+3. Press Undo. Expected: the points return to where they were. Actual: the model's Total Years is restored, but the plot keeps the AMS points computed for the undone value.
+
+The plotting positions of three AMS points in the shipped "USC00040741 - Point Process":
+
+| | Total Years | λ | Plotted | Right |
+|---|---|---|---|---|
+| Before | 67 | 3.78 | 0.913, 0.940, 0.960 | the same |
+| Total Years halved | 33.5 | 7.55 | 0.992, 0.996, 0.998 | the same |
+| After one Undo | 67 | 3.78 | 0.992, 0.996, 0.998 | 0.913, 0.940, 0.960 |
 
 Reopening the view, or another edit that raises `TotalYears` or `InputData`, puts them right.
 

@@ -4,7 +4,7 @@
 
 **Type:** user interface · **Severity:** low
 
-**Verification:** verified by reading the source; not run.
+**Verification:** reproduced on 2026-12-31 in upstream's own application, built from this commit and hosted off-screen. Also seen the same day by hand in the running application: the suggested "Input Data_2" was refused as already existing.
 
 ## Summary
 
@@ -15,7 +15,7 @@ When creating a new element, the name dialog suggests `"<Type>_{collection.Count
 1. Create two Input Data elements, accepting the suggested names "Input Data_1" and "Input Data_2".
 2. Delete "Input Data_1".
 3. Create another Input Data element.
-4. Expected: a free name, such as "Input Data_3". Actual, by reading: the dialog suggests "Input Data_2" (one element, plus one), and OK reports that the name is invalid.
+4. Expected: a free name, such as "Input Data_3". Actual: the dialog suggests "Input Data_2" (one element, plus one), which it calls invalid itself: "Name entered already exists and must be unique."
 
 ## Why this is an issue and not intended behaviour
 

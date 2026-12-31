@@ -4,7 +4,7 @@
 
 **Type:** bug (memory leak) · **Severity:** low
 
-**Verification:** verified by reading the source. Seen in XGoodFit's port, which keeps the toolbar's code: its walkthrough tests' memory checks found closed views kept alive through these handlers, and the tests now take them off by reflection before checking ([`WalkthroughTesting.cs` lines 224-226 and 276-300](https://github.com/jonklaric/XGoodFit/blob/149b96b320911b89c8b64cc786b3a4d1828896e6/tests/BestFit/RMC.BestFit.App.Tests/XGoodFit/WalkthroughTesting.cs#L276-L300)).
+**Verification:** reproduced on 2026-12-31 in RMC-BestFit 2.0.1's own application, built from its commit and hosted off-screen: closed Input Data and Coincident Frequency views stayed alive after every other reference was removed, held by this path. Also seen in XGoodFit's port, which keeps the toolbar's code: its walkthrough tests' memory checks found closed views kept alive through these handlers, and the tests now take them off by reflection before checking ([`WalkthroughTesting.cs` lines 224-226 and 276-300](https://github.com/jonklaric/XGoodFit/blob/149b96b320911b89c8b64cc786b3a4d1828896e6/tests/BestFit/RMC.BestFit.App.Tests/XGoodFit/WalkthroughTesting.cs#L276-L300)).
 
 ## Summary
 
@@ -14,8 +14,8 @@ In an application where the plot outlives the view, as in RMC-BestFit, whose plo
 
 ## Details and how to reproduce
 
-1. In RMC-BestFit, open a time series element (its ACF plot has two line annotations), close it, and repeat a few times.
-2. Take a `WeakReference` to a closed view's `OxyPlotToolbar`, force a collection, and check it. Expected: collected once the view is closed (and the view released, see below). Actual, by reading: alive, reachable from the element's plot → annotation → `InternalAnnotation.MouseDown` → the lambda's closure → the toolbar → its parent chain → the view.
+1. In RMC-BestFit, open an input data element (its Q-Q plot has a line annotation), close it, and repeat a few times.
+2. Take a `WeakReference` to a closed view's `OxyPlotToolbar`, force a collection, and check it. Expected: collected once the view is closed (and the view released, see below). Actual: alive, reachable from the element's plot → annotation → `InternalAnnotation.MouseDown` → the lambda's closure → the toolbar → its parent chain → the view.
 
 RMC-BestFit also keeps closed views subscribed to their elements ([filed separately](RMC-BestFit-views-not-released-after-close-or-replace.md)), so fixing that alone doesn't release them: these handlers keep them too.
 

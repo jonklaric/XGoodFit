@@ -1,6 +1,6 @@
 # OutsideSupport_AllocatesOnlyBoundsEnumeration asserts an exact allocation count, which varies with background JIT work
 
-**Target:** [USACE-RMC/Numerics](https://github.com/USACE-RMC/Numerics), `Test_Numerics/Distributions/Univariate/Test_CompetingRisksEvaluationAllocations.cs`. Found in 2.2.0 at commit [`7e8e8d1`](https://github.com/USACE-RMC/Numerics/tree/v2.2.0) (tag `v2.2.0`), still `main` on 2026-10-30.
+**Target:** [USACE-RMC/Numerics](https://github.com/USACE-RMC/Numerics), `Test_Numerics/Distributions/Univariate/Test_CompetingRisksEvaluationAllocations.cs`. Found in 2.2.0 at commit [`7e8e8d1`](https://github.com/USACE-RMC/Numerics/tree/v2.2.0) (tag `v2.2.0`). The test is the same in [2.3.0](https://github.com/USACE-RMC/Numerics/tree/v2.3.0) (2026-11-10) and on `main` on 2026-12-31.
 
 **Type:** test reliability · **Severity:** low
 

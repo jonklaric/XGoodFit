@@ -4,7 +4,7 @@
 
 **Type:** bug (memory leak) · **Severity:** low
 
-**Verification:** verified by reading the source. XGoodFit's port fixed it, with a test that counts the listeners on the project's collections after such a load: one per collection with the fix ([`tests/Framework/FrameworkUI.Tests/ExplorerTests.cs` lines 52-75](https://github.com/jonklaric/XGoodFit/blob/149b96b320911b89c8b64cc786b3a4d1828896e6/tests/Framework/FrameworkUI.Tests/ExplorerTests.cs#L52-L75)). 26 of RMC-BestFit's 32 example projects store both layouts.
+**Verification:** reproduced on 2026-12-31 in RMC-BestFit 2.0.1's own application, built from its commit and hosted off-screen: each open of the same project, which stores both layouts, added one node listener to each of the three collections checked. XGoodFit's port fixed it, with a test that counts the listeners on the project's collections after such a load: one per collection with the fix ([`tests/Framework/FrameworkUI.Tests/ExplorerTests.cs` lines 52-75](https://github.com/jonklaric/XGoodFit/blob/149b96b320911b89c8b64cc786b3a4d1828896e6/tests/Framework/FrameworkUI.Tests/ExplorerTests.cs#L52-L75)). 26 of RMC-BestFit's 32 example projects store both layouts.
 
 ## Summary
 
@@ -13,7 +13,7 @@ A project stores its Project Explorer layout twice: the current one and the prev
 ## Details and how to reproduce
 
 1. Open a project whose `ProjectExplorerLayout` and `ProjectExplorerLayoutPrevious` are both set (any project saved twice; for example most of RMC-BestFit's examples).
-2. Count the handlers on a collection's `ElementAdded` (in a debugger, or a test like XGoodFit's). Expected: one per collection, the shown tree's node. Actual, by reading: two, and one more for every further open of such a project.
+2. Count the handlers on a collection's `ElementAdded` (in a debugger, or a test like XGoodFit's). Expected: one per collection, the shown tree's node. Actual: one more after every open of such a project (3, 4 and 5 after three opens in the test, which began with 2).
 3. Add an element: each hidden tree creates an `ElementNode` for it, which subscribes to the element in turn.
 
 Only the shown tree is detached on the next load (`ClearChildNodesForRetry`).

@@ -4,7 +4,7 @@
 
 **Type:** user interface · **Severity:** low
 
-**Verification:** verified by reading the source; not run.
+**Verification:** reproduced on 2026-12-31 in upstream's own application, built from this commit and hosted off-screen, in the Input Data panel (which flags the name) and the Univariate panel (which doesn't); the others by reading. Also seen the same day by hand in the running application, in the same two panels. The Message Window reports the duplicate in both.
 
 ## Summary
 
@@ -14,7 +14,7 @@ WPF-Framework's `NameTextPropertyControl` flags a name that's already taken, usi
 
 1. Create two bivariate analyses, "A" and "B".
 2. In B's properties, rename it to "A".
-3. Expected: the name box marks the name as taken, as it does for Input Data and Time Series. Actual, by reading: the box accepts it, and the message window then reports "A … with the name 'A' already exists and must be unique."
+3. Expected: the name box marks the name as taken, as it does for Input Data and Time Series. Actual: the box accepts it, and the message window then reports "A … with the name 'A' already exists and must be unique."
 
 ## Why this is an issue and not intended behaviour
 
