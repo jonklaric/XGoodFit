@@ -6,8 +6,5 @@ upstream.lock  text eol=lf
 
 *.png      binary
 *.ico      binary
-*.icns     binary
 *.ttf      binary
-*.otf      binary
-*.bestfit  binary
 *.dss      binary
