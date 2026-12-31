@@ -297,4 +297,32 @@ public sealed class DialogTests
             window.Close();
         });
     }
+
+    [TestMethod]
+    public void SelectByAttribute_WithRowsSelected_SelectsAmongThem()
+    {
+        HeadlessSession.Run(() =>
+        {
+            var view = TestSupport.InMemory(TestSupport.SampleTable(20));
+            var (viewer, window) = TestSupport.ShowViewer(view);
+            var headers = viewer.RowHeadersGrid.Children.OfType<Border>().ToArray();
+            window.Click(headers[2].Centre());
+            window.Click(headers[4].Centre(), Avalonia.Input.RawInputModifiers.Shift);
+
+            using (TestSupport.WhenOpened<FieldCalculator>(fc =>
+            {
+                TestSupport.Settle(); // the viewer restores the last expression once the window has rendered
+                Assert.IsTrue(fc.UseSelectedRange.IsChecked, "it applies to the selected rows only");
+                fc.ExpressionCalculator.SetExpressionText("[Value] > 3");
+                TestSupport.Settle();
+                fc.ExecuteButton.RaiseClick();
+            }))
+            {
+                viewer.SelectByAttribute.RaiseClick();
+            }
+
+            CollectionAssert.AreEqual(new[] { 3, 4 }, viewer.GetSelectedRows);
+            window.Close();
+        });
+    }
 }
