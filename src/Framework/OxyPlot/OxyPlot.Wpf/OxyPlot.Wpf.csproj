@@ -6,11 +6,8 @@
     DrawingVisual backends, the render contexts, the exporters, and Serialization, which reads and writes
     the plot settings saved in .bestfit files.
 
-    The namespace stays OxyPlot.Wpf, and every class and member keeps its name (docs/porting-guide.md §1):
-    Serialization writes type names such as OxyPlot.Wpf.LinearAxis into project files, and RMC-BestFit
-    uses these types directly. Nearly every file is WPF code, so the project opts in to upstream files
-    (Directory.Build.targets): only the ported copies and the files listed in UpstreamCompileInclude
-    compile.
+    The namespace stays OxyPlot.Wpf (docs/porting-guide.md §1): Serialization writes type names such as
+    OxyPlot.Wpf.LinearAxis into project files, and RMC-BestFit uses these types directly.
 
     Not ported, and not compiled:
     - XpsExporter.cs: XPS printing; BestFit doesn't use it, and XPS is Windows-only.

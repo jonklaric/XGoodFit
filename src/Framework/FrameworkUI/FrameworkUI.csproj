@@ -3,12 +3,7 @@
   <!--
     Avalonia port of upstream/WPF-Framework/src/FrameworkUI: the application shell (main window with
     docking, project explorer, message window, properties host, recent files, options, user settings,
-    auto-backup and theme bridging). Its upstream files are nearly all WPF code, so the project opts in
-    to upstream files (Directory.Build.targets) and gains them one port at a time.
-
-    Docking is Dock.Avalonia.AvalonDock: AvalonDock's API (namespace AvalonDock rather than
-    Xceed.Wpf.AvalonDock) over Dock's Avalonia controls. It reads and writes AvalonDock's layout XML,
-    which projects store, unchanged.
+    auto-backup and theme bridging).
 
     Every upstream file is ported but two: Properties/Settings.Designer.cs (WPF application settings,
     which nothing uses; the user settings are UserSettings' XML file) and

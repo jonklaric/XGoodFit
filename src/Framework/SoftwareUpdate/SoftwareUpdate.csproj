@@ -2,8 +2,7 @@
 
   <!--
     upstream/WPF-Framework/src/SoftwareUpdate for every platform: its update service, version and
-    release types are plain .NET, so every upstream file compiles unchanged. FrameworkUI's main window
-    uses its IUpdateService. Installing updates through Velopack (decision D7) comes with packaging.
+    release types are plain .NET, so every upstream file compiles unchanged.
   -->
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>

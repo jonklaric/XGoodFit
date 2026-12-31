@@ -23,8 +23,8 @@
     <UpstreamProjectDir>$(UpstreamFrameworkSrc)DatabaseControls/</UpstreamProjectDir>
     <UpstreamCompileMode>OptIn</UpstreamCompileMode>
     <!--
-      AVLN3001: as upstream's, four windows have no public parameterless constructor. They are never loaded by
-      URI, which needs one. The warning can't be turned off for single files.
+      AVLN3001 (porting guide, section 6): as upstream's, FieldCalculator, SelectByAttribute,
+      ColumnStatsWindow and CalculatorHelpWindow have only constructors that take what they show.
     -->
     <MSBuildWarningsAsMessages>$(MSBuildWarningsAsMessages);AVLN3001</MSBuildWarningsAsMessages>
   </PropertyGroup>

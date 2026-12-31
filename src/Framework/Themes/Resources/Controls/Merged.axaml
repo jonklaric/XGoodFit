@@ -92,9 +92,8 @@
 
     <!-- ═══════════════════════════════════════════════════════════════════════════ -->
     <!-- CONTROL TEMPLATES                                                            -->
-    <!-- Ported control themes are merged here as they land, in upstream's order      -->
-    <!-- (docs/migration-plan.md §6, Phase 3). RichTextBox styles WpfCompat's         -->
-    <!-- read-only RichTextBox. StatusBar isn't ported: nothing upstream uses one.    -->
+    <!-- In upstream's order. RichTextBox styles WpfCompat's read-only RichTextBox.   -->
+    <!-- StatusBar isn't ported: nothing upstream uses one.                           -->
     <!-- ═══════════════════════════════════════════════════════════════════════════ -->
 
     <ResourceDictionary.MergedDictionaries>

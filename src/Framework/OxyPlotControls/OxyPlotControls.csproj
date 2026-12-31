@@ -4,9 +4,7 @@
     Avalonia port of upstream/WPF-Framework/src/OxyPlotControls: the plot toolbar (pointer, pan, zoom,
     annotations, export), the property editors for plots, axes, series, annotations and legends, the
     image export dialog, settings serialization and the plot themes. It works on the ported
-    OxyPlot.Wpf (src/Framework/OxyPlot). Nearly every file is WPF code, so the project opts in to
-    upstream files (Directory.Build.targets): only the ported copies and the upstream files listed in
-    UpstreamCompileInclude compile.
+    OxyPlot.Wpf (src/Framework/OxyPlot).
 
     Everything is ported, apart from:
     - Properties/AssemblyInfo.cs: the SDK generates the assembly attributes, as for the other ports; its

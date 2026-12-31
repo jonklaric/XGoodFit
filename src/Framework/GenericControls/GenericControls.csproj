@@ -2,18 +2,11 @@
 
   <!--
     Avalonia port of upstream/WPF-Framework/src/GenericControls: themed windows, data grids, numeric
-    inputs, property editors and the other reusable controls. Nearly all of its files are WPF code that
-    is ported one at a time, so the project opts in to upstream files (Directory.Build.targets): only
-    its ported copies and the upstream files listed in UpstreamCompileInclude compile.
+    inputs, property editors and the other reusable controls. Nearly all of its files are WPF code, so
+    the project opts in to upstream files (Directory.Build.targets): only its ported copies and the
+    upstream files listed in UpstreamCompileInclude compile.
 
-    Ported so far: the Metro windows, MessageBox and its window, NameDialog; the general controls
-    (NameTextBox, the numeric text boxes, up-down and slider, the colour picker and its popup,
-    ResizableTextBoxControl, SeparatorWithHeader); the property controls (StringListPropertyControl on
-    the data grid) and PropertyAttributes; the date and time controls; InsertionAdorner; the data grids
-    and their toolbar (DataGrid/, on ProDataGrid); the converters and utilities (Utilities/,
-    BooleanToVisibilityConverter, ColorToByteConverter); FolderBrowser; the icon and resource
-    dictionaries; and the theme's control styles. Not ported, as nothing BestFit uses needs them:
-    Utilities/ValidationRules.cs, GridLengthControl, ThicknessControl, Point3DPropertyControl,
+    Not ported, as nothing BestFit uses needs them: Utilities/ValidationRules.cs, GridLengthControl, ThicknessControl, Point3DPropertyControl,
     CalendarWeekRulePropertyControl, DirectorySelectorControl, FolderSelectorControl, DragAdorner and
     File Management/RecentFileList.cs.
   -->
