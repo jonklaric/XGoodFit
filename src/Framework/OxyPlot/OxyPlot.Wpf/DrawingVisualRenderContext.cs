@@ -52,8 +52,6 @@ namespace OxyPlot.Wpf
     /// it. <see cref="DpiScale"/> still sets pixel snapping and clears the caches.</item>
     /// <item>Avalonia's geometry figures are closed by <c>EndFigure</c>, and it has no <c>PolyLineTo</c>:
     /// points are added one by one. The figures are the same.</item>
-    /// <item>Avalonia's pens have one cap for line ends and dashes; it is flat, as the fork sets WPF's
-    /// dash cap.</item>
     /// </list>
     /// </para>
     /// </remarks>

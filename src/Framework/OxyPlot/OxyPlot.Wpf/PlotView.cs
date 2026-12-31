@@ -145,8 +145,7 @@ namespace OxyPlot.Wpf
         }
 
         /// <inheritdoc/>
-        /// <remarks>XGoodFit port: replaces WPF's <c>OnRender</c>, which rendered the plot when WPF rendered this
-        /// control; see the class remarks. The plot renders after layout, at render priority.</remarks>
+        /// <remarks>XGoodFit port: replaces WPF's <c>OnRender</c>; see the class remarks.</remarks>
         protected override void OnSizeChanged(SizeChangedEventArgs e)
         {
             base.OnSizeChanged(e);

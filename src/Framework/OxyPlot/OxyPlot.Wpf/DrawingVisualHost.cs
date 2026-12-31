@@ -43,13 +43,7 @@ namespace OxyPlot.Wpf
         /// </summary>
         public DrawingVisualHost()
         {
-            // XGoodFit port: WPF's text formatting mode and ClearType hints, set here for crisp text,
-            // have no Avalonia equivalents.
-
             this.UseLayoutRounding = true;
-
-            // XGoodFit port: the drawing isn't a child visual; this host draws it (Render), and renders
-            // again when it changes.
             this.visual.Changed += (s, e) => this.InvalidateVisual();
         }
 
