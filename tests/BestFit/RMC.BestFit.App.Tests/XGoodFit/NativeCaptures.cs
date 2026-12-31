@@ -28,7 +28,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         /// <returns>The capture's JSON.</returns>
         internal static JsonElement Read(string example, string name)
         {
-            string path = Path.Combine(Path.GetDirectoryName(ViewTesting.Example(example)), "screenshots", name + ".json.gz");
+            string path = Path.Combine(Path.GetDirectoryName(SharedControlsTesting.Example(example)), "screenshots", name + ".json.gz");
             using var file = File.OpenRead(path);
             using var gzip = new GZipStream(file, CompressionMode.Decompress);
             return JsonDocument.Parse(gzip).RootElement.Clone();
@@ -39,8 +39,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         /// tolerance, and the capture's annotations, by text and position.
         /// </summary>
         /// <param name="plot">The ported plot, shown and updated.</param>
-        /// <param name="capture">The capture.</param>
-        /// <param name="tolerance">The relative tolerance of a coordinate.</param>
         internal static void AssertPlotMatches(Plot plot, JsonElement capture, double tolerance)
         {
             ((IPlotModel)plot.ActualModel).Update(true);
@@ -51,6 +49,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             foreach (JsonElement expected in expectedSeries)
             {
                 string name = expected.GetProperty("name").GetString();
+                Assert.AreEqual(expected.GetProperty("Title").GetString(), plot.Series.Single(s => s.Name == name).Title, label + " " + name);
                 var series = plot.Series.Single(s => s.Name == name).InternalSeries;
                 AssertPoints(expected.GetProperty("points"), Points(series, "ActualPoints"), tolerance, label + " " + name + " points");
                 if (expected.GetProperty("points2").GetArrayLength() > 0)

@@ -21,11 +21,8 @@ namespace OxyPlot.Wpf
     /// <remarks>
     /// This class provides common properties for annotations that are rendered
     /// as paths or lines, including color, stroke, line style, and text positioning.
-    /// XGoodFit port: its dependency properties are Avalonia styled properties with the same names, types
-    /// and defaults, and their change callbacks are registered in the static constructor; the defaults WPF
-    /// overrode for this class are overridden in the same way, and the base class's change callbacks still
-    /// run too, as in WPF; WPF's text alignments are Avalonia's <c>HorizontalAlignment</c> and
-    /// <c>VerticalAlignment</c>, with the same names.
+    /// XGoodFit port: styled properties; the static constructor registers their change callbacks and sets the
+    /// defaults WPF overrode for this class. The base class's callbacks still run too, as in WPF.
     /// </remarks>
     public abstract class PathAnnotation : TextualAnnotation
     {

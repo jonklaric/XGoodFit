@@ -13,29 +13,20 @@ namespace WpfCompat.Tests;
 [TestClass]
 public sealed class CollectionViewSourceTests
 {
-    private sealed class Named : INotifyPropertyChanged
+    // An item that shows another object, as the selectors' items show an element.
+    private sealed class Item(Named alternative) : INotifyPropertyChanged
     {
-        private string _name;
+        public event PropertyChangedEventHandler? PropertyChanged;
 
-        public Named(string name) => _name = name;
-
-        public string Name
+        public Named Alternative
         {
-            get => _name;
+            get => alternative;
             set
             {
-                _name = value;
-                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Name)));
+                alternative = value;
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Alternative)));
             }
         }
-
-        public event PropertyChangedEventHandler? PropertyChanged;
-    }
-
-    // An item that shows another object, as the selectors' items show an element.
-    private sealed class Item(Named alternative)
-    {
-        public Named Alternative { get; } = alternative;
 
         public override string ToString() => Alternative.Name;
     }
@@ -112,6 +103,15 @@ public sealed class CollectionViewSourceTests
             Assert.AreEqual("a,c,z", Names(view));
             // The item it passes moves (see LiveSorting_KeepsASelectorsSelection_WhenTheSelectedItemMoves).
             CollectionAssert.AreEqual(new[] { "Move 2->1" }, moves);
+
+            // The item shows another object: the view follows the new one, and no longer the old.
+            Named old = b.Alternative;
+            b.Alternative = new Named("0");
+            Assert.AreEqual("0,a,c", Names(view));
+            old.Name = "zz";
+            Assert.AreEqual("0,a,c", Names(view));
+            b.Alternative.Name = "m";
+            Assert.AreEqual("a,c,m", Names(view));
 
             b.Alternative.Name = "0";
             Assert.AreEqual("0,a,c", Names(view));

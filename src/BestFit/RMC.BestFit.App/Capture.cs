@@ -58,7 +58,7 @@ namespace RMC_BestFit
             });
 
             string state = Path.Combine(Path.GetTempPath(), "XGoodFit-capture-" + Guid.NewGuid().ToString("N"));
-            UseFolder(state);
+            ShellPublicVariables.UseFolder(state);
             Directory.CreateDirectory(folder);
             try
             {
@@ -81,9 +81,9 @@ namespace RMC_BestFit
                     Settle();
                 }
 
-                var mainMenu = mainWindow.FindControl<Menu>("MainMenu")!;
-                var projectMenu = mainWindow.FindControl<MenuItem>("ProjectMenu")!;
-                var helpMenu = mainWindow.FindControl<MenuItem>("HelpMenu")!;
+                var mainMenu = mainWindow.FindControl<Menu>("MainMenu");
+                var projectMenu = mainWindow.FindControl<MenuItem>("ProjectMenu");
+                var helpMenu = mainWindow.FindControl<MenuItem>("HelpMenu");
                 foreach (ThemeColor theme in Themes)
                 {
                     // As Tools > Options switches it.
@@ -101,14 +101,11 @@ namespace RMC_BestFit
 
                     // The univariate analyses' menu: their New items and Batch Run.
                     var analyses = mainWindow.ProjectNode.ChildNodes.OfType<ElementNodeCollection>()
-                        .FirstOrDefault(node => node.ElementCollection is RMC.BestFit.UI.UnivariateAnalysisCollection);
-                    if (analyses?.ContextMenu != null)
-                    {
-                        analyses.ContextMenu.Placement = PlacementMode.Bottom;
-                        analyses.ContextMenu.Open(analyses);
-                        Save(mainWindow, folder, "explorer-menu", theme);
-                        analyses.ContextMenu.Close();
-                    }
+                        .First(node => node.ElementCollection is RMC.BestFit.UI.UnivariateAnalysisCollection);
+                    analyses.ContextMenu.Placement = PlacementMode.Bottom;
+                    analyses.ContextMenu.Open(analyses);
+                    Save(mainWindow, folder, "explorer-menu", theme);
+                    analyses.ContextMenu.Close();
 
                     Save(MainProjectNode.CreateAboutWindow(), folder, "about", theme, show: true);
                 }
@@ -131,20 +128,6 @@ namespace RMC_BestFit
                 {
                 }
             }
-        }
-
-        /// <summary>Points the shell's files at a folder.</summary>
-        /// <param name="folder">The folder.</param>
-        private static void UseFolder(string folder)
-        {
-            ShellPublicVariables.UserSettingsFolderPath = Path.Combine(folder, "UserSettings") + Path.DirectorySeparatorChar;
-            ShellPublicVariables.UserSettingsFilePath = ShellPublicVariables.UserSettingsFolderPath + "UserSettings.xml";
-            ShellPublicVariables.AvalonDockLayoutFolderPath = Path.Combine(folder, "Layout") + Path.DirectorySeparatorChar;
-            ShellPublicVariables.DefaultAvalonDockLayoutFilePath = ShellPublicVariables.AvalonDockLayoutFolderPath + "AvalonDock.xml";
-            ShellPublicVariables.RecentFileListFolderPath = Path.Combine(folder, "RecentFiles") + Path.DirectorySeparatorChar;
-            ShellPublicVariables.RecentFileListFilePath = ShellPublicVariables.RecentFileListFolderPath + "RecentFileList.xml";
-            ShellPublicVariables.MessageLogFolderPath = Path.Combine(folder, "MessageLog") + Path.DirectorySeparatorChar;
-            ShellPublicVariables.MessageLogFilePath = ShellPublicVariables.MessageLogFolderPath + "MessageLog.txt";
         }
 
         /// <summary>Reports whether the HEC-DSS native library loads, which shows that a package ships it.</summary>

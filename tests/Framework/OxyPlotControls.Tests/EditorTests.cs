@@ -1,5 +1,4 @@
 using System.ComponentModel;
-using System.Xml.Linq;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
@@ -10,6 +9,7 @@ using GenericControls;
 using OxyPlot;
 using OxyPlot.Legends;
 using OxyPlot.Wpf.Serialization;
+using OxyPlot.Wpf.Tests;
 using static OxyPlotControls.Tests.PlotTesting;
 using Wpf = OxyPlot.Wpf;
 
@@ -70,10 +70,8 @@ public sealed class EditorTests
     // The editor of a type whose Title is title, among a control's logical descendants (the expanders'
     // and tabs' content is there even while it isn't shown).
     private static T Editor<T>(Control within, string title) where T : Control =>
-        within.GetLogicalDescendants().OfType<T>().First(c => (string?)c.GetValue(PropertyControlTitle(c)) == title);
-
-    private static AvaloniaProperty PropertyControlTitle(Control control) =>
-        AvaloniaPropertyRegistry.Instance.FindRegistered(control, "Title")!;
+        within.GetLogicalDescendants().OfType<T>()
+            .First(c => (string?)c.GetValue(AvaloniaPropertyRegistry.Instance.FindRegistered(c, "Title")!) == title);
 
     private static Wpf.Plot AnnotatedPlot()
     {
@@ -83,12 +81,15 @@ public sealed class EditorTests
         return plot;
     }
 
+    /// <summary>The demo's plot, and one with every axis, series and annotation type the serializers know.</summary>
     [TestMethod]
-    public void OpeningEveryEditor_ChangesNothing_ButUpstreamsStringFormat()
+    [DataRow(nameof(AnnotatedPlot))]
+    [DataRow(nameof(TestPlots.EveryElement))]
+    public void OpeningEveryEditor_ChangesNothing_ButUpstreamsStringFormat(string name)
     {
         HeadlessSession.Run(() =>
         {
-            var (window, plot, _, properties) = ShowDemo(AnnotatedPlot());
+            var (window, plot, _, properties) = ShowDemo(name == nameof(AnnotatedPlot) ? AnnotatedPlot() : TestPlots.EveryElement());
             string before = OxyPlotSettingsSerializer.ToXelement(plot).ToString();
             var changes = new Changes(plot);
 
@@ -123,46 +124,6 @@ public sealed class EditorTests
             Assert.IsTrue(changes.Recorded.All(c => c == "Axis.StringFormat"), string.Join(", ", changes.Recorded));
             Assert.AreEqual("", plot.Axes[0].StringFormat, "the first axis the editor shows");
             Assert.AreEqual(before, OxyPlotSettingsSerializer.ToXelement(plot).ToString().Replace(" StringFormat=\"\"", ""), "and nothing else in the settings");
-            window.Close();
-        });
-    }
-
-    /// <summary>
-    /// Every axis, series and annotation type the serializers know (OxyPlot.Wpf.Tests' EveryElement),
-    /// each shown in its editor: none is changed, but for upstream's StringFormat (see above).
-    /// </summary>
-    [TestMethod]
-    public void ShowingEveryKindOfElement_ChangesNothing_ButUpstreamsStringFormat()
-    {
-        HeadlessSession.Run(() =>
-        {
-            var plot = OxyPlot.Wpf.Tests.TestPlots.EveryElement();
-            var (window, _, _, properties) = ShowDemo(plot);
-            string before = OxyPlotSettingsSerializer.ToXelement(plot).ToString();
-            var changes = new Changes(plot);
-
-            var axes = Page<AxesControl>(properties, AxesPage);
-            for (int i = 0; i < plot.Axes.Count; i++)
-            {
-                axes.AxesPropertyControlComboBox.SelectedIndex = i;
-                Settle();
-            }
-            var series = Page<SeriesSelectorControl>(properties, SeriesPage);
-            for (int i = 0; i < plot.Series.Count; i++)
-            {
-                series.SeriesPropertyControlComboBox.SelectedIndex = i;
-                Settle();
-            }
-            var annotations = Page<AnnotationSelectorControl>(properties, AnnotationsPage);
-            for (int i = 0; i < plot.Annotations.Count; i++)
-            {
-                annotations.AnnotationPropertyControlComboBox.SelectedIndex = i;
-                Settle();
-            }
-
-            Assert.IsTrue(changes.Recorded.All(c => c == "Axis.StringFormat"), string.Join(", ", changes.Recorded));
-            string after = OxyPlotSettingsSerializer.ToXelement(plot).ToString().Replace(" StringFormat=\"\"", "");
-            Assert.AreEqual(before.Replace(" StringFormat=\"\"", ""), after);
             window.Close();
         });
     }
@@ -276,6 +237,27 @@ public sealed class EditorTests
         });
     }
 
+    /// <summary>The font box shows Segoe UI for an axis without a font, which must stay without one.</summary>
+    [TestMethod]
+    public void ShowingAnAxisWithoutAFont_AfterOneWithAFont_ChangesNothing()
+    {
+        HeadlessSession.Run(() =>
+        {
+            var (window, plot, _, properties) = ShowDemo();
+            plot.Axes[0].TitleFont = "Selawik";
+            var axes = Page<AxesControl>(properties, AxesPage);
+            axes.AxesPropertyControlComboBox.SelectedIndex = 0;
+            Settle();
+            Assert.AreEqual("Selawik", Editor<FontSelectorControl>(axes.AxisPropertiesControl, "Font").FontFamilyString);
+
+            axes.AxesPropertyControlComboBox.SelectedIndex = 1;
+            Settle();
+
+            Assert.IsNull(plot.Axes[1].TitleFont);
+            window.Close();
+        });
+    }
+
     /// <summary>The reverse check box is a two-way MultiBinding (WpfCompat's) over the axis's start and end positions.</summary>
     [TestMethod]
     public void AxisEditor_Reverse_SwapsTheAxisPositions_AndBack()
@@ -358,6 +340,27 @@ public sealed class EditorTests
             Assert.AreEqual("Flood stage", line.Text);
             Assert.AreEqual("Peak", ((Wpf.TextAnnotation)plot.Annotations[0]).Text);
             CollectionAssert.AreEqual(new[] { "Annotation.Text" }, changes.Recorded.Distinct().ToArray(), string.Join(", ", changes.Recorded));
+            window.Close();
+        });
+    }
+
+    [TestMethod]
+    [DataRow(0)]
+    [DataRow(1)]
+    public void DeletingTheSelectedAnnotation_SelectsTheOneLeft(int index)
+    {
+        HeadlessSession.Run(() =>
+        {
+            var (window, plot, _, properties) = ShowDemo(AnnotatedPlot());
+            var selector = Page<AnnotationSelectorControl>(properties, AnnotationsPage);
+            selector.AnnotationPropertyControlComboBox.SelectedIndex = index;
+            Settle();
+
+            plot.Annotations.RemoveAt(index);
+            Settle();
+
+            Assert.AreSame(plot.Annotations[0], selector.AnnotationPropertyControlComboBox.SelectedItem);
+            Assert.AreSame(plot.Annotations[0], selector.AnnotationPropertiesControl.Annotation, "the editor");
             window.Close();
         });
     }

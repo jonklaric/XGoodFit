@@ -10,24 +10,7 @@ namespace XGoodFit.Platform;
 /// handler, never as their default (migration plan §1.1): files are shared with RMC-BestFit, whose
 /// installer owns the default.
 /// </summary>
-/// <remarks>
-/// <para>
-/// Velopack's installer runs <see cref="Register(IVelopackLocator)"/> from its install and update
-/// hooks, and <see cref="Unregister()"/> from its uninstall hook (<see cref="PlatformStartup"/>). Everything
-/// is per user, under <c>HKEY_CURRENT_USER\Software\Classes</c>, like Velopack's installation:
-/// </para>
-/// <list type="bullet">
-/// <item>A ProgID, <see cref="ProgId"/>, whose open command starts the launcher Velopack keeps in
-/// the installation folder (<c>XGoodFit.exe</c>, which starts the current version).</item>
-/// <item>The ProgID in <c>.bestfit\OpenWithProgids</c>, which lists it under "Open with".</item>
-/// <item><c>Applications\XGoodFit.exe</c>, which names it in "Choose another app".</item>
-/// </list>
-/// <para>
-/// The default value of <c>.bestfit</c>, which picks the default application, is never written, so
-/// RMC-BestFit stays the default where it's installed; elsewhere Windows asks which application to use.
-/// The portable zip registers nothing.
-/// </para>
-/// </remarks>
+/// <remarks>Everything is per user, under <c>HKEY_CURRENT_USER\Software\Classes</c>: see packaging/README.md.</remarks>
 public static class WindowsFileAssociation
 {
     /// <summary>The file extension of BestFit projects.</summary>
@@ -48,13 +31,22 @@ public static class WindowsFileAssociation
     public static void Register(IVelopackLocator locator)
     {
         ArgumentNullException.ThrowIfNull(locator);
+        using (var classes = new RegistryClasses())
+            Register(classes, locator);
+        NotifyShell();
+    }
+
+    /// <summary>Registers an installation under <paramref name="classes"/>; a portable copy registers nothing.</summary>
+    internal static void Register(IClassesKey classes, IVelopackLocator locator)
+    {
+        // Setup never runs for a portable copy, but its updates run the after-update hook.
+        if (locator.IsPortable)
+            return;
         string launcher = Path.Combine(locator.RootAppDir ?? throw new InvalidOperationException("The installation folder is unknown."), LauncherFileName);
         // Velopack names the launcher after the package's title; a package made otherwise still opens files.
         if (!File.Exists(launcher))
             launcher = Environment.ProcessPath ?? throw new InvalidOperationException("The application's path is unknown.");
-        using (var classes = new RegistryClasses())
-            Register(classes, launcher);
-        NotifyShell();
+        Register(classes, launcher);
     }
 
     /// <summary>Removes the registration, leaving other applications' entries for <c>.bestfit</c> as they are.</summary>

@@ -4,6 +4,8 @@ using Avalonia.Headless;
 using Avalonia.Input;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using WpfCompat.Input;
+using WpfCompat.Tests;
 
 namespace OxyPlot.Wpf.Tests;
 
@@ -104,6 +106,21 @@ public sealed class InputTests
 
             ((WpfCompat.Input.RoutedCommand)PlotCommands.ResetAxes).Execute(null, plot);
             Assert.AreEqual(range, axis.ActualMaximum - axis.ActualMinimum, 1e-9, "the plot's command binding resets the axes");
+            window.Close();
+        });
+    }
+
+    /// <summary>On Windows, a clipboard that isn't flushed loses what was copied when the application closes.</summary>
+    [TestMethod]
+    public void CopiedPlotsAndText_AreFlushed()
+    {
+        HeadlessSession.Run(() =>
+        {
+            var plot = TestPlots.FrequencyPlot();
+            var (window, _) = RenderingTests.Show(plot);
+            string[] setAndFlushed = ["SetDataAsync", "FlushAsync"];
+            CollectionAssert.AreEqual(setAndFlushed, RecordingClipboard.Record(() => ApplicationCommands.Copy.Execute(null, plot)));
+            CollectionAssert.AreEqual(setAndFlushed, RecordingClipboard.Record(() => plot.SetClipboardText("text")));
             window.Close();
         });
     }

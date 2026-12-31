@@ -1,5 +1,4 @@
 using System.Data;
-using System.Globalization;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
@@ -58,42 +57,33 @@ internal static class TestSupport
         Dispatcher.UIThread.RunJobs();
     }
 
-    /// <summary>The number of rows the viewer shows.</summary>
     public static int VisibleRowCount(this TableViewer viewer) => viewer.GridPanel.RowDefinitions.Count;
 
     /// <summary>The text of a cell the viewer shows, by its place in the view.</summary>
     public static string CellText(this TableViewer viewer, int viewRow, int column) =>
         CellBlock(viewer, viewRow, column).Text ?? "";
 
-    /// <summary>The text block of a cell the viewer shows.</summary>
     public static TextBlock CellBlock(this TableViewer viewer, int viewRow, int column) =>
         (TextBlock)((Border)viewer.GridPanel.Children[viewRow * viewer.DataView.ColumnNames.Length + column]).Child!;
 
-    /// <summary>The background of a cell the viewer shows.</summary>
     public static Avalonia.Media.IBrush? CellBackground(this TableViewer viewer, int viewRow, int column) =>
         ((Border)viewer.GridPanel.Children[viewRow * viewer.DataView.ColumnNames.Length + column]).Background;
 
-    /// <summary>The column headers' texts.</summary>
     public static string[] HeaderTexts(this TableViewer viewer) =>
         viewer.ColumnHeadersGrid.Children.OfType<Border>()
             .Select(b => b.GetVisualDescendants().OfType<TextBlock>().Single().Text ?? "").ToArray();
 
-    /// <summary>The row headers' texts.</summary>
     public static string[] RowHeaderTexts(this TableViewer viewer) =>
         viewer.RowHeadersGrid.Children.OfType<Border>().Select(b => ((TextBlock)b.Child!).Text ?? "").ToArray();
 
     /// <summary>The centre of a cell, in the window's coordinates.</summary>
-    public static Point CellCentre(this TableViewer viewer, int viewRow, int column)
-    {
-        var cell = (Visual)viewer.GridPanel.Children[viewRow * viewer.DataView.ColumnNames.Length + column];
-        return cell.TranslatePoint(new Point(cell.Bounds.Width / 2, cell.Bounds.Height / 2), (Visual)TopLevel.GetTopLevel(viewer)!)!.Value;
-    }
+    public static Point CellCentre(this TableViewer viewer, int viewRow, int column) =>
+        viewer.GridPanel.Children[viewRow * viewer.DataView.ColumnNames.Length + column].Centre();
 
     /// <summary>The centre of a visual, in its window's coordinates.</summary>
     public static Point Centre(this Visual visual) =>
         visual.TranslatePoint(new Point(visual.Bounds.Width / 2, visual.Bounds.Height / 2), (Visual)TopLevel.GetTopLevel(visual)!)!.Value;
 
-    /// <summary>Clicks the left button at a point of the window.</summary>
     public static void Click(this Window window, Point at, RawInputModifiers modifiers = RawInputModifiers.None)
     {
         window.MouseDown(at, MouseButton.Left, modifiers);
@@ -136,7 +126,6 @@ internal static class TestSupport
         window.Click(hit.Value);
     }
 
-    /// <summary>Double-clicks the left button at a point of the window.</summary>
     public static void DoubleClick(this Window window, Point at)
     {
         window.MouseDown(at, MouseButton.Left);
@@ -146,7 +135,6 @@ internal static class TestSupport
         Settle();
     }
 
-    /// <summary>Clicks the right button at a point of the window.</summary>
     public static void RightClick(this Window window, Point at)
     {
         window.MouseDown(at, MouseButton.Right);
@@ -154,7 +142,6 @@ internal static class TestSupport
         Settle();
     }
 
-    /// <summary>Presses and releases a key.</summary>
     public static void Press(this Window window, Key key, RawInputModifiers modifiers = RawInputModifiers.None)
     {
         window.KeyPress(key, modifiers, PhysicalKey.None, null);
@@ -180,41 +167,9 @@ internal static class TestSupport
         Settle();
     }
 
-    /// <summary>Runs <paramref name="answer"/> on the next window of type T that opens, once it's ready.</summary>
-    public static IDisposable WhenOpened<T>(Action<T> answer) where T : Window
-    {
-        IDisposable? handler = null;
-        handler = Window.WindowOpenedEvent.AddClassHandler<T>((window, _) =>
-        {
-            handler?.Dispose();
-            Dispatcher.UIThread.Post(() => answer(window), DispatcherPriority.Background);
-        });
-        return handler;
-    }
-
     /// <summary>Clicks a button as the user does, raising its Click event.</summary>
     public static void RaiseClick(this Button button) => button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
 
-    /// <summary>The button with the given content in a window.</summary>
     public static Button ButtonWithContent(this Window window, string content) =>
         window.GetVisualDescendants().OfType<Button>().Single(b => Equals(b.Content, content));
-}
-
-/// <summary>Sets the thread's culture for a test, and restores it.</summary>
-internal sealed class CultureScope : IDisposable
-{
-    private readonly CultureInfo _culture = CultureInfo.CurrentCulture;
-    private readonly CultureInfo _uiCulture = CultureInfo.CurrentUICulture;
-
-    public CultureScope(string name)
-    {
-        CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo(name);
-        CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(name);
-    }
-
-    public void Dispose()
-    {
-        CultureInfo.CurrentCulture = _culture;
-        CultureInfo.CurrentUICulture = _uiCulture;
-    }
 }

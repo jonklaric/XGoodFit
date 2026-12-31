@@ -83,8 +83,7 @@ namespace OxyPlot.Wpf
         /// <param name="stream">The output stream.</param>
         public void Export(IPlotModel model, Stream stream)
         {
-            // XGoodFit port: Avalonia's bitmaps hold native memory until they're disposed. Its PNG encoder
-            // writes no resolution, which WPF's did, so PngResolution adds it.
+            // XGoodFit port: Avalonia's bitmaps hold native memory until they're disposed.
             using (var bmp = this.ExportToBitmap(model))
             using (var png = new MemoryStream())
             {

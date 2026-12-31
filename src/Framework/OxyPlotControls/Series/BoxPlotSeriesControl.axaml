@@ -1,14 +1,5 @@
 <!--
-    XGoodFit port of upstream's Series/BoxPlotSeriesControl.xaml:
-    - The resource dictionary is merged with a ResourceInclude; the expanders' Style bindings are Theme
-      bindings (Avalonia's styles are ControlThemes).
-    - Visibility bindings are WpfCompat's; the hidden dummy property control, which only measures the
-      property column, is Opacity="0" without hit testing, as WPF's Visibility="Hidden".
-    - The two-way MultiBindings are WpfCompat's (Avalonia's is one-way).
-    - Avalonia's bindings have no NotifyOnSourceUpdated; upstream handles no SourceUpdated events.
-    - Converters of two-way bindings are wrapped in WpfCompat's TwoWayConverter, one per binding
-      (x:Shared="False"): Avalonia's bindings write back the value they show, so a converter that
-      shows a default (a NaN font size as 12, an automatic line style as solid) would change the plot.
+    XGoodFit port of upstream's Series/BoxPlotSeriesControl.xaml, with the changes noted in BarSeriesControl.axaml.
 -->
 <UserControl x:Class="OxyPlotControls.BoxPlotSeriesControl" x:Name="BoxPlotSeriesProperties"
              xmlns="https://github.com/avaloniaui"
@@ -17,7 +8,6 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:local="using:OxyPlotControls"
              xmlns:cntrls="using:GenericControls"
-             xmlns:wpf="using:WpfCompat"
              xmlns:wpfd="using:WpfCompat.Data"
              mc:Ignorable="d"
              d:DesignHeight="450" d:DesignWidth="800"

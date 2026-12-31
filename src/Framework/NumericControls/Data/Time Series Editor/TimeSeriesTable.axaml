@@ -15,11 +15,6 @@
       grid's columns, in order. NotifyOnTargetUpdated isn't ported: nothing handles TargetUpdated.
     - The bindings that name no culture convert with WPF's binding culture (WpfCompat's FormattingCulture,
       en-US). DateToStringConverter itself formats with the current culture, as upstream's does.
-    - Visibility="Hidden" is WpfElement.Visibility. The popups' StaysOpen="False" is IsLightDismissEnabled,
-      and their Left and Bottom placements are LeftEdgeAlignedTop and BottomEdgeAlignedLeft. Avalonia's
-      popups have no AllowsTransparency, and their size is automatic as WPF's Width and Height "Auto".
-    - The style {x:Static ToolBar.RadioButtonStyleKey} is Themes' "ToolBar.RadioButtonStyleKey".
-    - The grid's PreviewKeyDown is a tunnelling KeyDown handler added in the code-behind.
     - WPF builds no cells for a collapsed column; ProDataGrid builds a hidden column's. So every row of a
       regular series built a date selector, with its calendar, that nobody could see. The code-behind's
       ShowDateTimeSelectors gives the column its CellTemplate only while it shows, and the calendar is

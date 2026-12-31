@@ -1,42 +1,16 @@
 using System.Xml.Linq;
 using Avalonia.Media;
-using OxyPlot.Wpf.Tests;
 using Wpf = OxyPlot.Wpf;
 
 namespace OxyPlotControls.Tests;
 
 /// <summary>
-/// OxyPlotSettingsSerializer, compiled unchanged from upstream, writes and reads the plot settings
-/// BestFit keeps in its project files exactly as the WPF fork does: the fixtures are the XML the WPF
-/// fork wrote for OxyPlot.Wpf.Tests' plots. The bar series editor's own settings XML keeps WPF's text
-/// forms too.
+/// The bar series editor's own settings XML keeps WPF's text forms. OxyPlot.Wpf.Tests checks the plot settings
+/// that OxyPlotSettingsSerializer passes on.
 /// </summary>
 [TestClass]
 public sealed class SettingsSerializerTests
 {
-    private static string Fixture(string name) =>
-        File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", name + ".wpf.xml")).ReplaceLineEndings("\n").TrimEnd();
-
-    [TestMethod]
-    [DataRow("FrequencyPlot")]
-    [DataRow("EveryElement")]
-    public void ToXelement_WritesTheXmlTheWpfForkWrote_AndFromXelementReadsItBack(string name)
-    {
-        HeadlessSession.Run(() =>
-        {
-            string wpf = Fixture(name);
-            Wpf.Plot plot = name == "FrequencyPlot" ? TestPlots.FrequencyPlot() : TestPlots.EveryElement();
-
-            XElement xml = OxyPlotSettingsSerializer.ToXelement(plot);
-            Assert.AreEqual(OxyPlotSettingsSerializer.OxyplotPropertiesTag, xml.Name.LocalName);
-            Assert.AreEqual(wpf, xml.ToString().ReplaceLineEndings("\n"));
-
-            var restored = new Wpf.Plot();
-            OxyPlotSettingsSerializer.FromXelement(restored, XElement.Parse(wpf));
-            Assert.AreEqual(wpf, OxyPlotSettingsSerializer.ToXelement(restored).ToString().ReplaceLineEndings("\n"));
-        });
-    }
-
     [TestMethod]
     public void BarSeriesSettings_UseWpfsTextForms_AndReadBack()
     {

@@ -29,10 +29,6 @@ namespace OxyPlot.Wpf
             nameof(Base),
             0.0);
 
-        /// <summary>
-        /// Initializes static members of the <see cref="StemSeries" /> class.
-        /// </summary>
-        /// <remarks>XGoodFit port: registers the property-changed callbacks of the styled properties.</remarks>
         static StemSeries()
         {
             BaseProperty.Changed.AddClassHandler<StemSeries>(AppearanceChanged);

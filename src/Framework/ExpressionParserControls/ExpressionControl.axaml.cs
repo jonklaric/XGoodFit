@@ -73,15 +73,7 @@ namespace ExpressionParserControls
             if (!control.IsLoaded)
             {
                 // XGoodFit port: upstream's document showed the text through a bound run until it loaded.
-                control._formattingExpression = true;
-                try
-                {
-                    control.ExpressionTextBox.Text = newText;
-                }
-                finally
-                {
-                    control._formattingExpression = false;
-                }
+                control.ExpressionTextBox.Text = newText;
                 return;
             }
 

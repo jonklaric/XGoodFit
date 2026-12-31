@@ -1,8 +1,6 @@
 <!--
-    XGoodFit port of upstream's GUI/Support/Controls/AutocorrelationControl.xaml:
-    - The PreviewMouseDown handler is added in the code-behind (Avalonia has no Preview events in XAML), and
-      the labels' ToolTip is ToolTip.Tip.
-    - The resources (unused, as upstream's) are ControlThemes, as in KernelDensityControl.
+    XGoodFit port of upstream's GUI/Support/Controls/AutocorrelationControl.xaml (see docs/porting-guide.md
+    section 3). The resources are unused, as upstream's are.
 -->
 <UserControl x:Class="RMC_BestFit.AutocorrelationControl"
              xmlns="https://github.com/avaloniaui"
@@ -24,12 +22,7 @@
              Foreground="{DynamicResource EnvironmentWindowText}"
              DataContext="{Binding RelativeSource={RelativeSource Self}}">
     <UserControl.Resources>
-        <!--
-            XGoodFit port: the styles are ControlThemes. WPF still applied its own DataGridColumnHeader style
-            (Aero2) under the header style, which sets no template: KDEDataGridHeaderDefaultTheme is its port,
-            as FrameworkUI's MessageWindowDataGridHeaderDefaultTheme. The triggers are :pointerover and
-            :focus-within; SnapsToDevicePixels isn't ported.
-        -->
+        <!-- XGoodFit port: for KDEDataGridHeaderDefaultTheme, see KernelDensityControl.axaml. -->
         <ControlTheme x:Key="KDEDataGridHeaderDefaultTheme" TargetType="DataGridColumnHeader">
             <Setter Property="VerticalContentAlignment" Value="Center"/>
             <Setter Property="Template">

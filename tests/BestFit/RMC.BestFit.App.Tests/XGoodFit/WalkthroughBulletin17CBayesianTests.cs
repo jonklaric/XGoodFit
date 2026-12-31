@@ -3,19 +3,15 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 using RMC.BestFit.UI;
 using RMC_BestFit;
 using static RMC.BestFit.App.Tests.XGoodFit.UnivariateWalkthroughTesting;
+using static RMC.BestFit.App.Tests.XGoodFit.WalkthroughTesting;
 
 namespace RMC.BestFit.App.Tests.XGoodFit
 {
     /// <summary>
     /// XGoodFit addition: RMC-BestFit's walkthrough "Bulletin 17C datasets: Bayesian fits and a GMM comparison"
-    /// (examples/4-univariate-distribution-analysis/1-univariate-analysis/3-bulletin17C-examples/
-    /// bulletin-17c-bayesian-examples.md), followed through the main window.
+    /// (examples/4-univariate-distribution-analysis/1-univariate-analysis/3-bulletin17C-examples/bulletin-17c-bayesian-examples.md),
+    /// followed through the main window. docs/walkthrough-coverage/univariate.md maps each claim to its test.
     /// </summary>
-    /// <remarks>
-    /// The frequency figures (but the Moose River one, which doesn't show the saved results) and the native exports are
-    /// compared, point for point, by <see cref="UnivariateAnalysisViewTests.Plots_EqualRmcBestFitsExports_AndTheWalkthroughsFigures"/>.
-    /// docs/walkthrough-coverage/univariate.md maps each claim to its test.
-    /// </remarks>
     [TestClass]
     [DoNotParallelize]
     public sealed class WalkthroughBulletin17CBayesianTests
@@ -23,7 +19,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         private const string Folder = "4-univariate-distribution-analysis/1-univariate-analysis/3-bulletin17C-examples/";
         private static readonly WalkthroughExample Example = new WalkthroughExample("bulletin-17c-bayesian-examples");
 
-        /// <summary>Closes the example.</summary>
         [ClassCleanup(ClassCleanupBehavior.EndOfClass)]
         public static void CloseExample() => Example.Close();
 
@@ -38,7 +33,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         }
 
         /// <summary>Checks the seven Bulletin 17C datasets, which the Bayesian and GMM walkthroughs describe alike.</summary>
-        /// <param name="example">The example.</param>
         /// <param name="suffix">The inputs' names after "Example #n" (the GMM project's are "Example #n - Data").</param>
         /// <param name="thresholds">The examples whose walkthrough says they retain a low outlier threshold.</param>
         internal static void AssertBulletin17CInputs(WalkthroughExample example, string suffix, params int[] thresholds)
@@ -54,7 +48,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                 AssertRecords(Records(view), exact, first, last, 0, intervals, windows, flags, name);
                 Assert.AreEqual("Peak Flow (cfs)", Shown(properties.UnitLabel), name + ": the unit label");
                 if (thresholds.Contains(number))
-                    Assert.IsTrue(Parse(Shown(properties.LOThresholdValue)) > 0, name + ": the retained low outlier threshold");
+                    Assert.IsTrue(UsNumber(Shown(properties.LOThresholdValue)) > 0, name + ": the retained low outlier threshold");
                 if (number == 7)
                 {
                     SelectTab(view, "Interval Data");
@@ -88,9 +82,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
 
         /// <summary>
         /// Bayes Example #1's parameter summary in the MCMC Report, and Select Parameter choosing Mean (of log) (µ): the
-        /// saved fit's, which the walkthrough's table doesn't show (it has 3.329, 3.329, 3.3 and 3.359 for the log mean;
-        /// 0.145, 0.144, 0.124 and 0.171 for the log standard deviation; 0.495, 0.508, -0.042 and 0.982 for the skew: the
-        /// earlier fit with default flat priors, see <see cref="Results"/>).
+        /// saved fit's, not the walkthrough's (see <see cref="Results"/>).
         /// </summary>
         [TestMethod]
         public void FirstAnalysis_ReportsTheParameterSummaries()
@@ -109,10 +101,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         }
 
         /// <summary>
-        /// Step 5 and the limits section: Bayes Example #2's custom uniform priors (log-mean about 0-4, log-standard deviation
-        /// about 0-3, skew -6-6) with Jeffreys' rule, and the default flat priors of Bayes Examples #4-#7. The walkthrough says
-        /// all five others keep default flat priors, but the saved Bayes Example #1 has a Normal(0, 0.3) skew prior with
-        /// default flat priors off, as RMC-BestFit 2.0.1 shows (see <see cref="Results"/>).
+        /// Step 5 and the limits section: Bayes Example #2's custom uniform priors with Jeffreys' rule, and the others' default
+        /// flat priors, but for Bayes Example #1's Normal(0, 0.3) skew prior (see <see cref="Results"/>).
         /// </summary>
         [TestMethod]
         public void BayesExample2_HasCustomUniformPriors()
@@ -136,8 +126,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                             string prior = priors.Single(r => r[0] == parameter)[1];
                             var match = System.Text.RegularExpressions.Regex.Match(prior, @"^U \((\S+), (\S+)\)$");
                             Assert.IsTrue(match.Success, parameter + ": a uniform prior, not " + prior);
-                            Assert.AreEqual(lower, System.Math.Round(Parse(match.Groups[1].Value)), parameter + "'s lower bound, " + prior);
-                            Assert.AreEqual(upper, System.Math.Round(Parse(match.Groups[2].Value)), parameter + "'s upper bound, " + prior);
+                            Assert.AreEqual(lower, System.Math.Round(UsNumber(match.Groups[1].Value)), parameter + "'s lower bound, " + prior);
+                            Assert.AreEqual(upper, System.Math.Round(UsNumber(match.Groups[2].Value)), parameter + "'s upper bound, " + prior);
                         }
                     }
                     Example.CloseDocuments();
@@ -159,7 +149,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                 var b17c = Example.Element<B17CAnalysis>("B17C Example #3");
                 var (view, properties) = Example.Open<B17CAnalysisControl, B17CAnalysisPropertiesControl>(b17c);
                 Assert.IsFalse(b17c.IsEstimated, "the legacy fit isn't loaded");
-                var figure = Figure(Folder + "images/bulletin-17c-bayesian-examples-back-creek-gmm.plotspec.json.gz");
+                var figure = SharedControlsTesting.NativePlot(Folder + "images/bulletin-17c-bayesian-examples-back-creek-gmm.plotspec.json.gz");
                 foreach (string title in new[] { "Exact Data", "Low Outlier Data" })
                     AssertSeries(b17c.FrequencyPlot, figure, title, "B17C Example #3");
                 foreach (string curve in new[] { "90% Confidence Intervals", "Expected Probability", "Computed" })
@@ -170,9 +160,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         }
 
         /// <summary>
-        /// Bayes Example #1's saved settings give its saved fit, not the walkthrough's row: its Estimate button (seed 12345)
-        /// gives 4,806.606 cfs, 4,139.069-5,777.893, R-hat 1.0009 and ESS 9,515 again (see <see cref="Results"/>). About 10
-        /// seconds.
+        /// Bayes Example #1's Estimate button gives its saved fit again, not the walkthrough's row (see <see cref="Results"/>).
+        /// About 10 seconds.
         /// </summary>
         [TestMethod]
         public void BayesExample1_EstimateGivesTheSavedFit()
@@ -184,7 +173,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                     var element = Example.Element<UnivariateAnalysis>("Bayes Example #1");
                     var (view, properties) = Example.Open<UnivariateAnalysisControl, UnivariateAnalysisPropertiesControl>(element);
                     var saved = element.AnalysisResults;
-                    Example.Estimate(view, view.FrequencyCurveTable, properties.EstimateButton, BestFitShell.RunLimit);
+                    Example.Estimate(view, view.FrequencyCurveTable, properties.EstimateButton, properties.CancelButton);
                     Assert.AreNotSame(saved, element.AnalysisResults, "a new run");
                     AssertResult(Parts(view), Parts(properties), Results[0]);
                 }
@@ -196,10 +185,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         }
 
         /// <summary>
-        /// The figure no area test compares: American River's chronology. The trace's companion
-        /// (images/bulletin-17c-bayesian-examples-trace) isn't compared: like the Moose River figure it shows the earlier
-        /// Bayes Example #1 (its first draw is 3.32834 where the saved chains and the native export,
-        /// screenshots/bulletin-17c-bayesian-trace-mean, which the area tests compare, have 3.35128).
+        /// The figure no area test compares: American River's chronology. The trace's companion isn't compared: like the Moose
+        /// River figure it shows the earlier Bayes Example #1 (see <see cref="Results"/>).
         /// </summary>
         [TestMethod]
         public void Figures_ShowTheChronology()
@@ -208,14 +195,13 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             {
                 var input = Example.Element<InputData>("Example #7");
                 Example.Open<InputDataControl, InputDataPropertiesControl>(input);
-                UnivariateAnalysisTesting.AssertFigure(input.ChronologyPlot, Figure(Folder + "images/bulletin-17c-bayesian-examples-american-chronology.plotspec.json.gz"), "the chronology");
+                UnivariateAnalysisTesting.AssertFigure(input.ChronologyPlot, SharedControlsTesting.NativePlot(Folder + "images/bulletin-17c-bayesian-examples-american-chronology.plotspec.json.gz"), "the chronology");
             });
         }
 
-        // The walkthrough's table of saved results. Its Bayes Example #1 row (5,231.877 cfs, 4,248.95-6,902.67, R-hat 0.99988,
-        // ESS 9,300), like its parameter summary, Moose River figure and trace figure, isn't the saved fit: the project's
-        // Bayes Example #1 has a Normal(0, 0.3) skew prior (last modified 30 September 2026), whose results RMC-BestFit
-        // 2.0.1 shows and exported (screenshots/bulletin-17c-bayesian-*), and XGoodFit shows. The row here is what they show.
+        // The walkthrough's table of saved results, but for Bayes Example #1's row: the project was saved again with a
+        // Normal(0, 0.3) skew prior, and the row here is that fit, as RMC-BestFit 2.0.1 shows it
+        // (IssuesToRaise/RMC-BestFit-walkthroughs-describe-earlier-example-states.md).
         private static readonly BayesianResult[] Results =
         {
             new("Bayes Example #1", "Posterior Mean", "4,806.606", "4,139.069", "5,777.893", "90%", "1.0009", "9,515"),

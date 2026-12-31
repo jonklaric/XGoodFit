@@ -2,10 +2,6 @@ using Avalonia.Controls;
 
 namespace WpfCompat.Tests;
 
-/// <summary>
-/// WpfCompat's <see cref="ContentHosts.TakeContent"/> moves a control between content controls, as WPF's
-/// <c>Content</c> does, where Avalonia's throws.
-/// </summary>
 [TestClass]
 public sealed class ContentHostsTests
 {

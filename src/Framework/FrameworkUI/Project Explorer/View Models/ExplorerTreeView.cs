@@ -27,8 +27,6 @@ namespace FrameworkUI.ProjectExplorer
     /// DoDragDrop waits for the drop, so no other drag can start meanwhile; here a drag in progress
     /// keeps another from starting. The dragged data holds the node, for this process, and its drag text,
     /// as WPF's data object did.</description></item>
-    /// <item><description>The searches up the visual tree take Avalonia objects; WPF's took dependency
-    /// objects.</description></item>
     /// </list>
     /// </para>
     /// </remarks>
@@ -62,16 +60,11 @@ namespace FrameworkUI.ProjectExplorer
         private Node? _startNode;
         private Node? _dragNode;
         private List<Node> _selectedNodes = new List<Node>();
-        // XGoodFit port: the press that may start a drag, which Avalonia's DoDragDropAsync starts from,
-        // and the drag in progress.
         private PointerPressedEventArgs? _dragStartEvent;
         private Task<DragDropEffects>? _dragDropTask;
 
-        /// <summary>
-        /// The format of the dragged node in the drag data, within this process.
-        /// </summary>
-        /// <remarks>XGoodFit port: WPF's data object kept the node under its type's name.</remarks>
-        public static readonly DataFormat<Node> NodeDataFormat = DataFormat.CreateInProcessFormat<Node>(typeof(Node).FullName!);
+        // XGoodFit port: WPF's data object kept the dragged node under its type's name.
+        internal static readonly DataFormat<Node> NodeDataFormat = DataFormat.CreateInProcessFormat<Node>(typeof(Node).FullName!);
 
         /// <summary>
         /// Determines if the user can select multiple element nodes at once.
@@ -289,7 +282,6 @@ namespace FrameworkUI.ProjectExplorer
             var node = FindTreeViewItem(this, e.OriginalSource as AvaloniaObject) as Node;
 
             // If node is valid and left-button is pressed, then initiate drag-drop
-            // XGoodFit port: AllowDrop is Avalonia's DragDrop.AllowDrop.
             if (node != null && DragDrop.GetAllowDrop(node) && e.LeftButton == MouseButtonState.Pressed)
             {
                 // Allow drag drop
@@ -322,7 +314,6 @@ namespace FrameworkUI.ProjectExplorer
                     if (_dragNode.GetType() == typeof(NodeGroup) || _selectedNodes.Count == 1)
                     {
                         if (_dragNode.IsInEditMode == true) return;
-                        // XGoodFit port: one drag at a time, as WPF's DoDragDrop waits for the drop.
                         if (_dragDropTask is { IsCompleted: false } || _dragStartEvent == null) return;
                         var dragData = new DataTransfer();
                         var dragItem = new DataTransferItem();

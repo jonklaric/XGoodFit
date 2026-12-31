@@ -1,10 +1,7 @@
 <!--
-    XGoodFit addition: the Dark colours of the VS2013 dock theme (Generic.axaml). They are the colours
-    of AvalonDock's VS2013 Dark theme, the reference for the dock's look
-    (upstream/WPF-Framework/src/AvalonDock/Xceed.Wpf.AvalonDock.Themes.VS2013/DarkBrushs.xaml), under
-    its names with a Vs2013Dock. prefix: the theme is merged into a docking manager's resources, so its
-    keys must not hide the application's own resources from the panes' content. The last section gives
-    Dock's own resource keys, which Dock's controls under the adapter use, the matching colours.
+    XGoodFit addition: the Dark colours of the VS2013 dock theme, from AvalonDock's
+    (upstream/WPF-Framework/src/AvalonDock/Xceed.Wpf.AvalonDock.Themes.VS2013/DarkBrushs.xaml);
+    LightColors.axaml explains the keys.
 -->
 <ResourceDictionary xmlns="https://github.com/avaloniaui"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
@@ -35,14 +32,10 @@
     <SolidColorBrush x:Key="Vs2013Dock.ToolWindowCaptionButtonInactiveHoveredBorder" Color="#393939" />
     <SolidColorBrush x:Key="Vs2013Dock.ToolWindowCaptionButtonInactiveHoveredGlyph" Color="#F1F1F1" />
     <SolidColorBrush x:Key="Vs2013Dock.ToolWindowCaptionButtonInactivePressedBackground" Color="#0E6198" />
-    <SolidColorBrush x:Key="Vs2013Dock.ToolWindowCaptionButtonInactivePressedBorder" Color="#0E6198" />
-    <SolidColorBrush x:Key="Vs2013Dock.ToolWindowCaptionButtonInactivePressedGlyph" Color="#FFFFFF" />
 
     <!-- Tool window tabs -->
     <SolidColorBrush x:Key="Vs2013Dock.ToolWindowTabSelectedActiveBackground" Color="#252526" />
     <SolidColorBrush x:Key="Vs2013Dock.ToolWindowTabSelectedActiveText" Color="#0097FB" />
-    <SolidColorBrush x:Key="Vs2013Dock.ToolWindowTabSelectedInactiveBackground" Color="#252526" />
-    <SolidColorBrush x:Key="Vs2013Dock.ToolWindowTabSelectedInactiveText" Color="#0097FB" />
     <SolidColorBrush x:Key="Vs2013Dock.ToolWindowTabUnselectedBackground" Color="#2D2D30" />
     <SolidColorBrush x:Key="Vs2013Dock.ToolWindowTabUnselectedText" Color="#D0D0D0" />
     <SolidColorBrush x:Key="Vs2013Dock.ToolWindowTabUnselectedHoveredBackground" Color="#3E3E40" />
@@ -117,27 +110,16 @@
     <SolidColorBrush x:Key="Vs2013Dock.DockingButtonForegroundArrow" Color="#FFFFFF" />
     <SolidColorBrush x:Key="Vs2013Dock.DockingButtonStarBorder" Color="#40808080" />
     <SolidColorBrush x:Key="Vs2013Dock.DockingButtonStarBackground" Color="#20000000" />
-    <SolidColorBrush x:Key="Vs2013Dock.PreviewBoxBorder" Color="#1BA1E2" />
-    <SolidColorBrush x:Key="Vs2013Dock.PreviewBoxBackground" Color="#1BA1E2" Opacity="0.5" />
 
     <!-- Dock's resource keys (Dock.Avalonia.Themes.Fluent's Accents/Fluent.axaml) -->
     <StaticResource x:Key="DockThemeBackgroundBrush" ResourceKey="Vs2013Dock.Background" />
-    <StaticResource x:Key="DockThemeBorderLowBrush" ResourceKey="Vs2013Dock.PanelBorderBrush" />
-    <StaticResource x:Key="DockThemeAccentBrush" ResourceKey="Vs2013Dock.ToolWindowCaptionActiveBackground" />
-    <StaticResource x:Key="DockThemeForegroundBrush" ResourceKey="Vs2013Dock.DocumentWellTabUnselectedText" />
-    <StaticResource x:Key="DockThemeControlBackgroundBrush" ResourceKey="Vs2013Dock.TabBackground" />
     <StaticResource x:Key="DockSurfaceWorkbenchBrush" ResourceKey="Vs2013Dock.Background" />
-    <StaticResource x:Key="DockSurfaceSidebarBrush" ResourceKey="Vs2013Dock.Background" />
     <StaticResource x:Key="DockSurfaceEditorBrush" ResourceKey="Vs2013Dock.FloatingToolWindowBackground" />
     <StaticResource x:Key="DockSurfacePanelBrush" ResourceKey="Vs2013Dock.TabBackground" />
     <StaticResource x:Key="DockSurfaceHeaderBrush" ResourceKey="Vs2013Dock.ToolWindowCaptionInactiveBackground" />
     <StaticResource x:Key="DockSurfaceHeaderActiveBrush" ResourceKey="Vs2013Dock.ToolWindowCaptionActiveBackground" />
     <StaticResource x:Key="DockBorderSubtleBrush" ResourceKey="Vs2013Dock.PanelBorderBrush" />
-    <StaticResource x:Key="DockBorderStrongBrush" ResourceKey="Vs2013Dock.PanelBorderBrush" />
     <StaticResource x:Key="DockSeparatorBrush" ResourceKey="Vs2013Dock.PanelBorderBrush" />
-    <SolidColorBrush x:Key="DockSplitterIdleBrush" Color="Transparent" />
-    <SolidColorBrush x:Key="DockSplitterHoverBrush" Color="Transparent" />
-    <SolidColorBrush x:Key="DockSplitterDragBrush" Color="Transparent" />
     <StaticResource x:Key="DockTargetIndicatorBrush" ResourceKey="Vs2013Dock.Accent" />
     <SolidColorBrush x:Key="DockTabBackgroundBrush" Color="Transparent" />
     <StaticResource x:Key="DockTabHoverBackgroundBrush" ResourceKey="Vs2013Dock.DocumentWellTabUnselectedHoveredBackground" />
@@ -150,10 +132,7 @@
     <SolidColorBrush x:Key="DockDocumentTabStripBackgroundBrush" Color="Transparent" />
     <StaticResource x:Key="DockDocumentTabSelectedForegroundBrush" ResourceKey="Vs2013Dock.DocumentWellTabSelectedInactiveText" />
     <StaticResource x:Key="DockDocumentTabPointerOverForegroundBrush" ResourceKey="Vs2013Dock.DocumentWellTabUnselectedHoveredText" />
-    <StaticResource x:Key="DockDocumentTabCloseSelectedForegroundBrush" ResourceKey="Vs2013Dock.DocumentWellTabButtonSelectedActiveGlyph" />
-    <StaticResource x:Key="DockDocumentTabClosePointerOverForegroundBrush" ResourceKey="Vs2013Dock.DocumentWellTabButtonUnselectedTabHoveredGlyph" />
     <StaticResource x:Key="DockDocumentContentBorderBrush" ResourceKey="Vs2013Dock.PanelBorderBrush" />
-    <StaticResource x:Key="DockToolChromeIconBrush" ResourceKey="Vs2013Dock.ToolWindowCaptionButtonInactiveGlyph" />
     <StaticResource x:Key="DockChromeButtonForegroundBrush" ResourceKey="Vs2013Dock.ToolWindowCaptionButtonInactiveGlyph" />
     <StaticResource x:Key="DockChromeButtonHoverBackgroundBrush" ResourceKey="Vs2013Dock.ToolWindowCaptionButtonInactiveHoveredBackground" />
     <StaticResource x:Key="DockChromeButtonPressedBackgroundBrush" ResourceKey="Vs2013Dock.ToolWindowCaptionButtonInactivePressedBackground" />

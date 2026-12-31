@@ -2,9 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Avalonia.Controls;
+using Avalonia.Headless;
+using Avalonia.Input;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using OxyPlotControls;
-using RMC.BestFit.App.Tests.GUI.Support;
 using RMC.BestFit.UI;
 using RMC_BestFit;
 
@@ -16,17 +16,10 @@ namespace RMC.BestFit.App.Tests.XGoodFit
     /// </summary>
     [TestClass]
     [DoNotParallelize]
-    public sealed class InputDataViewTests
+    public sealed class InputDataViewTests : ExampleViewTestBase
     {
         /// <summary>The examples with input data elements that the tests open.</summary>
-        internal static readonly string[] InputDataExamples =
-        {
-            "2-input-data/1-block-maximum/usgs-block-max-example.bestfit",
-            "2-input-data/2-usgs-peak-discharge/usgs-peak-download-example.bestfit",
-            "2-input-data/3-peaks-over-threshold/ghcn-peaks-over-threshold-example.bestfit",
-            "2-input-data/3-peaks-over-threshold/usgs-peaks-over-threshold-example.bestfit",
-            "4-univariate-distribution-analysis/1-univariate-analysis/1-information-expansion/viglione-et-al-2013.bestfit",
-        };
+        internal static readonly string[] InputDataExamples = { BlockMaximum, PeakDischarge, GhcnPot, UsgsPot, UnivariateAnalysisViewTests.Viglione };
 
         /// <summary>The main tab control's tabs, in order.</summary>
         internal static readonly string[] Tabs =
@@ -41,31 +34,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             "FrequencyPlotRadioButton", "ChronologyPlotRadioButton", "RealSpaceRadioButton", "LogSpaceRadioButton",
             "ModifiedScalePlotRadioButton", "ShapePlotRadioButton", "MRLPlotRadioButton",
         };
-
-        /// <summary>Sets up the shared resources and the plot toolbar's theme switch.</summary>
-        [TestInitialize]
-        public void Initialize()
-        {
-            OxyPlotThemeManager.SuppressThemeChangeWarning = true;
-            // avares://XGoodFit resolves to the first loaded assembly whose name starts with XGoodFit: load the application's.
-            _ = typeof(InputDataControl).Assembly;
-            WpfTestHost.EnsureResources();
-            _themeDefaults = ViewTesting.ApplyThemeDefaults();
-            _culture = ViewTesting.UseExamplesCulture();
-        }
-
-        /// <summary>Releases the shared resources.</summary>
-        [TestCleanup]
-        public void Cleanup()
-        {
-            _culture?.Dispose();
-            _themeDefaults?.Dispose();
-            WpfTestHost.ReleaseResources();
-        }
-
-        private IDisposable _themeDefaults;
-
-        private IDisposable _culture;
 
         /// <summary>
         /// Showing an input data element's document and properties, every tab and plot of them, changes nothing:
@@ -120,10 +88,10 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             }
         }
 
-        private const string BlockMaximum = "2-input-data/1-block-maximum/usgs-block-max-example.bestfit";
-        private const string PeakDischarge = "2-input-data/2-usgs-peak-discharge/usgs-peak-download-example.bestfit";
+        internal const string BlockMaximum = "2-input-data/1-block-maximum/usgs-block-max-example.bestfit";
+        internal const string PeakDischarge = "2-input-data/2-usgs-peak-discharge/usgs-peak-download-example.bestfit";
         private const string GhcnPot = "2-input-data/3-peaks-over-threshold/ghcn-peaks-over-threshold-example.bestfit";
-        private const string UsgsPot = "2-input-data/3-peaks-over-threshold/usgs-peaks-over-threshold-example.bestfit";
+        internal const string UsgsPot = "2-input-data/3-peaks-over-threshold/usgs-peaks-over-threshold-example.bestfit";
 
         /// <summary>
         /// Each plot RMC-BestFit's native screenshots show of the examples' input data has the same series, points
@@ -131,8 +99,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         /// screenshots: screenshots/*-native.json.gz). The threshold diagnostics fit distributions, so they compare
         /// with a looser tolerance.
         /// </summary>
-        /// <param name="example">The example.</param>
-        /// <param name="capture">The native screenshot's name.</param>
         [STATestMethod]
         [DataRow(BlockMaximum, "block-max-calendar-chronology-native")]
         [DataRow(BlockMaximum, "block-max-calendar-frequency-native")]
@@ -163,9 +129,9 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                 {
                     "input_data.chronology" => ("DataFrameTab", "ChronologyPlotRadioButton", element.ChronologyPlot, 1E-12),
                     "input_data.frequency" => ("DataFrameTab", "FrequencyPlotRadioButton", element.FrequencyPlot, 1E-12),
-                    "input_data.mean_residual_life" => ("ThresholdDiagnosticsTab", "MRLPlotRadioButton", element.MRLPlot, 1E-6),
+                    "input_data.mean_residual_life" => ("ThresholdDiagnosticsTab", "MRLPlotRadioButton", element.MRLPlot, 1E-9),
                     "input_data.modified_scale" => ("ThresholdDiagnosticsTab", "ModifiedScalePlotRadioButton", element.ModifiedScalePlot, 1E-6),
-                    "input_data.shape" => ("ThresholdDiagnosticsTab", "ShapePlotRadioButton", element.ShapePlot, 1E-6),
+                    "input_data.shape" => ("ThresholdDiagnosticsTab", "ShapePlotRadioButton", element.ShapePlot, 1E-9),
                     _ => throw new AssertFailedException("Unknown plot " + plotId),
                 };
                 control.FindControl<TabItem>(tab).IsSelected = true;
@@ -219,8 +185,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                 for (int row = 0; row < 5; row++)
                 {
                     Assert.AreEqual(exactOnly.ElementAt(row).Key, CellText(statistics, row, 0));
-                    Assert.AreEqual(Formatted(exactOnly.ElementAt(row).Value, culture), CellText(statistics, row, 1));
-                    Assert.AreEqual(Formatted(allData.ElementAt(row).Value, culture), CellText(statistics, row, 2));
+                    Assert.AreEqual(FittingAnalysisViewTests.Formatted(exactOnly.ElementAt(row).Value, "#,##0.####", culture), CellText(statistics, row, 1));
+                    Assert.AreEqual(FittingAnalysisViewTests.Formatted(allData.ElementAt(row).Value, "#,##0.####", culture), CellText(statistics, row, 2));
                 }
 
                 control.FindControl<TabItem>("HypothesisTestsTab").IsSelected = true;
@@ -230,12 +196,10 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                 var results = element.DataFrame.SummaryHypothesisTest((int)slider.Value, true);
                 Assert.AreEqual(results.Count, tests.Items.Count);
                 Assert.AreEqual(results.ElementAt(0).Key, CellText(tests, 0, 0));
-                double p = results.ElementAt(0).Value;
-                string expectedP = p > 1E-4 ? GenericControls.NumberFormatHelper.FormatDouble(p, "N4")
-                    : p < 1E-15 ? "< " + GenericControls.NumberFormatHelper.FormatDouble(1E-15, "E0")
-                    : GenericControls.NumberFormatHelper.FormatDouble(p, "E2");
-                Assert.AreEqual(expectedP, CellText(tests, 0, 1));
-                Assert.AreEqual(p < 0.1 ? "The data is not Normally distributed." : "The data is Normally distributed.", CellText(tests, 0, 3));
+                // Jarque-Bera's p on the logarithms of the 80 peaks in RMC-BestFit's export of the example's chronology.
+                // (RMC-BestFit 2.0.1 shows 0.9902: docs/differences-from-rmc-bestfit.md.)
+                Assert.AreEqual("0.9678", CellText(tests, 0, 1));
+                Assert.AreEqual("The data is Normally distributed.", CellText(tests, 0, 3));
             }
             finally
             {
@@ -506,13 +470,38 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             }
         }
 
+        /// <summary>Tab in a table's last cell moves on to the next control, though the table is on a tab page.</summary>
+        [STATestMethod]
+        public void Tab_InTheLastCell_LeavesTheTable()
+        {
+            using var opened = ViewTesting.Open(BlockMaximum);
+            var collection = opened.Project.ElementCollections.OfType<InputDataCollection>().Single();
+            var element = new InputData("Threshold data", collection);
+            collection.Add(element);
+            element.DataFrame.ThresholdSeries.Add(new RMC.BestFit.Models.ThresholdData(1900, 1950, 100));
+            var control = new InputDataControl { Element = element };
+            Window window = ViewTesting.Show(control);
+            try
+            {
+                control.FindControl<TabControl>("DataTabControl").SelectedIndex = 3;
+                ViewTesting.Settle();
+                var grid = control.FindControl<GenericControls.ValidationDataGrid>("ThresholdDataGrid");
+                grid.Focus();
+                grid.CurrentCell = new DataGridCellInfo(grid.Items[0], grid.Columns[^1], 0, grid.Columns.Count - 1);
+                ViewTesting.Settle();
+                window.KeyPressQwerty(PhysicalKey.Tab, RawInputModifiers.None);
+                ViewTesting.Settle();
+                Assert.IsInstanceOfType<GridSplitter>(window.FocusManager.GetFocusedElement());
+            }
+            finally
+            {
+                window.Close();
+            }
+        }
+
         /// <summary>The text a grid cell shows.</summary>
         internal static string CellText(GenericControls.CopyPasteDataGrid grid, int row, int column) =>
             ((TextBlock)grid.GetCell(row, column).Content).Text;
-
-        // A number as upstream's summary statistics columns show it (DoubleToNAConverter, then the format).
-        private static string Formatted(double value, IFormatProvider culture) =>
-            double.IsNaN(value) ? "N/A" : double.IsPositiveInfinity(value) ? "+∞" : double.IsNegativeInfinity(value) ? "-∞" : value.ToString("#,##0.####", culture);
 
         // A property row's combo box: its inner content, or the combo box in its border.
         private static ComboBox Combo(Control properties, string row)

@@ -1,5 +1,4 @@
 using System.Collections.Specialized;
-using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Headless;
@@ -78,7 +77,7 @@ public sealed class TimeSeriesTableTests
             Assert.IsTrue(grid.Columns[0].IsVisible, "the date selectors show for an irregular series");
             Assert.IsFalse(grid.Columns[1].IsReadOnly);
             Assert.AreSame(table.Resources["DateTime_CellStyle"], grid.Columns[1].CellTheme);
-            Assert.IsInstanceOfType<RadioButton>(Cell(grid, 0, 0).GetVisualDescendants().OfType<RadioButton>().Single());
+            Assert.AreEqual(1, Cell(grid, 0, 0).GetVisualDescendants().OfType<RadioButton>().Count());
 
             EditCell(window, grid, 1, 1, "1/1/1970 12:00 AM");
             Assert.AreEqual(new DateTime(1970, 1, 1), series[1].Index);

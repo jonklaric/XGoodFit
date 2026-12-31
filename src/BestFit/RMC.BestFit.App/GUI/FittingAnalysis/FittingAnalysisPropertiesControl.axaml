@@ -1,14 +1,6 @@
 <!--
-    XGoodFit port of upstream's GUI/FittingAnalysis/FittingAnalysisPropertiesControl.xaml:
-    - GenericControls' dictionary is merged with a ResourceInclude. The grid's width follows the scroll
-      viewer's viewport (WPF's ViewportWidth is Viewport.Width).
-    - Styles are control themes (the properties tab style is looked up dynamically, from the application);
-      the tab panel's style is a style of the tab control's items presenter (WPF's TabPanel).
-    - The input data combo box's DisplayMemberPath is DisplayMemberBinding.
-    - The PreviewMouseLeftButtonDown handlers are added in the code-behind (Avalonia has no Preview events
-      in XAML), so the probability ordinates editor is named. ToolTip is ToolTip.Tip, and a hidden
-      element's Visibility is WpfCompat's.
-    - The dates format in WPF's binding culture (WpfCompat's FormattingCulture).
+    XGoodFit port of upstream's GUI/FittingAnalysis/FittingAnalysisPropertiesControl.xaml (see docs/porting-guide.md
+    section 3). The probability ordinates editor is named for its handler.
 -->
 <UserControl x:Class="RMC_BestFit.FittingAnalysisPropertiesControl" x:Name="FittingAnalysisProperties"
              xmlns="https://github.com/avaloniaui"

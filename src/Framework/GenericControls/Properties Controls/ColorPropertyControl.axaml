@@ -1,9 +1,5 @@
-<!--
-    XGoodFit port of upstream's Properties Controls/ColorPropertyControl.xaml:
-    - The resource dictionary is included as an Avalonia resource; the title and dot leader styles
-      are ControlThemes, applied as dynamic resources. The dot leader is WpfCompat's Line, which
-      stretches as WPF's does, and Visibility bindings are WpfCompat's.
--->
+<!-- XGoodFit port of upstream's Properties Controls/ColorPropertyControl.xaml. Resources/ResourceDictionary.axaml
+     notes how its styles are ported. -->
 <UserControl x:Class="GenericControls.ColorPropertyControl" x:Name="ColorProperty"
              xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"

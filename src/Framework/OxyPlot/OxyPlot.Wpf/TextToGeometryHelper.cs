@@ -60,9 +60,6 @@ namespace OxyPlot.Wpf
         /// <summary>
         /// Creates the typeface for the specified font parameters.
         /// </summary>
-        /// <param name="fontFamily">The font family name.</param>
-        /// <param name="fontWeight">The font weight (values > 500 are bold).</param>
-        /// <returns>The typeface.</returns>
         /// <remarks>XGoodFit addition: shared by <see cref="CreateFormattedText"/> and <see cref="BuildGeometry"/>.</remarks>
         private static Typeface CreateTypeface(string fontFamily, double fontWeight)
         {
@@ -143,11 +140,8 @@ namespace OxyPlot.Wpf
         }
 
         /// <summary>
-        /// Adds the outlines of a glyph run's glyphs to a geometry.
+        /// Adds the outlines of a glyph run's glyphs to a geometry, with the run's baseline starting at baselineOrigin.
         /// </summary>
-        /// <param name="geometry">The geometry.</param>
-        /// <param name="glyphRun">The glyph run.</param>
-        /// <param name="baselineOrigin">The run's baseline origin in the geometry.</param>
         /// <remarks>XGoodFit addition: the outlines come from the SkiaSharp typeface Avalonia drew the run with,
         /// with Avalonia's simulated bold and oblique.</remarks>
         private static void AddGlyphOutlines(PathGeometry geometry, GlyphRun glyphRun, Point baselineOrigin)
@@ -183,10 +177,6 @@ namespace OxyPlot.Wpf
         /// <summary>
         /// Adds a SkiaSharp path, offset, to a geometry: one figure per contour.
         /// </summary>
-        /// <param name="geometry">The geometry.</param>
-        /// <param name="path">The path.</param>
-        /// <param name="dx">The horizontal offset.</param>
-        /// <param name="dy">The vertical offset.</param>
         /// <remarks>XGoodFit addition. Conic curves (which glyph outlines don't normally use) become quadratic ones.</remarks>
         private static void AddPath(PathGeometry geometry, SKPath path, double dx, double dy)
         {
@@ -235,10 +225,8 @@ namespace OxyPlot.Wpf
         }
 
         /// <summary>
-        /// Gets the SkiaSharp typeface of an Avalonia glyph typeface.
+        /// Gets the SkiaSharp typeface of an Avalonia glyph typeface, or null if there is none.
         /// </summary>
-        /// <param name="glyphTypeface">The glyph typeface.</param>
-        /// <returns>The SkiaSharp typeface, or null if there is none.</returns>
         /// <remarks>XGoodFit addition. Avalonia.Skia's platform typeface holds the typeface it draws with, as a
         /// public property of an internal class, which is read by reflection; failing that, the typeface is
         /// read from the font file Avalonia gives.</remarks>

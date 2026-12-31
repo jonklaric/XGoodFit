@@ -1,18 +1,10 @@
 <!--
-    XGoodFit port of upstream's Axes/AxisControl.xaml:
-    - The resource dictionary is merged with a ResourceInclude; the Style bindings are Theme bindings
-      (Avalonia's styles are ControlThemes); x:Array is WpfCompat's ArrayExtension.
-    - The reverse-axis check box's two-way MultiBinding is WpfCompat's (Avalonia's is one-way).
+    XGoodFit port of upstream's Axes/AxisControl.xaml, with the changes noted in Series/BarSeriesControl.axaml, and:
+    - x:Array is WpfCompat's ArrayExtension.
     - Bindings to the axis's IsEnabled read IsEffectivelyEnabled, which includes the parents', as WPF's
       IsEnabled does.
     - WPF's TabPanel style is a style for the tab strip's panel (Avalonia's TabControl lays its tabs out
       in a WrapPanel inside its items presenter).
-    - Avalonia's bindings have no NotifyOnSourceUpdated; upstream handles no SourceUpdated events.
-    - The hidden dummy property controls, which only measure the property column, are Opacity="0"
-      without hit testing, as WPF's Visibility="Hidden".
-    - Converters of two-way bindings are wrapped in WpfCompat's TwoWayConverter, one per binding
-      (x:Shared="False"): Avalonia's bindings write back the value they show, so a converter that
-      shows a default (a NaN font size as 12, an automatic line style as solid) would change the plot.
 -->
 <UserControl x:Class="OxyPlotControls.AxisControl" x:Name="AxisProperties"
              xmlns="https://github.com/avaloniaui"

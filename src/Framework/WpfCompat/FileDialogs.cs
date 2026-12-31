@@ -24,15 +24,6 @@ public abstract class FileDialog
     /// <summary>The selected file's full path; also the suggested name when the dialog opens.</summary>
     public string FileName { get; set; } = string.Empty;
 
-    /// <summary>The selected files' full paths.</summary>
-    public string[] FileNames { get; protected set; } = [];
-
-    /// <summary>The selected file's name without its folder.</summary>
-    public string SafeFileName => Path.GetFileName(FileName);
-
-    /// <summary>The selected files' names without their folders.</summary>
-    public string[] SafeFileNames => FileNames.Select(Path.GetFileName).ToArray()!;
-
     /// <summary>The folder the dialog opens in.</summary>
     public string? InitialDirectory { get; set; }
 
@@ -42,40 +33,29 @@ public abstract class FileDialog
     /// <summary>Whether to add <see cref="DefaultExt"/> to a file name without an extension.</summary>
     public bool AddExtension { get; set; } = true;
 
-    /// <summary>Whether the file must exist. Avalonia's dialogs check this themselves.</summary>
-    public bool CheckFileExists { get; set; }
-
     /// <summary>Whether the folder must exist. Avalonia's dialogs check this themselves.</summary>
     public bool CheckPathExists { get; set; } = true;
-
-    /// <summary>Kept for source compatibility: the operating system's dialog remembers its own folder.</summary>
-    public bool RestoreDirectory { get; set; }
 
     /// <summary>Kept for source compatibility: the operating system's dialog validates names itself.</summary>
     public bool ValidateNames { get; set; } = true;
 
     /// <summary>Shows the dialog for the active window and waits for the user.</summary>
     /// <returns>True if the user chose a file, otherwise false.</returns>
-    public bool? ShowDialog() => ShowDialog(null);
-
-    /// <summary>Shows the dialog for <paramref name="owner"/> and waits for the user.</summary>
-    /// <returns>True if the user chose a file, otherwise false.</returns>
-    public bool? ShowDialog(Window? owner)
+    public bool? ShowDialog()
     {
-        TopLevel topLevel = (owner ?? Modal.ActiveWindow()) as TopLevel
+        Window window = Modal.ActiveWindow()
             ?? throw new InvalidOperationException("A file dialog needs a window to belong to.");
-        string[] paths = Modal.Wait(PickAsync(topLevel.StorageProvider));
-        if (paths.Length == 0)
+        string[]? paths = Modal.Wait(PickAsync(window));
+        if (paths is not { Length: > 0 })
         {
             return false;
         }
-        FileNames = paths;
         FileName = paths[0];
         return true;
     }
 
-    /// <summary>Shows the platform's picker and returns the chosen local paths.</summary>
-    protected abstract Task<string[]> PickAsync(IStorageProvider storage);
+    /// <summary>Shows the platform's picker for <paramref name="owner"/> and returns the chosen local paths.</summary>
+    protected abstract Task<string[]> PickAsync(Window owner);
 
     /// <summary>The folder to start in: <see cref="InitialDirectory"/>, or the folder of <see cref="FileName"/>.</summary>
     protected async Task<IStorageFolder?> StartFolderAsync(IStorageProvider storage)
@@ -107,20 +87,17 @@ public abstract class FileDialog
         items.Select(i => i.TryGetLocalPath()).OfType<string>().ToArray();
 }
 
-/// <summary>A dialog to choose files to open: WPF's <c>Microsoft.Win32.OpenFileDialog</c>.</summary>
+/// <summary>A dialog to choose a file to open: WPF's <c>Microsoft.Win32.OpenFileDialog</c>.</summary>
 public sealed class OpenFileDialog : FileDialog
 {
-    /// <summary>Whether the user may choose more than one file.</summary>
-    public bool Multiselect { get; set; }
-
     /// <inheritdoc/>
-    protected override async Task<string[]> PickAsync(IStorageProvider storage)
+    protected override async Task<string[]> PickAsync(Window owner)
     {
+        IStorageProvider storage = owner.StorageProvider;
         IReadOnlyList<FilePickerFileType> types = FileTypes();
         IReadOnlyList<IStorageFile> files = await storage.OpenFilePickerAsync(new FilePickerOpenOptions
         {
             Title = Title,
-            AllowMultiple = Multiselect,
             FileTypeFilter = types.Count == 0 ? null : types,
             SuggestedFileType = types.ElementAtOrDefault(FilterIndex - 1),
             SuggestedStartLocation = await StartFolderAsync(storage),
@@ -129,34 +106,7 @@ public sealed class OpenFileDialog : FileDialog
     }
 }
 
-/// <summary>A dialog to choose where to save a file: WPF's <c>Microsoft.Win32.SaveFileDialog</c>.</summary>
-public sealed class SaveFileDialog : FileDialog
-{
-    /// <summary>Whether to ask before overwriting an existing file.</summary>
-    public bool OverwritePrompt { get; set; } = true;
-
-    /// <summary>Kept for source compatibility: whether to ask before creating a new file.</summary>
-    public bool CreatePrompt { get; set; }
-
-    /// <inheritdoc/>
-    protected override async Task<string[]> PickAsync(IStorageProvider storage)
-    {
-        IReadOnlyList<FilePickerFileType> types = FileTypes();
-        IStorageFile? file = await storage.SaveFilePickerAsync(new FilePickerSaveOptions
-        {
-            Title = Title,
-            SuggestedFileName = string.IsNullOrEmpty(FileName) ? null : Path.GetFileName(FileName),
-            DefaultExtension = DefaultExtension(),
-            FileTypeChoices = types.Count == 0 ? null : types,
-            SuggestedFileType = types.ElementAtOrDefault(FilterIndex - 1),
-            ShowOverwritePrompt = OverwritePrompt,
-            SuggestedStartLocation = await StartFolderAsync(storage),
-        });
-        return file is null ? [] : Paths([file]);
-    }
-}
-
-/// <summary>A dialog to choose folders: WPF's <c>Microsoft.Win32.OpenFolderDialog</c>.</summary>
+/// <summary>A dialog to choose a folder: WPF's <c>Microsoft.Win32.OpenFolderDialog</c>.</summary>
 public sealed class OpenFolderDialog
 {
     /// <summary>The dialog's title.</summary>
@@ -165,29 +115,19 @@ public sealed class OpenFolderDialog
     /// <summary>The folder the dialog opens in.</summary>
     public string? InitialDirectory { get; set; }
 
-    /// <summary>Whether the user may choose more than one folder.</summary>
-    public bool Multiselect { get; set; }
-
     /// <summary>The chosen folder's full path.</summary>
     public string FolderName { get; set; } = string.Empty;
 
-    /// <summary>The chosen folders' full paths.</summary>
-    public string[] FolderNames { get; private set; } = [];
-
-    /// <summary>Shows the dialog for the active window and waits for the user.</summary>
-    public bool? ShowDialog() => ShowDialog(null);
-
-    /// <summary>Shows the dialog for <paramref name="owner"/> and waits for the user.</summary>
+    /// <summary>Shows the dialog for <paramref name="owner"/>, or else the active window, and waits for the user.</summary>
     public bool? ShowDialog(Window? owner)
     {
-        TopLevel topLevel = (owner ?? Modal.ActiveWindow()) as TopLevel
+        Window window = owner ?? Modal.ActiveWindow()
             ?? throw new InvalidOperationException("A folder dialog needs a window to belong to.");
-        string[] paths = Modal.Wait(PickAsync(topLevel.StorageProvider));
-        if (paths.Length == 0)
+        string[]? paths = Modal.Wait(PickAsync(window.StorageProvider));
+        if (paths is not { Length: > 0 })
         {
             return false;
         }
-        FolderNames = paths;
         FolderName = paths[0];
         return true;
     }
@@ -198,7 +138,6 @@ public sealed class OpenFolderDialog
         IReadOnlyList<IStorageFolder> folders = await storage.OpenFolderPickerAsync(new FolderPickerOpenOptions
         {
             Title = Title,
-            AllowMultiple = Multiselect,
             SuggestedStartLocation = string.IsNullOrEmpty(start) || !Directory.Exists(start) ? null : await storage.TryGetFolderFromPathAsync(start),
         });
         return folders.Select(f => f.TryGetLocalPath()).OfType<string>().ToArray();

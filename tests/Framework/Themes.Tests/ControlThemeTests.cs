@@ -2,6 +2,8 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Templates;
+using Avalonia.Headless;
+using Avalonia.Input;
 using Avalonia.Styling;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
@@ -83,7 +85,6 @@ public sealed class ControlThemeTests
         });
     }
 
-    // A grid's row.
     public sealed record GridRow(string Name, double Value);
 
     [TestMethod]
@@ -117,6 +118,24 @@ public sealed class ControlThemeTests
             Assert.AreEqual(ScrollBarVisibility.Disabled, TemplatePart<ScrollViewer>(wrapping, "PART_ScrollViewer").HorizontalScrollBarVisibility);
             Assert.IsTrue(wrapping.Bounds.Height > 2 * single.Bounds.Height, $"the text wraps onto several lines ({wrapping.Bounds.Height} vs {single.Bounds.Height})");
             Assert.AreEqual(ScrollBarVisibility.Hidden, TemplatePart<ScrollViewer>(single, "PART_ScrollViewer").HorizontalScrollBarVisibility, "WPF's default");
+            window.Close();
+        });
+    }
+
+    [TestMethod]
+    [DataRow(110, 11, 9, DisplayName = "right of the letters")]
+    [DataRow(110, 0.5, 9, DisplayName = "on the border")]
+    [DataRow(1.5, 11, 0, DisplayName = "in the padding")]
+    public void TextBox_PressedBesideItsLetters_PutsTheCaretAtTheNearestOne_AsWpfDoes(double x, double y, int caret)
+    {
+        HeadlessSession.Run(() =>
+        {
+            var box = new TextBox { Text = "Flow(cfs)", Width = 120, Height = 22 };
+            var window = Show(new StackPanel { Children = { box } });
+            box.SelectAll();
+
+            window.MouseDown(box.TranslatePoint(new Point(x, y), window)!.Value, MouseButton.Left);
+            Assert.AreEqual((caret, caret), (box.SelectionStart, box.SelectionEnd));
             window.Close();
         });
     }

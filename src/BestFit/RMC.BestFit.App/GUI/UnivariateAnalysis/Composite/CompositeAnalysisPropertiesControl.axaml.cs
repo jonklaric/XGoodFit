@@ -1,11 +1,5 @@
-// XGoodFit port of upstream's GUI/UnivariateAnalysis/Composite/CompositeAnalysisPropertiesControl.xaml.cs, as the
-// Univariate properties panel's: the dependency properties are Avalonia styled properties with upstream's callback,
-// and the XAML's PreviewMouseLeftButtonDown handlers are added in the constructor (WpfCompat's mouse events). The
-// sorted, live views of the input data and of the analyses are WpfCompat's CollectionViewSource, which the combo
-// boxes get keeping their selection (SetItemsSourceKeepingSelection), as WPF's do. Avalonia's XAML can't name grid
-// columns, so the weight column is found by position; a column's Visibility is its IsVisible, and the weight cells'
-// style is a ControlTheme whose DataTrigger is NumericControls' DataTrigger.Binding. The dispatcher's Post is WPF's
-// BeginInvoke; the cursors, message box enums, main window, tool tips and Visibility are WpfCompat's.
+// XGoodFit port of upstream's GUI/UnivariateAnalysis/Composite/CompositeAnalysisPropertiesControl.xaml.cs. Each
+// change is noted where it's made, except the plain mappings in docs/porting-guide.md.
 using Numerics.Data.Statistics;
 using Numerics.Utilities;
 using FrameworkInterfaces;
@@ -134,42 +128,14 @@ namespace RMC_BestFit
             newElement.PropertyChanged += thisControl.Element_PropertyChanged;
             thisControl._previousName = newElement.Name;
             thisControl.PropertyAttributes.GetClassAttributes(newElement);
-            // XGoodFit port: without the previous element in the input data selector (see ReconcileWithoutPreviousElement).
-            thisControl.ReconcileWithoutPreviousElement(e.OldValue, () =>
+            // XGoodFit port: without the previous element in the input data selector (see SelectorItems).
+            SelectorItems.ReconcileWithoutPreviousElement(e.OldValue, () =>
             {
                 thisControl.LoadInputData();
                 thisControl.LoadUnivariateAnalyses();
             }, (ComboBox)((Border)thisControl.InputDataComboBox.InnerContent).Child);
             thisControl.UpdateInputDataValidationBorder();
             thisControl.SelectCurrentInputDataItem(thisControl._inputDataInnerComboBox);
-        }
-
-        /// <summary>
-        /// XGoodFit port: reconciles the source lists for a new element with the source selectors' data context gone,
-        /// so that the previous element, which their two-way bindings still have as their source until the Element
-        /// change reaches them, isn't written. When the reconciliation takes the previous project's selected input data
-        /// from the list, Avalonia's selector writes the new selection back into the previous element; WPF's binding
-        /// writes nothing into a source its path has left.
-        /// </summary>
-        /// <param name="previous">The previous element; without one, no binding has a stale source.</param>
-        /// <param name="reconcile">The reconciliation.</param>
-        /// <param name="selectors">The selectors whose selection is bound to the element's sources.</param>
-        private void ReconcileWithoutPreviousElement(object previous, Action reconcile, params ComboBox[] selectors)
-        {
-            if (previous == null)
-            {
-                reconcile();
-                return;
-            }
-            foreach (ComboBox selector in selectors) selector.DataContext = null;
-            try
-            {
-                reconcile();
-            }
-            finally
-            {
-                foreach (ComboBox selector in selectors) selector.ClearValue(DataContextProperty);
-            }
         }
 
         /// <summary>
@@ -655,6 +621,7 @@ namespace RMC_BestFit
                 csv.SortDescriptions.Add(new SortDescription(nameof(InputDataSelectionItem.SortKey), ListSortDirection.Ascending));
                 var view = csv.View;
                 view.MoveCurrentToPosition(-1);
+                // XGoodFit port: a plain set would first write null through the bound selection into the element.
                 cmbo.SetItemsSourceKeepingSelection(view);
             }
             SelectCurrentInputDataItem(cmbo);
@@ -816,9 +783,8 @@ namespace RMC_BestFit
         private void SetDataGridStyle()
         {
             // XGoodFit port: styles are ControlThemes, whose BasedOn is WPF's basedOn (see RightCellTheme). The
-            // DataTrigger is NumericControls' DataTrigger.Binding, bound to IsWeightValid, with a nested style for the
-            // trigger's value. A setter can't hold a control for every cell, as WPF's can: the tool tip is its text,
-            // which Avalonia shows in a tool tip, as WPF showed the ToolTip.
+            // DataTrigger is NumericControls' DataTrigger.Binding, with a nested style for the trigger's value. A setter
+            // can't hold a control for every cell, as WPF's can, so the tool tip is its text.
             var weightStyle = new ControlTheme(typeof(DataGridCell)) { BasedOn = RightCellTheme() };
             weightStyle.Setters.Add(new Setter(NumericControls.DataTrigger.BindingProperty, new Binding("IsWeightValid")));
             var dt1 = new Style(x => x.Nesting().PropertyEquals(NumericControls.DataTrigger.BindingProperty, false));
@@ -829,22 +795,12 @@ namespace RMC_BestFit
             WeightColumn.CellTheme = weightStyle;
         }
 
-        /// <summary>
-        /// XGoodFit port: upstream's WeightColumn, the analyses grid's second column (Avalonia's XAML can't name a
-        /// column).
-        /// </summary>
+        // XGoodFit port: upstream's named grid column, which Avalonia's XAML can't name.
         private DataGridTextColumn WeightColumn => (DataGridTextColumn)CompositeFunctionDataGrid.Columns[1];
 
-        /// <summary>
-        /// XGoodFit port: the Right_CellStyle theme, as WPF's FindResource finds it, for the weight cells' theme.
-        /// </summary>
-        /// <returns>The theme.</returns>
-        /// <remarks>
-        /// WPF's FindResource reaches the application's resources from any element; Avalonia's only from one in a
-        /// window. And WPF's local CellStyle replaces the XAML's DynamicResource reference, where Avalonia's
-        /// reference is a binding that a local value doesn't clear: the next resource change would put the plain
-        /// theme back. So the binding goes (as ParameterPriorsControl's header themes).
-        /// </remarks>
+        // XGoodFit port: WPF's FindResource("Right_CellStyle"), which reaches the application's resources from any
+        // element; Avalonia's only from one in a window. The XAML's binding goes, as in ParameterPriorsControl's
+        // HeaderThemeOf.
         private ControlTheme RightCellTheme()
         {
             var theme = (this.TryFindResource("Right_CellStyle") ?? Application.Current?.TryFindResource("Right_CellStyle")) as ControlTheme;

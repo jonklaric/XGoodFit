@@ -29,14 +29,9 @@ namespace FrameworkUI
         public event EventHandler<RoutedEventArgs>? Apply_Click;
 
         /// <summary>
-        /// Initializes a new instance of the <see cref="OptionsDialog"/> class without a main window, for
-        /// Avalonia's XAML loader and designer.
-        /// </summary>
-        /// <remarks>
-        /// XGoodFit addition: Avalonia's runtime XAML loader needs a public parameterless constructor
-        /// (build warning AVLN3001). Applying options needs the main window, so the application uses
+        /// XGoodFit addition: for Avalonia's XAML loader (build warning AVLN3001); the application uses
         /// <see cref="OptionsDialog(MainWindow)"/>.
-        /// </remarks>
+        /// </summary>
         public OptionsDialog()
         {
             InitializeComponent();

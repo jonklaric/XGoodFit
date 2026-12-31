@@ -15,12 +15,6 @@ namespace WpfCompat.Input;
 /// </remarks>
 public class RoutedCommand : ICommand
 {
-    /// <summary>Creates an unnamed command.</summary>
-    public RoutedCommand()
-        : this(string.Empty, typeof(RoutedCommand))
-    {
-    }
-
     /// <summary>Creates a command.</summary>
     /// <param name="name">The command's name, for diagnostics.</param>
     /// <param name="ownerType">The type that declares the command.</param>

@@ -101,23 +101,17 @@ internal static class PlotTesting
         return centre;
     }
 
-    /// <summary>Drags with <paramref name="button"/> from <paramref name="from"/> to <paramref name="to"/>, in window coordinates.</summary>
-    public static void Drag(Window window, Point from, Point to, MouseButton button = MouseButton.Left)
+    /// <summary>Drags with the left button from <paramref name="from"/> to <paramref name="to"/>, in window coordinates.</summary>
+    public static void Drag(Window window, Point from, Point to)
     {
-        RawInputModifiers held = button switch
-        {
-            MouseButton.Right => RawInputModifiers.RightMouseButton,
-            MouseButton.Middle => RawInputModifiers.MiddleMouseButton,
-            _ => RawInputModifiers.LeftMouseButton,
-        };
         window.MouseMove(from);
-        window.MouseDown(from, button);
+        window.MouseDown(from, MouseButton.Left);
         for (int step = 1; step <= 5; step++)
         {
-            window.MouseMove(from + (to - from) * step / 5, held);
+            window.MouseMove(from + (to - from) * step / 5, RawInputModifiers.LeftMouseButton);
             Dispatcher.UIThread.RunJobs();
         }
-        window.MouseUp(to, button);
+        window.MouseUp(to, MouseButton.Left);
         Settle();
     }
 
@@ -137,28 +131,19 @@ internal static class PlotTesting
         return new DataPoint(x.InverseTransform(local.X), y.InverseTransform(local.Y));
     }
 
-    /// <summary>Runs <paramref name="answer"/> on the next window of type T that opens, once it's ready (see GenericControls.Tests).</summary>
-    public static IDisposable WhenOpened<T>(Action<T> answer) where T : Window
-    {
-        IDisposable? handler = null;
-        handler = Window.WindowOpenedEvent.AddClassHandler<T>((window, _) =>
-        {
-            handler?.Dispose();
-            Dispatcher.UIThread.Post(() => answer(window), DispatcherPriority.Background);
-        });
-        return handler;
-    }
-
     /// <summary>
-    /// Closes any message box that opens, keeping its text: a failed save shows one, which would otherwise
-    /// wait for a click forever.
+    /// Answers any message box that opens with its last button (OK, No or Cancel), keeping its text: a failed save
+    /// shows one, which would otherwise wait for a click forever.
     /// </summary>
     public static IDisposable CloseMessageBoxes(List<string> messages) =>
         Window.WindowOpenedEvent.AddClassHandler<GenericControls.MessageBoxWindow>((window, _) =>
             Dispatcher.UIThread.Post(() =>
             {
                 messages.Add(window.FindControl<TextBlock>("MessageText")?.Text ?? string.Empty);
-                window.Close();
+                if (window.IsVisible) // the test may have answered it first
+                {
+                    RaiseClick(window.FindControl<StackPanel>("ButtonPanel")!.Children.OfType<Button>().Last());
+                }
             }, DispatcherPriority.Background));
 
     /// <summary>Raises a button's or menu item's Click, as a click would.</summary>
@@ -219,8 +204,7 @@ internal static class PlotTesting
     /// A window as the demo's: the plot with its toolbar on the right, and the properties control in a
     /// 280-pixel column beside them.
     /// </summary>
-    public static (Window Window, Wpf.Plot Plot, OxyPlotToolbar Toolbar, OxyPlotPropertiesControl Properties) ShowDemo(
-        Wpf.Plot? plot = null, double width = 1100, double height = 600)
+    public static (Window Window, Wpf.Plot Plot, OxyPlotToolbar Toolbar, OxyPlotPropertiesControl Properties) ShowDemo(Wpf.Plot? plot = null)
     {
         plot ??= LinePlot();
         var toolbar = new OxyPlotToolbar
@@ -235,7 +219,7 @@ internal static class PlotTesting
         Grid.SetColumn(properties, 1);
         var plotHost = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), Children = { plot, toolbar } };
         var root = new Grid { ColumnDefinitions = new ColumnDefinitions("*,280"), Children = { plotHost, properties } };
-        Window window = Show(root, width, height);
+        Window window = Show(root);
         return (window, plot, toolbar, properties);
     }
 }

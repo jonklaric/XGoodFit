@@ -9,20 +9,14 @@ namespace RMC.BestFit.App.Tests.XGoodFit
     /// <summary>
     /// XGoodFit addition: RMC-BestFit's walkthrough "Synthetic data: recognizing nonstationary trend shapes"
     /// (examples/4-univariate-distribution-analysis/1-univariate-analysis/5-nonstationary-ffa/nsffa-synthetic-data.md),
-    /// followed through the main window.
+    /// followed through the main window. docs/walkthrough-coverage/univariate.md maps each claim to its test.
     /// </summary>
-    /// <remarks>
-    /// The nine chronology figures, the index-51 frequency figure and the native exports are compared, point for point,
-    /// by <see cref="UnivariateAnalysisViewTests.Plots_EqualRmcBestFitsExports_AndTheWalkthroughsFigures"/>.
-    /// docs/walkthrough-coverage/univariate.md maps each claim to its test.
-    /// </remarks>
     [TestClass]
     [DoNotParallelize]
     public sealed class WalkthroughSyntheticTrendsTests
     {
         private static readonly WalkthroughExample Example = new WalkthroughExample("nsffa-synthetic-data");
 
-        /// <summary>Closes the example.</summary>
         [ClassCleanup(ClassCleanupBehavior.EndOfClass)]
         public static void CloseExample() => Example.Close();
 
@@ -48,9 +42,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         }
 
         /// <summary>
-        /// Steps 1-2 and 5 and the trend table: each Normal fit uses its own dataset, varies the mean with its named trend and
-        /// keeps the standard deviation constant, from start index 1, evaluated at index 51 with alpha 0.5; no quantile
-        /// priors; and no model-average element.
+        /// Steps 1-2 and 5 and the trend table: each fit's input, trend and trend settings; and no model-average
+        /// element.
         /// </summary>
         [TestMethod]
         public void Analyses_HaveTheWalkthroughsTrendModels()
@@ -72,9 +65,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         }
 
         /// <summary>
-        /// "Saved conditional results" and step 3: each fit's chains, thinning and draws, DIC, 1% AEP at index 51 and limits,
-        /// R-hat and ESS, with DE-MCzs, seed 12345, posterior mean parameters and 90% intervals; the sinusoidal fit's
-        /// frequency of about 0.0140238 cycles per index; and Select Parameter choosing Mean (µ) (α) for the constant trend.
+        /// "Saved conditional results" and step 3: each fit's settings and results at index 51, the sinusoidal fit's
+        /// frequency, and Select Parameter for the constant trend.
         /// </summary>
         [TestMethod]
         public void Analyses_ShowTheSavedResults()
@@ -114,7 +106,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                     var element = Example.Element<UnivariateAnalysis>("NSFFA - Cubic Trend");
                     var (view, properties) = Example.Open<UnivariateAnalysisControl, UnivariateAnalysisPropertiesControl>(element);
                     var saved = element.AnalysisResults;
-                    Example.Estimate(view, view.FrequencyCurveTable, properties.EstimateButton, BestFitShell.RunLimit);
+                    Example.Estimate(view, view.FrequencyCurveTable, properties.EstimateButton, properties.CancelButton);
                     Assert.AreNotSame(saved, element.AnalysisResults, "a new run");
                     AssertResult(Parts(view), Parts(properties), Results.Single(r => r.Name == "NSFFA - Cubic Trend"));
                 }
@@ -139,10 +131,9 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         private static readonly BayesianResult[] Results =
         {
             new("NSFFA - Constant Trend", "Posterior Mean", "136.38", "131.593", "141.608", "90%", "0.99979", "9,148", "837.739", "4", "20", "10000"),
-            // The walkthrough gives the cubic fit a largest R-hat of 1.00004 and a smallest ESS of 9,028, which no parameter of
-            // the saved run has: its stored diagnostics (MCMCResults, written at sampling time and loaded as saved), which
-            // RMC-BestFit's MCMC Report shows, are 1.0005 (the standard deviation's) and 9,523. Its quantiles and DIC are the
-            // walkthrough's. The element was saved again on 30 September 2026, after the others (16 July).
+            // The cubic fit's R-hat and ESS are the saved run's, as RMC-BestFit's MCMC Report shows them, not the walkthrough's
+            // (IssuesToRaise/RMC-BestFit-walkthroughs-describe-earlier-example-states.md): the element was saved again on 30
+            // September 2026, after the others (16 July).
             new("NSFFA - Cubic Trend", "Posterior Mean", "147.297", "142.032", "153.179", "90%", "1.0005", "9,523", "831.867", "10", "50", "10000"),
             new("NSFFA - Exponential Trend", "Posterior Mean", "176.446", "171.427", "181.93", "90%", "1.00019", "9,296", "836.514", "6", "30", "10000"),
             new("NSFFA - Linear Trend", "Posterior Mean", "141.964", "137.165", "147.315", "90%", "1.00040", "9,625", "839.377", "6", "30", "10000"),

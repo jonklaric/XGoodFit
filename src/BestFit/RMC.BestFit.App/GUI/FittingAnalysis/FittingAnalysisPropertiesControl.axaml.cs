@@ -1,8 +1,5 @@
-// XGoodFit port: Avalonia's controls, with WpfCompat's Visibility, cursor, message box types, mouse events,
-// main window and collection view. The dependency properties are styled properties with upstream's callback,
-// and the XAML's PreviewMouseLeftButtonDown handlers are added in the constructor. The input data combo box
-// gets its sorted items with WpfCompat's SetItemsSourceKeepingSelection, which keeps its bound selection as
-// WPF does (Avalonia's would write null to the analysis first).
+// XGoodFit port of upstream's GUI/FittingAnalysis/FittingAnalysisPropertiesControl.xaml.cs. Each change is noted
+// where it's made, except the plain mappings in docs/porting-guide.md.
 using FrameworkInterfaces;
 using FrameworkUI;
 using GenericControls;
@@ -432,6 +429,7 @@ namespace RMC_BestFit
             csv.SortDescriptions.Add(new SortDescription(nameof(IElement.Name), ListSortDirection.Ascending));
             var view = csv.View;
             view.MoveCurrentToPosition(-1);
+            // XGoodFit port: a plain set would first write null through the bound selection into the element.
             cmbo.SetItemsSourceKeepingSelection(view);
         }
 

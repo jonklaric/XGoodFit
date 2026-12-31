@@ -1,5 +1,4 @@
 using System.Linq;
-using Avalonia.Controls;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using RMC.BestFit.UI;
 using RMC_BestFit;
@@ -10,15 +9,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
     /// <summary>
     /// XGoodFit addition: RMC-BestFit's walkthrough "Kamp at Zwettl: adding historical evidence and quantile priors"
     /// (examples/4-univariate-distribution-analysis/1-univariate-analysis/1-information-expansion/viglione-et-al-2013.md),
-    /// followed through the main window.
+    /// followed through the main window. docs/walkthrough-coverage/univariate.md maps each claim to its test.
     /// </summary>
-    /// <remarks>
-    /// The walkthrough's figures of the analyses' plots are compared, point for point, by
-    /// <see cref="UnivariateAnalysisViewTests.Plots_EqualRmcBestFitsExports_AndTheWalkthroughsFigures"/> and
-    /// <see cref="SharedAnalysisControlsTests.DiagnosticPlots_DrawTheStoredResults_AsRmcBestFitDid"/>; these tests read
-    /// the walkthrough's values where it tells the user to, and compare the figures no other test does (the chronology
-    /// and the trace's companion). docs/walkthrough-coverage/univariate.md maps each claim to its test.
-    /// </remarks>
     [TestClass]
     [DoNotParallelize]
     public sealed class WalkthroughViglioneTests
@@ -26,14 +18,11 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         private const string Folder = "4-univariate-distribution-analysis/1-univariate-analysis/1-information-expansion/";
         private static readonly WalkthroughExample Example = new WalkthroughExample("viglione-et-al-2013");
 
-        /// <summary>Closes the example.</summary>
         [ClassCleanup(ClassCleanupBehavior.EndOfClass)]
         public static void CloseExample() => Example.Close();
 
         /// <summary>
-        /// The input table and steps 1-2: each input's records, the 2002 flood in the longer record, the Temporal Expansion
-        /// inputs' three intervals and their 1600-1950 window (348 years below its threshold, none above), and the label
-        /// the 1951-2005 inputs retain.
+        /// The input table and steps 1-2: each input's records, intervals and 1600-1950 window.
         /// </summary>
         [TestMethod]
         public void Inputs_HoldTheWalkthroughsRecords()
@@ -65,9 +54,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                         // "The saved perception window spans 1600–1950 at 300 m³/s, with 348 events below and zero
                         // additional unentered events above": the 351 years less the three entered intervals.
                         SelectTab(view, "Threshold Data");
-                        string[] window = Row(view.ThresholdDataGrid, 0);
-                        Assert.AreEqual("1600|1950|300|0", string.Join("|", window), name + ": the window");
-                        Assert.AreEqual(348, 1950 - 1600 + 1 - intervals - int.Parse(window[3]), name + ": the years below the threshold");
+                        Assert.AreEqual("1600|1950|300|0", string.Join("|", Row(view.ThresholdDataGrid, 0)), name + ": the window");
+                        Assert.AreEqual(348, ((RMC.BestFit.Models.ThresholdData)view.Element.DataFrame.ThresholdSeries[0]).NumberBelow, name + ": the years below the threshold");
                     }
                     Example.CloseDocuments();
                 }
@@ -75,9 +63,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         }
 
         /// <summary>
-        /// "Saved settings and results" and step 5: each alternative's GEV model, point estimator, 1% AEP and limits,
-        /// interval, largest R-hat and smallest ESS, and the sampler settings (DE-MCzs, six chains, thinning 30, seed
-        /// 12345, 10,000 draws, Jeffreys' rule; 1,750/3,500 warmup/iterations but 1,200/2,400 for the three-prior fit).
+        /// "Saved settings and results" and step 5. The three-prior fit has a shorter warmup and fewer iterations than
+        /// the others.
         /// </summary>
         [TestMethod]
         public void Analyses_ShowTheSavedResultsAndSettings()
@@ -102,10 +89,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         }
 
         /// <summary>
-        /// "Find these results" and the parameter summary table: the MCMC Report's posterior means, medians and limits of
-        /// MCMC - Systematic (1951-2001), and Select Parameter choosing Location (ξ) in the Kernel Density, Markov Chain
-        /// Traces and Autocorrelation views (whose plots are compared with the native exports elsewhere): the density's
-        /// summary shows the same values.
+        /// "Find these results" and the parameter summary table of MCMC - Systematic (1951-2001): the MCMC Report, and
+        /// Select Parameter in the diagnostic views, whose plots UnivariateAnalysisViewTests compares.
         /// </summary>
         [TestMethod]
         public void FirstAnalysis_ReportsTheParameterSummaries()
@@ -175,12 +160,12 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             {
                 var input = Example.Element<InputData>("Systematic (1951-2001) + Temporal Expansion");
                 Example.Open<InputDataControl, InputDataPropertiesControl>(input);
-                UnivariateAnalysisTesting.AssertFigure(input.ChronologyPlot, Figure(Folder + "images/viglione-et-al-2013-historical-chronology.plotspec.json.gz"), "the chronology");
+                UnivariateAnalysisTesting.AssertFigure(input.ChronologyPlot, SharedControlsTesting.NativePlot(Folder + "images/viglione-et-al-2013-historical-chronology.plotspec.json.gz"), "the chronology");
                 Example.CloseDocuments();
 
                 var (view, _) = Example.Open<UnivariateAnalysis, UnivariateAnalysisControl, UnivariateAnalysisPropertiesControl>("MCMC - Systematic (1951-2001)");
                 SelectTab(view, "Markov Chain Traces");
-                UnivariateAnalysisTesting.AssertFigure(view.MarkovChainTraceControl.Plot, Figure(Folder + "images/viglione-et-al-2013-trace.plotspec.json.gz"), "the trace");
+                UnivariateAnalysisTesting.AssertFigure(view.MarkovChainTraceControl.Plot, SharedControlsTesting.NativePlot(Folder + "images/viglione-et-al-2013-trace.plotspec.json.gz"), "the trace");
             });
         }
 

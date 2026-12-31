@@ -107,7 +107,8 @@ namespace RMC.BestFit.UI
         /// <summary>
         /// The array of invalid characters that cannot be used in project names.
         /// </summary>
-        private static readonly char[] _InvalidNameCharacters = new List<char>(Path.GetInvalidFileNameChars()) { '\'', '[', ']' }.ToArray();
+        // XGoodFit port: Windows' invalid characters on every OS, or a project named elsewhere is invalid there.
+        private static readonly char[] _InvalidNameCharacters = new List<char>(WpfCompat.FileNames.InvalidCharacters) { '\'', '[', ']' }.ToArray();
 
         /// <summary>
         /// Delegate method to raise event when a version 1.0 project is opened.

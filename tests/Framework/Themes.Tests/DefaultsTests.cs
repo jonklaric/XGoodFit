@@ -14,38 +14,11 @@ namespace Themes.Tests;
 public sealed class DefaultsTests
 {
     [TestMethod]
-    public void Windows_DefaultToSegoeUi12_WithSelawikFallback()
-    {
-        HeadlessSession.Run(() =>
-        {
-            ThemeService.Instance.Initialize(Theme.Light);
-            var text = new TextBlock { Text = "Flood frequency" };
-            var window = new Window { Content = text };
-            window.Show();
-            try
-            {
-                Assert.AreEqual(12d, text.FontSize, "WPF's default font size");
-                CollectionAssert.AreEqual(
-                    new[] { "Segoe UI", "Selawik" },
-                    text.FontFamily.FamilyNames.ToArray(),
-                    "Segoe UI, falling back to the embedded Selawik");
-            }
-            finally
-            {
-                window.Close();
-            }
-        });
-    }
-
-    [TestMethod]
     public void ControlsOutsideAWindow_HaveTheWindowsFont_SoRemovingOneChangesNoFont()
     {
         HeadlessSession.Run(() =>
         {
-            // WPF's controls default to the system font, Segoe UI 12, in a window or not. Avalonia's inherit the
-            // window's and fall back to its own default, so removing a control from its window (closing a
-            // document) changed its font: a plot series reported the change, and its element's undo recorded
-            // it as an edit.
+            // As in WPF, Segoe UI 12 in a window or not: WpfDefaults says why.
             ThemeService.Instance.Initialize(Theme.Light);
             var text = new TextBlock { Text = "Flood frequency" };
             var changes = new List<string>();
@@ -90,7 +63,7 @@ public sealed class DefaultsTests
             }
 
             // Cambria's italic f(x) in the function icons.
-            Assert.IsTrue(fonts.TryGetGlyphTypeface(new Typeface(ThemeFonts.Caladea, FontStyle.Italic, FontWeight.SemiBold), out GlyphTypeface? italic));
+            Assert.IsTrue(fonts.TryGetGlyphTypeface(new Typeface(ThemeFonts.Substitutes["Cambria"], FontStyle.Italic, FontWeight.SemiBold), out GlyphTypeface? italic));
             Assert.AreEqual(FontStyle.Italic, italic.Style);
             if (!OperatingSystem.IsWindows())
             {

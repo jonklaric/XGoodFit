@@ -23,7 +23,6 @@ namespace RMC.BestFit.App.Tests
             Styles.Add(new AvalonDockTheme());
         }
 
-        /// <summary>Builds the headless application.</summary>
         public static AppBuilder BuildAvaloniaApp() =>
             AppBuilder.Configure<TestApp>()
                 .UseSkia()
@@ -39,12 +38,7 @@ namespace RMC.BestFit.App.Tests
         private static HeadlessUnitTestSession _session;
 
         /// <summary>Starts the session and its application.</summary>
-        /// <param name="context">The test context.</param>
-        /// <remarks>
-        /// Upstream's tests run in parallel, and Avalonia makes the first thread that creates a dispatcher
-        /// its UI thread. So the application starts here, before any test can create Avalonia objects on
-        /// its own thread.
-        /// </remarks>
+        /// <remarks>Before any test can create Avalonia objects: see RMC.BestFit.UI.Tests' HeadlessSession.</remarks>
         [AssemblyInitialize]
         public static void Start(TestContext context)
         {
@@ -53,22 +47,15 @@ namespace RMC.BestFit.App.Tests
         }
 
         /// <summary>Stops the session.</summary>
-        /// <remarks>
-        /// MSTest 3.6 can run the assembly cleanup more than once, on several threads, when parallel tests
-        /// finish together, so only the first call disposes the session (a second Dispose throws).
-        /// </remarks>
+        /// <remarks>Only once, as MSTest can call this more than once: see RMC.BestFit.UI.Tests' HeadlessSession.</remarks>
         [AssemblyCleanup]
         public static void Stop() => Interlocked.Exchange(ref _session, null)?.Dispose();
 
         /// <summary>Runs a function on the Avalonia UI thread and waits for its result.</summary>
-        /// <typeparam name="T">The function's result type.</typeparam>
-        /// <param name="function">The function.</param>
-        /// <returns>The function's result.</returns>
         public static T Run<T>(Func<T> function) =>
             _session.Dispatch(function, CancellationToken.None).GetAwaiter().GetResult();
 
         /// <summary>Runs an action on the Avalonia UI thread and waits for it.</summary>
-        /// <param name="action">The action.</param>
         public static void Run(Action action) =>
             _session.Dispatch(action, CancellationToken.None).GetAwaiter().GetResult();
     }

@@ -1,13 +1,5 @@
-// XGoodFit port of upstream's GUI/BivariateAnalysis/CoincidentFrequency/CoincidentFrequencyControl.xaml.cs, as the
-// Composite view's: the dependency property is an Avalonia styled property with upstream's callback; the XAML's
-// PreviewMouseDown handler and the label's MouseLeftButtonUp handler are added in the constructor (WpfCompat's mouse
-// events), and Avalonia's GetVisualAt is WPF's hit test. The plot host takes the element's plot with WpfCompat's
-// TakeContent (WPF's Content). Avalonia's XAML can't name grid columns, so upstream's named columns are found by
-// position, and their bindings are Avalonia's reflection bindings; the response grid's columns bind the row views'
-// values with compiled bindings, in WPF's binding culture. The response cells are found among the realized rows
-// (ProDataGrid has no item container generator), and their error look is taken off with the resource references
-// that set it. The dispatcher's Post is WPF's BeginInvoke; the cursors, colour converter, Point3D and tool tips are
-// WpfCompat's.
+// XGoodFit port of upstream's GUI/BivariateAnalysis/CoincidentFrequency/CoincidentFrequencyControl.xaml.cs. Each
+// change is noted where it's made, except the plain mappings in docs/porting-guide.md.
 using OxyPlot;
 using OxyPlot.Wpf;
 using OxyPlotControls;
@@ -23,6 +15,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Data;
+using Avalonia.Data.Converters;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Media;
@@ -143,30 +136,11 @@ namespace RMC_BestFit
         /// </summary>
         private Plot FrequencyPlot => Element?.FrequencyPlot;
 
-        /// <summary>
-        /// XGoodFit port: upstream's UpperColumn, the frequency curve table's second column (Avalonia's XAML can't
-        /// name a column).
-        /// </summary>
+        // XGoodFit port: upstream's named grid columns that the code uses, which Avalonia's XAML can't name.
         private DataGridTextColumn UpperColumn => (DataGridTextColumn)FrequencyCurveTable.Columns[1];
-
-        /// <summary>
-        /// XGoodFit port: upstream's LowerColumn, the frequency curve table's third column.
-        /// </summary>
         private DataGridTextColumn LowerColumn => (DataGridTextColumn)FrequencyCurveTable.Columns[2];
-
-        /// <summary>
-        /// XGoodFit port: upstream's PredictiveColumn, the frequency curve table's fourth column.
-        /// </summary>
         private DataGridTextColumn PredictiveColumn => (DataGridTextColumn)FrequencyCurveTable.Columns[3];
-
-        /// <summary>
-        /// XGoodFit port: upstream's ModeColumn, the frequency curve table's fifth column.
-        /// </summary>
         private DataGridTextColumn ModeColumn => (DataGridTextColumn)FrequencyCurveTable.Columns[4];
-
-        /// <summary>
-        /// XGoodFit port: upstream's StatValueColumn, the summary statistics table's second column.
-        /// </summary>
         private DataGridTextColumn StatValueColumn => (DataGridTextColumn)SummaryStatisticsTable.Columns[1];
 
         /// <summary>
@@ -253,7 +227,6 @@ namespace RMC_BestFit
         {
             if (!Dispatcher.CheckAccess())
             {
-                // XGoodFit port: Avalonia's Post is WPF's BeginInvoke.
                 Dispatcher.Post(new Action(() => Element_PropertyChanged(sender, e)));
                 return;
             }
@@ -858,8 +831,12 @@ namespace RMC_BestFit
                 Header = header,
                 // XGoodFit port: a compiled binding to the row view's string indexer, which converts in WPF's binding
                 // culture (FormattingCulture, plan §5.2) where WPF's names none. Avalonia's reflection binding can't
-                // choose among DataRowView's three indexers, so its "[" + raw + "]" shows nothing.
+                // choose among DataRowView's three indexers, so its "[" + raw + "]" shows nothing. WPF binds the column,
+                // a double; the indexer is an object, so the text is converted here, or the table would read it in
+                // the machine's culture.
                 Binding = CompiledBinding.Create<System.Data.DataRowView, object>(row => row[raw],
+                    converter: new FuncValueConverter<object, object>(value => value,
+                        text => DefaultValueConverter.Instance.ConvertBack(text, typeof(double), null, FormattingCulture.Current)),
                     stringFormat: "G",
                     updateSourceTrigger: Avalonia.Data.UpdateSourceTrigger.LostFocus,
                     converterCulture: FormattingCulture.Current),
@@ -957,7 +934,6 @@ namespace RMC_BestFit
         /// </remarks>
         private void ScheduleBivariateGridValidation()
         {
-            // XGoodFit port: Avalonia's Post is WPF's BeginInvoke.
             if (!Dispatcher.CheckAccess())
             {
                 Dispatcher.Post(new Action(ScheduleBivariateGridValidation));
@@ -978,7 +954,6 @@ namespace RMC_BestFit
         private void ScheduleBivariateGridRowValidation(int rowIndex)
         {
             if (rowIndex < 0) return;
-            // XGoodFit port: Avalonia's Post is WPF's BeginInvoke.
             Dispatcher.Post(
                 new Action(() => ValidateBivariateGridRow(rowIndex)),
                 Avalonia.Threading.DispatcherPriority.Loaded);
@@ -1069,39 +1044,20 @@ namespace RMC_BestFit
         /// </remarks>
         private static void SetCellValidation(DataGridCell cell, ResponseGridCellValidationResult validation)
         {
-            // XGoodFit port: Background, BorderBrush, BorderThickness and Padding are TemplatedControl's, and a
-            // tool tip is ToolTip.Tip. A resource reference is a binding, which Avalonia's ClearValue leaves in
-            // place: it goes first (ClearResourceReference).
+            // XGoodFit port: BorderThickness and Padding are TemplatedControl's, and a tool tip is ToolTip.Tip. The
+            // grid's style gives an invalid cell its brushes: Avalonia's ClearValue leaves resource references in place.
+            cell.Classes.Set("invalid", !validation.IsValid);
             if (!validation.IsValid)
             {
-                cell.SetResourceReference(TemplatedControl.BackgroundProperty, "DataGrid.Cell.Error.Background");
-                cell.SetResourceReference(TemplatedControl.BorderBrushProperty, "DataGrid.Cell.Error.Border");
                 cell.BorderThickness = new Thickness(1.0);
                 cell.ToolTip = validation.ToolTip;
                 return;
             }
 
             cell.ClearValue(TemplatedControl.BorderThicknessProperty);
-            ClearResourceReference(cell, TemplatedControl.BorderBrushProperty);
-            ClearResourceReference(cell, TemplatedControl.BackgroundProperty);
             cell.ClearValue(TemplatedControl.PaddingProperty);
             cell.ClearValue(Control.MarginProperty);
             cell.ClearValue(ToolTip.TipProperty);
-        }
-
-        /// <summary>
-        /// XGoodFit port: WPF's ClearValue of a property set by a resource reference.
-        /// </summary>
-        /// <param name="cell">The cell.</param>
-        /// <param name="property">The property.</param>
-        /// <remarks>
-        /// WpfCompat's SetResourceReference binds the property to the resource, as WPF's does; Avalonia's
-        /// ClearValue doesn't remove a binding, so the binding is disposed first.
-        /// </remarks>
-        private static void ClearResourceReference(DataGridCell cell, AvaloniaProperty property)
-        {
-            BindingOperations.GetBindingExpressionBase(cell, property)?.Dispose();
-            cell.ClearValue(property);
         }
 
         /// <summary>

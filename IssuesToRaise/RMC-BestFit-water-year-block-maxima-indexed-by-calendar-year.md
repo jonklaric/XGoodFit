@@ -66,7 +66,7 @@ What it affects: the values are right, so a stationary univariate fit, which use
       _dateTime = dateTime;
       _index = dateTime.Year;
   ```
-- Numerics, which returns the event's own date: [`Numerics/Data/Time Series/TimeSeries.cs` lines 1693-1787](https://github.com/USACE-RMC/Numerics/blob/7e8e8d1c5f26e045a35ec9fc09367de95ed05b02/Numerics/Data/Time%20Series/TimeSeries.cs#L1693-L1787): it shifts the dates forward so each water year becomes a calendar year (lines 1718-1719), takes each block's maximum with its date (lines 1740-1752), and shifts the dates back (line 1785). The custom-year overload from line 1797 works the same way.
+- Numerics, which returns the event's own date: [`Numerics/Data/Time Series/TimeSeries.cs` lines 1693-1787](https://github.com/USACE-RMC/Numerics/blob/7e8e8d1c5f26e045a35ec9fc09367de95ed05b02/Numerics/Data/Time%20Series/TimeSeries.cs#L1693-L1787): it shifts the dates forward so each water year becomes a calendar year (lines 1718-1719), takes each block's maximum with its date (lines 1740-1752), and shifts the dates back (line 1785). The custom-year overload from line 1797 gathers each block's months without shifting, and also returns the event's own date.
 - The nonstationary likelihood's use of the index, for example [`src/RMC.BestFit/Models/UnivariateDistribution/UnivariateDistribution.cs` line 1482](https://github.com/USACE-RMC/RMC-BestFit/blob/bfce2ddbebb8d75e6cf6e21c4fef8ecfb5058269/src/RMC.BestFit/Models/UnivariateDistribution/UnivariateDistribution.cs#L1482); the bivariate pairing, [`BivariateDistribution.cs` lines 523-543](https://github.com/USACE-RMC/RMC-BestFit/blob/bfce2ddbebb8d75e6cf6e21c4fef8ecfb5058269/src/RMC.BestFit/Models/BivariateDistribution/BivariateDistribution.cs#L523-L543).
 - The walkthrough: [`examples/2-input-data/1-block-maximum/usgs-block-max-example.md` lines 30 and 37](https://github.com/USACE-RMC/RMC-BestFit/blob/bfce2ddbebb8d75e6cf6e21c4fef8ecfb5058269/examples/2-input-data/1-block-maximum/usgs-block-max-example.md#L30-L37).
 
@@ -75,7 +75,8 @@ What it affects: the values are right, so a stationary univariate fit, which use
 Index each block maximum by its block, and keep the event's date:
 
 ```csharp
-// in CreateBlockSeries, for WaterYear and CustomYear blocks starting in month m > 1:
+// in CreateBlockSeries, for blocks that run into the next calendar year: WaterYear with startMonth > 1,
+// and CustomYear with startMonth > endMonth (other blocks keep date.Year)
 int blockYear = date.Month >= startMonth ? date.Year + 1 : date.Year;   // the year the block ends
 var data = new ExactData(blockYear, value) { /* keep DateTime = date */ };
 ```

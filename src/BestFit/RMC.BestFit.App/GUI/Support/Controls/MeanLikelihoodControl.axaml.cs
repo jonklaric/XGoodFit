@@ -1,7 +1,5 @@
-// XGoodFit port of upstream's GUI/Support/Controls/MeanLikelihoodControl.xaml.cs: the dependency properties
-// are Avalonia styled properties with upstream's callbacks; the XAML's PreviewMouseDown handler is added in
-// the constructor (WpfCompat's mouse and toggle events), and Avalonia's GetVisualAt is WPF's hit test. The
-// wait cursor is WpfCompat's.
+// XGoodFit port of upstream's GUI/Support/Controls/MeanLikelihoodControl.xaml.cs. Each change is noted where it's
+// made, except the plain mappings in docs/porting-guide.md.
 using OxyPlot;
 using OxyPlot.Wpf;
 using OxyPlotControls;

@@ -51,10 +51,6 @@ namespace OxyPlot.Wpf
             nameof(Mapping),
             null);
 
-        /// <summary>
-        /// Initializes static members of the <see cref="DataPointSeries" /> class.
-        /// </summary>
-        /// <remarks>XGoodFit port: registers the property-changed callbacks of the styled properties.</remarks>
         static DataPointSeries()
         {
             CanTrackerInterpolatePointsProperty.Changed.AddClassHandler<DataPointSeries>(AppearanceChanged);

@@ -1,14 +1,4 @@
-<!--
-    XGoodFit port of upstream's GUI/TimeSeriesData/TimeSeries/TimeSeriesPropertiesControl.xaml:
-    - The grid's width follows the scroll viewer's viewport (WPF's ViewportWidth is Viewport.Width), and the
-      expanders' Style is their Theme.
-    - The PreviewMouseLeftButtonDown handlers are added in the code-behind (Avalonia has no Preview events in
-      XAML).
-    - The combo boxes' DisplayMemberPath and SelectedValuePath are DisplayMemberBinding and
-      SelectedValueBinding. The entry method items' ToolTip setter is a style of the combo box's items, which
-      keeps their theme (an ItemContainerTheme would replace it).
-    - ToolTip is ToolTip.Tip, and the dates format in WPF's binding culture (WpfCompat's FormattingCulture).
--->
+<!-- XGoodFit port of upstream's GUI/TimeSeriesData/TimeSeries/TimeSeriesPropertiesControl.xaml (see docs/porting-guide.md section 3). -->
 <UserControl x:Class="RMC_BestFit.TimeSeriesPropertiesControl"
              xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"

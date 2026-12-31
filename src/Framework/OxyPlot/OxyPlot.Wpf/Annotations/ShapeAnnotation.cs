@@ -44,10 +44,6 @@ namespace OxyPlot.Wpf
             nameof(StrokeThickness),
             0.0);
 
-        /// <summary>
-        /// Initializes static members of the <see cref="ShapeAnnotation" /> class.
-        /// </summary>
-        /// <remarks>XGoodFit port: registers the property-changed callbacks of the styled properties.</remarks>
         static ShapeAnnotation()
         {
             FillProperty.Changed.AddClassHandler<ShapeAnnotation>(AppearanceChanged);

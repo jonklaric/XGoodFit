@@ -210,7 +210,6 @@ namespace GenericControls
             button.Click += (s, e) =>
             {
                 Result = result;
-                // XGoodFit port: DialogResult is WpfCompat's extension property, reached through this.
                 this.DialogResult = true;
             };
 
@@ -243,6 +242,24 @@ namespace GenericControls
             }
 
             base.OnCloseWindow(sender, e);
+        }
+
+        /// <summary>Gives a window closed without a button the result <see cref="OnCloseWindow"/> gives it.</summary>
+        /// <param name="e">The event arguments.</param>
+        /// <remarks>
+        /// XGoodFit port: on Linux and macOS the title bar is the system's, whose X closes the window without
+        /// the close command.
+        /// </remarks>
+        protected override void OnClosing(WindowClosingEventArgs e)
+        {
+            if (Result == MessageBoxResult.None)
+            {
+                if (_buttonConfig == MessageBoxButton.YesNo)
+                    e.Cancel = true;
+                else
+                    Result = _buttonConfig == MessageBoxButton.OK ? MessageBoxResult.OK : MessageBoxResult.Cancel;
+            }
+            base.OnClosing(e);
         }
     }
 }

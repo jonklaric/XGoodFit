@@ -9,7 +9,7 @@ using RMC.BestFit.UI;
 namespace BestFitFileCompat;
 
 /// <summary>
-/// The file-compatibility suite's reference: what upstream's WPF RMC-BestFit saves (see the project file).
+/// The file-compatibility suite's reference: what upstream's WPF RMC-BestFit saves (Golden/README.md in the tests).
 /// </summary>
 public static class Program
 {
@@ -33,16 +33,12 @@ public static class Program
         "      port changed first (changed/), with the port's own description and state. Files saved on\n" +
         "      Windows (RID win-*, by default the folder's name) must match exactly; elsewhere the platform\n" +
         "      differences are accepted and reported. Fails on anything unexpected; writes summary.txt.\n" +
-        "  BestFitFileCompat.Wpf simulate <port's saved files on Windows> <another OS's descriptions> <output folder> [--only TEXT]\n" +
-        "      Rewrites the port's Windows saves as the port saved them on another OS, from that OS's\n" +
-        "      descriptions (a CI run's artifacts/filecompat/<rid>), to try open-saved on them here.\n" +
         "  BestFitFileCompat.Wpf rerun <examples folder> <run file.json> [--only TEXT]... [--limit MINUTES]\n" +
         "      Estimates every analysis the examples hold as estimated again, with upstream's WPF RMC.BestFit.UI,\n" +
         "      and writes the saved and the new results as tools/Reproducibility's run does with the port\n" +
         "      (docs/reproducibility.md), for its compare step.\n" +
         "Every command runs in the en-US culture, the examples', unless --culture NAME names another.";
 
-    /// <summary>Runs a command (see <see cref="Usage"/>).</summary>
     [STAThread]
     public static int Main(string[] args)
     {
@@ -62,7 +58,6 @@ public static class Program
             "compare" => Compare(args[1], args[2]),
             "state" => State(args[1], args[2], only),
             "open-saved" when args.Length >= 4 => OpenSaved.Run(args[1], args[2], args[3], Option(args, "--rid"), only),
-            "simulate" when args.Length >= 4 => Simulate.Run(args[1], args[2], args[3], only),
             "rerun" => Rerun.Run(args[1], args[2], Options(args, "--only"), TimeSpan.FromMinutes(double.Parse(Option(args, "--limit") ?? "10", CultureInfo.InvariantCulture))),
             _ => Fail(Usage),
         };

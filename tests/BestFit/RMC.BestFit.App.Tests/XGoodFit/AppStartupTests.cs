@@ -19,14 +19,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         public void CreateMainWindow_ShowsTheShell_ForBestFitsProject()
         {
             string folder = Path.Combine(AppContext.BaseDirectory, "AppStartupTests", Guid.NewGuid().ToString("N"));
-            ShellPublicVariables.UserSettingsFolderPath = Path.Combine(folder, "UserSettings") + Path.DirectorySeparatorChar;
-            ShellPublicVariables.UserSettingsFilePath = ShellPublicVariables.UserSettingsFolderPath + "UserSettings.xml";
-            ShellPublicVariables.AvalonDockLayoutFolderPath = Path.Combine(folder, "Layout") + Path.DirectorySeparatorChar;
-            ShellPublicVariables.DefaultAvalonDockLayoutFilePath = ShellPublicVariables.AvalonDockLayoutFolderPath + "AvalonDock.xml";
-            ShellPublicVariables.RecentFileListFolderPath = Path.Combine(folder, "RecentFiles") + Path.DirectorySeparatorChar;
-            ShellPublicVariables.RecentFileListFilePath = ShellPublicVariables.RecentFileListFolderPath + "RecentFileList.xml";
-            ShellPublicVariables.MessageLogFolderPath = Path.Combine(folder, "MessageLog") + Path.DirectorySeparatorChar;
-            ShellPublicVariables.MessageLogFilePath = ShellPublicVariables.MessageLogFolderPath + "MessageLog.txt";
+            ShellPublicVariables.UseFolder(folder);
             UserSettings.CreateAutoRecoverBackup = false;
             WpfTestHost.EnsureResources();
             FrameworkUI.MainWindow window = null;

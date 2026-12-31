@@ -31,13 +31,10 @@ internal static class DataGridSamples
 /// <summary>A row of the copy-paste grid (upstream's GenericControls.Demo SampleDataItem).</summary>
 public sealed class SampleDataItem
 {
-    /// <summary>The item's name.</summary>
     public string Name { get; set; } = "";
 
-    /// <summary>The item's value.</summary>
     public double Value { get; set; }
 
-    /// <summary>The item's category.</summary>
     public string Category { get; set; } = "";
 }
 
@@ -57,7 +54,6 @@ public sealed class SampleRuleRow : DataGridRowItem
     {
     }
 
-    /// <summary>The row's name.</summary>
     public string Name
     {
         get => _name;
@@ -68,7 +64,6 @@ public sealed class SampleRuleRow : DataGridRowItem
         }
     }
 
-    /// <summary>The row's value.</summary>
     public double Value
     {
         get => _value;
@@ -79,7 +74,6 @@ public sealed class SampleRuleRow : DataGridRowItem
         }
     }
 
-    /// <inheritdoc/>
     public override void AddValidationRules()
     {
         AddRule(nameof(Name), () => UniqueRule(nameof(Name), "Names must be unique."), "Names must be unique.");
@@ -87,9 +81,7 @@ public sealed class SampleRuleRow : DataGridRowItem
         AddRule(nameof(Value), () => OrderRule<double, SampleRuleRow>(row => row.Value, nameof(Value)), "Values must increase down the table.");
     }
 
-    /// <inheritdoc/>
     public override string PropertyDisplayName(string propertyName) => propertyName;
 
-    /// <inheritdoc/>
     public override bool IsGridDisplayable(string propertyName) => propertyName != nameof(RuleMap);
 }

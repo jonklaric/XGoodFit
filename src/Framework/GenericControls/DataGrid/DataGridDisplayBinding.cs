@@ -9,25 +9,11 @@ namespace GenericControls
     /// row's data. The column's editor keeps the column's two-way binding.
     /// </summary>
     /// <remarks>
-    /// <para>
-    /// XGoodFit addition. ProDataGrid gives a cell's display element (a text block) the column's own binding,
-    /// which it makes two-way for the editor. Avalonia's two-way bindings write their value back when the
-    /// element's data context changes, as a recycled or refreshed row's does, if it doesn't convert back to the
-    /// source's value: a StringFormat or converter that rounds or drops seconds. So scrolling, sorting or
-    /// refreshing a grid would round its data to what it shows (a distribution parameter shown with
-    /// <c>{0:0.####}</c> lost its other digits). WPF's text block never changes its text itself, so its binding
-    /// writes nothing.
-    /// </para>
-    /// <para>
-    /// The display element takes a one-way copy of the column's binding as the cell shows it. A binding that
-    /// names an element (ElementName) is left as it is: its name scope can't be copied.
-    /// </para>
-    /// <para>
-    /// ProDataGrid gives a column's binding a converter of its own, which makes text of the value, unless the
-    /// binding has a converter or a StringFormat when the column gets it. A StringFormat set later, as upstream's
-    /// code sets the formats it reads from the user's settings, would then format that text and show it as it
-    /// is. WPF's binding has no converter and shows the value formatted, so the copy leaves that converter out.
-    /// </para>
+    /// XGoodFit addition. ProDataGrid gives a cell's text block the column's own two-way binding, and Avalonia's
+    /// writes the shown text back when a row is recycled or refreshed: scrolling or sorting a grid would round its
+    /// data to what it shows (<c>{0:0.####}</c>). So the text block takes a one-way copy, unless the binding names
+    /// an element, whose name scope can't be copied. The copy leaves out the converter to text that ProDataGrid
+    /// adds, which would keep a StringFormat set later from formatting the value.
     /// </remarks>
     internal static class DataGridDisplayBinding
     {
@@ -43,7 +29,6 @@ namespace GenericControls
         {
         }
 
-        // Gives the cell's display element a one-way copy of its column's two-way binding.
         private static void Apply(DataGridCell cell)
         {
             if (cell.Classes.Contains(":edited")

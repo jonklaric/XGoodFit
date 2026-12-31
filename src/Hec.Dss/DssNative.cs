@@ -9,22 +9,13 @@ using System.IO;
 using System.Reflection;
 using System.Runtime.Loader;
 
-// XGoodFit port: these declarations match HEC-DSS 7-JA-7 (upstream/hec-dss), which XGoodFit builds
-// from source for every platform (native/). Wrapper 2.0.3 was written for HEC's prebuilt 7-IU-6, and
-// six of its functions have changed since (hec-dss #271 and #280 in March and April 2025, #341 in
-// November 2025):
-//   - hec_dss_tsRetrieve and hec_dss_pdRetrieve gained a time-zone output buffer and its length;
-//   - hec_dss_tsStoreRegular and hec_dss_tsStoreIregular gained a time zone and a storage flag;
-//   - hec_dss_pdStore gained a time zone;
-//   - hec_dss_gridStore gained compressionSize, in the middle, after isTimeStamped.
-// Upstream's declarations would pass too few arguments (or, for hec_dss_gridStore, shifted ones), and
-// the reads would write the record's time zone through a leftover register or stack value. So each of
-// the six is declared with 7-JA-7's parameters, and upstream's signature stays as a managed overload
-// that calls it as 7-IU-6 behaved. Every other wrapper file compiles unchanged. The other declarations
-// match 7-JA-7 parameter for parameter (tests/Hec.Dss.Tests checks this against hecdss.h), except the
-// three that 7-JA-7 no longer exports and the return type of hec_dss_julianToYearMonthDay, noted below.
-// hec_dss_open also maps 7-JA-7's failure for DSS 6 files back to 7-IU-6's status (see there).
-// The library itself is loaded by a resolver (end of this file) that rejects any other version.
+// XGoodFit port: these declarations match HEC-DSS 7-JA-7 (upstream/hec-dss), which XGoodFit builds from
+// source for every platform (native/). Upstream's were written for HEC's prebuilt 7-IU-6, and six of the
+// functions have gained parameters since, so upstream's declarations would pass too few or shifted arguments.
+// Each of the six is declared with 7-JA-7's parameters, and upstream's signature stays as a managed overload
+// that calls it as 7-IU-6 behaved. The others match parameter for parameter (tests/Hec.Dss.Tests checks
+// this against hecdss.h), except the three that 7-JA-7 no longer exports and the return type of
+// hec_dss_julianToYearMonthDay, noted below.
 internal class DssNative
 {
   [DllImport("hecdss")]
@@ -374,16 +365,10 @@ internal class DssNative
   private const int TimeZoneNameBufferSize = 64;
   private const int OnlyDssVersion7 = -700;
 
-  // XGoodFit port: everything below loads and checks the native library.
-  //
-  // Upstream leaves "hecdss" to the default search. Here a resolver loads it, first from
-  // runtimes/<rid>/native beside this assembly (where projects that reference src/Hec.Dss get the
-  // libraries native/build-hecdss.sh builds), then by the default search (a NuGet package's
-  // runtimes folder, or the application folder after a RID-specific publish). The library must
-  // report 7-JA-7's hec_dss_api_version(): with any other version the declarations above may not
-  // match, and a mismatched call corrupts memory instead of failing. A library that doesn't match,
-  // such as HEC's 7-IU-6 (which has no hec_dss_api_version), is rejected with DllNotFoundException,
-  // the same as a missing one; RMC-BestFit reports that as the native library not being found.
+  // XGoodFit port: everything below loads and checks the native library, first from runtimes/<rid>/native
+  // beside this assembly (what native/build-hecdss.sh builds), then by the default search. A library that
+  // doesn't report 7-JA-7's hec_dss_api_version() is rejected with DllNotFoundException, as a missing one is:
+  // the declarations above may not match it, and a mismatched call corrupts memory instead of failing.
   // The checked library also answers other assemblies' DllImport("hecdss") when the default search
   // finds nothing for them (RMC.BestFit.UI declares hec_dss_tsGetDateTimeRange itself).
 
@@ -392,9 +377,6 @@ internal class DssNative
 
   /// <summary>hec_dss_api_version() of HEC-DSS 7-JA-7, the version the declarations above match.</summary>
   internal const string ExpectedApiVersion = "0.3.0";
-
-  [DllImport("hecdss")]
-  internal static extern IntPtr hec_dss_api_version();
 
   private static readonly object loadLock = new object();
   private static IntPtr library;

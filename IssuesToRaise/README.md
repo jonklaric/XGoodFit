@@ -110,13 +110,10 @@ The third-party issue was checked against [wieslawsoltes/Dock](https://github.co
 | TabControl Bottom/Right placement overlaps the content | [WPF-Framework-tabcontrol-bottom-right-placement-overlaps-content.md](WPF-Framework-tabcontrol-bottom-right-placement-overlaps-content.md) | user interface | low | Read |
 | Axis Minimum/Maximum raise no PropertyChanged (no undo) | [WPF-Framework-axis-minimum-maximum-raise-no-propertychanged.md](WPF-Framework-axis-minimum-maximum-raise-no-propertychanged.md) | bug | low | Read |
 | Annotation selector never shows its "Add … Annotation" options | [WPF-Framework-annotation-selector-add-options-never-shown.md](WPF-Framework-annotation-selector-add-options-never-shown.md) | bug | low | Read |
-| Bar series settings don't restore the label font | [WPF-Framework-bar-series-font-not-restored.md](WPF-Framework-bar-series-font-not-restored.md) | bug | low | Read |
 | Opening a project saved with both explorer layouts leaks the layout that isn't shown (also affects RMC-BestFit) | [WPF-Framework-explorer-keeps-unshown-layout-subscribed.md](WPF-Framework-explorer-keeps-unshown-layout-subscribed.md) | bug (memory leak) | low | Reproduced (RMC-BestFit's application); fixed and tested in XGoodFit's port |
 | OxyPlotToolbar never detaches its annotation handlers, so a plot keeps every toolbar (and view) that showed it alive (also affects RMC-BestFit) | [WPF-Framework-oxyplottoolbar-annotation-handlers-keep-views-alive.md](WPF-Framework-oxyplottoolbar-annotation-handlers-keep-views-alive.md) | bug (memory leak) | low | Reproduced (RMC-BestFit's application); seen in XGoodFit's memory checks |
 | OxyPlot.Tests pass only on en-US Windows | [WPF-Framework-oxyplot-tests-need-en-us-windows.md](WPF-Framework-oxyplot-tests-need-en-us-windows.md) | test reliability | low | Read; failures seen on en-AU |
-| Cleanup checklist: unused code, styles that never apply, dangling resources (13 items) | [WPF-Framework-cleanup-unused-code-and-dangling-resources.md](WPF-Framework-cleanup-unused-code-and-dangling-resources.md) | bug (cleanup) | low | Read |
-
-The cleanup checklist covers: implicit NameDialog/MessageBoxWindow styles that never apply; the `PDF` image and `RecentProjects` icon that resolve to nothing; three icons missing `x:Shared="False"`; `BooleanToBrushConverter.ConvertBack`; StringListPropertyControl's `// Exit Sub`; the unused italic-for-NaN converter; the uncertain table's bindings to missing columns; UtilityFunctions' unused MenuItem helpers; `OptionsDialog_Closing`; GenericSeriesControl's dead `PlotChanged`; the demo's `ExportMenuItem_Click`; and 35 unused DatabaseControls images.
+| Cleanup checklist: unused code, styles that never apply, dangling resources (14 items) | [WPF-Framework-cleanup-unused-code-and-dangling-resources.md](WPF-Framework-cleanup-unused-code-and-dangling-resources.md) | bug (cleanup) | low | Read |
 
 ### USACE-RMC/Numerics
 
@@ -158,12 +155,6 @@ These are in libraries XGoodFit uses that RMC-BestFit doesn't, so they don't aff
 
 ## Pending
 
-The reports of every porting agent that finished by 2026-10-30 are covered, including FrameworkUI's and OxyPlotControls', which arrived while this was being written. The 16 leads from the RMC.BestFit.App port's Input Data and Fitting Analysis work were added on 2026-10-31, and the 15 from its Bivariate and Time Series Data work the same day.
-
-The 24 leads from the ports of the Univariate, Bulletin 17C, Point Process, Mixture, Composite, Coincident Frequency, Rating Curve and Time Series Analysis views, from the App tests' memory work and from the walkthrough tests were checked and written up on 2026-10-31: 16 new issues (one of them third party), additions to three existing ones and cross-links in two more, and no exclusions. How each was grouped is under "Considered and excluded".
-
-Findings from later work can be added in the same format.
-
 These leads are still to be checked and written up:
 
 | Lead | Where | Why it looks like a bug |
@@ -180,7 +171,7 @@ These leads are still to be checked and written up:
 | `FileReleaseProbe`/`ExclusiveFileProbe` rely on Windows file sharing | RMC-BestFit | The tests are in the WPF, Windows-only test project, where `FileShare.None` works. Port-only. |
 | `Documentation_LocalLinksResolve` | RMC-BestFit | Its links resolve in upstream's repository; it fails only in XGoodFit's vendored copy, which leaves out those folders. |
 | Tests in category `External` download from live services | RMC-BestFit | Already categorised so CI can leave them out. |
-| `ActualPropertyWidth` bindings point at a missing property (FrameworkUI's `ProjectPropertiesControl`, the demo's `HazardPropertiesControl`) | WPF-Framework | **False lead.** `TextPropertyControl` (line 207), `ContentPropertyControl` and `NumericPropertyControl` all define it and implement `INotifyPropertyChanged`; the agent's check was cut short by `head`. XGoodFit's port comments said the binding fails; they're corrected, and a FrameworkUI test checks the columns line up. |
+| `ActualPropertyWidth` bindings point at a missing property (FrameworkUI's `ProjectPropertiesControl`, the demo's `HazardPropertiesControl`) | WPF-Framework | **False lead.** `TextPropertyControl` (line 207), `ContentPropertyControl` and `NumericPropertyControl` all define it and implement `INotifyPropertyChanged`. |
 | The already-open check compares `Process.MainWindowTitle` | WPF-Framework | Empty only on macOS and Linux; upstream is Windows-only. Port-only. |
 | OxyPlotToolbar's theme-change confirmation is modal | WPF-Framework | Intended, and `OxyPlotThemeManager.SuppressThemeChangeWarning` exists for automated hosts. |
 | `CsvReader` types every column as text | WPF-Framework | CSV carries no types; a design limitation (used only by the demo), a feature request at most. |
@@ -191,10 +182,6 @@ These leads are still to be checked and written up:
 | TableViewer's "Failed to open database" uses WPF's MessageBox | WPF-Framework | A style inconsistency only. |
 | Demo apps bind formatting to the current culture | WPF-Framework | Intended (and cited as evidence in the culture issues). |
 | `WindowNonClientFrameThickness` margin | WPF-Framework | Not visible in WPF; a port detail. |
-| Time-series date column in the machine's culture; chart axes against bound fields | WPF-Framework / RMC-BestFit | Folded into the TimeSeriesTable and RMC-BestFit culture issues. |
-| OxyPlot tests need STA | WPF-Framework | Folded into the OxyPlot.Tests issue. |
-| Uncertain table's merged-header widths; StringList `// Exit Sub`; italic converter; dead code and unused images | WPF-Framework | Folded into the cleanup checklist (none has a visible effect in WPF). |
-| U+202F before AM/PM in saved dates on macOS/Linux | WPF-Framework | Folded into the dates issue as a note; .NET on Windows writes U+0020 (checked). |
 | `DssWriter.Write(TimeSeriesProfile)` throws before its body | hec-dss-dotnet | An intentional `NotImplementedException` stub; only a compiler warning. |
 | `deps/zlib` aliases `ZLIB::ZLIBSTATIC` to the shared zlib (unbundled `libz` on macOS) | hec-dss | Fixed on `main` by #361 (2026-06-17); waiting only for a release. |
 | zlib's CMake renames `zconf.h` in its source folder | hec-dss / zlib | zlib's documented behaviour; it only matters to a vendored copy. |
@@ -202,9 +189,6 @@ These leads are still to be checked and written up:
 | `hec_dss_tsRetrieve` copies quality without NULL or width checks | hec-dss | Fixed on `main` by #365 (the wrapper's own misuse is in the declarations issue). |
 | Numerics' `LiveServiceIntegration` tests | Numerics | Upstream's CI already excludes them. |
 | `BatchRunWindow`'s local `TextBlock` and `Image` styles have no `BasedOn` | RMC-BestFit | The Themes library defines no implicit style for those types, so nothing is lost. Only the progress bar's style drops a theme style; it's in the RMC.BestFit.App cleanup checklist. |
-| Trace control's unchecked `MarkovChains.Count()`; `QuantilePriorsControl`'s two-way `Visibility`; unguarded `Plot.Equals` in `GetPropertiesControl`; the batch window's unused converter; `DocumentClosed`'s summary | RMC-BestFit | Folded into the RMC.BestFit.App cleanup checklist: latent or trivial. |
-| `GetCurrentPlot` checks the inner X-Y tab before the diagnostic tabs (Bivariate, Univariate) | RMC-BestFit | Broader than reported: seven analysis views have the same order. One issue. |
-| The Time Series view's static black brush isn't frozen | RMC-BestFit | Harmless with one UI thread. Folded into the separators issue, since the same brush makes the Dark-theme separators invisible there too. |
 | The HEC-DSS example stores its author's absolute DSS path | RMC-BestFit | Partly excluded: the example's own instructions tell users to browse to the shipped file again. The silent "…" button and the absolute paths are filed. |
 | Time Series view's `_isLoaded` reset; the Bivariate panel's unused members, empty handler and copied progress name; the dead "Minimum" check | RMC-BestFit | Folded into the RMC.BestFit.App cleanup checklist: latent or trivial. The progress name is copied into six panels. |
 | The alternatives list's `IsEnabled` binding, its sort, and `HasData` | RMC-BestFit | Combined into one issue. |

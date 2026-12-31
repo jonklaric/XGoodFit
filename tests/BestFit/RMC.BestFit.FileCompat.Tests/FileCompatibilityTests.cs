@@ -8,16 +8,11 @@ namespace RMC.BestFit.FileCompat.Tests;
 
 /// <summary>
 /// Opens and saves each example project with the port, and compares the saved file and the in-memory
-/// state with what upstream's WPF RMC-BestFit gives for the same file (see the project file).
+/// state with what upstream's WPF RMC-BestFit gives for the same file (see Golden/README.md).
 /// </summary>
 [TestClass]
 public class FileCompatibilityTests
 {
-    /// <summary>The environment variable that turns missing example projects into a failure (as in CI).</summary>
-    private const string RequireVariable = "XGOODFIT_REQUIRE_HECDSS";
-
-    internal static readonly string ExamplesFolder = Metadata("BestFitExamplesDir");
-
     private static readonly string GoldenFolder = Path.Combine(AppContext.BaseDirectory, "Golden");
 
     /// <summary>Where the port's descriptions and saved files go: artifacts/filecompat/&lt;rid&gt;/ (see <see cref="WriteSummary"/>).</summary>
@@ -25,10 +20,8 @@ public class FileCompatibilityTests
 
     private static readonly ConcurrentDictionary<string, string> Reports = new(StringComparer.Ordinal);
 
-    /// <summary>The MSTest context, for the per-test report.</summary>
     public TestContext TestContext { get; set; } = null!;
 
-    /// <summary>The examples the golden data describes.</summary>
     public static IEnumerable<object[]> GoldenExamples => Examples.DescribedNames(GoldenFolder).Select(name => new object[] { name });
 
     /// <summary>
@@ -36,26 +29,13 @@ public class FileCompatibilityTests
     /// saves, cell by cell; the example must open to the state it opens to in WPF; and the saved file must
     /// open again to that same state, apart from the differences WPF shows too.
     /// </summary>
-    /// <remarks>
-    /// Text, plot XML included, and numbers compare exactly. Upstream's volatile cells aren't compared (it
-    /// saved none). On macOS and Linux, differences that disappear in the canonical form are expected and
-    /// reported, not failed: line ends (XElement.ToString() writes Environment.NewLine), ICU's narrow
-    /// no-break space in dates, path separators; so are in-memory statistics that differ only in their
-    /// numbers, which the platform's maths library computes. On Windows all of these fail. Compressed
-    /// bytes may differ with the runtime's zlib, as long as what they hold doesn't.
-    /// </remarks>
+    /// <remarks>Golden/README.md says which differences are accepted, on which OS and why.</remarks>
     [TestMethod]
     [TestCategory("FileCompat")]
     [DynamicData(nameof(GoldenExamples), DynamicDataDisplayName = nameof(DisplayName))]
     public void OpenSave_WritesWhatWpfWrites(string name)
     {
-        string example = Path.Combine(ExamplesFolder, name);
-        if (!File.Exists(example))
-        {
-            string message = $"The file-compatibility tests need RMC-BestFit's example projects (scripts/fetch-sample-data.sh RMC-BestFit): {example}";
-            if (Environment.GetEnvironmentVariable(RequireVariable) == "1") Assert.Fail(message);
-            Assert.Inconclusive(message);
-        }
+        string example = ExamplePath(name);
 
         FileDescription expected = Examples.Read(Examples.DescriptionPath(GoldenFolder, name));
         var reopenDetails = new List<string>();
@@ -102,6 +82,19 @@ public class FileCompatibilityTests
         Assert.IsTrue(sameReopen, "Opening the port's save again changed the in-memory state differently from WPF:\n" + report);
         Assert.AreEqual(0, reopenedFailures.Count, "The port's save opened again to a different in-memory state from WPF's save:\n  " +
             string.Join("\n  ", reopenedFailures));
+    }
+
+    /// <summary>An example's path. Without the example, the calling test ends: skipped, or failed where CI requires it.</summary>
+    internal static string ExamplePath(string name)
+    {
+        string example = Path.Combine(Metadata("BestFitExamplesDir"), name);
+        if (!File.Exists(example))
+        {
+            string message = $"The file-compatibility tests need RMC-BestFit's example projects (scripts/fetch-sample-data.sh RMC-BestFit): {example}";
+            if (Environment.GetEnvironmentVariable("XGOODFIT_REQUIRE_HECDSS") == "1") Assert.Fail(message);
+            Assert.Inconclusive(message);
+        }
+        return example;
     }
 
     /// <summary>

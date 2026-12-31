@@ -4,11 +4,9 @@ using Avalonia.Interactivity;
 using Avalonia.Markup.Xaml;
 using Avalonia.Markup.Xaml.Styling;
 using Avalonia.Media;
-using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Themes;
 using WpfCompat;
-using WpfCompat.Input;
 
 namespace GenericControls.Tests;
 
@@ -34,18 +32,6 @@ public sealed class DialogTests
                 });
             _resourcesAdded = true;
         }
-    }
-
-    // Runs answer on the next dialog of type T that opens, once its content is ready.
-    private static IDisposable WhenOpened<T>(Action<T> answer) where T : Window
-    {
-        IDisposable? handler = null;
-        handler = Window.WindowOpenedEvent.AddClassHandler<T>((window, _) =>
-        {
-            handler?.Dispose();
-            Dispatcher.UIThread.Post(() => answer(window), DispatcherPriority.Background);
-        });
-        return handler;
     }
 
     private static Button ButtonWithContent(Window window, string content) =>
@@ -101,6 +87,39 @@ public sealed class DialogTests
                 Assert.AreEqual(MessageBoxResult.Yes, MessageBox.Show("Continue?", "Continue", MessageBoxButton.YesNo));
             }
             Assert.IsTrue(stillOpen);
+        });
+    }
+
+    [TestMethod]
+    public void MessageBox_ClosedByTheWindowManager_AnswersAsTheCloseButton()
+    {
+        HeadlessSession.Run(() =>
+        {
+            UseAppResources();
+            foreach (var (buttons, answer) in new[]
+            {
+                (MessageBoxButton.OK, MessageBoxResult.OK),
+                (MessageBoxButton.OKCancel, MessageBoxResult.Cancel),
+                (MessageBoxButton.YesNoCancel, MessageBoxResult.Cancel),
+            })
+            {
+                using (WhenOpened<MessageBoxWindow>(window => window.Close()))
+                {
+                    Assert.AreEqual(answer, MessageBox.Show("Save?", "Save", buttons));
+                }
+            }
+
+            bool stillOpen = false;
+            using (WhenOpened<MessageBoxWindow>(window =>
+            {
+                window.Close();
+                stillOpen = window.IsVisible;
+                if (stillOpen) Click(ButtonWithContent(window, "Yes"));
+            }))
+            {
+                MessageBox.Show("Continue?", "Continue", MessageBoxButton.YesNo);
+            }
+            Assert.IsTrue(stillOpen, "Yes/No waits for an answer");
         });
     }
 
@@ -179,6 +198,16 @@ public sealed class DialogTests
             Assert.IsFalse(box.IsValid);
             box.Text = "a[b]";
             CollectionAssert.AreEqual(new[] { "Invalid character in name: '['", "Invalid character in name: ']'" }, box.GetErrorMessages());
+        });
+    }
+
+    [TestMethod]
+    public void NameTextBox_RejectsWhatWindowsRefusesInFileNames()
+    {
+        HeadlessSession.Run(() =>
+        {
+            foreach (char c in "\"<>|:*?\\/\t")
+                Assert.IsFalse(new NameTextBox { Text = "Flow" + c + "2020" }.IsValid, c.ToString());
         });
     }
 

@@ -2,9 +2,7 @@
 
   <!--
     Avalonia port of upstream/RMC-BestFit/src/RMC.BestFit.App, RMC-BestFit's desktop application, as
-    XGoodFit (docs/migration-plan.md, Phase 7). Nearly every upstream file is WPF code, so the project
-    opts in to upstream files (Directory.Build.targets): only the ported copies and the upstream files
-    listed in UpstreamCompileInclude compile.
+    XGoodFit (docs/migration-plan.md, Phase 7).
 
     Branding (plan §1.1): the executable is XGoodFitProductName, and the window title, About box and
     file filters show that name (ShellPublicVariables.SoftwareName is the assembly title). Projects
@@ -21,11 +19,9 @@
     - Resources/BestFitStyles.xaml: nothing merges it or uses its keys (upstream dead code, D10).
     - The post-build step that moves the libraries to a libraries folder (for AssemblyResolver) and
       deletes AvalonDock's satellite folders.
-
   -->
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <TargetFramework>net10.0</TargetFramework>
     <RootNamespace>RMC_BestFit</RootNamespace>
     <AssemblyName>$(XGoodFitProductName)</AssemblyName>
     <AssemblyTitle>$(XGoodFitProductName)</AssemblyTitle>
@@ -78,6 +74,8 @@
 
   <ItemGroup>
     <!-- Upstream files that compile unchanged. -->
+    <UpstreamCompileInclude Include="GUI/Support/BatchRunCoordinator.cs" />
+    <UpstreamCompileInclude Include="GUI/Support/BatchRunStatusIconKeys.cs" />
     <UpstreamCompileInclude Include="GUI/Support/CoincidentFrequencyResponseGridValidator.cs" />
     <UpstreamCompileInclude Include="GUI/Support/CoincidentFrequencyTablePoint.cs" />
     <UpstreamCompileInclude Include="GUI/Support/ComboBoxItems/AverageMethodItem.cs" />
@@ -125,56 +123,6 @@
     <UpstreamCompileInclude Include="GUI/TimeSeriesData/TimeSeries/DssPathRangeResult.cs" />
     <UpstreamCompileInclude Include="GUI/TimeSeriesData/TimeSeries/DssPathSelectorRow.cs" />
     <UpstreamCompileInclude Include="GUI/UnivariateAnalysis/Mixture/MixtureDistributionRow.cs" />
-  </ItemGroup>
-
-  <!--
-    Each GUI area's upstream files that compile unchanged, one item group per area, so that areas ported
-    in parallel merge cleanly.
-  -->
-  <!-- Upstream files that compile unchanged: Bootstrap: MainProjectNode, GUI/Support and the batch run window. -->
-  <ItemGroup>
-    <UpstreamCompileInclude Include="GUI/Support/BatchRunCoordinator.cs" />
-    <UpstreamCompileInclude Include="GUI/Support/BatchRunStatusIconKeys.cs" />
-  </ItemGroup>
-
-  <!-- Upstream files that compile unchanged: Shared analysis controls: GUI/Support/Controls. -->
-  <ItemGroup>
-  </ItemGroup>
-
-  <!-- Upstream files that compile unchanged: Input Data and Distribution Fitting Analysis. -->
-  <ItemGroup>
-  </ItemGroup>
-
-  <!-- Upstream files that compile unchanged: Time Series Data, with the shared AlternativeControl. -->
-  <ItemGroup>
-  </ItemGroup>
-
-  <!-- Upstream files that compile unchanged: Univariate Distribution Analysis: Univariate, Bulletin 17C. -->
-  <ItemGroup>
-  </ItemGroup>
-
-  <!-- Upstream files that compile unchanged: Univariate Distribution Analysis: Point Process, Mixture. -->
-  <ItemGroup>
-  </ItemGroup>
-
-  <!-- Upstream files that compile unchanged: Univariate Distribution Analysis: Composite. -->
-  <ItemGroup>
-  </ItemGroup>
-
-  <!-- Upstream files that compile unchanged: Bivariate Distribution Analysis: Bivariate. -->
-  <ItemGroup>
-  </ItemGroup>
-
-  <!-- Upstream files that compile unchanged: Bivariate Distribution Analysis: Coincident Frequency. -->
-  <ItemGroup>
-  </ItemGroup>
-
-  <!-- Upstream files that compile unchanged: Rating Curve Analysis. -->
-  <ItemGroup>
-  </ItemGroup>
-
-  <!-- Upstream files that compile unchanged: Time Series Analysis. -->
-  <ItemGroup>
   </ItemGroup>
 
   <ItemGroup>

@@ -1,9 +1,5 @@
-// XGoodFit port of upstream's GUI/BivariateAnalysis/Bivariate/BivariateAnalysisControl.xaml.cs: the dependency
-// property is an Avalonia styled property with upstream's callback; the XAML's PreviewMouseDown handler is
-// added in the constructor (WpfCompat's mouse events), and Avalonia's GetVisualAt is WPF's hit test. Avalonia's
-// XAML can't name grid columns, so upstream's named columns are found by position. The dispatcher's Post is
-// WPF's BeginInvoke, the cursors are WpfCompat's, and the plot area's background may be any solid colour brush.
-// The plot host takes the element's plot with WpfCompat's TakeContent (WPF's Content).
+// XGoodFit port of upstream's GUI/BivariateAnalysis/Bivariate/BivariateAnalysisControl.xaml.cs. Each change is noted
+// where it's made, except the plain mappings in docs/porting-guide.md.
 // One upstream bug, a crash, is fixed, marked "XGoodFit fix" (docs/differences-from-rmc-bestfit.md).
 using System;
 using System.Collections.Generic;
@@ -147,40 +143,13 @@ namespace RMC_BestFit
         /// </summary>
         private Plot CopulaPlot => Element?.CopulaPlot;
 
-        /// <summary>
-        /// XGoodFit port: upstream's XColumn, the frequency curve table's first column (Avalonia's XAML can't
-        /// name a column).
-        /// </summary>
+        // XGoodFit port: upstream's named grid columns that the code uses, which Avalonia's XAML can't name.
         private DataGridTextColumn XColumn => (DataGridTextColumn)FrequencyCurveTable.Columns[0];
-
-        /// <summary>
-        /// XGoodFit port: upstream's YColumn, the frequency curve table's second column.
-        /// </summary>
         private DataGridTextColumn YColumn => (DataGridTextColumn)FrequencyCurveTable.Columns[1];
-
-        /// <summary>
-        /// XGoodFit port: upstream's UpperColumn, the frequency curve table's third column.
-        /// </summary>
         private DataGridTextColumn UpperColumn => (DataGridTextColumn)FrequencyCurveTable.Columns[2];
-
-        /// <summary>
-        /// XGoodFit port: upstream's LowerColumn, the frequency curve table's fourth column.
-        /// </summary>
         private DataGridTextColumn LowerColumn => (DataGridTextColumn)FrequencyCurveTable.Columns[3];
-
-        /// <summary>
-        /// XGoodFit port: upstream's PredictiveColumn, the frequency curve table's fifth column.
-        /// </summary>
         private DataGridTextColumn PredictiveColumn => (DataGridTextColumn)FrequencyCurveTable.Columns[4];
-
-        /// <summary>
-        /// XGoodFit port: upstream's ModeColumn, the frequency curve table's sixth column.
-        /// </summary>
         private DataGridTextColumn ModeColumn => (DataGridTextColumn)FrequencyCurveTable.Columns[5];
-
-        /// <summary>
-        /// XGoodFit port: upstream's StatValueColumn, the summary statistics table's second column.
-        /// </summary>
         private DataGridTextColumn StatValueColumn => (DataGridTextColumn)SummaryStatisticsTable.Columns[1];
 
         /// <summary>
@@ -331,7 +300,6 @@ namespace RMC_BestFit
             // Marshal to UI thread if called from a background thread (e.g. during MCMC).
             if (!Dispatcher.CheckAccess())
             {
-                // XGoodFit port: Avalonia's Post is WPF's BeginInvoke.
                 Dispatcher.Post(new Action(() => Element_PropertyChanged(sender, e)));
                 return;
             }
@@ -749,7 +717,6 @@ namespace RMC_BestFit
                             });
 
                             // Theme-aware label background
-                            // XGoodFit port: any solid colour brush, as Avalonia's themes give immutable ones.
                             var plotBg = (CopulaPlot.PlotAreaBackground as ISolidColorBrush)?.Color ?? Colors.White;
                             var labelBg = Color.FromArgb(200, plotBg.R, plotBg.G, plotBg.B);
 

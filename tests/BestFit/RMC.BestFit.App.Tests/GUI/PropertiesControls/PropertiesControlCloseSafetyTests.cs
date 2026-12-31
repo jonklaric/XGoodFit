@@ -12,11 +12,8 @@ namespace RMC.BestFit.App.Tests.GUI.PropertiesControls
     /// Regression tests for WPF properties controls that detach their element during close.
     /// </summary>
     /// <remarks>
-    /// XGoodFit port of upstream's GUI/PropertiesControls/PropertiesControlCloseSafetyTests.cs: the audits read the
-    /// ports, src/BestFit/RMC.BestFit.App/GUI/**/*.axaml.cs and MainProjectNode.cs (upstream read src/RMC.BestFit.App/GUI,
-    /// which, run unchanged, would find upstream's own files under upstream/). The handler audit also checks that it
-    /// sees a port of each of upstream's properties panels. The checks are upstream's: the port's handlers and
-    /// lifecycle code keep upstream's lines.
+    /// XGoodFit port: the audits read the port's files (porting guide, section 7). The handler audit also checks that it
+    /// sees a port of each of upstream's properties panels.
     /// <para>
     /// MainProjectNode.PropertiesClosed sets each properties control Element to null. WPF bindings can
     /// raise SelectionChanged during that detach, so handlers must guard before reading Element members.

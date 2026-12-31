@@ -23,8 +23,7 @@ namespace GenericControls
     /// </list>
     /// </para>
     /// <para>
-    /// XGoodFit port: the properties are Avalonia styled properties, and the value's change callback a
-    /// class handler.
+    /// XGoodFit port: the properties are Avalonia styled properties.
     /// </para>
     /// </remarks>
     public partial class NumericSlider:UserControl
@@ -107,10 +106,7 @@ namespace GenericControls
             {
                 valueToFormat = newValue;
             }
-            // XGoodFit port: WPF's two-way binding of the text box writes a changed text back to Value,
-            // clamping a value outside the bounds and rounding it to the decimal places. Avalonia's binding
-            // hasn't seen this change of Value yet, so it skips the write when the text reads as Value's
-            // old value. WriteTextBack writes it as WPF's binding would.
+            // XGoodFit port: a changed text is written back to Value, as in NumericUpDown.
             string text = NumberFormatHelper.FormatDouble(valueToFormat, thisControl.FormatString);
             bool textChanges = thisControl.NumericTextBox.Text != text;
             thisControl.NumericTextBox.Text = text;
@@ -119,9 +115,6 @@ namespace GenericControls
             thisControl.ValueChanged?.Invoke(thisControl.Value);
         }
 
-        // XGoodFit port: the text box binding's write to Value (see SetText), converting the text as WPF's
-        // binding does: with the binding's culture, allowing thousands separators. WPF's binding then shows
-        // the value as it converts it, as Avalonia's does when it makes the write itself.
         private void WriteTextBack(string text)
         {
             if (double.TryParse(text, NumberStyles.Float | NumberStyles.AllowThousands, FormattingCulture.Current, out double written) && written != Value)

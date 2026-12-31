@@ -10,13 +10,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
     /// <summary>
     /// XGoodFit addition: RMC-BestFit's walkthrough "Bulletin 17C datasets: GMM fits and uncertainty methods"
     /// (examples/4-univariate-distribution-analysis/2-bulletin-17C-analysis/1-bulletin17C-examples/bulletin-17c-examples.md),
-    /// followed through the main window.
+    /// followed through the main window. docs/walkthrough-coverage/univariate.md maps each claim to its test.
     /// </summary>
-    /// <remarks>
-    /// The frequency figures and the native exports are compared, point for point, by
-    /// <see cref="B17CAnalysisViewTests.Plots_EqualRmcBestFitsExports_AndTheWalkthroughsFigures"/>.
-    /// docs/walkthrough-coverage/univariate.md maps each claim to its test.
-    /// </remarks>
     [TestClass]
     [DoNotParallelize]
     public sealed class WalkthroughBulletin17CTests
@@ -24,7 +19,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         private const string Folder = "4-univariate-distribution-analysis/2-bulletin-17C-analysis/1-bulletin17C-examples/";
         private static readonly WalkthroughExample Example = new WalkthroughExample("bulletin-17c-examples");
 
-        /// <summary>Closes the example.</summary>
         [ClassCleanup(ClassCleanupBehavior.EndOfClass)]
         public static void CloseExample() => Example.Close();
 
@@ -39,10 +33,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         }
 
         /// <summary>
-        /// "Saved configuration and results" and steps 1, 3 and 4: each parent fit's uncertainty method, draws, optimizer
-        /// status, 1% AEP and confidence limits (the BCB copies' computed curves are their parents'), seed 12345 and 90%
-        /// interval, with iterative GMM and, as the model holds them (the app doesn't show them), BFGS, at most 100 GMM
-        /// iterations and tolerances of 1e-8. Example #2 - BCB, which the walkthrough lists too, has no saved result: see
+        /// "Saved configuration and results" and steps 1, 3 and 4: each fit's settings and results, with the GMM
+        /// settings the app doesn't show read from the model. Example #2 - BCB has no saved result: see
         /// <see cref="Example2Bcb_HasNoSavedResult_AndItsEstimateIsntTheWalkthroughs"/>.
         /// </summary>
         [TestMethod]
@@ -91,10 +83,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                     if (result.Name == "Example #1")
                     {
                         SelectTab(view, "Kernel Density");
-                        var combo = view.KernelDensityControl.ParameterComboBox;
-                        combo.SelectedItem = combo.Items.Cast<object>().Single(i => i.ToString() == "Mean (of log) (µ)");
-                        SharedControlsTesting.Settle();
-                        Assert.AreEqual("Mean (of log) (µ)", combo.SelectedItem.ToString(), "Kernel Density's parameter");
+                        SelectParameter(view.KernelDensityControl.ParameterComboBox, view.KernelDensityControl.Plot, "Mean (of log) (µ)");
                     }
                     Example.CloseDocuments();
                 }
@@ -102,16 +91,15 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         }
 
         /// <summary>
-        /// Step 5 and the BCB table: each estimated BCB report's 1,000 of 1,000 replicates, no parent-fit substitutions or
-        /// retries, and its optimizer fallbacks, candidate evaluation-limit statuses (the report's GMM status count Maximum
-        /// Evaluations) and pivot z-limit clips (not reported for Examples 1 and 4).
+        /// Step 5 and the BCB table: each estimated BCB report's replicates and its counters (Examples 1 and 4 report
+        /// no pivot clips).
         /// </summary>
         [TestMethod]
         public void BootstrapReports_ShowTheWalkthroughsDiagnostics()
         {
             Example.Run(() =>
             {
-                foreach (var (number, fallbacks, limits, clips) in Bootstraps.Where(b => b.Number != 2))
+                foreach (var (number, fallbacks, limits, clips) in Bootstraps)
                 {
                     string name = "Example #" + number + " - BCB";
                     var (view, _) = Example.Open<B17CAnalysis, B17CAnalysisControl, B17CAnalysisPropertiesControl>(name);
@@ -123,18 +111,11 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         }
 
         /// <summary>
-        /// Example #2 - BCB, which the walkthrough lists with a saved fit (1,000 draws, Success, 13,823.815 cfs and
-        /// 8,735.409-17,720.516; 33 fallbacks, 3 evaluation-limit statuses and 5 clips), has none in the project: its row
-        /// says IsEstimated False, with empty results and no GMM report, so RMC-BestFit 2.0.1 shows it unestimated, as
-        /// XGoodFit does. Its Estimate button (the saved settings: seed 12345, 1,000 replicates) gives the parent's computed
-        /// 13,823.815 cfs but limits of 8,780.047-17,720.518, with 1 fallback and no evaluation-limit statuses or clips. The
-        /// walkthrough's numbers are Numerics 2.2.0's, with which more replicates' optimizers fail and where they end depends
-        /// on the machine (docs/differences-from-rmc-bestfit.md): XGoodFit with 2.2.0 gave 8,582.358-17,706.822, with 39
-        /// fallbacks, 3 statuses and 10 clips, but Example #1 - BCB's saved fit exactly, where 2.3.0 differs from it in the
-        /// last digit of a limit. These are Windows' values: on macOS and Linux the limits can differ in the digits shown, and
-        /// the counters differ more (see Rerun and AssertBootstrapReport).
-        /// While the analysis runs its document stays shown, disabled, and it shows the new fit when the run ends
-        /// (FrameworkUI's OpenWindows.DisableAllWindows keeps the selection, as WPF's AvalonDock does). About 15 seconds.
+        /// Example #2 - BCB, which the walkthrough lists with a saved fit, has none in the project, and its Estimate button gives
+        /// other limits and counters (IssuesToRaise/RMC-BestFit-walkthroughs-describe-earlier-example-states.md). The
+        /// walkthrough's are Numerics 2.2.0's, with which more replicates' optimizers fail
+        /// (docs/differences-from-rmc-bestfit.md). Example #1 - BCB's gives its saved fit but for the last digit of a limit.
+        /// The document stays shown while the analysis runs. About 15 seconds.
         /// </summary>
         [TestMethod]
         public void Example2Bcb_HasNoSavedResult_AndItsEstimateIsntTheWalkthroughs()
@@ -164,15 +145,12 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             SelectTab(view, "GMM Report");
             Assert.AreEqual(saved, ReportText(view.GMMReportControl).Length > 0, expected.Name + ": a saved GMM report");
             SelectTab(view, "Distribution Results");
-            Example.Estimate(view, view.FrequencyCurveTable, properties.EstimateButton, BestFitShell.RunLimit);
+            Example.Estimate(view, view.FrequencyCurveTable, properties.EstimateButton, properties.CancelButton);
             Assert.IsTrue(element.IsEstimated, expected.Name + ": estimated");
             Assert.AreSame(view, Example.Shown<B17CAnalysisControl, B17CAnalysisPropertiesControl>(element).View, expected.Name + ": the document's view");
             // "All fourteen parent fits retain iterative GMM, BFGS, ...": an unestimated fit has no GMM until it runs.
             AssertGmmSettings(element);
-            // On macOS and Linux a rerun's limits can move a little (see AssertBootstrapReport). With Numerics 2.2.0 Example
-            // #2 - BCB's lower limit moved by up to 0.8%. With 2.3.0 the six bootstraps saved in the examples agree between
-            // systems to 5e-7 at the 1% AEP (docs/reproducibility.md), but this one isn't among them, so the tolerance
-            // stays. The computed curve (the parent fit) is the same everywhere.
+            // On macOS and Linux a rerun's limits can move a little (see AssertBootstrapReport).
             AssertGmmResult(view, properties, expected, limitsTolerance: OperatingSystem.IsWindows() ? 0 : 0.02);
             SelectTab(view, "GMM Report");
             AssertBootstrapReport(ReportText(view.GMMReportControl), bootstrap.Fallbacks, bootstrap.Limits, bootstrap.Clips, expected.Name,
@@ -192,21 +170,18 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             {
                 var input = Example.Element<InputData>("Example #7 - Data");
                 Example.Open<InputDataControl, InputDataPropertiesControl>(input);
-                UnivariateAnalysisTesting.AssertFigure(input.ChronologyPlot, Figure(Folder + "images/bulletin-17c-examples-american-chronology.plotspec.json.gz"), "the chronology");
+                UnivariateAnalysisTesting.AssertFigure(input.ChronologyPlot, SharedControlsTesting.NativePlot(Folder + "images/bulletin-17c-examples-american-chronology.plotspec.json.gz"), "the chronology");
                 Example.CloseDocuments();
 
                 var (view, _) = Example.Open<B17CAnalysis, B17CAnalysisControl, B17CAnalysisPropertiesControl>("Example #1");
                 SelectTab(view, "Histogram");
-                AssertBars(view.HistogramControl.Plot, Figure(Folder + "images/bulletin-17c-examples-parameter-ensemble.plotspec.json.gz"), "the ensemble histogram", "Posterior Histogram");
+                AssertBars(view.HistogramControl.Plot, SharedControlsTesting.NativePlot(Folder + "images/bulletin-17c-examples-parameter-ensemble.plotspec.json.gz"), "the ensemble histogram", "Posterior Histogram");
             });
         }
 
         // A report's replicates, and its counters: exactly the given ones, or, for a run on macOS or Linux (countersExact
-        // false), only written out. The counters count replicates whose optimizer took another path (a fallback, the
-        // evaluation limit, a clipped pivot), which a difference in the last bit of a result can change, and .NET's maths
-        // functions come from each OS's own maths library: on CI's runners Example #1 - BCB counts 84 fallbacks on Linux
-        // and 71 on macOS, where Windows counts 69 (docs/reproducibility.md). Such replicates can move the limits a little
-        // too (see Rerun).
+        // false), only written out. The counters count replicates whose optimizer took another path, which the last bit of a
+        // result can change, and each OS has its own maths library (docs/reproducibility.md).
         private static void AssertBootstrapReport(string report, string fallbacks, string limits, string clips, string label, bool countersExact = true)
         {
             Assert.AreEqual("1,000", ReportWord(report, "Replicates Requested:"), label + ": replicates requested");
@@ -228,11 +203,11 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                 Assert.AreEqual(clips, ReportWord(report, "Pivot z-limit Clips:"), label + ": pivot z-limit clips");
         }
 
-        // The walkthrough's BCB table: optimizer fallbacks, candidate evaluation-limit statuses and pivot z-limit clips. Example
-        // #2's row isn't in the project (see Example2Bcb_HasNoSavedResult_AndItsEstimateIsntTheWalkthroughs).
+        // The walkthrough's BCB table: optimizer fallbacks, candidate evaluation-limit statuses and pivot z-limit clips, without
+        // Example #2's, whose fit has no saved result (see Example2Bcb_HasNoSavedResult_AndItsEstimateIsntTheWalkthroughs).
         private static readonly (int Number, string Fallbacks, string Limits, string Clips)[] Bootstraps =
         {
-            (1, "77", "0", null), (2, "33", "3", "5"), (3, "122", "17", "12"), (4, "1", "0", null), (5, "15", "0", "1"), (6, "86", "16", "19"), (7, "267", "42", "26"),
+            (1, "77", "0", null), (3, "122", "17", "12"), (4, "1", "0", null), (5, "15", "0", "1"), (6, "86", "16", "19"), (7, "267", "42", "26"),
         };
 
         // The walkthrough's table of saved results (cfs).

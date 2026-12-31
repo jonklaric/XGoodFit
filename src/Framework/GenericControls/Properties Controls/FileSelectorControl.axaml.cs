@@ -21,10 +21,8 @@ namespace GenericControls
     /// </list>
     /// </para>
     /// <para>
-    /// XGoodFit port: the properties are Avalonia styled properties. The text box's TextChanging raises
-    /// <see cref="TextChanged"/>: Avalonia raises its TextChanged after rendering, WPF as the text changes.
-    /// The file dialog is WpfCompat's, through <see cref="GeneralMethods.FileOpenDialog"/>; it waits for
-    /// the user, as WPF's does.
+    /// XGoodFit port: the properties are Avalonia styled properties. The file dialog is WpfCompat's, through
+    /// <see cref="GeneralMethods.FileOpenDialog"/>; it waits for the user, as WPF's does.
     /// </para>
     /// </remarks>
     public partial class FileSelectorControl : UserControl, INotifyPropertyChanged
@@ -256,8 +254,7 @@ namespace GenericControls
         /// <summary>
         /// Occurs when a property value changes, primarily for <see cref="ActualPropertyWidth"/>.
         /// </summary>
-        /// <remarks>XGoodFit port: <c>new</c> hides Avalonia's own PropertyChanged event; this class's
-        /// <see cref="INotifyPropertyChanged"/> implementation raises this one.</remarks>
+        /// <remarks>XGoodFit port: the <see cref="INotifyPropertyChanged"/> event; <c>new</c> hides Avalonia's own.</remarks>
         public new event PropertyChangedEventHandler PropertyChanged;
 
         /// <summary>

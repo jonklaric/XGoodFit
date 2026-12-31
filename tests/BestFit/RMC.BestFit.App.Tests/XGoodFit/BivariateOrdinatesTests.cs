@@ -459,7 +459,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         {
             var amh = Element<BivariateAnalysis>(project, Amh);
             var properties = Host(new BivariateAnalysisPropertiesControl { Element = amh }, 420, 1100);
-            BivariateAnalysisViewTests.Select(properties.Output_TabItem);
+            UnivariateAnalysisTesting.Select(properties.Output_TabItem);
             return (amh, properties, properties.OrderedDataGridControl.FindControl<CopyPasteDataGrid>("ValidationGrid"));
         }
 
@@ -482,11 +482,11 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         // Chooses the copula as a user does, on the General tab, and goes back to the Output tab.
         private static void ChangeCopula(BivariateAnalysisPropertiesControl properties, CopulaType type)
         {
-            BivariateAnalysisViewTests.Select(properties.General_TabItem);
+            UnivariateAnalysisTesting.Select(properties.General_TabItem);
             ((ComboBox)properties.Copula.InnerContent).SelectedItem = properties.CopulaList.Single(item => item.Value == type);
             Settle();
             Assert.AreEqual(type, properties.Element.BivariateDistribution.CopulaType);
-            BivariateAnalysisViewTests.Select(properties.Output_TabItem);
+            UnivariateAnalysisTesting.Select(properties.Output_TabItem);
         }
 
         private static Avalonia.Point CellCentre(CopyPasteDataGrid table, int row, int column) =>

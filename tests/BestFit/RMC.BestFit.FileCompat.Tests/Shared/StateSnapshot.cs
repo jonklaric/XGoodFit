@@ -1,4 +1,3 @@
-#nullable enable
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -231,8 +230,6 @@ public sealed class StateSnapshot
                 return formattable.ToString(null, CultureInfo.InvariantCulture);
             case bool flag:
                 return flag ? "True" : "False";
-            case char character:
-                return "'" + FileDescription.Escape(character.ToString()) + "'";
         }
 
         // Numerics' results classes (MCMC and uncertainty-analysis results) save themselves as bytes.

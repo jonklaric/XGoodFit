@@ -8,14 +8,10 @@ namespace RMC.BestFit.App.Tests.XGoodFit
 {
     /// <summary>
     /// XGoodFit addition: RMC-BestFit's walkthrough "Sinnemahoning Creek: Bayesian fits with an uncertain MOVE.3
-    /// extension" (examples/4-univariate-distribution-analysis/1-univariate-analysis/4-measurement-errors/
-    /// sinnemahoning-move3-bayesian.md), followed through the main window.
+    /// extension"
+    /// (examples/4-univariate-distribution-analysis/1-univariate-analysis/4-measurement-errors/sinnemahoning-move3-bayesian.md),
+    /// followed through the main window. docs/walkthrough-coverage/univariate.md maps each claim to its test.
     /// </summary>
-    /// <remarks>
-    /// The frequency figures and the native exports are compared, point for point, by
-    /// <see cref="UnivariateAnalysisViewTests.Plots_EqualRmcBestFitsExports_AndTheWalkthroughsFigures"/>.
-    /// docs/walkthrough-coverage/univariate.md maps each claim to its test.
-    /// </remarks>
     [TestClass]
     [DoNotParallelize]
     public sealed class WalkthroughSinnemahoningBayesianTests
@@ -24,14 +20,12 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         private const string WithErrors = "Sinnemahoning - MOVE.3 - With Errors";
         private static readonly WalkthroughExample Example = new WalkthroughExample("sinnemahoning-move3-bayesian");
 
-        /// <summary>Closes the example.</summary>
         [ClassCleanup(ClassCleanupBehavior.EndOfClass)]
         public static void CloseExample() => Example.Close();
 
         /// <summary>
-        /// The input table and steps 1-3: the records in cfs, the 25 extension years 1914-1938 among the No Errors input's
-        /// exact rows, and the same years in the With Errors input's uncertain data, each a LogNormal distribution with
-        /// log10 standard deviation 0.074.
+        /// The input table and steps 1-3: the 25 extension years are exact in the No Errors input and uncertain in the
+        /// With Errors one.
         /// </summary>
         [TestMethod]
         public void Inputs_HoldTheWalkthroughsRecords()
@@ -114,12 +108,12 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             {
                 var input = Example.Element<InputData>(WithErrors);
                 Example.Open<InputDataControl, InputDataPropertiesControl>(input);
-                UnivariateAnalysisTesting.AssertFigure(input.ChronologyPlot, Figure(Folder + "images/sinnemahoning-move3-bayesian-uncertain-chronology.plotspec.json.gz"), "the chronology");
+                UnivariateAnalysisTesting.AssertFigure(input.ChronologyPlot, SharedControlsTesting.NativePlot(Folder + "images/sinnemahoning-move3-bayesian-uncertain-chronology.plotspec.json.gz"), "the chronology");
                 Example.CloseDocuments();
 
                 var (view, _) = Example.Open<UnivariateAnalysis, UnivariateAnalysisControl, UnivariateAnalysisPropertiesControl>("LPIII - With Errors");
                 SelectTab(view, "Markov Chain Traces");
-                UnivariateAnalysisTesting.AssertFigure(view.MarkovChainTraceControl.Plot, Figure(Folder + "images/sinnemahoning-move3-bayesian-trace.plotspec.json.gz"), "the trace");
+                UnivariateAnalysisTesting.AssertFigure(view.MarkovChainTraceControl.Plot, SharedControlsTesting.NativePlot(Folder + "images/sinnemahoning-move3-bayesian-trace.plotspec.json.gz"), "the trace");
             });
         }
 

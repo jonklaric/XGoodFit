@@ -10,7 +10,6 @@
 namespace OxyPlot.Wpf
 {
     using Avalonia;
-    using Avalonia.Media;
 
     using OxyPlot.Series;
 
@@ -20,10 +19,8 @@ namespace OxyPlot.Wpf
     /// <remarks>
     /// An interval bar series displays horizontal bars defined by start and end values,
     /// useful for Gantt charts, range displays, or showing intervals on a timeline.
-    /// XGoodFit port: its dependency properties are Avalonia styled properties with the same names, types
-    /// and defaults, and their change callbacks are registered in the static constructor; the defaults WPF
-    /// overrode for this class are overridden in the same way, and the base class's change callbacks still
-    /// run too, as in WPF.
+    /// XGoodFit port: styled properties; the static constructor registers their change callbacks and sets the
+    /// defaults WPF overrode for this class. The base class's callbacks still run too, as in WPF.
     /// </remarks>
     public class IntervalBarSeries : BarSeriesBase<IntervalBarItem>
     {

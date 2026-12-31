@@ -72,7 +72,6 @@ namespace GenericControls
 
             // This call is required by the designer.
             this.InitializeComponent();
-            // XGoodFit port: Avalonia has no ContentRendered; Opened comes when the window shows.
             this.Opened += NameDialog_ContentRendered;
 
             // Add any initialization after the InitializeComponent() call.
@@ -87,7 +86,6 @@ namespace GenericControls
         {
             this.InitializeComponent();
             this.NameTBox.CharacterLimit = CharLimit;
-            // XGoodFit port: Avalonia has no ContentRendered; Opened comes when the window shows.
             this.Opened += NameDialog_ContentRendered;
         }
 
@@ -109,7 +107,6 @@ namespace GenericControls
             if (!(invalidCharacters == null))
                 this.NameTBox.InvalidCharacters = invalidCharacters;
             Text = initialText;
-            // XGoodFit port: Avalonia has no ContentRendered; Opened comes when the window shows.
             this.Opened += NameDialog_ContentRendered;
         }
 

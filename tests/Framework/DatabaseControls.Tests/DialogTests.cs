@@ -2,42 +2,16 @@ using System.Collections;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.VisualTree;
-using DatabaseManager;
-using ExpressionParser;
-using ExpressionParser.Parser;
 using GenericControls;
-using WpfCompat;
 
 namespace DatabaseControls.Tests;
 
 /// <summary>
-/// The windows the TableViewer opens: find, the field calculator and its select-by-attribute mode. The field
-/// calculator's results are checked against upstream's ExpressionParser, evaluated row by row.
+/// The windows the TableViewer opens: find, the field calculator and its select-by-attribute mode.
 /// </summary>
 [TestClass]
 public sealed class DialogTests
 {
-    // The values upstream's ExpressionParser gives the expression for each row of the view.
-    private static object[] Evaluate(DataTableView view, string expression)
-    {
-        var variables = new Dictionary<string, ResultType>();
-        for (int i = 0; i < view.ColumnNames.Length; i++)
-        {
-            variables[view.ColumnNames[i]] = Parser.TypeToResultType(view.ColumnTypes[i]);
-        }
-        IParserNode tree = Parser.Parse(expression, true, variables);
-        var results = new object[view.NumberOfRows];
-        for (int row = 0; row < results.Length; row++)
-        {
-            foreach (VariableNode node in tree.GetVariableNodes())
-            {
-                node.SetValue(view.GetColumn(node.VariableName)[row]);
-            }
-            results[row] = tree.Evaluate().Result;
-        }
-        return results;
-    }
-
     private static MenuItem ColumnMenuItem(Window window, TableViewer viewer, int column, string header)
     {
         window.RightClick(viewer.ColumnHeadersGrid.Children.OfType<Border>().ElementAt(column).Centre());
@@ -57,7 +31,7 @@ public sealed class DialogTests
             string[] notFound = [];
             string title = "";
 
-            using (TestSupport.WhenOpened<FindAndReplace>(find =>
+            using (WhenOpened<FindAndReplace>(find =>
             {
                 title = find.Title ?? "";
                 find.FindText.Text = "Item 4";
@@ -77,7 +51,7 @@ public sealed class DialogTests
                 // Case.
                 find.MatchCaseCheckbox.IsChecked = true;
                 find.FindText.Text = "item 9";
-                using (TestSupport.WhenOpened<MessageBoxWindow>(box =>
+                using (WhenOpened<MessageBoxWindow>(box =>
                 {
                     notFound = box.GetVisualDescendants().OfType<TextBlock>().Select(t => t.Text ?? "").ToArray();
                     box.ButtonWithContent("OK").RaiseClick();
@@ -109,14 +83,14 @@ public sealed class DialogTests
         {
             const string expression = "[Value] * 2 + [Count]";
             var view = TestSupport.InMemory(TestSupport.SampleTable(20));
-            object[] expected = Evaluate(view, expression);
+            double[] expected = Enumerable.Range(0, 20).Select(i => i * 1.5 * 2 + i % 4).ToArray();
             var (viewer, window) = TestSupport.ShowViewer(view, configure: v => v.Editable = true);
             string[] fields = [];
             int previewRows = 0;
             object? previewHeader = null;
             bool? createNew = null;
 
-            using (TestSupport.WhenOpened<FieldCalculator>(fc =>
+            using (WhenOpened<FieldCalculator>(fc =>
             {
                 TestSupport.Settle(); // the viewer restores the last expression once the window has rendered
                 createNew = fc.CreateNewFieldRadioButton.IsChecked;
@@ -147,7 +121,7 @@ public sealed class DialogTests
             // The calculator opens again with the last expression.
             string reopened = "";
             bool parsed = false;
-            using (TestSupport.WhenOpened<FieldCalculator>(fc =>
+            using (WhenOpened<FieldCalculator>(fc =>
             {
                 TestSupport.Settle();
                 reopened = fc.ExpressionCalculator.GetExpressionText();
@@ -177,7 +151,7 @@ public sealed class DialogTests
             bool fieldsShown = true;
             bool? selectedOnly = null;
 
-            using (TestSupport.WhenOpened<FieldCalculator>(fc =>
+            using (WhenOpened<FieldCalculator>(fc =>
             {
                 fieldsShown = fc.FieldSelectionGrid.IsVisible;
                 selectedOnly = fc.UseSelectedRange.IsChecked;
@@ -238,7 +212,7 @@ public sealed class DialogTests
             TestSupport.Settle();
             fc.NewFieldName.Text = "Value";
             string[] message = [];
-            using (TestSupport.WhenOpened<MessageBoxWindow>(box =>
+            using (WhenOpened<MessageBoxWindow>(box =>
             {
                 message = box.GetVisualDescendants().OfType<TextBlock>().Select(t => t.Text ?? "").ToArray();
                 box.ButtonWithContent("OK").RaiseClick();
@@ -266,7 +240,7 @@ public sealed class DialogTests
             bool fieldsShown = true;
             string[] previewHeaders = [];
 
-            using (TestSupport.WhenOpened<FieldCalculator>(fc =>
+            using (WhenOpened<FieldCalculator>(fc =>
             {
                 TestSupport.Settle(); // the viewer restores the last expression once the window has rendered
                 title = fc.Title ?? "";
@@ -294,6 +268,34 @@ public sealed class DialogTests
             CollectionAssert.AreEqual(expected, viewer.GetSelectedRows);
             CollectionAssert.AreEqual(expected, reported);
             Assert.IsTrue(viewer.ShowSelected.IsEnabled);
+            window.Close();
+        });
+    }
+
+    [TestMethod]
+    public void SelectByAttribute_WithRowsSelected_SelectsAmongThem()
+    {
+        HeadlessSession.Run(() =>
+        {
+            var view = TestSupport.InMemory(TestSupport.SampleTable(20));
+            var (viewer, window) = TestSupport.ShowViewer(view);
+            var headers = viewer.RowHeadersGrid.Children.OfType<Border>().ToArray();
+            window.Click(headers[2].Centre());
+            window.Click(headers[4].Centre(), Avalonia.Input.RawInputModifiers.Shift);
+
+            using (WhenOpened<FieldCalculator>(fc =>
+            {
+                TestSupport.Settle(); // the viewer restores the last expression once the window has rendered
+                Assert.IsTrue(fc.UseSelectedRange.IsChecked, "it applies to the selected rows only");
+                fc.ExpressionCalculator.SetExpressionText("[Value] > 3");
+                TestSupport.Settle();
+                fc.ExecuteButton.RaiseClick();
+            }))
+            {
+                viewer.SelectByAttribute.RaiseClick();
+            }
+
+            CollectionAssert.AreEqual(new[] { 3, 4 }, viewer.GetSelectedRows);
             window.Close();
         });
     }

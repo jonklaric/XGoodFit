@@ -34,10 +34,7 @@ namespace FrameworkUI
             AttachedToLogicalTree += ConnectToMenu;
         }
 
-        /// <summary>
-        /// The style key: a Separator's, as WPF's menus style every separator (see <see cref="RecentFiles"/>).
-        /// </summary>
-        /// <remarks>XGoodFit addition.</remarks>
+        /// <inheritdoc cref="RecentFiles.StyleKeyOverride"/>
         protected override Type StyleKeyOverride => typeof(Separator);
 
         /// <summary>
@@ -219,11 +216,8 @@ namespace FrameworkUI
         /// Disable all open windows.
         /// </summary>
         /// <remarks>
-        /// XGoodFit port: WPF's AvalonDock keeps a disabled document selected, and shows it disabled. Dock's
-        /// AvalonDock adapter moves the selection off disabled content ("Disabling active content selects the
-        /// first enabled sibling or clears selection", its COMPATIBILITY.md), which left the document pane
-        /// empty while an analysis ran and after it. So the documents selected before are selected again, and
-        /// the active one is active again, as upstream's shell has them.
+        /// XGoodFit port: Dock's AvalonDock adapter moves the selection off disabled content (its COMPATIBILITY.md),
+        /// which left the document pane empty; so the documents selected and active before are so again, as in WPF.
         /// </remarks>
         public void DisableAllWindows()
         {

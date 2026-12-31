@@ -17,29 +17,42 @@ namespace WpfCompat;
 /// </remarks>
 public static class Modal
 {
-    /// <summary>Waits for <paramref name="task"/>, keeping the user interface responsive, and returns its result.</summary>
-    public static T Wait<T>(Task<T> task)
+    private static int s_waiting;
+
+    /// <summary>Whether something waits for the user: a dialog, a message box or a file dialog is open.</summary>
+    public static bool IsWaiting => s_waiting > 0;
+
+    /// <summary>
+    /// Waits for <paramref name="task"/>, keeping the user interface responsive, and returns its result, or the
+    /// default if the application ends first: its shutdown ends the frame, and the task may never finish.
+    /// </summary>
+    public static T? Wait<T>(Task<T> task)
     {
         WaitCore(task);
-        return task.GetAwaiter().GetResult();
+        return task.IsCompleted ? task.GetAwaiter().GetResult() : default;
     }
 
-    /// <summary>Waits for <paramref name="task"/>, keeping the user interface responsive.</summary>
+    /// <summary>Waits for <paramref name="task"/>, or until the application ends, keeping the user interface responsive.</summary>
     public static void Wait(Task task)
     {
         WaitCore(task);
-        task.GetAwaiter().GetResult();
+        if (task.IsCompleted)
+        {
+            task.GetAwaiter().GetResult();
+        }
     }
 
     /// <summary>
     /// The window a dialog without an owner belongs to, as WPF picks one: the active window, or else the
-    /// main window. Without a desktop lifetime (as in tests), it's the window with keyboard focus.
+    /// main window once it's shown (Avalonia refuses an owner that isn't, as at startup). Without a desktop
+    /// lifetime (as in tests), it's the window with keyboard focus.
     /// </summary>
     public static Window? ActiveWindow()
     {
         if (Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
-            return desktop.Windows.FirstOrDefault(w => w.IsActive) ?? desktop.MainWindow ?? desktop.Windows.LastOrDefault();
+            return desktop.Windows.FirstOrDefault(w => w.IsActive)
+                ?? (desktop.MainWindow is { IsVisible: true } mainWindow ? mainWindow : desktop.Windows.LastOrDefault());
         }
         return Input.CommandManager.FocusedTarget() is Visual focused ? TopLevel.GetTopLevel(focused) as Window : null;
     }
@@ -52,6 +65,20 @@ public static class Modal
         }
         var frame = new DispatcherFrame();
         task.ContinueWith(_ => Dispatcher.UIThread.Post(() => frame.Continue = false), TaskScheduler.Default);
-        Dispatcher.UIThread.PushFrame(frame);
+        PushFrame(frame);
+    }
+
+    /// <summary>Runs <paramref name="frame"/> while something waits for the user (<see cref="IsWaiting"/>).</summary>
+    internal static void PushFrame(DispatcherFrame frame)
+    {
+        s_waiting++;
+        try
+        {
+            Dispatcher.UIThread.PushFrame(frame);
+        }
+        finally
+        {
+            s_waiting--;
+        }
     }
 }

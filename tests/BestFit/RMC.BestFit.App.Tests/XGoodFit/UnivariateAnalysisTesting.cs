@@ -2,7 +2,6 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
-using System.IO.Compression;
 using System.Linq;
 using System.Reflection;
 using System.Text.Json;
@@ -26,14 +25,13 @@ namespace RMC.BestFit.App.Tests.XGoodFit
 
         /// <summary>The native exports of an example project's plots: screenshots/*.json.gz beside it, made from it.</summary>
         /// <param name="example">The example's path under the examples folder.</param>
-        /// <returns>The exports, by file name.</returns>
         internal static IEnumerable<(string Name, JsonElement Capture)> NativeExports(string example)
         {
             string path = SharedControlsTesting.Example(example);
             string folder = Path.Combine(Path.GetDirectoryName(path), "screenshots");
             foreach (string file in Directory.GetFiles(folder, "*.json.gz").OrderBy(f => f, StringComparer.Ordinal))
             {
-                JsonElement capture = Read(file);
+                JsonElement capture = SharedControlsTesting.NativePlot(file);
                 string project = capture.GetProperty("project").GetString().Replace('\\', '/');
                 if (project.EndsWith("/" + Path.GetFileName(path), StringComparison.Ordinal))
                     yield return (Path.GetFileName(file), capture);
@@ -42,25 +40,17 @@ namespace RMC.BestFit.App.Tests.XGoodFit
 
         /// <summary>The walkthrough's figures of an example project's plots: images/*.plotspec.json.gz beside it.</summary>
         /// <param name="example">The example's path under the examples folder.</param>
-        /// <returns>The figures, by file name.</returns>
         internal static IEnumerable<(string Name, JsonElement Figure)> Figures(string example)
         {
             string path = SharedControlsTesting.Example(example);
             string folder = Path.Combine(Path.GetDirectoryName(path), "images");
             foreach (string file in Directory.GetFiles(folder, "*.plotspec.json.gz").OrderBy(f => f, StringComparer.Ordinal))
             {
-                JsonElement figure = Read(file);
+                JsonElement figure = SharedControlsTesting.NativePlot(file);
                 string project = figure.GetProperty("desktopSource").GetProperty("project").GetString();
                 if (project.EndsWith("/" + Path.GetFileName(path), StringComparison.Ordinal))
                     yield return (Path.GetFileName(file), figure);
             }
-        }
-
-        private static JsonElement Read(string file)
-        {
-            using var stream = new GZipStream(File.OpenRead(file), CompressionMode.Decompress);
-            using var document = JsonDocument.Parse(stream);
-            return document.RootElement.Clone();
         }
 
         /// <summary>
@@ -69,8 +59,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         /// styling (the plot's and axes' titles, formats and ranges) isn't the saved plots' and isn't compared.
         /// </summary>
         /// <param name="plot">The plot, shown and updated.</param>
-        /// <param name="capture">The export's capture data.</param>
-        /// <param name="label">What the assertions say.</param>
         internal static void AssertNative(Wpf.Plot plot, JsonElement capture, string label)
         {
             ((IPlotModel)plot.ActualModel).Update(true);
@@ -210,5 +198,9 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             ((TabControl)tab.Parent).SelectedItem = tab;
             SharedControlsTesting.Settle();
         }
+
+        /// <summary>The Tabular Results tab beside an analysis view's plot tab.</summary>
+        internal static TabItem TabularResults(TabItem plotTab) =>
+            ((TabControl)plotTab.Parent).Items.Cast<TabItem>().Single(t => (string)t.Header == "Tabular Results");
     }
 }

@@ -1,7 +1,5 @@
 using System;
 using System.Collections;
-using System.Collections.Generic;
-using System.ComponentModel;
 using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -50,8 +48,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         /// Ticks or clears a property control's check box as a click does: the check box changes, and its binding
         /// writes the state to the control and on to the element.
         /// </summary>
-        /// <param name="control">The property control.</param>
-        /// <param name="value">The state.</param>
         internal static void Tick(BooleanPropertyControl control, bool value)
         {
             control.GetVisualDescendants().OfType<CheckBox>().Single().IsChecked = value;
@@ -65,8 +61,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         /// saved plot draws it, zeros included (<see cref="UnivariateAnalysisTesting.AssertFigure"/>).
         /// </summary>
         /// <param name="plot">The plot, shown and updated.</param>
-        /// <param name="figure">The figure's data.</param>
-        /// <param name="label">What the assertions say.</param>
         internal static void AssertFigureOnLinearValueAxis(Wpf.Plot plot, JsonElement figure, string label)
         {
             Assert.AreEqual("log", figure.GetProperty("axes").GetProperty("y").GetProperty("scale").GetString(), label + ": the figure's value axis");
@@ -91,16 +85,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             using var drawn = JsonDocument.Parse(node.ToJsonString());
             UnivariateAnalysisTesting.AssertFigure(plot, drawn.RootElement.Clone(), label);
         }
-
-        /// <summary>Records the property changes of the objects given, as "Type.Property".</summary>
-        /// <param name="changes">Where the changes go.</param>
-        /// <param name="sources">The objects; those that don't notify are skipped.</param>
-        internal static void Watch(List<string> changes, params object[] sources)
-        {
-            foreach (object source in sources)
-                if (source is INotifyPropertyChanged notifier)
-                    notifier.PropertyChanged += (sender, e) => changes.Add(sender.GetType().Name + "." + e.PropertyName);
-        }
     }
 
     /// <summary>
@@ -113,7 +97,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         private readonly string _relative;
         private BestFitProject _project;
 
-        /// <summary>Names the example.</summary>
         /// <param name="relative">The example's path under the examples folder.</param>
         internal SharedExample(string relative) => _relative = relative;
 

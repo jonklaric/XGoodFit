@@ -3,7 +3,6 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
-using System.IO.Compression;
 using System.Linq;
 using System.Reflection;
 using System.Text.Json;
@@ -14,7 +13,6 @@ using Avalonia.Interactivity;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using FrameworkInterfaces;
-using FrameworkInterfaces.Messaging;
 using FrameworkUI;
 using FrameworkUI.ProjectExplorer;
 using GenericControls;
@@ -40,10 +38,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         /// <param name="example">The example project's file name, without the extension (see <see cref="BestFitShell.Example"/>).</param>
         internal WalkthroughSession(string example) => _example = example;
 
-        /// <summary>The main window.</summary>
         internal MainWindow Window { get; private set; }
 
-        /// <summary>The explorer's project node.</summary>
         internal MainProjectNode Node { get; private set; }
 
         /// <summary>The application's project, the example's copy.</summary>
@@ -85,16 +81,11 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             return this;
         }
 
-        /// <summary>Lets windows of type T open, for a test that answers them (with <see cref="BestFitShell.WhenOpened{T}"/>), until disposed.</summary>
+        /// <summary>Lets windows of type T open, for a test that answers them (with <see cref="WindowAnswers.WhenOpened{T}"/>), until disposed.</summary>
         internal IDisposable Expect<T>() where T : Window
         {
             _expected.Add(typeof(T));
-            return new Expected(() => _expected.Remove(typeof(T)));
-        }
-
-        private sealed class Expected(Action end) : IDisposable
-        {
-            public void Dispose() => end();
+            return new ViewTesting.Removal(() => _expected.Remove(typeof(T)));
         }
 
         /// <summary>Closes the window, if a test opened it, on the UI thread.</summary>
@@ -107,17 +98,10 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             Node = null;
             Project = null;
             if (window == null) return;
-            void Close()
-            {
-                BestFitShell.Close(window);
-                // The shell clears the Message Window when it opens a project (MainWindow.OpenProject).
-                Messenger.GetInstance().Clear();
-            }
             if (Dispatcher.UIThread.CheckAccess())
-                Close();
+                BestFitShell.Close(window);
             else
-                HeadlessSession.Run(Close);
-            GC.Collect();
+                HeadlessSession.Run(() => BestFitShell.Close(window));
         }
 
         /// <summary>The project's element named <paramref name="name"/>.</summary>
@@ -150,10 +134,10 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             IElementCollection collection = element.ParentCollection;
             ElementNode node = NodeOf(element);
             Window.RightClick(node.NodeHeader);
-            Assert.IsTrue(node.ContextMenu!.IsOpen, "a right click opens the node's menu");
+            Assert.IsTrue(node.ContextMenu.IsOpen, "a right click opens the node's menu");
             MessageBoxWindow question = null;
             using (Expect<MessageBoxWindow>())
-            using (BestFitShell.WhenOpened<MessageBoxWindow>(opened =>
+            using (WindowAnswers.WhenOpened<MessageBoxWindow>(opened =>
             {
                 question = opened;
                 BestFitShell.ClickButton(opened, "OK");
@@ -211,23 +195,12 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             }
         }
 
-        /// <summary>The documents open.</summary>
         internal List<LayoutDocument> Documents() => Dock().Layout.Descendents().OfType<LayoutDocument>().ToList();
 
         /// <summary>
-        /// Closes every document, as their close buttons do, and lets their views go. Three leaks would otherwise keep every
-        /// view a test opened, with a row for each observation of its table (about 1.5 KB each), as long as the window:
-        /// <list type="bullet">
-        /// <item>upstream's MainProjectNode leaves a closed view subscribed to its element (IssuesToRaise: views not
-        /// released after close): the closed views let go of their elements, as upstream's fix would have DocumentClosed
-        /// do;</item>
-        /// <item>upstream's OxyPlotToolbar attaches handlers to its plot's annotations and never detaches them, so an
-        /// element's plot (its annotations, which the element's plot undo manager keeps too) holds every toolbar that showed
-        /// it, and the toolbar its view: the closed toolbars' handlers come off (<see cref="ReleaseClosedToolbars"/>);</item>
-        /// <item>XGoodFit's docking (Dock.Avalonia.AvalonDock) leaves a closed document's content with the DockingManager
-        /// as its logical parent, so the manager's inheritance children keep it (WPF's AvalonDock holds its logical
-        /// children by weak reference): the package's own removal takes it out (<see cref="ReleaseFromDock"/>).</item>
-        /// </list>
+        /// Closes every document, as their close buttons do, and lets their views go, against two of upstream's leaks
+        /// (IssuesToRaise): MainProjectNode leaves a closed view subscribed to its element, and OxyPlotToolbar never takes
+        /// its handlers off its plot's annotations, so the plot keeps the toolbar and its view.
         /// </summary>
         /// <param name="save">
         /// The answer to the question about the changes of a document's element that a test changed on purpose: Save or
@@ -240,37 +213,19 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             var views = open.Select(d => d.Content).OfType<Control>().ToList();
             var elements = views.Select(v => v.GetType().GetProperty("Element")?.GetValue(v)).OfType<IElement>().Distinct().ToList();
             using (save == null ? null : Expect<SaveElementsDialog>())
-            using (save == null ? null : BestFitShell.WhenOpened<SaveElementsDialog>(dialog => BestFitShell.ClickButton(dialog, save)))
+            using (save == null ? null : WindowAnswers.WhenOpened<SaveElementsDialog>(dialog => BestFitShell.ClickButton(dialog, save)))
             {
                 foreach (LayoutDocument document in open)
                     document.Close();
                 BestFitShell.Frame();
             }
             foreach (Control view in views)
-            {
                 view.GetType().GetProperty("Element")?.SetValue(view, null);
-                ReleaseFromDock(view);
-            }
             BestFitShell.Frame();
             foreach (IElement element in elements)
                 ReleaseClosedToolbars(element);
             Assert.AreEqual(0, Documents().Count, "the documents closed: " + string.Join(", ", Documents().Select(d => d.Title)) + DialogsText());
             ViewTesting.Collect();
-        }
-
-        /// <summary>
-        /// Takes a closed document's content out of the DockingManager's logical children, which Dock.Avalonia.AvalonDock
-        /// (12.1.0.13) leaves it in: its internal InternalRemoveLogicalChild, or, should a later version not have it, the
-        /// logical parent cleared.
-        /// </summary>
-        internal static void ReleaseFromDock(Control view)
-        {
-            if (((Avalonia.LogicalTree.ILogical)view).LogicalParent is not DockingManager dock) return;
-            MethodInfo remove = typeof(DockingManager).GetMethod("InternalRemoveLogicalChild", BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
-            if (remove != null)
-                remove.Invoke(dock, new object[] { view });
-            else
-                ((ISetLogicalParent)view).SetParent(null);
         }
 
         /// <summary>
@@ -352,22 +307,13 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         /// <summary>The walkthroughs' (and XGoodFit's bound fields') formats: en-US (decision D8).</summary>
         internal static readonly CultureInfo Us = CultureInfo.GetCultureInfo("en-US");
 
-        /// <summary>A capture or figure beside an example: its data, from the .json.gz file under the examples folder.</summary>
-        /// <param name="relative">The file's path under the examples folder.</param>
-        internal static JsonElement Data(string relative)
-        {
-            using var stream = new GZipStream(File.OpenRead(SharedControlsTesting.Example(relative)), CompressionMode.Decompress);
-            using var document = JsonDocument.Parse(stream);
-            return document.RootElement.Clone();
-        }
-
         /// <summary>
         /// The explorer shows what RMC-BestFit's explorer showed in a walkthrough's capture of it
         /// (screenshots/*-project-explorer-current.json.gz): every collection expanded, its elements in order.
         /// </summary>
         internal static void AssertExplorer(WalkthroughSession session, string capture)
         {
-            JsonElement data = Data(capture);
+            JsonElement data = SharedControlsTesting.NativePlot(capture);
             JsonElement configuration = data.GetProperty("configuration");
             Assert.AreEqual(session.Node.ChildNodes.Count, configuration.GetProperty("expandedFolders").GetArrayLength(), "every collection is expanded in the capture");
             var expected = configuration.GetProperty("visibleControls").EnumerateArray().Select(c => c.GetProperty("text").GetString()).ToList();
@@ -383,7 +329,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         /// </summary>
         internal static void AssertPanel(Control panel, string capture)
         {
-            JsonElement data = Data(capture);
+            JsonElement data = SharedControlsTesting.NativePlot(capture);
             var expected = data.GetProperty("configuration").GetProperty("visibleControls").EnumerateArray()
                 .Where(c => c.GetProperty("type").GetString() != "ComboBox")
                 .Select(c => c.GetProperty("text").GetString())
@@ -411,7 +357,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             return texts[at + 1];
         }
 
-        /// <summary>The text a grid cell shows.</summary>
         internal static string CellText(CopyPasteDataGrid grid, int row, int column)
         {
             DataGridCell cell = grid.GetCell(row, column);
@@ -439,7 +384,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             BestFitShell.Frame();
         }
 
-        /// <summary>The tab of <paramref name="tabs"/> headed <paramref name="header"/>.</summary>
         internal static TabItem Tab(TabControl tabs, string header) =>
             tabs.Items.OfType<TabItem>().Single(t => t.Header as string == header);
 
@@ -447,13 +391,63 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         internal static List<string> Headers(TabControl tabs) =>
             tabs.Items.OfType<TabItem>().Where(t => t.IsVisible).Select(t => t.Header as string).ToList();
 
-        /// <summary>Raises a button's Click, as a click on it does (see the shell tests), and lets the shell respond.</summary>
+        /// <summary>Raises a button's Click, not a pointer press (porting guide, section 7), and lets the shell respond.</summary>
         internal static void Click(Button button)
         {
             Assert.IsTrue(button.IsEffectivelyEnabled, (button.Name ?? "the button") + " is enabled");
             button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             BestFitShell.Frame();
         }
+
+        /// <summary>
+        /// Adds an element as the walkthroughs say: right-click its collection in the explorer, choose
+        /// <paramref name="command"/>, and enter a name. Its document opens, with its properties beside it.
+        /// </summary>
+        internal static TElement NewElement<TCollection, TElement, TView>(WalkthroughSession session, string command, string name)
+            where TElement : class, IElement where TView : Control
+        {
+            ElementNodeCollection collection = session.Node.ChildNodes.OfType<ElementNodeCollection>().Single(c => c.ElementCollection is TCollection);
+            int count = collection.ElementCollection.Count;
+            session.Window.RightClick(collection.NodeHeader);
+            Assert.IsTrue(collection.ContextMenu.IsOpen, "a right click opens the collection's menu");
+            MenuItem item = collection.ContextMenu.Items.OfType<MenuItem>().Single(m => m.Header as string == command);
+            NameDialog dialog = null;
+            using (session.Expect<NameDialog>())
+            using (WindowAnswers.WhenOpened<NameDialog>(opened =>
+            {
+                dialog = opened;
+                opened.Text = name;
+                BestFitShell.ClickButton(opened, "OK");
+            }))
+            {
+                BestFitShell.Click(item);
+            }
+            collection.ContextMenu.Close();
+            BestFitShell.Frame();
+            Assert.IsNotNull(dialog, command + " asks for a name");
+            Assert.AreEqual(count + 1, collection.ElementCollection.Count, command + " adds an element");
+            var added = (TElement)collection.ElementCollection[count];
+            Assert.AreEqual(name, added.Name);
+            session.OpenDocument<TView>(added);
+            Assert.AreSame(added, session.Node.GetControlElement(session.Properties), "its properties show");
+            return added;
+        }
+
+        /// <summary>Picks the item of a properties row's combo box that shows <paramref name="text"/>, as a user does.</summary>
+        internal static void Choose(ContentPropertyControl row, string text)
+        {
+            object content = row.InnerContent;
+            var box = content as ComboBox ?? (ComboBox)((Border)content).Child;
+            object item = box.Items.Cast<object>().SingleOrDefault(i => ItemText(i) == text);
+            Assert.IsNotNull(item, row.Title + " offers " + text + ": " + string.Join(", ", box.Items.Cast<object>().Select(ItemText)));
+            box.SelectedItem = item;
+            BestFitShell.Frame();
+        }
+
+        private static string ItemText(object item) =>
+            item.GetType().GetProperty("DisplayName")?.GetValue(item) as string
+            ?? item.GetType().GetProperty("Name")?.GetValue(item) as string
+            ?? item.ToString();
 
         /// <summary>
         /// A text as Windows writes it: ICU's en-US times (Linux, macOS) put a narrow no-break space before AM and PM where
@@ -464,8 +458,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         /// <summary>A date the views show (WPF's binding culture, en-US), as a date.</summary>
         internal static DateTime UsDate(string text) => DateTime.Parse(Plain(text), Us);
 
-        /// <summary>A number the views show (en-US), as a number.</summary>
-        internal static double UsNumber(string text) => double.Parse(text, NumberStyles.Float | NumberStyles.AllowThousands, Us);
+        /// <summary>A number as the walkthroughs and views write it (en-US, with group separators and a Unicode minus).</summary>
+        internal static double UsNumber(string text) => double.Parse(text.Replace('−', '-'), NumberStyles.Float | NumberStyles.AllowThousands, Us);
 
         /// <summary>
         /// Fails unless <paramref name="shown"/>, a number a view shows, and the walkthrough's <paramref name="walkthrough"/>,
@@ -479,14 +473,41 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             Assert.AreEqual(walkthrough, value, tolerance, $"{what}: the walkthrough's {walkthrough.ToString(Us)}, shown as {shown}");
         }
 
-        // The decimal places a number's text shows.
-        private static int Decimals(string text)
+        /// <summary>The decimal places a number's text shows: two for 1.25, five for 8.9048E-001.</summary>
+        internal static int Decimals(string number)
         {
-            int point = text.IndexOf('.');
-            if (point < 0) return 0;
-            int end = point + 1;
-            while (end < text.Length && char.IsDigit(text[end])) end++;
-            return end - point - 1;
+            string[] parts = number.Trim().Split('E');
+            int dot = parts[0].IndexOf('.');
+            return (dot < 0 ? 0 : parts[0].Length - dot - 1) - (parts.Length > 1 ? int.Parse(parts[1], Us) : 0);
+        }
+
+        /// <summary>
+        /// Each figure of a walkthrough (<paramref name="prefix"/>*.plotspec.json.gz) is what the view of its element shows,
+        /// series by series and point by point.
+        /// </summary>
+        /// <param name="folder">The figures' folder under the examples folder, with a trailing slash.</param>
+        /// <param name="show">Shows a figure's plot in the view, by its plotId (and the figure's file, for a failure), and gives it.</param>
+        /// <returns>The figures compared, by file name.</returns>
+        internal static List<string> AssertFigures<TView>(WalkthroughSession session, string folder, string prefix, Func<TView, string, string, Wpf.Plot> show)
+            where TView : Control
+        {
+            var compared = new List<string>();
+            foreach (string path in Directory.GetFiles(Path.Combine(SharedControlsTesting.ExamplesFolder, folder), prefix + "*.plotspec.json.gz").OrderBy(f => f, StringComparer.Ordinal))
+            {
+                string file = Path.GetFileName(path);
+                JsonElement figure = SharedControlsTesting.NativePlot(folder + file);
+                var view = session.OpenDocument<TView>(figure.GetProperty("source").GetProperty("id").GetString());
+                try
+                {
+                    AssertFigureData(show(view, figure.GetProperty("plotId").GetString(), file), figure, file);
+                    compared.Add(file);
+                }
+                finally
+                {
+                    session.CloseDocuments();
+                }
+            }
+            return compared;
         }
 
         /// <summary>
@@ -515,9 +536,10 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             }
             var expected = figure.GetProperty("series").EnumerateArray().ToList();
             var drawn = plot.Series.Where(s => Points(s.InternalSeries, "ActualPoints").Count > 0).ToList();
-            // A series the project saved with its own title (Grapevine Dam's hydrographs): its factory title's name.
+            // The figures use the factory titles. A series the project saved with its own title (Grapevine Dam's
+            // hydrographs) is found by its name.
             Wpf.Series Shown(string title) => drawn.SingleOrDefault(s => s.Title == title)
-                ?? (FactoryNames.TryGetValue(title, out string name) ? drawn.SingleOrDefault(s => s.Name == name) : null);
+                ?? (title == "Time Series Data" ? drawn.SingleOrDefault(s => s.Name == "TimeSeriesLine") : null);
             // A figure's straight line (two points) that no series draws is one of the plot's line annotations (the POT
             // diagnostics' threshold), by its text.
             Wpf.LineAnnotation Line(JsonElement series) => series.GetProperty("x").GetArrayLength() == 2 && Shown(Title(series)) == null
@@ -544,7 +566,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                 string title = Title(series);
                 Wpf.Series shown = Shown(title);
                 bool area = series.GetProperty("kind").GetString() is "area" or "band";
-                var x = series.GetProperty("x").EnumerateArray().Select(v => v.ValueKind == JsonValueKind.String ? DateNumber(v) : v.GetDouble()).ToList();
+                var x = series.GetProperty("x").EnumerateArray().Select(PlotX).ToList();
                 // The figures were exported with Numerics 2.2.0, which solved for a copula's simulated points to 1e-8;
                 // 2.3.0 solves for them exactly.
                 double tolerance = title == "Simulated Data" ? 1E-8 : 0;
@@ -554,14 +576,10 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             }
         }
 
-        /// <summary>
-        /// The names of the series whose factory titles the figures use, where a project saved a title of its own: the
-        /// figures and native exports are drawn from factory-reset plots, the application shows the saved ones.
-        /// </summary>
-        private static readonly Dictionary<string, string> FactoryNames = new Dictionary<string, string> { ["Time Series Data"] = "TimeSeriesLine" };
-
-        private static double DateNumber(JsonElement value) =>
-            OxyPlot.Axes.DateTimeAxis.ToDouble(DateTime.Parse(value.GetString(), CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind));
+        /// <summary>A figure's x as the plot has it: a number, or a date as OxyPlot's date number.</summary>
+        internal static double PlotX(JsonElement value) => value.ValueKind == JsonValueKind.String
+            ? OxyPlot.Axes.DateTimeAxis.ToDouble(DateTime.Parse(value.GetString(), CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind))
+            : value.GetDouble();
 
         private static void AssertPoints(List<double> x, JsonElement y, List<(double X, double Y)> actual, string label, double tolerance = 0)
         {

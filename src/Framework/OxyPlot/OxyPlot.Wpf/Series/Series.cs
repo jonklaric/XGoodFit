@@ -110,29 +110,16 @@ namespace OxyPlot.Wpf
         /// <summary>
         /// Identifies the <see cref="TrackerFormatString"/> dependency property.
         /// </summary>
-        /// <remarks>
-        /// XGoodFit port: a format with bare line feeds that otherwise equals the current format, whose
-        /// line ends are CR LF, keeps the current format (<see cref="CoerceTrackerFormatString"/>).
-        /// </remarks>
         public static readonly StyledProperty<string> TrackerFormatStringProperty = AvaloniaProperty.Register<Series, string>(
             nameof(TrackerFormatString),
             null,
             coerce: CoerceTrackerFormatString);
 
         /// <summary>
-        /// XGoodFit addition: keeps the current tracker format when the new one differs only in having
-        /// bare line feeds where the current one has CR LF.
+        /// XGoodFit addition: keeps the current tracker format when the new one differs only in having bare line
+        /// feeds for its CR LF. RMC-BestFit builds its formats with <see cref="Environment.NewLine"/>, so on
+        /// macOS and Linux, showing a plot saved on Windows would otherwise mark the project unsaved.
         /// </summary>
-        /// <param name="series">The series.</param>
-        /// <param name="value">The format being set.</param>
-        /// <returns>The format to keep.</returns>
-        /// <remarks>
-        /// RMC-BestFit builds its tracker formats with <see cref="Environment.NewLine"/>: CR LF on Windows,
-        /// where its projects are saved, but LF on macOS and Linux. So showing a saved plot there would
-        /// replace each format with its LF twin, a change that marks the project unsaved and would save
-        /// LF line ends. A format being read from a file, or one that changes more than its line ends,
-        /// is set as it is.
-        /// </remarks>
         private static string CoerceTrackerFormatString(AvaloniaObject series, string value)
         {
             if (value == null || value.Contains('\r')) return value;
@@ -194,13 +181,10 @@ namespace OxyPlot.Wpf
             TrackerKeyProperty.Changed.AddClassHandler<Series>(AppearanceChanged);
             IsHitTestEnabledProperty.Changed.AddClassHandler<Series>(HitTestRoutingChanged);
             EdgeRenderingModeProperty.Changed.AddClassHandler<Series>(AppearanceChanged);
-            // XGoodFit port: WPF overrode the inherited Visibility's default here; this class registers
-            // its own Visibility, with that default (Visible).
             VisibilityProperty.Changed.AddClassHandler<Series>(AppearanceChanged);
             VisibilityProperty.Changed.AddClassHandler<Series>((s, e) => s.IsVisible = s.Visibility == Visibility.Visible);
             IsVisibleProperty.Changed.AddClassHandler<Series>(IsVisibleChanged);
-            // XGoodFit port: WPF's ItemsControl takes any collection; Avalonia's throws for one that notifies
-            // changes but isn't a list (RMC-BestFit's data series), so the series views it as a list.
+            // XGoodFit port: a collection that isn't a list is viewed as one (see the class remarks).
             ItemsSourceProperty.OverrideMetadata<Series>(new StyledPropertyMetadata<IEnumerable>(
                 coerce: (_, value) => value is INotifyCollectionChanged && value is not IList ? new NotifyingCollectionList(value) : value));
             BackgroundProperty.OverrideDefaultValue<Series>(null);
@@ -369,20 +353,11 @@ namespace OxyPlot.Wpf
         }
 
         /// <summary>
-        /// Handles changes to <c>FontFamily</c>: an appearance change, unless the family is the same font.
+        /// XGoodFit addition: handles changes to <c>FontFamily</c>, an appearance change unless the family has the
+        /// same WPF text form. Out of a window, a series inherits Avalonia's default family ("$Default") instead
+        /// of the theme's Segoe UI with its fallback, where WPF's stays Segoe UI; so closing or switching a
+        /// document would otherwise be recorded as a change of the element.
         /// </summary>
-        /// <param name="series">The series.</param>
-        /// <param name="e">The event arguments.</param>
-        /// <remarks>
-        /// XGoodFit addition. WPF's font families are equal when their text is (FontFamily.Equals), and a
-        /// series inherits the system font (Segoe UI) in a window and out of it, so moving a plot in or out of
-        /// a window changes nothing. In Avalonia, a series inherits the theme's family with fallbacks ("Segoe
-        /// UI" with Selawik) in a window, and Avalonia's default family ("$Default") out of it, so detaching a
-        /// view (closing or switching a document) would report a font change, which an element's undo bridge
-        /// records and which marks the element changed. So families with the same WPF text form
-        /// (<see cref="FontFamilyConverter"/>), which the OxyPlot series and saved files use, are the same font,
-        /// and Avalonia's default family is WPF's default, Segoe UI.
-        /// </remarks>
         private static void FontFamilyChanged(Series series, AvaloniaPropertyChangedEventArgs e)
         {
             // The series' value, not the event's: a series that stops inheriting has its type's default, but
@@ -396,8 +371,6 @@ namespace OxyPlot.Wpf
         }
 
         /// <summary>The WPF text form of a font family, where Avalonia's default family is WPF's default font.</summary>
-        /// <param name="family">The font family.</param>
-        /// <returns>The text.</returns>
         private static string WpfFontText(FontFamily family) =>
             family.Name == FontFamily.Default.Name ? "Segoe UI" : FontFamilyConverter.ToString(family);
 
@@ -476,11 +449,8 @@ namespace OxyPlot.Wpf
         }
 
         /// <summary>
-        /// Makes the series Visible or Collapsed when Avalonia's <c>IsVisible</c> is set.
+        /// XGoodFit addition: makes the series Visible or Collapsed when Avalonia's <c>IsVisible</c> is set.
         /// </summary>
-        /// <param name="series">The series.</param>
-        /// <param name="e">The event arguments.</param>
-        /// <remarks>XGoodFit addition: keeps <see cref="Visibility"/> in step with <c>IsVisible</c>.</remarks>
         private static void IsVisibleChanged(Series series, AvaloniaPropertyChangedEventArgs e)
         {
             if (series.IsVisible && series.Visibility != Visibility.Visible)

@@ -12,7 +12,6 @@ namespace FrameworkUI.Tests;
 /// </summary>
 public sealed class TestDocument : UserControl
 {
-    /// <summary>Creates the document of <paramref name="element"/>.</summary>
     public TestDocument(IElement element)
     {
         Element = element;
@@ -22,66 +21,52 @@ public sealed class TestDocument : UserControl
         PointerPressed += (sender, e) => Focus();
     }
 
-    /// <summary>The element the document shows.</summary>
     public IElement Element { get; }
 }
 
 /// <summary>An element's properties panel for the shell's tests.</summary>
 public sealed class TestProperties : UserControl
 {
-    /// <summary>Creates the properties panel of <paramref name="element"/>.</summary>
     public TestProperties(IElement element)
     {
         Element = element;
         Content = new TextBlock { Text = element.Name + " properties", Margin = new Thickness(8) };
     }
 
-    /// <summary>The element the panel shows.</summary>
     public IElement Element { get; }
 }
 
 /// <summary>
 /// The application's side of the shell for the tests, as RMC.BestFit.App's MainProjectNode: documents and
-/// properties panels for the elements, and a log of the documents and panels the shell closes.
+/// properties panels for the elements, and a log of the documents the shell closes.
 /// </summary>
 public sealed class TestController(TestProject project) : FrameworkUIController(project)
 {
     /// <summary>The documents the shell has closed.</summary>
     public List<Control> ClosedDocuments { get; } = [];
 
-    /// <summary>The properties panels the shell has closed.</summary>
-    public List<Control> ClosedProperties { get; } = [];
-
-    /// <inheritdoc/>
     public override bool CanMultiSelect => false;
 
-    /// <inheritdoc/>
     protected override void DefineProjectExplorerMenuItems()
     {
     }
 
-    /// <inheritdoc/>
     protected override void DefineProjectMenuItems() => _projectMenuItems.Add(new MenuItem { Header = "New Test Element..." });
 
-    /// <inheritdoc/>
     protected override void DefineToolsMenuItems() => _toolsMenuItems.Add(new MenuItem { Header = "Test Tool..." });
 
-    /// <inheritdoc/>
     public override Control GetDocumentControl(IElement element) => new TestDocument(element);
 
-    /// <inheritdoc/>
     public override void DocumentClosed(Control documentControl) => ClosedDocuments.Add(documentControl);
 
-    /// <inheritdoc/>
-    public override void PropertiesClosed(Control propertiesControl) => ClosedProperties.Add(propertiesControl);
+    public override void PropertiesClosed(Control propertiesControl)
+    {
+    }
 
-    /// <inheritdoc/>
     public override Control GetPropertiesControl(Control documentControl) => new TestProperties(((TestDocument)documentControl).Element);
 
-    /// <inheritdoc/>
     public override Control GetPropertiesControl(IElement element) => null!;
 
-    /// <inheritdoc/>
     public override IElement GetControlElement(Control control) => control switch
     {
         TestDocument document => document.Element,
@@ -108,14 +93,7 @@ public static class Shell
     {
         Folder = Path.Combine(AppContext.BaseDirectory, "ShellTests", Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(Folder);
-        ShellPublicVariables.UserSettingsFolderPath = Path.Combine(Folder, "UserSettings") + Path.DirectorySeparatorChar;
-        ShellPublicVariables.UserSettingsFilePath = ShellPublicVariables.UserSettingsFolderPath + "UserSettings.xml";
-        ShellPublicVariables.AvalonDockLayoutFolderPath = Path.Combine(Folder, "Layout") + Path.DirectorySeparatorChar;
-        ShellPublicVariables.DefaultAvalonDockLayoutFilePath = ShellPublicVariables.AvalonDockLayoutFolderPath + "AvalonDock.xml";
-        ShellPublicVariables.RecentFileListFolderPath = Path.Combine(Folder, "RecentFiles") + Path.DirectorySeparatorChar;
-        ShellPublicVariables.RecentFileListFilePath = ShellPublicVariables.RecentFileListFolderPath + "RecentFileList.xml";
-        ShellPublicVariables.MessageLogFolderPath = Path.Combine(Folder, "MessageLog") + Path.DirectorySeparatorChar;
-        ShellPublicVariables.MessageLogFilePath = ShellPublicVariables.MessageLogFolderPath + "MessageLog.txt";
+        ShellPublicVariables.UseFolder(Folder);
         ShellPublicVariables.SoftwareExtension = ".test";
 
         UserSettings.RestoreDefaults();
@@ -150,10 +128,32 @@ public static class Shell
         return (window, controller);
     }
 
-    /// <summary>Closes <paramref name="window"/>, unless a test closed it, and deletes the temporary folder.</summary>
-    public static void Close(Window window)
+    /// <summary>
+    /// Runs a test's steps in the Light theme, with a main window open on the sample project, and then cleans up,
+    /// also when opening it fails.
+    /// </summary>
+    public static void Run(Action<MainWindow, TestController, TestProject> steps) => HeadlessSession.Run(() =>
     {
-        if (window.IsVisible)
+        ThemeManager.SetTheme(ThemeColor.Light);
+        UseTemporaryFolder();
+        var project = ExplorerTests.SampleProject();
+        MainWindow? window = null;
+        try
+        {
+            (window, TestController controller) = Open(project);
+            steps(window, controller, project);
+        }
+        finally
+        {
+            ThemeManager.SetTheme(ThemeColor.Light);
+            Close(window);
+        }
+    });
+
+    /// <summary>Closes <paramref name="window"/>, unless a test closed it, and deletes the temporary folder.</summary>
+    public static void Close(Window? window)
+    {
+        if (window is { IsVisible: true })
         {
             window.Close();
         }

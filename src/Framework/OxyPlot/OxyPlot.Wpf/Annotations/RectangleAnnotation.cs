@@ -50,10 +50,6 @@ namespace OxyPlot.Wpf
             nameof(MinimumY),
             double.MinValue);
 
-        /// <summary>
-        /// Initializes static members of the <see cref="RectangleAnnotation" /> class.
-        /// </summary>
-        /// <remarks>XGoodFit port: registers the property-changed callbacks of the styled properties.</remarks>
         static RectangleAnnotation()
         {
             MaximumXProperty.Changed.AddClassHandler<RectangleAnnotation>(DataChanged);

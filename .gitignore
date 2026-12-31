@@ -8,25 +8,17 @@ artifacts/
 publish/
 Releases/
 *.nupkg
-*.snupkg
 
 # Test output
 TestResults/
 *.trx
-*.coverage
-coverage*.xml
-probe-*.txt
 
 # IDE and tooling
 .vs/
 .idea/
 *.user
 *.suo
-*.userprefs
-*.DotSettings.user
 .vscode/*
-!.vscode/settings.json
-!.vscode/extensions.json
 
 # OS files
 .DS_Store

@@ -15,9 +15,9 @@ public sealed class VelopackUpdateServiceTests
     [TestCleanup]
     public void DeleteInstallation() => _installation.Dispose();
 
-    private VelopackUpdateService CreateService(string version = "1.0.0", bool installed = true)
+    private VelopackUpdateService CreateService(bool installed = true)
     {
-        UpdateOptions options = VelopackUpdateService.CreateOptions(SemanticVersion.Parse(version));
+        UpdateOptions options = VelopackUpdateService.CreateOptions(SemanticVersion.Parse("1.0.0"));
         options.SkippedVersionsFilePath = Path.Combine(_installation.Root, "skipped_versions.txt");
         return installed
             ? new VelopackUpdateService(options, new SimpleFileSource(new DirectoryInfo(_installation.Feed)), _installation)

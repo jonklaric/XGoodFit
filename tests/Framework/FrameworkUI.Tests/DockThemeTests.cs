@@ -190,7 +190,7 @@ public sealed class DockThemeTests
         return window;
     }
 
-    private static Dock.Avalonia.Controls.DocumentTabStripItem Tab(Window window, string title) =>
+    internal static Dock.Avalonia.Controls.DocumentTabStripItem Tab(Window window, string title) =>
         window.GetVisualDescendants().OfType<Dock.Avalonia.Controls.DocumentTabStripItem>()
             .First(t => t.GetVisualDescendants().OfType<TextBlock>().Any(b => b.Text == title));
 

@@ -8,10 +8,7 @@ using Themes;
 
 namespace ThemeGallery;
 
-/// <summary>
-/// Shows the standard controls in the ported theme, GenericControls' data grids, and every palette key as a
-/// live swatch grouped by the control it styles, on three tabs. The menu bar is a live sample of the Menu theme.
-/// </summary>
+/// <summary>Shows the controls in the ported themes, and every palette key as a live swatch.</summary>
 public partial class GalleryWindow : GenericControls.MetroWindow
 {
     public GalleryWindow()

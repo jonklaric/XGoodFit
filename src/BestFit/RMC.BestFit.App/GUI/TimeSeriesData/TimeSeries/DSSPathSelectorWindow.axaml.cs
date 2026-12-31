@@ -1,6 +1,5 @@
-// XGoodFit port of upstream's GUI/TimeSeriesData/TimeSeries/DSSPathSelectorWindow.xaml.cs: the dependency
-// properties are Avalonia styled properties with upstream's callback, and the message box enums, the text box's
-// ToolTip and the dialog result are WpfCompat's.
+// XGoodFit port of upstream's GUI/TimeSeriesData/TimeSeries/DSSPathSelectorWindow.xaml.cs. Each change is noted where
+// it's made, except the plain mappings in docs/porting-guide.md.
 using GenericControls;
 using Hec.Dss;
 using System;

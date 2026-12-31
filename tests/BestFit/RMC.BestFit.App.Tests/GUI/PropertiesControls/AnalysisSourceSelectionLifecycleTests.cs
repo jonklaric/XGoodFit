@@ -19,6 +19,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
+using static RMC.BestFit.App.Tests.XGoodFit.SharedControlsTesting;
 using UiTimeSeriesAnalysis = RMC.BestFit.UI.TimeSeriesAnalysis;
 using UiCompositeAnalysis = RMC.BestFit.UI.CompositeAnalysis;
 using UiCoincidentAnalysis = RMC.BestFit.UI.CoincidentFrequencyAnalysis;
@@ -27,31 +28,12 @@ namespace RMC.BestFit.App.Tests.GUI.PropertiesControls
 {
     /// <summary>Protects analysis source selections when docking templates unload and reload properties panels.</summary>
     /// <remarks>
-    /// XGoodFit port of upstream's GUI/PropertiesControls/AnalysisSourceSelectionLifecycleTests.cs, run against the
-    /// Avalonia panels, docked as the application docks them: in Dock.Avalonia's AvalonDock (the port's docking
-    /// manager, with AvalonDock's API) in a headless window, where upstream realized WPF's AvalonDock in an HwndSource.
-    /// <list type="bullet">
-    /// <item>The cases run in the test's own process, on the headless session's UI thread. Upstream ran them in a
-    /// child test process, to give AvalonDock's overlay window one WPF Application for its lifetime; the headless
-    /// session has one application for the whole run. The run still reports each case and checks that all 21 ran.</item>
-    /// <item>A theme change goes through FrameworkUI's ThemeManager.SetTheme, as the application's View menu changes
-    /// it: the application's theme dictionaries change, and the dock follows with its VS2013 dock theme
-    /// (FrameworkUI's DockThemeSwitcher, as the main window's ThemeChanged applies it). Upstream replaced the dock's
-    /// AvalonDock theme dictionary, as its main window's ThemeChanged did, which made WPF's AvalonDock replace its
-    /// templates and so unload the docked panel and load it again. The port's dock theme changes only resources: its
-    /// docked panels stay loaded (as in the main window). So, after the theme, the panel is re-templated as upstream's
-    /// was, taken out of the dock and put back (the anchorable's content), and each case's theme changes still put
-    /// the panel through an unload and a load, in the new theme.</item>
-    /// <item>The panel goes into the dock once the dock is in its window, as the main window's panels do: given to an
-    /// anchorable before, the port's dock makes it its logical child without attaching it to the logical tree, and
-    /// it never loads.</item>
-    /// <item>The application's resources are App.axaml's, merged once for the run, with the theme as ThemeManager
-    /// sets it (the cases start in the Blue theme, as upstream's dock did). After each case its views and the
-    /// Messenger's messages go, where upstream released its test dictionaries.</item>
-    /// <item>FindName is FindControl; the visual tree is Avalonia's; and layout and the dispatcher's work settle with
-    /// the headless session's render ticks (WPF's UpdateLayout and dispatcher drain).</item>
-    /// </list>
-    /// The checks are upstream's.
+    /// XGoodFit port: the Avalonia panels, docked in Dock.Avalonia's AvalonDock in a headless window. The cases run in
+    /// the test's own process: upstream used a child process to give AvalonDock's overlay window one WPF Application for
+    /// its lifetime, and the headless session has one for the whole run. The run still checks that all 21 ran. The port's
+    /// dock theme changes only resources, so ChangeTheme also takes the panel out of the dock and puts it back, which
+    /// unloads and reloads it as WPF's theme change did; and the panel goes into the dock only once the dock is in its
+    /// window (porting guide, section 7).
     /// <para>
     /// Uses realized WPF selectors and the production AvalonDock theme dictionaries. Posterior and
     /// uncertainty results are restored deterministic fixtures; no estimator, sampler, or reprocessing runs.
@@ -152,16 +134,10 @@ namespace RMC.BestFit.App.Tests.GUI.PropertiesControls
         /// </summary>
         private static void Cleanup()
         {
-            Drain();
+            Settle();
             FrameworkInterfaces.Messaging.Messenger.GetInstance().Clear();
             XGoodFit.ViewTesting.Collect();
         }
-
-        /// <summary>
-        /// XGoodFit port: runs the dispatcher's work and the headless session's layout and rendering (WPF's
-        /// UpdateLayout and dispatcher drain).
-        /// </summary>
-        private static void Drain() => XGoodFit.SharedControlsTesting.Settle();
 
         /// <summary>Repeated real docking theme changes must not become source edits or clear a retained fit.</summary>
         /// <param name="kind">The analysis properties panel under test.</param>
@@ -253,7 +229,7 @@ namespace RMC.BestFit.App.Tests.GUI.PropertiesControls
             // Deliver the genuine post-delete notification without introducing database I/O into this UI contract.
             typeof(ElementBase).GetMethod("RaiseDeleted", PrivateInstance)
                 .Invoke(fixture.Source, new object[] { fixture.Source });
-            Drain();
+            Settle();
             if (unloaded) fixture.Attach();
             fixture.AssertSelection(null);
             Assert.IsFalse(fixture.SourceChoices.Contains(fixture.Source));
@@ -276,7 +252,7 @@ namespace RMC.BestFit.App.Tests.GUI.PropertiesControls
             var grid = fixture.Control.FindControl<DataGrid>("CovariateDataGrid");
             grid.UpdateLayout();
             grid.ScrollIntoView(covariate, null);
-            Drain();
+            Settle();
             Assert.IsTrue(Descendants<ComboBox>(grid).Any(combo => ReferenceEquals(combo.SelectedItem, fixture.Alternative)),
                 "The covariate selector must be realized, not merely declared in an unloaded template.");
             fixture.RestoreFit();
@@ -314,7 +290,7 @@ namespace RMC.BestFit.App.Tests.GUI.PropertiesControls
                 var grid = fixture.Control.FindControl<DataGrid>("CompositeFunctionDataGrid");
                 grid.UpdateLayout();
                 grid.ScrollIntoView(row, null);
-                Drain();
+                Settle();
                 combo = Descendants<ComboBox>(grid).Single(candidate => ReferenceEquals(candidate.SelectedValue, child));
                 getSelection = () => row.UnivariateAnalysis;
                 row.PropertyChanged += (_, e) =>
@@ -333,7 +309,7 @@ namespace RMC.BestFit.App.Tests.GUI.PropertiesControls
                     if (e.PropertyName == nameof(coincident.BivariateAnalysis)) writes++;
                 };
             }
-            Drain();
+            Settle();
             Assert.IsTrue(combo.IsLoaded, "The secondary selector must participate in the real visual lifecycle.");
             Assert.AreSame(child, combo.SelectedValue);
             fixture.ResetEditState();
@@ -366,7 +342,7 @@ namespace RMC.BestFit.App.Tests.GUI.PropertiesControls
             using var replacement = new SelectionFixture(kind);
             replacement.Detach();
             fixture.SetControlElement(replacement.Element);
-            Drain();
+            Settle();
             Assert.AreSame(replacement.Source, fixture.Combo.SelectedValue);
             Assert.AreSame(replacement.Source, replacement.SelectedSource);
             CollectionAssert.AreEquivalent(new[] { replacement.Source, replacement.Alternative }, fixture.SourceChoices.ToArray());
@@ -375,7 +351,7 @@ namespace RMC.BestFit.App.Tests.GUI.PropertiesControls
             fixture.AssertRetainedFit();
             // XGoodFit addition: nor is the previous element edited, of any kind (upstream checks the time series' fit,
             // which the port's panels lost, with the Composite and Coincident panels' input data, to the selectors'
-            // write-back; see the panels' ReconcileWithoutPreviousElement).
+            // write-back; see SelectorItems.ReconcileWithoutPreviousElement).
             Assert.AreSame(fixture.Source, fixture.SelectedSource);
             fixture.AssertUnedited();
             IElement stale = fixture.AddSource("Old project source");
@@ -411,10 +387,7 @@ namespace RMC.BestFit.App.Tests.GUI.PropertiesControls
             private readonly DockingManager _dock;
             /// <summary>The actual dock content container used for detach and reattach.</summary>
             private readonly LayoutAnchorable _anchor;
-            /// <summary>
-            /// XGoodFit port: gives the dock the application's dock theme as the theme changes, as the main window's
-            /// ThemeChanged does (upstream: the AvalonDock dictionary replaced as the application shell replaced it).
-            /// </summary>
+            /// <summary>XGoodFit port: gives the dock the application's dock theme, as the main window's ThemeChanged does.</summary>
             private readonly DockThemeSwitcher _dockTheme;
             /// <summary>The retained posterior object restored into a time-series analysis.</summary>
             private MCMCResults _posterior;
@@ -473,9 +446,9 @@ namespace RMC.BestFit.App.Tests.GUI.PropertiesControls
                 _window = new Window { Width = 650, Height = 900, Content = _dock };
                 XGoodFit.ViewTesting.ReleaseContentOnClose(_window);
                 _window.Show();
-                Drain();
+                Settle();
                 _dock.Layout = new LayoutRoot { RootPanel = new LayoutPanel(pane) };
-                Drain();
+                Settle();
                 Attach();
                 // Establish the retained state after the initial realization; the regression concerns a later reload.
                 Select(Source);
@@ -542,7 +515,7 @@ namespace RMC.BestFit.App.Tests.GUI.PropertiesControls
                 }
                 AddWithoutSaving(Collection, source);
                 Assert.IsTrue(source.IsValid, "The source fixture must be a valid selectable project element.");
-                Drain();
+                Settle();
                 return source;
             }
 
@@ -564,7 +537,7 @@ namespace RMC.BestFit.App.Tests.GUI.PropertiesControls
                     source = new RMC.BestFit.UI.BivariateAnalysis("Bivariate child", collection);
                 }
                 AddWithoutSaving(collection, source);
-                Drain();
+                Settle();
                 return source;
             }
 
@@ -574,7 +547,7 @@ namespace RMC.BestFit.App.Tests.GUI.PropertiesControls
             {
                 if (_kind == "TimeSeries") Combo.SelectedItem = source;
                 else Combo.SelectedItem = Combo.Items.Cast<InputDataSelectionItem>().Single(item => ReferenceEquals(item.Value, source));
-                Drain();
+                Settle();
             }
 
             /// <summary>Rebinds the existing properties control to another same-kind analysis.</summary>
@@ -589,14 +562,13 @@ namespace RMC.BestFit.App.Tests.GUI.PropertiesControls
             /// <summary>Replaces the real dock theme exactly as MainWindow.ThemeChanged replaces its dictionary.</summary>
             /// <param name="theme">The Blue, Dark, or Light theme resource name.</param>
             /// <remarks>
-            /// XGoodFit port: the application's theme changes (ThemeManager.SetTheme), and the dock follows as the main
-            /// window's does; then the panel is re-templated as upstream's dock re-templated it, out of the dock and
-            /// back in (see the class's remarks).
+            /// XGoodFit port: the application's theme changes, and the dock follows; then the panel is taken out of the
+            /// dock and put back (see the class's remarks).
             /// </remarks>
             public void ChangeTheme(string theme)
             {
                 ThemeManager.SetTheme(Enum.Parse<ThemeColor>(theme));
-                Drain();
+                Settle();
                 Detach();
                 Attach();
             }
@@ -605,14 +577,14 @@ namespace RMC.BestFit.App.Tests.GUI.PropertiesControls
             public void Detach()
             {
                 _anchor.Content = null;
-                Drain();
+                Settle();
             }
 
             /// <summary>Realizes the retained control again and processes its bindings and lifecycle callbacks.</summary>
             public void Attach()
             {
                 _anchor.Content = Control;
-                Drain();
+                Settle();
             }
 
             /// <summary>Checks that UI selection and model source agree by reference.</summary>
@@ -692,7 +664,7 @@ namespace RMC.BestFit.App.Tests.GUI.PropertiesControls
                 SetControlElement(null);
                 _dockTheme.Dispose();
                 _window.Close();
-                Drain();
+                Settle();
             }
 
             /// <summary>Adds a fixture element through the production collection's in-memory load branch.</summary>

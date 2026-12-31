@@ -32,8 +32,8 @@ namespace OxyPlot.Wpf
         }
 
         // XGoodFit port: WPF's OnManipulationStarted, OnManipulationDelta and OnManipulationCompleted
-        // aren't ported: Avalonia has no manipulation events, and reports touch as pointer events,
-        // which reach the controller through the mouse handlers below.
+        // aren't ported, nor is IsManipulationEnabled set: Avalonia has no manipulation events, and reports
+        // touch as pointer events, which reach the controller through the mouse handlers below.
 
         /// <summary>
         /// Pending wheel delta accumulated since the last coalesced flush. See
@@ -185,11 +185,9 @@ namespace OxyPlot.Wpf
         /// Invoked when an unhandled MouseUp routed event reaches an element in its route that is derived from this class. Implement this method to add class handling for this event.
         /// </summary>
         /// <param name="e">The <see cref="PointerReleasedEventArgs" /> that contains the event data. The event data reports that the mouse button was released.</param>
-        /// <remarks>XGoodFit port: Avalonia's context menu opens with <c>Open</c> and closes with
-        /// <c>Close</c>, and shows with <c>IsVisible</c>, where WPF's had IsOpen and Visibility. Avalonia's
-        /// own handling (the base method) asks for the context menu on a right-button release, and the
-        /// request's handled state becomes the release's; so it runs after this control's handling, where
-        /// WPF's ran first and left context menus to the code below.</remarks>
+        /// <remarks>XGoodFit port: Avalonia's own handling (the base method) asks for the context menu on a
+        /// right-button release, and the request's handled state becomes the release's; so it runs after this
+        /// control's handling, where WPF's ran first and left context menus to the code below.</remarks>
         protected override void OnPointerReleased(PointerReleasedEventArgs e)
         {
             if (e.Handled)

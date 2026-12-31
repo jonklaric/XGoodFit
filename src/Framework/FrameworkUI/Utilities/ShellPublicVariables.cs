@@ -114,6 +114,23 @@ namespace FrameworkUI
         }
 
         /// <summary>
+        /// XGoodFit port: points the settings, layout, recent files and message log at a folder (a test's, or the capture
+        /// mode's), so that the user's own aren't touched.
+        /// </summary>
+        /// <param name="folder">The folder, in place of <see cref="BaseFolderPath"/>.</param>
+        public static void UseFolder(string folder)
+        {
+            UserSettingsFolderPath = System.IO.Path.Combine(folder, "UserSettings") + System.IO.Path.DirectorySeparatorChar;
+            UserSettingsFilePath = UserSettingsFolderPath + "UserSettings.xml";
+            AvalonDockLayoutFolderPath = System.IO.Path.Combine(folder, "Layout") + System.IO.Path.DirectorySeparatorChar;
+            DefaultAvalonDockLayoutFilePath = AvalonDockLayoutFolderPath + "AvalonDock.xml";
+            RecentFileListFolderPath = System.IO.Path.Combine(folder, "RecentFiles") + System.IO.Path.DirectorySeparatorChar;
+            RecentFileListFilePath = RecentFileListFolderPath + "RecentFileList.xml";
+            MessageLogFolderPath = System.IO.Path.Combine(folder, "MessageLog") + System.IO.Path.DirectorySeparatorChar;
+            MessageLogFilePath = MessageLogFolderPath + "MessageLog.txt";
+        }
+
+        /// <summary>
         /// Gets or sets the software version from application attributes.
         /// </summary>
         public static string SoftwareVersion = ApplicationAttributes.Version;

@@ -36,10 +36,6 @@ namespace OxyPlot.Wpf
             nameof(PowerPadding),
             true);
 
-        /// <summary>
-        /// Initializes static members of the <see cref="LogarithmicAxis" /> class.
-        /// </summary>
-        /// <remarks>XGoodFit port: registers the property-changed callbacks of the styled properties.</remarks>
         static LogarithmicAxis()
         {
             BaseProperty.Changed.AddClassHandler<LogarithmicAxis>(DataChanged);

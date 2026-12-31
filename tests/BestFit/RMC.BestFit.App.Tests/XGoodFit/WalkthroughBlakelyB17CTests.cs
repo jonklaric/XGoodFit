@@ -9,15 +9,10 @@ namespace RMC.BestFit.App.Tests.XGoodFit
 {
     /// <summary>
     /// XGoodFit addition: RMC-BestFit's walkthrough "Blakely Mountain Dam: one-day inflows and information expansion"
-    /// (examples/4-univariate-distribution-analysis/2-bulletin-17C-analysis/2-information-expansion/
-    /// blakely-mountain-dam-b17c.md), followed through the main window in both of its projects, the imperial one and the
-    /// metric Case Study one.
-    /// </summary>
-    /// <remarks>
-    /// The imperial project's frequency figures and native exports are compared, point for point, by
-    /// <see cref="B17CAnalysisViewTests.Plots_EqualRmcBestFitsExports_AndTheWalkthroughsFigures"/>.
+    /// (examples/4-univariate-distribution-analysis/2-bulletin-17C-analysis/2-information-expansion/blakely-mountain-dam-b17c.md),
+    /// followed through the main window in both of its projects, the imperial one and the metric Case Study one.
     /// docs/walkthrough-coverage/univariate.md maps each claim to its test.
-    /// </remarks>
+    /// </summary>
     [TestClass]
     [DoNotParallelize]
     public sealed class WalkthroughBlakelyB17CTests
@@ -27,7 +22,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         private static readonly WalkthroughExample Imperial = new WalkthroughExample("blakely-mountain-dam-b17c");
         private static readonly WalkthroughExample Metric = new WalkthroughExample("blakely-mountain-dam-b17c-metric");
 
-        /// <summary>Closes the examples.</summary>
         [ClassCleanup(ClassCleanupBehavior.EndOfClass)]
         public static void CloseExamples()
         {
@@ -36,15 +30,39 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         }
 
         /// <summary>
-        /// "Source evidence" and steps 1-3: three inputs of 91 exact peaks during 1923-2018 in cfs, each with the 1931-1935
-        /// gap below 110,000 cfs; the historical input's 1882 interval (115,000-150,000, shown at 132,500) and 1870-1922
-        /// window; and the paleo input's 1020 event (181,000-194,000, shown at 187,000) and its four windows with the years
-        /// below each threshold (3,999, 850, 52 and 5) and no unentered events above.
+        /// "Source evidence" and steps 1-3: the three inputs' records and windows, in cfs.
         /// </summary>
         [TestMethod]
         public void ImperialInputs_HoldTheWalkthroughsRecords()
         {
-            Imperial.Run(() => AssertInputs(Imperial, "110,000", "Flow (cfs)", "115,000", "132,500", "150,000", "181,000", "187,000", "194,000", "376,500", "175,900"));
+            Imperial.Run(() =>
+            {
+                foreach (var (name, intervals, windows) in new[] { ("Systematic - 1Day", 0, 1), ("Systematic + Historical - 1Day", 1, 2), (Paleo, 2, 4) })
+                {
+                    var (view, properties) = Imperial.Open<InputData, InputDataControl, InputDataPropertiesControl>(name);
+                    AssertRecords(Records(view), 91, 1923, 2018, 0, intervals, windows, 0, name);
+                    Assert.AreEqual("Flow (cfs)", Shown(properties.UnitLabel), name + ": the unit label");
+                    SelectTab(view, "Interval Data");
+                    var intervalRows = Rows(view.IntervalDataGrid);
+                    if (intervals > 0)
+                        Assert.AreEqual("1882|115,000|132,500|150,000", string.Join("|", intervalRows.Single(r => r[0] == "1882").Take(4)), name + ": the 1882 interval");
+                    if (intervals > 1)
+                        Assert.AreEqual("1020|181,000|187,000|194,000", string.Join("|", intervalRows.Single(r => r[0] == "1020").Take(4)), name + ": the 1020 event");
+                    SelectTab(view, "Threshold Data");
+                    var windowRows = Rows(view.ThresholdDataGrid);
+                    var expected = new[] { ("-2980", "1018", "376,500", 3999), ("1019", "1869", "175,900", 850), ("1870", "1922", "110,000", 52), ("1931", "1935", "110,000", 5) }
+                        .Skip(4 - windows).ToArray();
+                    Assert.AreEqual(windows, windowRows.Count, name + ": the windows");
+                    for (int i = 0; i < windows; i++)
+                    {
+                        var (start, end, threshold, below) = expected[i];
+                        Assert.AreEqual($"{start}|{end}|{threshold}|0", string.Join("|", windowRows[i]), name + ": a window");
+                        Assert.AreEqual(below, ((RMC.BestFit.Models.ThresholdData)view.Element.DataFrame.ThresholdSeries[i]).NumberBelow,
+                            $"{name}: the years below the {start}-{end} window's threshold");
+                    }
+                    Imperial.CloseDocuments();
+                }
+            });
         }
 
         /// <summary>
@@ -73,46 +91,9 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             });
         }
 
-        // Checks the three inputs of a Blakely project, with its values as the grids show them.
-        private static void AssertInputs(WalkthroughExample example, string gap, string unit, string historicalLower, string historicalValue, string historicalUpper,
-            string paleoLower, string paleoValue, string paleoUpper, string oldest, string middle)
-        {
-            foreach (var (name, intervals, windows) in new[] { ("Systematic - 1Day", 0, 1), ("Systematic + Historical - 1Day", 1, 2), (Paleo, 2, 4) })
-            {
-                var (view, properties) = example.Open<InputData, InputDataControl, InputDataPropertiesControl>(name);
-                AssertRecords(Records(view), 91, 1923, 2018, 0, intervals, windows, 0, name);
-                Assert.AreEqual(unit, Shown(properties.UnitLabel), name + ": the unit label");
-                SelectTab(view, "Interval Data");
-                var intervalRows = Rows(view.IntervalDataGrid);
-                if (intervals > 0)
-                    Assert.AreEqual($"1882|{historicalLower}|{historicalValue}|{historicalUpper}", string.Join("|", intervalRows.Single(r => r[0] == "1882").Take(4)), name + ": the 1882 interval");
-                if (intervals > 1)
-                    Assert.AreEqual($"1020|{paleoLower}|{paleoValue}|{paleoUpper}", string.Join("|", intervalRows.Single(r => r[0] == "1020").Take(4)), name + ": the 1020 event");
-                SelectTab(view, "Threshold Data");
-                var windowRows = Rows(view.ThresholdDataGrid);
-                var expected = new[] { ("-2980", "1018", oldest, 3999), ("1019", "1869", middle, 850), ("1870", "1922", gap, 52), ("1931", "1935", gap, 5) }
-                    .Skip(4 - windows).ToArray();
-                Assert.AreEqual(windows, windowRows.Count, name + ": the windows");
-                int[] entered = intervalRows.Select(r => int.Parse(r[0], System.Globalization.CultureInfo.InvariantCulture)).ToArray();
-                for (int i = 0; i < windows; i++)
-                {
-                    var (start, end, threshold, below) = expected[i];
-                    string[] row = windowRows[i];
-                    Assert.AreEqual($"{start}|{end}|{threshold}|0", string.Join("|", row), name + ": a window");
-                    // The years below a threshold: the window's years less the events entered in it and those above.
-                    int first = int.Parse(start, System.Globalization.CultureInfo.InvariantCulture), last = int.Parse(end, System.Globalization.CultureInfo.InvariantCulture);
-                    Assert.AreEqual(below, last - first + 1 - entered.Count(year => year >= first && year <= last) - int.Parse(row[3], System.Globalization.CultureInfo.InvariantCulture),
-                        $"{name}: the years below the {start}-{end} window's threshold");
-                }
-                example.CloseDocuments();
-            }
-        }
-
         /// <summary>
-        /// "Saved imperial results" and steps 4-6: the seven alternatives' linked-MVN uncertainty, draws, optimizer status (one
-        /// MaximumFunctionEvaluationsReached), 1% AEP and limits, seed 12345 and 90% limits; the Reg Skew alternatives' skew
-        /// penalty (mean -0.17, MSE 0.12) and the QPen alternative's quantile penalty (AEP 0.0001, log10 mean 5.4689, MSE
-        /// 0.016); and Select Parameter choosing B17C Mean (of log) (µ) for Systematic.
+        /// "Saved imperial results" and steps 4-6: the seven alternatives' results, their skew and quantile penalties,
+        /// and Select Parameter for Systematic.
         /// </summary>
         [TestMethod]
         public void ImperialAnalyses_ShowTheSavedResultsAndPenalties()
@@ -121,8 +102,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         }
 
         /// <summary>
-        /// "Saved metric results": the twelve alternatives' linked-MVN uncertainty with 10,000 draws, Success, 1% AEP and
-        /// limits; the same skew penalty, and the quantile penalty's log10 mean 3.920947241 (MSE 0.016 at AEP 0.0001).
+        /// "Saved metric results": the twelve alternatives' results, with their skew and quantile penalties.
         /// </summary>
         [TestMethod]
         public void MetricAnalyses_ShowTheSavedResultsAndPenalties()
@@ -162,10 +142,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                 if (expected.Name == "Systematic" && example == Imperial)
                 {
                     SelectTab(view, "Kernel Density");
-                    var combo = view.KernelDensityControl.ParameterComboBox;
-                    combo.SelectedItem = combo.Items.Cast<object>().Single(i => i.ToString() == "B17C Mean (of log) (µ)");
-                    SharedControlsTesting.Settle();
-                    Assert.AreEqual("B17C Mean (of log) (µ)", combo.SelectedItem.ToString(), "Kernel Density's parameter");
+                    SelectParameter(view.KernelDensityControl.ParameterComboBox, view.KernelDensityControl.Plot, "B17C Mean (of log) (µ)");
                 }
                 example.CloseDocuments();
             }
@@ -182,13 +159,13 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             {
                 var input = Imperial.Element<InputData>(Paleo);
                 Imperial.Open<InputDataControl, InputDataPropertiesControl>(input);
-                UnivariateAnalysisTesting.AssertFigure(input.ChronologyPlot, Figure(Folder + "images/blakely-mountain-dam-b17c-paleo-chronology.plotspec.json.gz"), "the chronology");
+                UnivariateAnalysisTesting.AssertFigure(input.ChronologyPlot, SharedControlsTesting.NativePlot(Folder + "images/blakely-mountain-dam-b17c-paleo-chronology.plotspec.json.gz"), "the chronology");
             });
             Metric.Run(() =>
             {
                 var final = Metric.Element<B17CAnalysis>("Systematic + Historical + Paleo + Reg Skew + QPen");
                 Metric.Open<B17CAnalysisControl, B17CAnalysisPropertiesControl>(final);
-                UnivariateAnalysisTesting.AssertFigure(final.FrequencyPlot, Figure(Folder + "Case Study/images/blakely-mountain-dam-b17c-metric-penalty-frequency.plotspec.json.gz"), "the metric fit");
+                UnivariateAnalysisTesting.AssertFigure(final.FrequencyPlot, SharedControlsTesting.NativePlot(Folder + "Case Study/images/blakely-mountain-dam-b17c-metric-penalty-frequency.plotspec.json.gz"), "the metric fit");
             });
         }
 

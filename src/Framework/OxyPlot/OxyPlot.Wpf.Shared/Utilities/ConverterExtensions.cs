@@ -21,15 +21,9 @@ namespace OxyPlot.Wpf
     /// Extension method used to convert to/from Windows/Windows.Media classes.
     /// </summary>
     /// <remarks>
-    /// XGoodFit port: the conversions are to and from Avalonia's types.
-    /// <list type="bullet">
-    /// <item><see cref="ToOxyColor(IBrush)"/> takes Avalonia's brush interface, which brush properties use.</item>
-    /// <item>Mouse events are Avalonia's pointer events, whose modifier keys are the event's own (Avalonia
-    /// has no global keyboard state). The wheel delta is WPF's: 120 per notch of the vertical wheel; WPF
-    /// reports no horizontal scrolling as wheel events, so neither does this.</item>
-    /// <item>WPF's touch manipulation events have no Avalonia equivalent; Avalonia reports touch as pointer
-    /// events, which the mouse conversions handle. So the <c>ToTouchEventArgs</c> conversions aren't ported.</item>
-    /// </list>
+    /// XGoodFit port: the conversions are to and from Avalonia's types. The wheel delta is WPF's: 120 per notch
+    /// of the vertical wheel; WPF reports no horizontal scrolling as wheel events, so neither does this. The
+    /// <c>ToTouchEventArgs</c> conversions aren't ported: Avalonia reports touch as pointer events.
     /// </remarks>
     public static class ConverterExtensions
     {
@@ -401,17 +395,6 @@ namespace OxyPlot.Wpf
         }
 
         /// <summary>
-        /// Converts the button that a pointer event pressed or released.
-        /// </summary>
-        /// <param name="kind">The pointer update kind.</param>
-        /// <returns>The converted mouse button.</returns>
-        /// <remarks>XGoodFit addition: Avalonia reports the changed button as the pointer's update kind.</remarks>
-        public static OxyMouseButton Convert(this PointerUpdateKind kind)
-        {
-            return kind.GetMouseButton().Convert();
-        }
-
-        /// <summary>
         /// Converts <see cref="PointerWheelEventArgs" /> to <see cref="OxyMouseWheelEventArgs" /> for a mouse wheel event.
         /// </summary>
         /// <param name="e">The <see cref="PointerWheelEventArgs" /> instance containing the event data.</param>
@@ -437,7 +420,7 @@ namespace OxyPlot.Wpf
         {
             return new OxyMouseDownEventArgs
             {
-                ChangedButton = e.GetCurrentPoint(relativeTo as Visual).Properties.PointerUpdateKind.Convert(),
+                ChangedButton = e.GetCurrentPoint(relativeTo as Visual).Properties.PointerUpdateKind.GetMouseButton().Convert(),
                 ClickCount = e.ClickCount,
                 Position = e.GetPosition(relativeTo as Visual).ToScreenPoint(),
                 ModifierKeys = Keyboard.GetModifierKeys(e.KeyModifiers)

@@ -35,11 +35,13 @@ The examples are in `sample-data/RMC-BestFit/examples/`, each with its walkthrou
 | 14 | **Unsaved changes:** edit something, then close the project or XGoodFit. | The question about saving, which Cancel, Save and Don't Save each answer properly. |
 | 15 | **Save and reopen:** save a changed example under a new name, open it again in XGoodFit, and, on Windows, open it in RMC-BestFit 2.0.1 too. | Both open it with the change. |
 | 16 | **Help:** each Help menu item. | The documents open in the browser. Terms and About show. |
-| 17 | **Batch run:** the explorer's Univariate Distribution Analysis menu, Batch Run, with two analyses. | Progress for each, and Cancel. The window can't be closed while it runs. |
+| 17 | **Batch run:** the explorer's Univariate Distribution Analysis menu, Batch Run, with two analyses. | Progress for each, and Cancel. |
+| 18 | **Text that may be cut off:** the Description box in the properties of an Input Data element or a Distribution Fitting Analysis, the Date Time column of its data table, and the fit's results table. | A long description wraps, the dates show whole, and the results fit their cells, as in RMC-BestFit. |
 
 ## Known differences, not to report
 
-- **Dates on a non-US system:** Created On and Last Modified show 1/1/0001 for the examples. Their dates are stored in US format, and RMC-BestFit does the same on such a system (`IssuesToRaise/WPF-Framework-dates-depend-on-current-culture.md`). Whether to fix it in XGoodFit is still to decide.
+- **Dates on a non-US system:** Created On and Last Modified show 1/1/0001 for the examples. Their dates are stored in US format, and RMC-BestFit does the same on such a system (`IssuesToRaise/WPF-Framework-dates-depend-on-current-culture.md`). XGoodFit will use a fixed date format (D13 in [the migration plan](migration-plan.md)), which isn't built yet.
+- **Batch run:** its window can be closed while it runs, and the run goes on, as in RMC-BestFit (`IssuesToRaise/RMC-BestFit-batch-run-window-closes-during-run.md`).
 - **Fonts:** off Windows, Selawik stands in for Segoe UI, so text is a little different in width.
 - **Signing:** test packages aren't signed (see install.md).
 - **Walkthrough figures that differ:** a few walkthroughs describe earlier fits than their projects hold (Bayes Example #1, the classic time series' airline fit). XGoodFit shows what the project holds, as RMC-BestFit does.

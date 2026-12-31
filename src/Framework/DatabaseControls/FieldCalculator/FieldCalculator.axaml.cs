@@ -4,7 +4,6 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
-using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using DatabaseManager;
 using ExpressionParser;
@@ -86,6 +85,8 @@ namespace DatabaseControls
             // MouseDoubleClick comes even though the list's item handles the press, which selects it.
             CreateNewFieldRadioButton.AddCheckedHandler(CreateNewFieldRadioButton_Checked);
             UpdateExistingRadioButton.AddCheckedHandler(UpdateExistingRadioButton_Checked);
+            // XGoodFit port: WPF raises Checked for the XAML's IsChecked too.
+            _existingField = UpdateExistingRadioButton.IsChecked == true;
             NewFieldName.TextChanging += NewFieldName_TextChanged;
             VariablesListBox.AddHandler(PointerPressedEvent, (s, e) =>
             {

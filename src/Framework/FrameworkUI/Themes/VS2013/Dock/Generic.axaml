@@ -5,9 +5,7 @@
     its resources; XGoodFit docks with Dock's AvalonDock adapter, which draws the layout with Dock's
     own controls (ToolChromeControl, DocumentTabStrip, ...). So this dictionary restyles those:
     ControlThemes keyed by their types and based on Dock's, which give them the reference theme's
-    structure, sizes and colours ({Light,Dark,Blue}Colors.axaml). The theme is a docking manager's
-    Theme (Vs2013DockTheme): the adapter merges it into the manager's resources and those of its
-    floating, auto-hide, navigator and overlay windows, so these themes replace Dock's there only.
+    structure, sizes and colours ({Light,Dark,Blue}Colors.axaml). Vs2013DockTheme is the manager's Theme.
 
     Notes:
     - Dock's control dictionaries are merged first, so that the themes here can be based on them.
@@ -291,11 +289,16 @@
         The tool window tab strip: upstream's AnchorablePaneTabPanel spans the pane, so the adapter's
         panel (the same) gives the tabs their own widths while they fit. Dock's strip sizes its items to
         the tabs, which makes the panel share its width between them; here the items span the strip.
+        Dock's drop area for the rest of the strip then spans it too, so it goes behind the tabs, which
+        otherwise get no pointer input.
     -->
     <ControlTheme x:Key="{x:Type dock:ToolTabStrip}" TargetType="dock:ToolTabStrip"
                   BasedOn="{StaticResource {x:Type dock:ToolTabStrip}}">
         <Style Selector="^/template/ ItemsPresenter#PART_ItemsPresenter">
             <Setter Property="HorizontalAlignment" Value="Stretch" />
+        </Style>
+        <Style Selector="^/template/ Border#PART_BorderFill">
+            <Setter Property="ZIndex" Value="-1" />
         </Style>
     </ControlTheme>
 

@@ -1,12 +1,4 @@
-<!--
-    XGoodFit port of upstream's GUI/BivariateAnalysis/Bivariate/BivariateAnalysisControl.xaml:
-    - The PreviewMouseDown handler is added in the code-behind (Avalonia has no Preview events in XAML), and
-      the combo box items' ToolTip is ToolTip.Tip.
-    - Styles are themes: the tab items', grids' and splitter's Style, and the columns' HeaderStyle and
-      CellStyle (HeaderTheme and CellTheme). Avalonia's XAML can't name a grid column: the code-behind finds
-      upstream's named columns by position.
-    - The tables' numbers format in WPF's binding culture (WpfCompat's FormattingCulture, plan §5.2).
--->
+<!-- XGoodFit port of upstream's GUI/BivariateAnalysis/Bivariate/BivariateAnalysisControl.xaml (see docs/porting-guide.md section 3). -->
 <UserControl  x:Class="RMC_BestFit.BivariateAnalysisControl" x:Name="BivariateControl"
              xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"

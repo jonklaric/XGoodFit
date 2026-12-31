@@ -5,13 +5,13 @@ using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Threading;
+using AvalonDock;
+using AvalonDock.Layout;
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Controls.Primitives;
 using Avalonia.Headless;
 using Avalonia.Input;
 using Avalonia.Interactivity;
-using Avalonia.Markup.Xaml.Styling;
 using Avalonia.Media.Imaging;
 using Avalonia.Platform;
 using Avalonia.Styling;
@@ -21,6 +21,7 @@ using FrameworkUI;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using RMC.BestFit.UI;
 using RMC_BestFit;
+using WpfCompat;
 
 namespace RMC.BestFit.App.Tests.XGoodFit
 {
@@ -31,21 +32,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
     /// </summary>
     internal static class BestFitShell
     {
-        /// <summary>App.axaml's resource dictionaries, in its order.</summary>
-        private static readonly string[] ApplicationDictionaries =
-        [
-            "avares://FrameworkUI/Icons/IconDictionary.axaml",
-            "avares://GenericControls/Themes/GenericControlsTheme.axaml",
-            "avares://OxyPlotControls/Themes/OxyPlotControlsTheme.axaml",
-            "avares://NumericControls/Themes/NumericControlsTheme.axaml",
-            "avares://DatabaseControls/Themes/DatabaseControlsTheme.axaml",
-            "avares://RMC.BestFit.UI/Resources/IconDictionary.axaml",
-            "avares://XGoodFit/Resources/IconDictionary.axaml",
-            "avares://GenericControls/Resources/ResourceDictionary.axaml",
-        ];
-
-        private static readonly List<ResourceInclude> _dictionaries = [];
-        private static readonly List<IStyle> _captureStyles = [];
+        // The style UseCaptureStyles adds.
+        private static Style _titleBar;
 
         // App.axaml's two bitmaps, loaded once.
         private static Bitmap _bestFitIcon;
@@ -58,25 +46,10 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         /// <summary>The temporary folder the shell's files and the project copies go in for the current test.</summary>
         public static string Folder { get; private set; } = string.Empty;
 
-        /// <summary>The repository's root, which XGoodFit.slnx marks.</summary>
-        public static string RepositoryRoot
-        {
-            get
-            {
-                var directory = new DirectoryInfo(AppContext.BaseDirectory);
-                while (directory != null && !File.Exists(Path.Combine(directory.FullName, "XGoodFit.slnx")))
-                {
-                    directory = directory.Parent;
-                }
-                Assert.IsNotNull(directory, "the tests run inside the repository");
-                return directory.FullName;
-            }
-        }
-
         /// <summary>The example projects (scripts/fetch-sample-data.sh RMC-BestFit), by path.</summary>
         public static IReadOnlyList<string> Examples()
         {
-            string folder = Path.Combine(RepositoryRoot, "sample-data", "RMC-BestFit", "examples");
+            string folder = SharedControlsTesting.ExamplesFolder;
             Assert.IsTrue(Directory.Exists(folder), $"no example projects in {folder}: run scripts/fetch-sample-data.sh RMC-BestFit");
             return Directory.GetFiles(folder, "*.bestfit", SearchOption.AllDirectories).OrderBy(path => path, StringComparer.Ordinal).ToList();
         }
@@ -91,33 +64,41 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         /// </summary>
         public static void Start()
         {
-            var resources = Application.Current!.Resources;
-            for (int i = 0; i < ApplicationDictionaries.Length; i++)
-            {
-                var source = new Uri(ApplicationDictionaries[i]);
-                var dictionary = new ResourceInclude(source) { Source = source };
-                // Before any theme dictionaries, which ThemeManager adds at the end, as the application's.
-                resources.MergedDictionaries.Insert(i, dictionary);
-                _dictionaries.Add(dictionary);
-            }
+            var resources = Application.Current.Resources;
+            SharedControlsTesting.AddAppResources();
             resources["BestFit"] = _bestFitIcon ??= LoadBitmap("avares://XGoodFit/Resources/BestFit_Icon.ico");
             resources["USACE"] = _usaceLogo ??= LoadBitmap("avares://XGoodFit/Resources/USACE.png");
 
             Folder = Path.Combine(AppContext.BaseDirectory, "BestFitShell", Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(Folder);
-            ShellPublicVariables.UserSettingsFolderPath = Path.Combine(Folder, "UserSettings") + Path.DirectorySeparatorChar;
-            ShellPublicVariables.UserSettingsFilePath = ShellPublicVariables.UserSettingsFolderPath + "UserSettings.xml";
-            ShellPublicVariables.AvalonDockLayoutFolderPath = Path.Combine(Folder, "Layout") + Path.DirectorySeparatorChar;
-            ShellPublicVariables.DefaultAvalonDockLayoutFilePath = ShellPublicVariables.AvalonDockLayoutFolderPath + "AvalonDock.xml";
-            ShellPublicVariables.RecentFileListFolderPath = Path.Combine(Folder, "RecentFiles") + Path.DirectorySeparatorChar;
-            ShellPublicVariables.RecentFileListFilePath = ShellPublicVariables.RecentFileListFolderPath + "RecentFileList.xml";
-            ShellPublicVariables.MessageLogFolderPath = Path.Combine(Folder, "MessageLog") + Path.DirectorySeparatorChar;
-            ShellPublicVariables.MessageLogFilePath = ShellPublicVariables.MessageLogFolderPath + "MessageLog.txt";
+            ShellPublicVariables.UseFolder(Folder);
             UserSettings.RestoreDefaults();
             UserSettings.CreateAutoRecoverBackup = false;
             Directory.CreateDirectory(ShellPublicVariables.UserSettingsFolderPath);
             UserSettings.Save(ShellPublicVariables.UserSettingsFilePath);
         }
+
+        /// <summary>
+        /// Runs a test's steps on the UI thread in the main window, with the example project named
+        /// <paramref name="example"/> open in it (see <see cref="Open"/>), and closes the window after them.
+        /// </summary>
+        /// <param name="capture">Whether the steps take screenshots (see <see cref="UseCaptureStyles"/>).</param>
+        public static void Run(string example, Action<MainWindow, MainProjectNode, BestFitProject> steps, bool capture = false) => HeadlessSession.Run(() =>
+        {
+            Start();
+            if (capture) UseCaptureStyles();
+            MainWindow window = null;
+            try
+            {
+                (window, MainProjectNode node, BestFitProject project) = Open(example == null ? null : Example(example));
+                steps(window, node, project);
+            }
+            finally
+            {
+                Application.Current.MainWindow = null;
+                Close(window);
+            }
+        });
 
         /// <summary>
         /// Creates and shows the main window, as App.CreateMainWindow does (the theme, the software's
@@ -144,7 +125,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             window.ProjectMenuItems = [];
             window.ToolsMenuItems = [];
             window.HelpMenuItems = [];
-            var node = new MainProjectNode(project) { Theme = (ControlTheme)Application.Current!.FindResource("TreeViewItemStyle")! };
+            var node = new MainProjectNode(project) { Theme = (ControlTheme)Application.Current.FindResource("TreeViewItemStyle") };
             window.ProjectNode = node;
             // Plot toolbars ask before re-theming their plots, a modal question nobody answers in a test.
             OxyPlotControls.OxyPlotThemeManager.SuppressThemeChangeWarning = true;
@@ -156,12 +137,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             Frame();
             window.Click(node.NodeHeader);
             if (example != null)
-            {
-                string copy = Path.Combine(Folder, Path.GetFileName(example));
-                File.Copy(example, copy, overwrite: true);
-                window.OpenProject(copy);
-                Frame();
-            }
+                OpenExample(window, example);
             return (window, node, project);
         }
 
@@ -219,17 +195,9 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             finally
             {
                 ThemeManager.SetTheme(ThemeColor.Light);
-                foreach (IStyle style in _captureStyles)
-                {
-                    Application.Current!.Styles.Remove(style);
-                }
-                _captureStyles.Clear();
-                foreach (ResourceInclude dictionary in _dictionaries)
-                {
-                    Application.Current!.Resources.MergedDictionaries.Remove(dictionary);
-                }
-                _dictionaries.Clear();
-                Application.Current!.Resources.Remove("BestFit");
+                Application.Current.Styles.Remove(_titleBar);
+                SharedControlsTesting.RemoveAppResources();
+                Application.Current.Resources.Remove("BestFit");
                 Application.Current.Resources.Remove("USACE");
                 try
                 {
@@ -250,16 +218,10 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         }
 
         /// <summary>
-        /// Lets go of a closed main window, which the application never needs to do (it makes one window). The
-        /// application's project is a singleton whose element collections outlive the window; the explorer's
-        /// collection nodes subscribe to them, and the window to its nodes. Left so, every test's window stayed
-        /// alive, with its documents, views and plots, and went on reacting to later tests' projects: it opened
-        /// a document for each element they added. So the window lets go of its explorer node, the node's
-        /// collection nodes let go of the project's collections (as ProjectNode.Load does before it loads
-        /// again), and the Messenger forgets the closed project's messages, as MainWindow.OpenProject has it do.
-        /// The window's menus let go of the node's items too: a window that keeps MainWindow's own menu item
-        /// collections (one App.CreateMainWindow makes) shares them with every main window. <see cref="Close"/>
-        /// calls it.
+        /// Lets go of a closed main window (the application makes only one). The application's project is a singleton, so
+        /// its collections would keep the window, through the explorer's nodes, reacting to later tests' projects; and the
+        /// Messenger would keep the closed project's elements. The menus are cleared because a window that
+        /// App.CreateMainWindow makes shares its menu item collections with every main window. <see cref="Close"/> calls it.
         /// </summary>
         public static void Release(MainWindow window)
         {
@@ -278,11 +240,9 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         }
 
         /// <summary>
-        /// Has the controls still listening to the application's project's element collections stop. Upstream's
-        /// properties panels (Input Data's, Bivariate's) stop listening only on Unloaded, which a panel the shell
-        /// replaced before it loaded never gets (MainWindow.OpenProperties can do that), so the project, a singleton,
-        /// kept them and whatever they showed, test after test (an IssuesToRaise lead). Nothing of the application
-        /// listens there once its window is gone: the project itself listens to other events of its collections.
+        /// Has controls stop listening to the singleton project's element collections: upstream's properties panels stop only
+        /// on Unloaded, which a panel replaced before it loaded never gets. Nothing of the application listens there once its
+        /// window is gone (the project itself listens to other events of its collections).
         /// </summary>
         private static void DetachControls(BestFitProject project)
         {
@@ -324,38 +284,27 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         /// </summary>
         public static void UseCaptureStyles()
         {
-            IStyle overlay = new Style(x => x.Is<Popup>())
-            {
-                Setters = { new Setter(Popup.ShouldUseOverlayLayerProperty, true) },
-            };
-            IStyle titleBar = new Style(x => x.Is<Window>().PropertyEquals(Window.IsExtendedIntoWindowDecorationsProperty, false).Template().OfType<Grid>().Name("TitleBar"))
+            SharedControlsTesting.OverlayPopups();
+            _titleBar = new Style(x => x.Is<Window>().PropertyEquals(Window.IsExtendedIntoWindowDecorationsProperty, false).Template().OfType<Grid>().Name("TitleBar"))
             {
                 Setters = { new Setter(Visual.IsVisibleProperty, true) },
             };
-            Application.Current!.Styles.Add(overlay);
-            Application.Current.Styles.Add(titleBar);
-            _captureStyles.Add(overlay);
-            _captureStyles.Add(titleBar);
+            Application.Current.Styles.Add(_titleBar);
         }
 
-        /// <summary>Renders <paramref name="window"/> to artifacts/screenshots/<paramref name="name"/>.png.</summary>
-        public static string Capture(Window window, string name)
+        /// <summary>
+        /// Runs steps that take screenshots in each theme, set as the Options dialog sets it, with the theme's name for
+        /// the files', and goes back to Light.
+        /// </summary>
+        public static void InEveryTheme(Action<string> steps)
         {
-            Settle();
-            string folder = Path.Combine(RepositoryRoot, "artifacts", "screenshots");
-            Directory.CreateDirectory(folder);
-            string path = Path.Combine(folder, name + ".png");
-            using var frame = window.CaptureRenderedFrame() ?? throw new InvalidOperationException("No frame was rendered.");
-            frame.Save(path, new PngBitmapEncoderOptions());
-            return path;
-        }
-
-        /// <summary>Lets layout run and animations finish (the headless render timer uses real time), then renders.</summary>
-        public static void Settle()
-        {
-            Dispatcher.UIThread.RunJobs();
-            Thread.Sleep(300);
-            Frame();
+            foreach (ThemeColor theme in SharedControlsTesting.Themes)
+            {
+                UserSettings.ColorTheme = theme.ToString();
+                ThemeManager.SetTheme(theme);
+                steps(theme.ToString().ToLowerInvariant());
+            }
+            ThemeManager.SetTheme(ThemeColor.Light);
         }
 
         /// <summary>Runs the queued jobs and renders a frame, so that input hits what's shown.</summary>
@@ -396,18 +345,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             Window.WindowClosedEvent.AddClassHandler<Window>((window, _) => _opened.Remove(window));
         }
 
-        /// <summary>Runs <paramref name="answer"/> on the next window of type T that opens, once it's shown.</summary>
-        public static IDisposable WhenOpened<T>(Action<T> answer) where T : Window
-        {
-            IDisposable handler = null;
-            handler = Window.WindowOpenedEvent.AddClassHandler<T>((window, _) =>
-            {
-                handler?.Dispose();
-                Dispatcher.UIThread.Post(() => answer(window), DispatcherPriority.Background);
-            });
-            return handler;
-        }
-
         /// <summary>Clicks the button of <paramref name="window"/> that shows <paramref name="content"/>.</summary>
         public static void ClickButton(Window window, string content)
         {
@@ -422,6 +359,53 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         /// quick work may be over already.
         /// </summary>
         public static void StartClick(Button button) => button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+
+        /// <summary>Raises a button's Click, not a pointer press (porting guide, section 7), and lets the shell respond.</summary>
+        public static void Click(Button button)
+        {
+            StartClick(button);
+            Frame();
+        }
+
+        /// <summary>The main window's open documents.</summary>
+        public static List<LayoutDocument> Documents(MainWindow window) =>
+            window.FindControl<DockingManager>("MainDock").Layout.Descendents().OfType<LayoutDocument>().ToList();
+
+        /// <summary>The one control of type T the window shows.</summary>
+        public static T Shown<T>(Window window) where T : Control
+        {
+            Frame();
+            List<T> shown = window.GetVisualDescendants().OfType<T>().Where(c => c.IsEffectivelyVisible).ToList();
+            Assert.AreEqual(1, shown.Count, typeof(T).Name + " shown");
+            return shown[0];
+        }
+
+        /// <summary>
+        /// Presses an analysis's Estimate button, as a click does, and waits for the run to finish (the button shows again);
+        /// no dialog may open.
+        /// </summary>
+        /// <param name="cancel">The Cancel button, which replaces Estimate while the analysis runs.</param>
+        /// <param name="settings">Controls of the analysis's settings, which can't be used while it runs.</param>
+        public static void Estimate(Button estimate, Button cancel, params Control[] settings)
+        {
+            // An error message would wait for an answer: close it and fail.
+            var dialogs = new List<string>();
+            using (WindowAnswers.WhenOpened<Window>(dialog => { dialogs.Add(dialog.Title); dialog.Close(); }))
+            {
+                StartClick(estimate);
+                Assert.IsTrue(ShellPublicVariables.SimulationInProgress, "the analysis runs");
+                Assert.AreEqual(Visibility.Visible, cancel.Visibility, "the Cancel button replaces Estimate while it runs");
+                Assert.AreEqual(Visibility.Hidden, estimate.Visibility);
+                foreach (Control control in settings)
+                    Assert.IsFalse(control.IsEnabled, control.Name + " can't be used while it runs");
+                WaitUntil(() => estimate.Visibility == Visibility.Visible, RunLimit, "the analysis to finish");
+            }
+            CollectionAssert.AreEqual(Array.Empty<string>(), dialogs, "no message");
+            Assert.IsFalse(ShellPublicVariables.SimulationInProgress, "the run is over");
+            Assert.AreEqual(Visibility.Hidden, cancel.Visibility);
+            foreach (Control control in settings)
+                Assert.IsTrue(control.IsEnabled, control.Name + " can be used again");
+        }
 
         /// <summary>Clicks a menu item, as a user does once its menu is open.</summary>
         public static void Click(MenuItem item)
@@ -460,7 +444,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         public static void Click(this TopLevel window, Visual visual)
         {
             Frame();
-            Point at = visual.TranslatePoint(new Point(visual.Bounds.Width / 2, visual.Bounds.Height / 2), window)!.Value;
+            Point at = visual.TranslatePoint(new Point(visual.Bounds.Width / 2, visual.Bounds.Height / 2), window).Value;
             window.MouseMove(at);
             Press(window, at, MouseButton.Left);
             window.MouseUp(at, MouseButton.Left);
@@ -483,7 +467,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         public static void RightClick(this TopLevel window, Visual visual)
         {
             Frame();
-            Point at = visual.TranslatePoint(new Point(visual.Bounds.Width / 2, visual.Bounds.Height / 2), window)!.Value;
+            Point at = visual.TranslatePoint(new Point(visual.Bounds.Width / 2, visual.Bounds.Height / 2), window).Value;
             window.MouseMove(at);
             Press(window, at, MouseButton.Right);
             window.MouseUp(at, MouseButton.Right);
@@ -495,28 +479,11 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         /// first (see <see cref="Click(TopLevel, Visual)"/>).
         /// </summary>
         /// <remarks>
-        /// Headless input is stamped with the real time, so two things a user's pauses take care of need help:
-        /// <list type="bullet">
-        /// <item>The explorer starts renaming a node that is clicked again while the slow-click timer its last
-        /// left-button release started is running (FrameworkUI's Node.Me_MouseLeftButtonUp: two ticks of the
-        /// double-click time), and a node being renamed opens nothing on a double click. A user's pause lets the
-        /// timer run out, but the headless tests don't run the dispatcher's timers, so it would run on. So a
-        /// double click on a node whose timer runs (to open a closed document again, say) lets it run out
-        /// first.</item>
-        /// <item>A second press counts as a double click only within the double-click time (500 ms) of the first.
-        /// Selecting a node opens its properties, and on a busy or slower machine the first press's handlers can
-        /// take longer than that. So a node that isn't selected is selected first, and its handlers run, before
-        /// the double click: then the clicks are quick, as when a user double-clicks a selected node.</item>
-        /// <item>A double click is a press whose click count is 2 (WpfCompat's MouseDoubleClick, as WPF's), and
-        /// Avalonia counts on from the last press for any press within the double-click time and size (4 px) of
-        /// it. A test that double-clicks the node an earlier test (or attempt) just double-clicked, faster than a
-        /// user could, would make its third and fourth clicks, which open nothing: the second is then a slow
-        /// second click, which starts renaming the node (seen on CI's macOS runner, the fastest). So a press so
-        /// soon after one of these helpers' presses at the same place goes 6 px to the side of it, which starts
-        /// a new count.</item>
-        /// <item>Should the double click still start renaming the node (a garbage collection between the presses,
-        /// say), the rename is left, as Escape leaves it, and the node double-clicked again.</item>
-        /// </list>
+        /// Headless input is stamped with the real time (porting guide, section 7). So a node's rename timer runs out first;
+        /// a node that isn't selected is selected first, as its handlers can outlast the double-click time; and a press soon
+        /// after one of these helpers' presses at the same place goes 6 px aside, which starts a new click count. Should the
+        /// double click still start renaming the node (a garbage collection between the presses, say), the rename is
+        /// cancelled and the node double-clicked again.
         /// </remarks>
         public static void DoubleClick(this TopLevel window, Visual visual)
         {
@@ -529,7 +496,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                 item.IsSelected = true;
                 Frame();
             }
-            Point centre = visual.TranslatePoint(new Point(visual.Bounds.Width / 2, visual.Bounds.Height / 2), window)!.Value;
+            Point centre = visual.TranslatePoint(new Point(visual.Bounds.Width / 2, visual.Bounds.Height / 2), window).Value;
             for (int attempt = 1; ; attempt++)
             {
                 bool continuesCount = Environment.TickCount64 - _lastPress.Time < 1000

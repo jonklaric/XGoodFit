@@ -40,7 +40,6 @@ namespace OxyPlot.Wpf
     /// <c>BeginFigure</c>'s argument, and it has no <c>PolyLineTo</c>; the figures are the same.</item>
     /// <item>Text is rotated about its top-left corner, as in WPF (Avalonia's default transform origin
     /// is the centre).</item>
-    /// <item>Glyph-typeface measurement uses Avalonia's glyph metrics.</item>
     /// </list>
     /// </remarks>
     public class CanvasRenderContext : ClippingRenderContext

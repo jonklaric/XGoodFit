@@ -3,6 +3,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Data;
 using Avalonia.Input;
+using WpfCompat;
 
 namespace GenericControls
 {
@@ -24,7 +25,7 @@ namespace GenericControls
     /// </para>
     /// <para>
     /// XGoodFit port: the properties are Avalonia styled properties, and the date's change callback a
-    /// class handler.
+    /// class handler. The text box writes its date back from a LostFocus handler, only if it was edited.
     /// </para>
     /// </remarks>
     public partial class DateAndTimeTextBoxControl : UserControl, INotifyPropertyChanged
@@ -82,8 +83,7 @@ namespace GenericControls
         /// <summary>
         /// Raised when a property value changes. Used to notify UI bindings.
         /// </summary>
-        /// <remarks>XGoodFit port: <c>new</c> hides Avalonia's own PropertyChanged event; this class's
-        /// <see cref="INotifyPropertyChanged"/> implementation raises this one.</remarks>
+        /// <remarks>XGoodFit port: the <see cref="INotifyPropertyChanged"/> event; <c>new</c> hides Avalonia's own.</remarks>
         public new event PropertyChangedEventHandler PropertyChanged;
         /// <summary>
         /// Notifies listeners that <see cref="SelectedDateTime"/> has changed.
@@ -128,6 +128,18 @@ namespace GenericControls
                 if (binding is not null)
                     binding.UpdateSource();
             }
+        }
+
+        // XGoodFit port: WPF's LostFocus binding writes the text back only if it was edited; Avalonia's always does,
+        // which would drop the date's seconds, as the text doesn't show them.
+        private void Textbox_LostFocus(object sender, FocusChangedEventArgs e)
+        {
+            TextBox tBox = (TextBox)sender;
+            var binding = BindingOperations.GetBindingExpressionBase(tBox, TextBox.TextProperty);
+            if (tBox.Text == SelectedDateTime.ToString(Is24Hour ? "MM/dd/yyyy HH:mm" : "MM/dd/yyyy hh:mm tt", FormattingCulture.Current))
+                binding?.UpdateTarget(); // takes off the error of text that wasn't a date
+            else
+                binding?.UpdateSource();
         }
     }
 }

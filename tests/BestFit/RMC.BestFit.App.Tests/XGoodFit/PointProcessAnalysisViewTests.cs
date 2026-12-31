@@ -1,22 +1,17 @@
 using System;
 using System.Collections.Generic;
-using System.Globalization;
 using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Headless;
-using Avalonia.Input;
 using FrameworkInterfaces;
 using FrameworkUI;
 using GenericControls;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Numerics.Data;
-using RMC.BestFit.Estimation;
 using RMC.BestFit.Models;
 using RMC.BestFit.UI;
 using RMC_BestFit;
 using WpfCompat;
-using WpfCompat.Input;
 using static RMC.BestFit.App.Tests.XGoodFit.PointProcessMixtureTesting;
 using static RMC.BestFit.App.Tests.XGoodFit.SharedControlsTesting;
 using static RMC.BestFit.App.Tests.XGoodFit.UnivariateAnalysisTesting;
@@ -28,38 +23,15 @@ namespace RMC.BestFit.App.Tests.XGoodFit
     /// XGoodFit addition: the Point Process Analysis view and its properties panel (GUI/UnivariateAnalysis/PointProcess)
     /// on the point process example's fits (3-point-process-analysis), as its walkthrough reads them.
     /// </summary>
-    /// <remarks>
-    /// The plots are compared with RMC-BestFit's native exports of Big Bear Lake's fit (its frequency plot with the POT
-    /// and AMS data, and the diagnostics' kernel density, trace and autocorrelation of the location) and with the
-    /// walkthrough's figures of the stations' frequency curves (the seasonal fit's with its seasons, and the GEV fits',
-    /// which the Univariate view shows). The tables show upstream's own results in US formats (plan D8). Editing the
-    /// properties writes to the element as upstream's bindings do, and the element's undo restores it; showing the
-    /// views changes nothing in the element. The tests that only show the example share one copy of it.
-    /// </remarks>
+    /// <remarks>The plots are compared with RMC-BestFit's native exports and the walkthrough's figures.</remarks>
     [TestClass]
     [DoNotParallelize]
-    public sealed class PointProcessAnalysisViewTests
+    public sealed class PointProcessAnalysisViewTests : AnalysisViewTestBase
     {
         private static readonly SharedExample Shared = new SharedExample(PointProcessExample);
-        private static readonly CultureInfo Us = CultureInfo.GetCultureInfo("en-US");
 
-        private readonly List<Window> _windows = new List<Window>();
-        private readonly List<BestFitProject> _projects = new List<BestFitProject>();
-
-        /// <summary>Closes the shared example.</summary>
         [ClassCleanup(ClassCleanupBehavior.EndOfClass)]
         public static void CloseExample() => Shared.Close();
-
-        /// <summary>Closes the windows and the projects a test opened, and removes the application's resources.</summary>
-        [TestCleanup]
-        public void Cleanup()
-        {
-            foreach (var window in _windows) window.Close();
-            foreach (var project in _projects) Close(project);
-            ReleaseAppResources();
-            GC.Collect();
-            GC.WaitForPendingFinalizers();
-        }
 
         /// <summary>
         /// The fits RMC-BestFit exported or drew for the walkthrough: the views show what the desktop did, point for point.
@@ -95,7 +67,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                     }
                     finally
                     {
-                        UnivariateAnalysisViewTests.CloseDocument(shown);
+                        CloseDocument(shown);
                         univariate.Element = null;
                     }
                     continue;
@@ -118,36 +90,21 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                     }
                     foreach (var (file, capture) in exports.Where(e => e.Capture.GetProperty("element").GetString() == name))
                     {
-                        Wpf.Plot plot;
-                        switch (capture.GetProperty("plotId").GetString())
+                        string plotId = capture.GetProperty("plotId").GetString();
+                        if (plotId == "point_process.frequency")
                         {
-                            case "point_process.frequency":
-                                Select(view.FrequencyResultsTabItem);
-                                plot = analysis.FrequencyPlot;
-                                break;
-                            case "shared_diagnostics.kde":
-                                Select(view.KernelDensityTabItem);
-                                plot = view.KernelDensityControl.Plot;
-                                break;
-                            case "shared_diagnostics.trace":
-                                Select(view.MarkovChainTabItem);
-                                plot = view.MarkovChainTraceControl.Plot;
-                                break;
-                            case "shared_diagnostics.acf":
-                                Select(view.AutocorrelationTabItem);
-                                plot = view.AutocorrelationControl.Plot;
-                                break;
-                            default:
-                                throw new AssertFailedException(file + ": an export this test doesn't know");
+                            Select(view.FrequencyResultsTabItem);
+                            AssertNative(analysis.FrequencyPlot, capture, file);
                         }
-                        AssertNative(plot, capture, file);
+                        else
+                            AssertNative(DiagnosticPlot(view, plotId, file), capture, file);
                         compared++;
                     }
                     Select(view.DistributionResultsTabItem);
                 }
                 finally
                 {
-                    UnivariateAnalysisViewTests.CloseDocument(window);
+                    CloseDocument(window);
                     view.Element = null;
                 }
             }
@@ -159,77 +116,31 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         {
             UseAppResources(ThemeColor.Light);
             var element = Element<PointProcessAnalysis>(Shared.Project, BigBear);
-            CultureInfo culture = CultureInfo.CurrentCulture;
-            string valueFormat = UserSettings.ValueStringFormat;
-            try
-            {
-                // The application's default settings (two decimal places), on a machine whose culture writes decimal
-                // commas: the tables keep WPF's binding culture, en-US.
-                UserSettings.DefaultValueDigits = 2;
-                CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("de-DE");
-                var view = Host(new PointProcessAnalysisControl { Element = element });
-                Select(TabularResults(view));
+            using var machine = new GermanMachine();
+            var view = Host(new PointProcessAnalysisControl { Element = element });
+            Select(TabularResults(view.FrequencyResultsTabItem));
 
-                // One row per probability ordinate: the probability, then the curves in the user's value format.
-                var results = element.AnalysisResults;
-                var table = view.FrequencyCurveTable;
-                string value = "{0:" + UserSettings.ValueStringFormat + "}";
-                Assert.AreEqual(element.ProbabilityOrdinates.Count, table.Items.Count);
-                for (int i = 0; i < element.ProbabilityOrdinates.Count; i++)
-                {
-                    string[] expected =
-                    {
-                        element.ProbabilityOrdinates[i].ToString(Us),
-                        string.Format(Us, value, results.ConfidenceIntervals[i, 1]), string.Format(Us, value, results.ConfidenceIntervals[i, 0]),
-                        string.Format(Us, value, results.MeanCurve[i]), string.Format(Us, value, results.ModeCurve[i]),
-                    };
-                    for (int column = 0; column < expected.Length; column++)
-                        Assert.AreEqual(expected[column], CellText(table, i, column), $"row {i}, column {column}");
-                }
-                // The walkthrough's 1% AEP point estimate and limits (inches): 9.471, 7.505 to 12.88.
-                int one = Enumerable.Range(0, element.ProbabilityOrdinates.Count).Single(i => Math.Abs(element.ProbabilityOrdinates[i] - 0.01) < 1E-12);
-                Assert.AreEqual(9.471, results.ModeCurve[one], 5E-4);
-                Assert.AreEqual(7.505, results.ConfidenceIntervals[one, 0], 5E-4);
-                Assert.AreEqual(12.88, results.ConfidenceIntervals[one, 1], 5E-3);
-                // The headers are upstream's: the interval's percentages in the code's (machine) culture, and the
-                // point estimator.
-                UnivariateAnalysisViewTests.AssertIntervalHeaders(table, element.BayesianAnalysis.CredibleIntervalWidth);
-                Assert.AreEqual("Posterior Mean", table.Columns[4].Header);
+            var results = element.AnalysisResults;
+            var table = view.FrequencyCurveTable;
+            AssertFrequencyTable(element, table);
+            Assert.AreEqual("Posterior Mean", table.Columns[4].Header);
 
-                // The summary statistics: the parameters, the annualized distribution's moments and the fit's criteria,
-                // with rules above Minimum and AIC.
-                var statistics = view.SummaryStatisticsTable;
-                var model = element.PointProcess;
-                double[] moments = model.Distribution.CentralMoments(1E-6);
-                var rows = model.Parameters.Select(p => (p.DisplayName, p.Value))
-                    .Concat(new[]
-                    {
-                        ("Minimum", model.Distribution.Minimum < -1E12 ? double.NegativeInfinity : model.Distribution.Minimum),
-                        ("Maximum", model.Distribution.Maximum > 1E12 ? double.PositiveInfinity : model.Distribution.Maximum),
-                        ("Mean", moments[0]), ("Std Dev", moments[1]), ("Skewness", moments[2]), ("Kurtosis", moments[3]),
-                        ("AIC", results.AIC), ("BIC", results.BIC), ("DIC", results.DIC),
-                        ("WAIC", element.BayesianAnalysis.WAIC), ("LOO-CV", element.BayesianAnalysis.LOOIC), ("RMSE", results.RMSE),
-                    }).ToList();
-                Assert.AreEqual(rows.Count, statistics.Items.Count);
-                Assert.AreEqual("Posterior Mean", statistics.Columns[1].Header);
-                for (int i = 0; i < rows.Count; i++)
+            // The summary statistics: the parameters, the annualized distribution's moments and the fit's criteria,
+            // with rules above Minimum and AIC.
+            var statistics = view.SummaryStatisticsTable;
+            var model = element.PointProcess;
+            double[] moments = model.Distribution.CentralMoments(1E-6);
+            var rows = model.Parameters.Select(p => (p.DisplayName, p.Value))
+                .Concat(new[]
                 {
-                    Assert.AreEqual(rows[i].Item1, CellText(statistics, i, 0));
-                    Assert.AreEqual(UnivariateAnalysisViewTests.Statistic(rows[i].Item2), CellText(statistics, i, 1), rows[i].Item1);
-                    DataGridRow row = statistics.GetRow(i);
-                    Assert.AreEqual(rows[i].Item1 is "Minimum" or "AIC" ? new Thickness(0, 2, 0, 0) : new Thickness(0), row.BorderThickness, rows[i].Item1);
-                }
-                // The walkthrough's DIC, and its MCMC report's largest R-hat and smallest effective sample size.
-                Assert.AreEqual(372.8, results.DIC, 0.05);
-                var sampled = element.BayesianAnalysis.Results.ParameterResults;
-                Assert.AreEqual(1.00056, sampled.Max(r => r.SummaryStatistics.Rhat), 5E-6);
-                Assert.AreEqual(9583, sampled.Min(r => r.SummaryStatistics.ESS), 1);
-            }
-            finally
-            {
-                CultureInfo.CurrentCulture = culture;
-                UserSettings.ValueStringFormat = valueFormat;
-            }
+                    ("Minimum", model.Distribution.Minimum < -1E12 ? double.NegativeInfinity : model.Distribution.Minimum),
+                    ("Maximum", model.Distribution.Maximum > 1E12 ? double.PositiveInfinity : model.Distribution.Maximum),
+                    ("Mean", moments[0]), ("Std Dev", moments[1]), ("Skewness", moments[2]), ("Kurtosis", moments[3]),
+                    ("AIC", results.AIC), ("BIC", results.BIC), ("DIC", results.DIC),
+                    ("WAIC", element.BayesianAnalysis.WAIC), ("LOO-CV", element.BayesianAnalysis.LOOIC), ("RMSE", results.RMSE),
+                }).ToList();
+            Assert.AreEqual("Posterior Mean", statistics.Columns[1].Header);
+            AssertStatistics(element.Name, statistics, rows, "Minimum", "AIC");
         }
 
         [STATestMethod]
@@ -287,16 +198,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             var called = new List<Wpf.Plot>();
             view.PlotPropertiesCalled += (plot, open, expander, selected) => called.Add(plot);
 
-            Click(window, Centre(window, element.FrequencyPlot));
-            Assert.AreEqual((true, false, element.FrequencyPlot), clicks.Last());
-            Assert.IsTrue(view.PlotClicked);
-            Point toolbar = HitPoint(window, view.FrequencyPlotToolbar);
-            window.MouseMove(toolbar);
-            window.MouseDown(toolbar, MouseButton.Left);
-            window.MouseUp(new Point(1, 1), MouseButton.Left);
-            Settle();
-            Assert.AreEqual((false, true, element.FrequencyPlot), clicks.Last());
-            Assert.IsFalse(view.PlotClicked);
+            AssertPreviewClicks(window, element.FrequencyPlot, view.FrequencyPlotToolbar, () => view.PlotClicked, clicks);
 
             // The label beside the toggle button shows and hides the alternatives, as the button does.
             Assert.IsFalse(view.AlternativeSelector.IsVisible);
@@ -334,7 +236,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             Assert.IsFalse(element.UndoManager.CanUndo, "comparing records nothing");
 
             // A diagnostic plot's toolbar asks for its plot's properties through the view.
-            Select(TabularResults(view));
+            Select(TabularResults(view.FrequencyResultsTabItem));
             Select(view.HistogramTabItem);
             Assert.AreSame(view.HistogramControl.Plot, view.GetCurrentPlot());
             Click(window, HitPoint(window, view.HistogramControl.PlotToolbar.FindControl<Button>("PropertiesButton")));
@@ -381,25 +283,11 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             element.UndoManager.Undo();
             Assert.AreNotEqual("Daily precipitation above 2.5 in", element.Description);
 
-            // A new credible interval: the table's headers at once, and the curves once the element has reprocessed
-            // them (on a worker thread, as upstream's model layer does), with the wait cursor until then.
-            Select(TabularResults(view));
-            var table = view.FrequencyCurveTable;
-            double saved = element.AnalysisResults.ConfidenceIntervals[0, 1];
+            Select(TabularResults(view.FrequencyResultsTabItem));
+            AssertCredibleIntervalChanges(element, element.FrequencyPlot, view.FrequencyCurveTable);
             Select(properties.Output_TabItem);
             Assert.AreSame(element.BayesianAnalysis, properties.BayesianOutputControl.Analysis);
             Assert.AreSame(element.ProbabilityOrdinates, properties.ProbabilityOrdinatesControl.ProbabilityOrdinates);
-            element.BayesianAnalysis.CredibleIntervalWidth = 0.99;
-            UnivariateAnalysisViewTests.AssertIntervalHeaders(table, 0.99);
-            // The view redraws on the reprocessed results' notification, which it posts to the UI thread; the shared
-            // diagnostic controls also clear the wait cursor, so the test waits for the view's own update too.
-            UnivariateAnalysisViewTests.PumpUntil(() => Upper(element) is double upper && upper != saved && Mouse.OverrideCursor == null
-                && Interval(element) == "99% Credible Intervals" && table.Items.Cast<FrequencyCurvePoint>().First().Upper == upper, "the reprocessed curves");
-            Assert.AreEqual("99% Credible Intervals", element.FrequencyPlot.Series.Single(s => s.Name == "CredibleIntervals").Title);
-            element.UndoManager.Undo();
-            UnivariateAnalysisViewTests.PumpUntil(() => UnivariateAnalysisViewTests.IsBackAt(Upper(element), saved) && Mouse.OverrideCursor == null
-                && Interval(element) == "90% Credible Intervals" && UnivariateAnalysisViewTests.IsBackAt(table.Items.Cast<FrequencyCurvePoint>().First().Upper, saved), "the curves back");
-            UnivariateAnalysisViewTests.AssertIntervalHeaders(table, 0.9);
             Select(properties.General_TabItem);
 
             // The threshold and exposure are editable once the defaults are off; a new exposure moves the annual
@@ -408,7 +296,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             if (element.PointProcess.UseDefaults)
             {
                 Tick(properties.UseDefaults, false);
-                Settle();
                 Assert.IsFalse(element.PointProcess.UseDefaults);
             }
             Assert.IsTrue(properties.Threshold.IsTextBoxEnabled && properties.TotalYears.IsTextBoxEnabled);
@@ -443,7 +330,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             // to the stationary model (upstream's setter also resets the parameters: several undo steps).
             undos = element.UndoManager.UndoStack.Count;
             Tick(properties.IsSeasonal, true);
-            Settle();
             Assert.IsTrue(element.PointProcess.IsSeasonal);
             Assert.AreEqual(Visibility.Visible, properties.TimeBlock.Visibility);
             Assert.AreEqual(element.PointProcess.TimeBlock == TimeBlockWindow.CalendarYear ? Visibility.Collapsed : Visibility.Visible, properties.StartMonth.Visibility);
@@ -487,15 +373,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             Select(properties.General_TabItem);
 
             // The input data last: another clears the fit's results, as upstream's element does.
-            InputData data = element.InputData;
-            var another = listed.First(i => i != data);
-            inputData.SelectedItem = another;
-            Assert.AreSame(another, element.InputData);
-            Assert.IsFalse(element.IsEstimated);
-            element.UndoManager.Undo();
-            Settle();
-            Assert.AreSame(data, element.InputData);
-            Assert.AreSame(data, inputData.SelectedItem);
+            AssertInputChanges(element, inputData, listed.First(i => i != element.InputData), () => element.InputData);
             properties.Element = null;
             view.Element = null;
         }
@@ -522,7 +400,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                     views.Add(view);
                     Window window = Show(view, 1300, 850);
                     view.ShowFilterToggleButton.IsChecked = true;
-                    Select(TabularResults(view));
+                    Select(TabularResults(view.FrequencyResultsTabItem));
                     if (document == 0)
                     {
                         foreach (TabItem tab in ((TabControl)view.DistributionResultsTabItem.Parent).Items.Cast<TabItem>())
@@ -530,28 +408,17 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                         Select(view.DistributionResultsTabItem);
                     }
                     Select(view.FrequencyResultsTabItem);
-                    UnivariateAnalysisViewTests.CloseDocument(window);
+                    CloseDocument(window);
                 }
                 var second = views[1];
                 Assert.AreSame(element.FrequencyPlot, second.FrequencyPlotHost.Content, name);
-                var plots = element.BayesianPlots;
-                Assert.AreSame(plots.KernelDensityPlot, second.KernelDensityControl.PlotHost.Content, name);
-                Assert.AreSame(plots.HistogramPlot, second.HistogramControl.PlotHost.Content, name);
-                Assert.AreSame(plots.BivariateHeatMapPlot, second.BivariateHeatMapControl.PlotHost.Content, name);
-                Assert.AreSame(plots.MeanLikelihoodPlot, second.MeanLikelihoodControl.PlotHost.Content, name);
-                Assert.AreSame(plots.AutocorrelationPlot, second.AutocorrelationControl.PlotHost.Content, name);
-                Assert.AreSame(plots.MarkovChainTracePlot, second.MarkovChainTraceControl.PlotHost.Content, name);
-                Assert.AreSame(plots.InfluenceDiagnosticsPlot, second.InfluenceDiagnosticsControl.PlotHost.Content, name);
+                AssertHostsDiagnosticPlots(name, second, element.BayesianPlots);
 
                 // The properties panel, on each of its tabs, shown twice.
                 for (int panel = 0; panel < 2; panel++)
                 {
                     var properties = new PointProcessAnalysisPropertiesControl { Element = element };
-                    Window window = Show(properties, 420, 1100);
-                    Select(properties.Options_TabItem);
-                    Select(properties.Output_TabItem);
-                    Select(properties.General_TabItem);
-                    UnivariateAnalysisViewTests.CloseDocument(window);
+                    ShowPanel(properties, properties.Options_TabItem, properties.Output_TabItem, properties.General_TabItem);
                     properties.Element = null;
                 }
 
@@ -561,32 +428,5 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                 foreach (var view in views) view.Element = null;
             }
         }
-
-        // The frequency plot's interval title.
-        private static string Interval(PointProcessAnalysis element) => element.FrequencyPlot.Series.SingleOrDefault(s => s.Name == "CredibleIntervals")?.Title;
-
-        // The first upper interval value, or null while the element is reprocessing its results.
-        private static double? Upper(PointProcessAnalysis element) =>
-            element.AnalysisResults?.ConfidenceIntervals is double[,] intervals && intervals.GetLength(0) > 0 ? intervals[0, 1] : null;
-
-        /// <summary>The Distribution Results tab's Tabular Results tab.</summary>
-        internal static TabItem TabularResults(PointProcessAnalysisControl view) =>
-            ((TabControl)view.FrequencyResultsTabItem.Parent).Items.Cast<TabItem>().Single(t => (string)t.Header == "Tabular Results");
-
-        private BestFitProject OpenProject(string relative)
-        {
-            var project = Open(relative);
-            _projects.Add(project);
-            return project;
-        }
-
-        private T Host<T>(T control, double width = 1300, double height = 850) where T : Control
-        {
-            _windows.Add(Show(control, width, height));
-            return control;
-        }
-
-        private static string CellText(CopyPasteDataGrid grid, int row, int column) =>
-            (grid.GetCell(row, column)?.Content as TextBlock)?.Text;
     }
 }

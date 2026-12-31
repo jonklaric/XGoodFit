@@ -25,11 +25,9 @@ namespace OxyPlot.Wpf
     /// WPF dependency properties with OxyPlot core axis objects.
     /// </summary>
     /// <remarks>
-    /// XGoodFit port: its dependency properties are Avalonia styled properties with the same names, types
-    /// and defaults, and their change callbacks are registered in the static constructor; an Avalonia
-    /// <c>Control</c>, where WPF's was a <c>FrameworkElement</c>; <c>PropertyChanged</c> hides Avalonia's
-    /// own property-changed event of the same name, and is this class's INotifyPropertyChanged event, as in
-    /// WPF.
+    /// XGoodFit port: an Avalonia <c>Control</c> with styled properties, whose change callbacks are registered
+    /// in the static constructor; <c>PropertyChanged</c> is INotifyPropertyChanged's, as in WPF, and hides
+    /// Avalonia's event of that name.
     /// </remarks>
     public abstract class Axis : Control, INotifyPropertyChanged
     {
@@ -499,10 +497,6 @@ namespace OxyPlot.Wpf
             nameof(UseSuperExponentialFormat),
             false);
 
-        /// <summary>
-        /// Initializes static members of the <see cref="Axis" /> class.
-        /// </summary>
-        /// <remarks>XGoodFit port: registers the property-changed callbacks of the styled properties.</remarks>
         static Axis()
         {
             AbsoluteMaximumProperty.Changed.AddClassHandler<Axis>(AppearanceChanged);

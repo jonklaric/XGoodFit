@@ -2,8 +2,7 @@
     XGoodFit port of upstream's Series/SeriesSelectorControl.xaml:
     - The resource dictionary is merged with a ResourceInclude; the Style bindings are Theme bindings
       (Avalonia's styles are ControlThemes). ToolTip is ToolTip.Tip.
-    - Avalonia has no DataTemplateSelector: GenericControls' ComboBoxItemTemplateSelector is a data
-      template that picks its template once it's shown, so it's the combo box's ItemTemplate.
+    - GenericControls' ComboBoxItemTemplateSelector is the combo box's ItemTemplate (see the class).
     - Not ported: SnapsToDevicePixels.
 -->
 <UserControl x:Class="OxyPlotControls.SeriesSelectorControl" x:Name="SeriesSelectorRoot"

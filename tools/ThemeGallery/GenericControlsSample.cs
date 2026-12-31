@@ -36,7 +36,6 @@ public sealed class GenericControlsSample : INotifyPropertyChanged
     private DateTime _dateTimeProperty = new(2026, 7, 1, 9, 31, 44);
     private string _filePathProperty = "";
 
-    /// <inheritdoc/>
     public event PropertyChangedEventHandler? PropertyChanged;
 
     public string NameProperty { get => _nameProperty; set => Set(ref _nameProperty, value); }

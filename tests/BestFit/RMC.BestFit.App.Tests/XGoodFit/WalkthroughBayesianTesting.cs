@@ -8,7 +8,7 @@ using Avalonia.VisualTree;
 using GenericControls;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using RMC_BestFit;
-using WpfCompat.Documents;
+using static RMC.BestFit.App.Tests.XGoodFit.UnivariateWalkthroughTesting;
 using static RMC.BestFit.App.Tests.XGoodFit.WalkthroughTesting;
 
 namespace RMC.BestFit.App.Tests.XGoodFit
@@ -28,23 +28,10 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         };
 
         /// <summary>A row of a walkthrough's "Saved diagnostics" table.</summary>
-        /// <param name="Name">The fit (an analysis).</param>
-        /// <param name="Chains">Its chains.</param>
-        /// <param name="Thinning">Its thinning interval.</param>
         /// <param name="Point">Its point parameters: Mean or Mode.</param>
         /// <param name="Dic">Its DIC, as the walkthrough writes it.</param>
         /// <param name="MaxRhat">Its largest R-hat, as the walkthrough writes it (five decimals).</param>
-        /// <param name="MinEss">Its smallest ESS.</param>
         internal sealed record Fit(string Name, int Chains, int Thinning, string Point, string Dic, string MaxRhat, int MinEss);
-
-        /// <summary>Selects a tab of a view or panel by its header, among the tabs it shows.</summary>
-        internal static void ShowTab(Control root, string header)
-        {
-            BestFitShell.Frame();
-            TabItem tab = root.GetVisualDescendants().OfType<TabItem>().FirstOrDefault(t => t.Header as string == header && t.IsVisible);
-            Assert.IsNotNull(tab, "a tab headed " + header);
-            Select(tab);
-        }
 
         /// <summary>
         /// Shows an analysis view's Tabular Results: the Distribution Results tab's inner tab, or (a coincident frequency
@@ -54,27 +41,18 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         {
             BestFitShell.Frame();
             if (view.GetVisualDescendants().OfType<TabItem>().Any(t => t.Header as string == "Distribution Results" && t.IsVisible))
-                ShowTab(view, "Distribution Results");
-            ShowTab(view, "Tabular Results");
+                SelectTab(view, "Distribution Results");
+            SelectTab(view, "Tabular Results");
         }
 
         /// <summary>The text an analysis view's MCMC Report shows.</summary>
         internal static string Report(Control view)
         {
-            ShowTab(view, "MCMC Report");
+            SelectTab(view, "MCMC Report");
             var report = view.FindControl<MCMCReportControl>("MCMCReportControl");
-            var paragraph = report.ReportTextBox.Document.Blocks.OfType<Paragraph>().Single();
-            string text = ((Run)paragraph.Inlines.Single()).Text;
-            ShowTab(view, "Distribution Results");
+            string text = ReportText(report);
+            SelectTab(view, "Distribution Results");
             return text;
-        }
-
-        /// <summary>A report line's value: the text after its label.</summary>
-        internal static string ReportValue(string report, string label)
-        {
-            Match match = Regex.Match(report, "^\\s*" + Regex.Escape(label) + "\\s*(.*?)\\s*$", RegexOptions.Multiline);
-            Assert.IsTrue(match.Success, "the report has a line " + label);
-            return match.Groups[1].Value;
         }
 
         /// <summary>The Tabular Results' summary statistics an analysis view shows, by measure, and their column's header.</summary>
@@ -114,12 +92,10 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                 Assert.AreEqual(fit.MinEss.ToString("N0", Us), ess, fit.Name + ": the smallest ESS");
 
                 // DIC: the report's (two decimals), and a bivariate fit's summary statistics (four).
-                int decimals = fit.Dic.Contains('.') ? fit.Dic.Length - fit.Dic.IndexOf('.') - 1 : 0;
-                AssertRounded(UsNumber(fit.Dic), ReportValue(report, "DIC:"), decimals, fit.Name + ": the report's DIC");
+                AssertRounded(UsNumber(fit.Dic), ReportValue(report, "DIC:"), Decimals(fit.Dic), fit.Name + ": the report's DIC");
                 var (rows, _, header) = Summary(view);
                 Assert.AreEqual("Posterior " + fit.Point, header, fit.Name + ": the point parameters");
-                if (rows.TryGetValue("DIC", out string dic))
-                    AssertRounded(UsNumber(fit.Dic), dic, decimals, fit.Name + ": DIC");
+                AssertRounded(UsNumber(fit.Dic), rows["DIC"], Decimals(fit.Dic), fit.Name + ": DIC");
             }
             finally
             {
@@ -137,10 +113,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             int aic = names.FindIndex(n => n is "AIC" or "Minimum");
             Assert.AreEqual(walkthrough.Length, aic, name + ": the parameters, " + string.Join(", ", names.Take(Math.Max(aic, 0))));
             for (int i = 0; i < walkthrough.Length; i++)
-            {
-                int decimals = walkthrough[i].Contains('.') ? walkthrough[i].Length - walkthrough[i].IndexOf('.') - 1 : 0;
-                AssertRounded(UsNumber(walkthrough[i]), rows[names[i]], decimals, name + ": " + names[i]);
-            }
+                AssertRounded(UsNumber(walkthrough[i]), rows[names[i]], Decimals(walkthrough[i]), name + ": " + names[i]);
         }
     }
 }

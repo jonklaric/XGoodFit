@@ -44,10 +44,6 @@ namespace OxyPlot.Wpf
             nameof(LineStyle2),
             LineStyle.Solid);
 
-        /// <summary>
-        /// Initializes static members of the <see cref="TwoColorLineSeries" /> class.
-        /// </summary>
-        /// <remarks>XGoodFit port: registers the property-changed callbacks of the styled properties.</remarks>
         static TwoColorLineSeries()
         {
             Color2Property.Changed.AddClassHandler<TwoColorLineSeries>(AppearanceChanged);

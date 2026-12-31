@@ -1,12 +1,4 @@
-<!--
-    XGoodFit port of upstream's GUI/Support/Controls/KernelDensityControl.xaml:
-    - The PreviewMouseDown handler is added in the code-behind (Avalonia has no Preview events in XAML), and
-      the labels' ToolTip is ToolTip.Tip.
-      The check box's Checked and Unchecked handlers are added there too (WpfCompat's toggle events).
-    - The expander's Style is its Theme. The statistics grid's columns take HeaderTheme and CellTheme, and
-      Avalonia's XAML can't name a column: the code-behind finds upstream's named columns by position. The
-      statistics format in WPF's binding culture (WpfCompat's FormattingCulture, plan §5.2).
--->
+<!-- XGoodFit port of upstream's GUI/Support/Controls/KernelDensityControl.xaml (see docs/porting-guide.md section 3). -->
 <UserControl x:Class="RMC_BestFit.KernelDensityControl"
              xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"

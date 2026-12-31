@@ -1,5 +1,4 @@
 using System.ComponentModel;
-using System.Runtime.CompilerServices;
 using OxyPlot.Wpf;
 
 namespace RMC.BestFit.UI.Tests;
@@ -42,9 +41,7 @@ public sealed class PlotAxisTitleDefaultsTests
         source.UnitLabel = "Flow (cms)";
         Assert.AreEqual("Flow (cms)", axis.Title, "the title follows the label");
 
-        // The user edits the title (the plot properties editor sets it). In WPF the local value clears the
-        // one-way binding, so the axis keeps the user's title from then on. Ending the binding changes
-        // nothing else: the plot's undo sees the one edit.
+        // The user edits the title. Ending the binding changes nothing else: the plot's undo sees the one edit.
         var titles = new List<string?>();
         ((Avalonia.AvaloniaObject)axis).PropertyChanged += (_, e) =>
         {
@@ -58,6 +55,28 @@ public sealed class PlotAxisTitleDefaultsTests
         Assert.IsFalse(PlotAxisTitleDefaults.BindTitleIfDefault(axis, source, nameof(LabelSource.UnitLabel), "Stage (ft)", "Flow (cms)"));
         Assert.IsFalse(PlotAxisTitleDefaults.SetTitleIfDefault(axis, "Stage (ft)", "Flow (cms)"));
         Assert.AreEqual("Peak flow", axis.Title);
+    }
+
+    [STATestMethod]
+    public void AnEditedTitle_DoesNotKeepTheDataItFollowed()
+    {
+        var axis = new LinearAxis();
+        WeakReference source = BindAndEdit(axis);
+        GC.Collect();
+        GC.WaitForPendingFinalizers();
+        GC.Collect();
+        Assert.IsFalse(source.IsAlive);
+        GC.KeepAlive(axis);
+
+        // Its own method, so that no local keeps the data.
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+        static WeakReference BindAndEdit(Axis axis)
+        {
+            var source = new LabelSource();
+            PlotAxisTitleDefaults.BindTitleIfDefault(axis, source, nameof(LabelSource.UnitLabel), source.UnitLabel);
+            axis.Title = "Peak flow";
+            return new WeakReference(source);
+        }
     }
 
     [STATestMethod]

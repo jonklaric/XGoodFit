@@ -1,9 +1,5 @@
-// XGoodFit port: Avalonia's controls, with WpfCompat's Visibility, cursor and mouse and toggle button events.
-// The Element property is a styled property with upstream's callback; the XAML's PreviewMouseDown, Checked and
-// Unchecked handlers are added in the constructor. Grid styles are control themes (the header tool tips are
-// templates), and the grid columns the code uses are found by position; a column's Hidden visibility is
-// IsVisible false (WPF's grid hides Hidden columns as Collapsed ones). WPF's VisualTreeHelper.HitTest is
-// Avalonia's GetVisualAt, and ColorConverter is WpfCompat's.
+// XGoodFit port of upstream's GUI/FittingAnalysis/FittingAnalysisControl.xaml.cs. Each change is noted where it's
+// made, except the plain mappings in docs/porting-guide.md.
 using FrameworkInterfaces;
 using FrameworkUI;
 using RMC.BestFit.Models;
@@ -19,7 +15,6 @@ using System.Globalization;
 using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Templates;
 using Avalonia.Input;
 using Avalonia.Interactivity;
@@ -821,10 +816,13 @@ namespace RMC_BestFit
                 if (Element.FittedDistributions[i].ShowResults == true && filteredSet.Contains(Element.FittedDistributions[i]))
                 {
                     _columns[i].IsVisible = true;
-                    _columns[i].Width = new DataGridLength((TabControl.Bounds.Width - 120) / visCount);
+                    // XGoodFit port: WPF's DataGridLength takes a negative width, which a narrow document gives
+                    // (the column keeps its MinWidth); ProDataGrid's throws.
+                    _columns[i].Width = new DataGridLength(Math.Max(0, TabControl.Bounds.Width - 120) / visCount);
                 }
                 else
                 {
+                    // XGoodFit port: upstream's Hidden, which hides a WPF grid's column as Collapsed does.
                     _columns[i].IsVisible = false;
                 }
             }

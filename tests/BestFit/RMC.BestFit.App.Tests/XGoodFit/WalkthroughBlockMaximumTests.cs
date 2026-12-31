@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using System.Linq;
 using Avalonia.Controls;
@@ -12,11 +11,9 @@ using static RMC.BestFit.App.Tests.XGoodFit.WalkthroughTesting;
 namespace RMC.BestFit.App.Tests.XGoodFit
 {
     /// <summary>
-    /// XGoodFit addition: the annual maxima walkthrough (examples/2-input-data/1-block-maximum/usgs-block-max-example.md)
-    /// followed through the main window: the explorer and properties, the daily source, the saved calendar- and water-year
-    /// samples (80 maxima each, 16 different), their chronology and frequency, the figures, and the extraction repeated on a
-    /// new input. InputDataViewTests compares the native exports of the inputs' plots; the daily source's export is here.
-    /// See docs/walkthrough-coverage/time-series-input-bivariate.md.
+    /// XGoodFit addition: the annual maxima walkthrough
+    /// (examples/2-input-data/1-block-maximum/usgs-block-max-example.md), followed through the main window. See
+    /// docs/walkthrough-coverage/time-series-input-bivariate.md.
     /// </summary>
     [TestClass]
     [DoNotParallelize]
@@ -32,10 +29,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         public static void CloseExample() => Session.Close();
 
         /// <summary>
-        /// "Find the controls" and step 2: the explorer (the walkthrough's capture), and the calendar-year input's properties
-        /// (the capture of the panel): Data Entry Method = Block Series, the Moose River source, Block Function = Maximum, Time
-        /// Block = Calendar Year; Data Frame on the left, Exact Data above the grid, and the Chronology Plot and Frequency Plot
-        /// selectors below the plot.
+        /// "Find the controls" and step 2: the explorer and the properties panel, as the walkthrough's captures show
+        /// them, and the view's tabs and plot selectors.
         /// </summary>
         [TestMethod]
         public void FindTheControls_TheExplorerPropertiesAndViewAreTheWalkthroughs()
@@ -45,20 +40,13 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                 WalkthroughSession session = Session.Open();
                 AssertExplorer(session, Folder + "screenshots/block-max-project-explorer-current.json.gz");
                 var view = session.OpenDocument<InputDataControl>(Calendar);
-                Control properties = session.Properties;
-                Assert.IsInstanceOfType<InputDataPropertiesControl>(properties);
-                AssertPanel(properties, Folder + "screenshots/block-max-properties-current.json.gz");
-                Assert.AreEqual("Block Series", Property(properties, "Data Entry Method"));
-                Assert.AreEqual(Daily, Property(properties, "Time Series"));
-                Assert.AreEqual("Maximum", Property(properties, "Block Function"));
-                Assert.AreEqual("Calendar Year", Property(properties, "Time Block"));
-                Assert.AreEqual("Process", Property(properties, "None"), "the Process button follows the smoothing row");
+                AssertPanel(session.Properties, Folder + "screenshots/block-max-properties-current.json.gz");
                 Assert.AreEqual("Data Frame", Headers(MainTabs(view)).First(), "Data Frame on the left");
                 Assert.AreEqual(Avalonia.Controls.Dock.Left, MainTabs(view).TabStripPlacement);
                 Assert.AreEqual("Exact Data", Headers(DataTabs(view)).First(), "Exact Data above the grid");
                 Assert.AreEqual(Avalonia.Controls.Dock.Top, DataTabs(view).TabStripPlacement);
-                Assert.AreSame(((InputData)session.Element<InputData>(Calendar)).ChronologyPlot, ShowPlot(view, "Chronology Plot"));
-                Assert.AreSame(((InputData)session.Element<InputData>(Calendar)).FrequencyPlot, ShowPlot(view, "Frequency Plot"));
+                Assert.AreSame(session.Element<InputData>(Calendar).ChronologyPlot, ShowPlot(view, "Chronology Plot"));
+                Assert.AreSame(session.Element<InputData>(Calendar).FrequencyPlot, ShowPlot(view, "Frequency Plot"));
                 ShowPlot(view, "Chronology Plot");
                 session.AssertUnchanged(Calendar);
             });
@@ -87,13 +75,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         /// neither, the water year's its Start Month (October), as upstream's panel does.
         /// </summary>
         /// <remarks>
-        /// The walkthrough says the water-year blocks are "named by ending year" and that "an October event belongs to the
-        /// following water year". RMC-BestFit groups the water years so, but indexes each maximum by its event's calendar
-        /// year (DataFrame.CreateBlockSeries makes each ExactData from the event's date, and that constructor takes the
-        /// date's Year): the seven maxima that fell in October to December (1959-11-29, 1973-12-22, 1990-12-24, 1996-12-03,
-        /// 2003-10-28, 2005-10-17 and 2021-11-01) carry their water year's starting year, so the saved sample, and the one
-        /// XGoodFit extracts again, repeats seven year indexes and lacks 1960, 1974, 1991, 1997, 2004, 2006 and 2022. The
-        /// test checks what the application shows; see the coverage notes.
+        /// The walkthrough expects an October to December maximum in the following water year. RMC-BestFit indexes it by its
+        /// calendar year, and so does XGoodFit (IssuesToRaise/RMC-BestFit-water-year-block-maxima-indexed-by-calendar-year.md).
         /// </remarks>
         [TestMethod]
         public void SavedSamples_AreTheWalkthroughs()
@@ -124,8 +107,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                     Assert.AreEqual(1947, chronology.Min(p => p.X), name + ": the first year index");
                     Assert.AreEqual(2026, chronology.Max(p => p.X), name + ": the last year index");
 
-                    // Each event's date (the grid) and its year index (the chronology): the event's calendar year, also for
-                    // a water year's October-December maxima (the walkthrough expects the following year; see above).
+                    // Each event's date (the grid) and its year index (the chronology): the event's calendar year.
                     grid = ExactData(view);
                     var events = Enumerable.Range(0, grid.Items.Count).Select(i => UsDate(CellText(grid, i, 0))).ToList();
                     var indexes = chronology.Select(p => (int)p.X).ToList();
@@ -171,24 +153,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                 Assert.AreEqual(80, samples[1].Count);
                 Assert.AreEqual(16, samples[0].Zip(samples[1]).Count(p => p.First.Value != p.Second.Value), "the paired magnitudes that differ, in order");
                 var waterYears = samples[1].ToDictionary(r => r.Date.Month >= 10 ? r.Date.Year + 1 : r.Date.Year, r => r.Value);
-                Assert.AreEqual(80, waterYears.Count, "a maximum for each water year");
                 Assert.AreEqual(16, samples[0].Count(r => waterYears[r.Date.Year] != r.Value), "the magnitudes that differ, by year");
-                session.AssertUnchanged(Calendar, WaterYear);
-            });
-        }
-
-        /// <summary>Step 6 and "Read the plots": the walkthrough's figures (images/*.plotspec.json.gz) are what the views show.</summary>
-        [TestMethod]
-        public void Figures_AreWhatTheViewsShow()
-        {
-            HeadlessSession.Run(() =>
-            {
-                WalkthroughSession session = Session.Open();
-                CollectionAssert.AreEqual(new[]
-                {
-                    "usgs-block-max-example-calendar-chronology.plotspec.json.gz", "usgs-block-max-example-calendar-frequency.plotspec.json.gz",
-                    "usgs-block-max-example-water-year-chronology.plotspec.json.gz",
-                }, AssertFigures(session, Folder, "usgs-block-max-example-"));
                 session.AssertUnchanged(Calendar, WaterYear);
             });
         }

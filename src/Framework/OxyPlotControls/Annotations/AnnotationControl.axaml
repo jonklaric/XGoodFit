@@ -1,17 +1,10 @@
 <!--
-    XGoodFit port of upstream's Annotations/AnnotationControl.xaml:
-    - The resource dictionary is merged with a ResourceInclude; the expanders' Style bindings are Theme
-      bindings (Avalonia's styles are ControlThemes).
-    - Visibility bindings are WpfCompat's; the hidden dummy property control, which only measures the
-      property column, is Opacity="0" without hit testing, as WPF's Visibility="Hidden".
+    XGoodFit port of upstream's Annotations/AnnotationControl.xaml, with the changes noted in
+    Series/BarSeriesControl.axaml, and:
     - Bindings to the annotation's IsEnabled read IsEffectivelyEnabled, which includes the parents', as
       WPF's IsEnabled does.
     - Avalonia's ComboBox has no ItemStringFormat: the text line positions' item template formats them
       as percentages (P0), in WpfCompat's FormattingCulture as WPF's bindings do.
-    - Avalonia's bindings have no NotifyOnSourceUpdated; upstream handles no SourceUpdated events.
-    - Converters of two-way bindings are wrapped in WpfCompat's TwoWayConverter, one per binding
-      (x:Shared="False"): Avalonia's bindings write back the value they show, so a converter that
-      shows a default (a NaN font size as 12, an automatic line style as solid) would change the plot.
 -->
 <UserControl x:Class="OxyPlotControls.AnnotationControl" x:Name="AnnotationProperties"
              xmlns="https://github.com/avaloniaui"

@@ -39,18 +39,17 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         private readonly List<BestFitProject> _projects = new List<BestFitProject>();
         private readonly List<Window> _windows = new List<Window>();
 
-        private CultureScope _culture;
+        private IDisposable _culture;
 
-        // The examples were saved, and their screenshots taken, in en-US (see TimeSeriesDataTesting.CultureScope).
         [TestInitialize]
-        public void Initialize() => _culture = new CultureScope("en-US");
+        public void Initialize() => _culture = ViewTesting.UseExamplesCulture();
 
         [TestCleanup]
         public void Cleanup()
         {
             foreach (var window in _windows) window.Close();
             _windows.Clear();
-            foreach (var project in _projects) CloseProject(project);
+            foreach (var project in _projects) Close(project);
             _projects.Clear();
             UseAppResources(ThemeColor.Light);
             ReleaseAppResources();
@@ -72,7 +71,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                     {
                         if (project != null)
                         {
-                            CloseProject(project);
+                            Close(project);
                             _projects.Remove(project);
                             GC.Collect();
                         }
@@ -80,7 +79,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                         _projects.Add(project);
                     }
                     var element = Element<TimeSeriesElement>(project, shot.Element);
-                    if (element.TimeSeries.Count > 200000 && Environment.GetEnvironmentVariable("XGOODFIT_LARGE_TESTS") != "1") continue;
+                    if (element.TimeSeries.Count > WalkthroughTimeSeriesTesting.LargeRecord && Environment.GetEnvironmentVariable("XGOODFIT_LARGE_TESTS") != "1") continue;
                     var (view, window) = ShowView(element, shot.Tab);
                     _windows.Add(window);
                     var selector = view.FindControl<AlternativeTimeSeriesControl>("AlternativeTimeSeriesSelector");
@@ -92,7 +91,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                     }
                     if (theme == ThemeColor.Light)
                     {
-                        string export = Path.Combine(RepositoryRoot, "artifacts", "screenshots", $"time-series-data-{shot.Name}-export.png");
+                        string export = Path.Combine(Screenshots.RepositoryRoot, "artifacts", "screenshots", $"time-series-data-{shot.Name}-export.png");
                         Directory.CreateDirectory(Path.GetDirectoryName(export));
                         view.GetCurrentPlot().SaveBitmap(export, 1000, 650, OxyColors.White);
                     }
@@ -168,7 +167,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                     {
                         window.Close();
                         properties.Element = null;
-                        CloseProject(project);
+                        Close(project);
                     }
                 }
             }

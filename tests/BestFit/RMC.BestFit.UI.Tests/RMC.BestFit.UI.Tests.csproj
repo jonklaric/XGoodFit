@@ -2,39 +2,36 @@
 
   <!--
     Upstream's RMC.BestFit.UI tests (upstream/RMC-BestFit/src/RMC.BestFit.UI.Tests), run against the
-    Avalonia port. Every upstream test file compiles unchanged (Directory.Build.targets). The changes:
-    - [STATestMethod]: upstream ran the tests that make plots on STA threads, as WPF requires. Avalonia
-      objects that use the application belong to its UI thread, so this project's
-      STATestMethodAttribute runs those tests there, in a headless Avalonia session (HeadlessSession.cs).
-      It is declared in the RMC.BestFit.UI.Tests namespace, which the test files' own namespaces search
-      before MSTest's, so the test files need no change.
+    Avalonia port. The upstream test files compile unchanged (Directory.Build.targets), except as said here:
+    - [STATestMethod] is this project's STATestMethodAttribute, which runs those tests on Avalonia's UI thread.
     - CoreInfrastructure/PublicApiBaseline.txt: upstream's public API baseline, with the element and
       project images as Avalonia's IImage instead of WPF's ImageSource, which moves those 13 lines in
       the snapshot's sorted order. Every other member is upstream's.
     - Elements/BestFitProjectSQLiteLifetimeTests.cs and Elements/ElementSQLiteLifetimeTests.cs are
-      ported copies: the two tests of the file-release probe itself run on Windows only. The probe
-      (FileShare.None) detects an open SQLite connection only there; on macOS and Linux .NET's lock is
-      advisory and doesn't conflict with SQLite's. Every other upstream test file compiles unchanged.
+      ported copies: the two tests of the file-release probe itself run on Windows only.
     - Two compatibility tests open example projects, which upstream finds in its checkout's examples/
       folder. Here they come from the fetched sample data (scripts/fetch-sample-data.sh RMC-BestFit) and
       are copied next to the tests, where the same search finds them. Without the sample data those two
       tests fail.
   -->
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
     <LangVersion>latest</LangVersion>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <TestingPlatformShowTestsFailure>true</TestingPlatformShowTestsFailure>
     <UpstreamProjectDir>$(UpstreamBestFitSrc)RMC.BestFit.UI.Tests/</UpstreamProjectDir>
     <!--
-      The two tests in category External download from live web services (USGS, NOAA GHCN) and fail
-      whenever one is down (seen: USGS HTTP 503). dotnet test leaves them out, as Numerics' live-service
-      tests are (scripts/run-upstream-tests.sh). Run them with
-      the test executable and its filter option set to TestCategory=External.
+      The two tests in category External fail whenever a live web service is down, so dotnet test leaves them out.
+      Run them with the test executable and its filter option set to TestCategory=External.
     -->
     <TestingPlatformCommandLineArguments>$(TestingPlatformCommandLineArguments) --filter TestCategory!=External</TestingPlatformCommandLineArguments>
   </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="$(RepositoryRoot)tests/Shared/HeadlessSession.cs" Link="Shared/HeadlessSession.cs" />
+    <Compile Include="$(RepositoryRoot)tests/Framework/OxyPlot.Wpf.Tests/TestApp.cs" Link="Shared/TestApp.cs" />
+    <Using Include="XGoodFit.Testing" />
+  </ItemGroup>
 
   <ItemGroup>
     <!-- As upstream: the shared MSTest settings (method-level parallelism) and API snapshot helper. -->

@@ -1,9 +1,5 @@
-// XGoodFit port of upstream's GUI/TimeSeriesData/TimeSeries/TimeSeriesControl.xaml.cs: the dependency property is an
-// Avalonia styled property with upstream's callback; the XAML's PreviewMouseDown handler and the label's
-// MouseLeftButtonUp handler are added in the constructor (WpfCompat's mouse events), and Avalonia's GetVisualAt
-// is WPF's hit test. Colours, brushes and alignments are Avalonia's; the colour converter, the wait cursor, the
-// message box enums, Visibility and the USGS text's TextRange are WpfCompat's. The plot hosts take the element's
-// plots with WpfCompat's TakeContent (WPF's Content).
+// XGoodFit port of upstream's GUI/TimeSeriesData/TimeSeries/TimeSeriesControl.xaml.cs. Each change is noted where
+// it's made, except the plain mappings in docs/porting-guide.md.
 using Numerics;
 using Numerics.Data;
 using Numerics.Data.Statistics;
@@ -285,11 +281,8 @@ namespace RMC_BestFit
         /// <summary>Cached zero-thickness border for normal summary statistics rows.</summary>
         private static readonly Thickness _noBorderThickness = new Thickness(0);
         /// <summary>Cached black brush for summary statistics row separators.</summary>
-        /// <remarks>
-        /// XGoodFit port: an immutable brush. A mutable Avalonia brush belongs to the thread that made it, and this
-        /// static one is made by whichever thread first uses the class (upstream's row edit tests call its static
-        /// helpers from a test thread), so drawing it on the UI thread would fail.
-        /// </remarks>
+        /// <remarks>XGoodFit port: immutable, because a thread other than the UI's may create it, as upstream's row edit
+        /// tests do.</remarks>
         private static readonly IBrush _borderBrush = new Avalonia.Media.Immutable.ImmutableSolidColorBrush(Colors.Black);
 
         #endregion

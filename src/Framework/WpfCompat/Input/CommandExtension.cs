@@ -1,6 +1,4 @@
 using System.Windows.Input;
-using Avalonia;
-using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Markup.Xaml;
 
@@ -19,11 +17,6 @@ namespace WpfCompat.Input;
 /// </remarks>
 public sealed class CommandExtension
 {
-    /// <summary>Creates the extension.</summary>
-    public CommandExtension()
-    {
-    }
-
     /// <summary>Creates the extension for a command or an <see cref="ApplicationCommands"/> name.</summary>
     public CommandExtension(object command)
     {

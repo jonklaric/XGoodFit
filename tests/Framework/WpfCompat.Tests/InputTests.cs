@@ -89,13 +89,11 @@ public sealed class InputTests
             var window = new Window { Width = 100, Height = 100, Content = border };
             window.Show();
             int count = 0;
-            EventHandler<PointerPressedEventArgs> handler = (_, _) => count++;
-            border.AddPreviewMouseLeftButtonDownHandler(handler);
-            window.MouseDown(new Point(50, 50), MouseButton.Left);
-            window.MouseUp(new Point(50, 50), MouseButton.Left);
-            border.RemovePreviewMouseLeftButtonDownHandler(handler);
-            window.MouseDown(new Point(50, 50), MouseButton.Left);
-            window.MouseUp(new Point(50, 50), MouseButton.Left);
+            EventHandler<PointerEventArgs> handler = (_, _) => count++;
+            border.AddMouseMoveHandler(handler);
+            window.MouseMove(new Point(50, 50));
+            border.RemoveMouseMoveHandler(handler);
+            window.MouseMove(new Point(60, 60));
             Assert.AreEqual(1, count);
             window.Close();
         });

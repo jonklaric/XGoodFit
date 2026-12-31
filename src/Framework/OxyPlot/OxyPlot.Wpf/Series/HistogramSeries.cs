@@ -73,10 +73,6 @@ namespace OxyPlot.Wpf
             nameof(LabelPlacement),
             LabelPlacement.Outside);
 
-        /// <summary>
-        /// Initializes static members of the <see cref="HistogramSeries" /> class.
-        /// </summary>
-        /// <remarks>XGoodFit port: registers the property-changed callbacks of the styled properties.</remarks>
         static HistogramSeries()
         {
             FillColorProperty.Changed.AddClassHandler<HistogramSeries>(AppearanceChanged);

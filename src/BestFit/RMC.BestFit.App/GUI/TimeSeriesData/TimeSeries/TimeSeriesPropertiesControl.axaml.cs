@@ -1,7 +1,5 @@
-// XGoodFit port of upstream's GUI/TimeSeriesData/TimeSeries/TimeSeriesPropertiesControl.xaml.cs: the dependency
-// properties are Avalonia styled properties with upstream's callback, and the XAML's PreviewMouseLeftButtonDown
-// handlers are added in the constructor (WpfCompat's mouse events). Visibility, ToolTip, the wait cursor, the
-// message box enums and the dialog's synchronous ShowDialog are WpfCompat's.
+// XGoodFit port of upstream's GUI/TimeSeriesData/TimeSeries/TimeSeriesPropertiesControl.xaml.cs. Each change is noted
+// where it's made, except the plain mappings in docs/porting-guide.md.
 using System;
 using System.Collections.Generic;
 using System.IO;

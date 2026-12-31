@@ -1,10 +1,5 @@
-// XGoodFit port: Avalonia's controls, with WpfCompat's Visibility, cursor, mouse and toggle button events,
-// focus navigation and read-only rich text. The Element property is a styled property with upstream's
-// callback; the XAML's Preview, MouseDown, Checked and Unchecked handlers are added in the constructor. Grid
-// styles are control themes (cell and header tool tips are templates), generated columns' bindings are
-// reflection bindings, the sort order of a grid's rows is its Items (WPF's default view), and the grid
-// columns the code uses are found by position. WPF's VisualTreeHelper.HitTest is Avalonia's GetVisualAt,
-// Dispatcher.BeginInvoke is Post, and Point3D is WpfCompat's.
+// XGoodFit port of upstream's GUI/InputData/InputDataControl.xaml.cs. Each change is noted where it's made, except
+// the plain mappings in docs/porting-guide.md.
 using FrameworkInterfaces;
 using FrameworkUI;
 using RMC.BestFit.Models;
@@ -2756,7 +2751,6 @@ namespace RMC_BestFit
             rowindices.Sort();
 
             // Get the underlying item collection from the ItemsSource
-            // XGoodFit port: the grid's Items are its view of the items source, WPF's default view.
             IList itemList = null;
             if (UncertainDataGrid.Items.SourceCollection is IList list)
             {
@@ -2881,8 +2875,6 @@ namespace RMC_BestFit
         private void UncertainDataGrid_MouseDown(object sender, PointerPressedEventArgs e)
         {
             // Exit if not clicked in empty space below bottom row.
-            // XGoodFit port: ProDataGrid scrolls its rows itself, and its rows presenter has no background: the
-            // empty space below the bottom row is the border of the grid's template, where WPF's is a ScrollViewer.
             if (e.OriginalSource is not Border border || border.TemplatedParent != UncertainDataGrid) { return; }
             // Commit edits
             UncertainDataGrid.CommitEdit();
@@ -3131,7 +3123,6 @@ namespace RMC_BestFit
             rowindices.Sort();
 
             // Get the underlying item collection from the ItemsSource
-            // XGoodFit port: the grid's Items are its view of the items source, WPF's default view.
             IList itemList = null;
             if (IntervalDataGrid.Items.SourceCollection is IList list)
             {
@@ -3256,8 +3247,6 @@ namespace RMC_BestFit
         private void IntervalDataGrid_MouseDown(object sender, PointerPressedEventArgs e)
         {
             // Exit if not clicked in empty space below bottom row.
-            // XGoodFit port: ProDataGrid scrolls its rows itself, and its rows presenter has no background: the
-            // empty space below the bottom row is the border of the grid's template, where WPF's is a ScrollViewer.
             if (e.OriginalSource is not Border border || border.TemplatedParent != IntervalDataGrid) { return; }
             // Commit edits
             IntervalDataGrid.CommitEdit();
@@ -3435,7 +3424,6 @@ namespace RMC_BestFit
             rowindices.Sort();
 
             // Get the underlying item collection from the ItemsSource
-            // XGoodFit port: the grid's Items are its view of the items source, WPF's default view.
             IList itemList = null;
             if (ThresholdDataGrid.Items.SourceCollection is IList list)
             {
@@ -3560,8 +3548,6 @@ namespace RMC_BestFit
         private void ThresholdDataGrid_MouseDown(object sender, PointerPressedEventArgs e)
         {
             // Exit if not clicked in empty space below bottom row.
-            // XGoodFit port: ProDataGrid scrolls its rows itself, and its rows presenter has no background: the
-            // empty space below the bottom row is the border of the grid's template, where WPF's is a ScrollViewer.
             if (e.OriginalSource is not Border border || border.TemplatedParent != ThresholdDataGrid) { return; }
             // Commit edits
             ThresholdDataGrid.CommitEdit();

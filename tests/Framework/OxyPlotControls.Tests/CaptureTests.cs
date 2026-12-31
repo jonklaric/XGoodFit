@@ -1,19 +1,17 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
-using Avalonia.Headless;
 using Avalonia.Layout;
 using VerticalAlignment = Avalonia.Layout.VerticalAlignment;
 using Avalonia.Media;
-using Avalonia.Media.Imaging;
 using Avalonia.Styling;
-using Avalonia.Threading;
 using Avalonia.VisualTree;
 using OxyPlot;
 using OxyPlot.Axes;
 using OxyPlot.Legends;
 using Themes;
 using static OxyPlotControls.Tests.PlotTesting;
+using static XGoodFit.Testing.Screenshots;
 using Wpf = OxyPlot.Wpf;
 
 namespace OxyPlotControls.Tests;
@@ -46,7 +44,6 @@ public sealed class CaptureTests
     {
         HeadlessSession.Run(() =>
         {
-            string folder = ScreenshotFolder();
             using var overlay = OverlayPopups();
             foreach (Theme theme in AllThemes)
             {
@@ -57,7 +54,7 @@ public sealed class CaptureTests
                 for (int page = 0; page < Pages.Length; page++)
                 {
                     properties.PropertyControlComboBox.SelectedIndex = page;
-                    Save(window, Path.Combine(folder, $"oxyplot-properties-{Pages[page]}-{Name(theme)}.png"));
+                    Save(window, $"oxyplot-properties-{Pages[page]}-{Name(theme)}.png");
                 }
                 window.Close();
             }
@@ -71,20 +68,19 @@ public sealed class CaptureTests
     {
         HeadlessSession.Run(() =>
         {
-            string folder = ScreenshotFolder();
             using var overlay = OverlayPopups();
             foreach (Theme theme in AllThemes)
             {
                 UseAppResources(theme);
                 var (window, toolbar) = PlotWindow(LinePlot(), 794, 580);
-                Save(window, Path.Combine(folder, $"oxyplot-toolbar-{Name(theme)}.png"));
+                Save(window, $"oxyplot-toolbar-{Name(theme)}.png");
 
                 Click(window, toolbar.AddAnnotationToggleButton);
-                Save(window, Path.Combine(folder, $"oxyplot-annotation-menu-{Name(theme)}.png"));
+                Save(window, $"oxyplot-annotation-menu-{Name(theme)}.png");
                 window.Close();
 
                 (window, _) = PlotWindow(TimeSeriesPlot(), 1000, 650);
-                Save(window, Path.Combine(folder, $"oxyplot-time-series-{Name(theme)}.png"));
+                Save(window, $"oxyplot-time-series-{Name(theme)}.png");
                 window.Close();
             }
             UseAppResources(Theme.Light);
@@ -97,15 +93,13 @@ public sealed class CaptureTests
     {
         HeadlessSession.Run(() =>
         {
-            string folder = ScreenshotFolder();
             foreach (Theme theme in AllThemes)
             {
                 UseAppResources(theme);
                 var (window, _) = PlotWindow(LinePlot(), 794, 580);
                 var dialog = new SavePlotImageDialog(window.GetVisualDescendants().OfType<Wpf.Plot>().Single()) { Owner = window };
                 dialog.Show(window);
-                Settle();
-                Save(dialog, Path.Combine(folder, $"oxyplot-save-image-{Name(theme)}.png"));
+                Save(dialog, $"oxyplot-save-image-{Name(theme)}.png");
                 dialog.Close();
                 window.Close();
             }
@@ -200,28 +194,5 @@ public sealed class CaptureTests
     private sealed class Removal(Action remove) : IDisposable
     {
         public void Dispose() => remove();
-    }
-
-    private static void Save(Window window, string path)
-    {
-        // The headless render timer uses real time: let animations (the hover fades) finish.
-        Settle();
-        Thread.Sleep(250);
-        Settle();
-        using var frame = window.CaptureRenderedFrame() ?? throw new InvalidOperationException("No frame was rendered.");
-        frame.Save(path, new PngBitmapEncoderOptions());
-    }
-
-    // artifacts/screenshots under the repository root (git-ignored).
-    private static string ScreenshotFolder()
-    {
-        var directory = new DirectoryInfo(AppContext.BaseDirectory);
-        while (directory != null && !File.Exists(Path.Combine(directory.FullName, "XGoodFit.slnx")))
-        {
-            directory = directory.Parent;
-        }
-        string folder = Path.Combine(directory?.FullName ?? AppContext.BaseDirectory, "artifacts", "screenshots");
-        Directory.CreateDirectory(folder);
-        return folder;
     }
 }

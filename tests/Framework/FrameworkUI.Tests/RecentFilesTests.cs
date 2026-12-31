@@ -104,7 +104,7 @@ public sealed class RecentFilesTests
                 Assert.AreEqual("More Files...", entries[2], "two files, then More Files...");
 
                 string[]? listed = null;
-                using (Dialogs.WhenOpened<RecentFilesDialog>(dialog =>
+                using (WhenOpened<RecentFilesDialog>(dialog =>
                 {
                     listed = dialog.Files.Collection.Select(f => f.Name).ToArray();
                     dialog.Close();

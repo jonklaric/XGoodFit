@@ -23,12 +23,9 @@ namespace OxyPlot.Wpf
     /// WPF dependency properties with OxyPlot core annotation objects.
     /// </summary>
     /// <remarks>
-    /// XGoodFit port: its dependency properties are Avalonia styled properties with the same names, types
-    /// and defaults, and their change callbacks are registered in the static constructor; an Avalonia
-    /// <c>Control</c>, where WPF's was a <c>FrameworkElement</c>; the tool tip passed to the OxyPlot
-    /// annotation is Avalonia's <c>ToolTip.Tip</c>; <c>PropertyChanged</c> hides Avalonia's own
-    /// property-changed event of the same name, and is this class's INotifyPropertyChanged event, as in
-    /// WPF.
+    /// XGoodFit port: an Avalonia <c>Control</c> with styled properties, whose change callbacks are registered
+    /// in the static constructor; the OxyPlot annotation's tool tip is Avalonia's <c>ToolTip.Tip</c>;
+    /// <c>PropertyChanged</c> is INotifyPropertyChanged's, as in WPF, and hides Avalonia's event of that name.
     /// </remarks>
     public abstract class Annotation : Control, INotifyPropertyChanged
     {
@@ -102,10 +99,6 @@ namespace OxyPlot.Wpf
             nameof(YAxisKey),
             null);
 
-        /// <summary>
-        /// Initializes static members of the <see cref="Annotation" /> class.
-        /// </summary>
-        /// <remarks>XGoodFit port: registers the property-changed callbacks of the styled properties.</remarks>
         static Annotation()
         {
             LayerProperty.Changed.AddClassHandler<Annotation>(AppearanceChanged);

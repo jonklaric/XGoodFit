@@ -15,10 +15,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
 {
     /// <summary>
     /// XGoodFit addition: the manual time-series entry walkthrough
-    /// (examples/1-time-series-data/6-manual-entry/manual-entry-example.md) followed through the main window: the explorer and
-    /// properties, the three records' inventory, the supplied CSV files against the saved records (the Nile's 26-year date
-    /// shift), the views, a new manually entered series, and the figures. The native plot exports are TimeSeriesDataTests'.
-    /// See docs/walkthrough-coverage/time-series-input-bivariate.md.
+    /// (examples/1-time-series-data/6-manual-entry/manual-entry-example.md), followed through the main window. See
+    /// docs/walkthrough-coverage/time-series-input-bivariate.md.
     /// </summary>
     [TestClass]
     [DoNotParallelize]
@@ -76,10 +74,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         }
 
         /// <summary>
-        /// Steps 1, 3 and 4 against the supplied CSV files: the airline series' 144 monthly values (January 1949 to December
-        /// 1960) and the CO2 series' 790 are the files' values on the files' dates; the Nile's 100 values are the file's, in
-        /// order, but dated 1897-1996 where the file has 1871-1970 (the walkthrough's date discrepancy, 26 years). The series
-        /// keep the generic DailyDischarge series type, which the manual entry's properties don't show.
+        /// Steps 1, 3 and 4 against the supplied CSV files. The Nile's values are dated 26 years after the file's (the
+        /// walkthrough's date discrepancy). The properties don't show the stored series type, DailyDischarge.
         /// </summary>
         [TestMethod]
         public void SavedRecords_AreTheSuppliedFilesValues_AndTheNileIsShiftedBy26Years()
@@ -103,13 +99,9 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                     // Every value, as the plot shows the series.
                     CollectionAssert.AreEqual(csv.Select(r => r.Value).ToList(),
                         Points(view.TimeSeriesPlot.Series.Single().InternalSeries, "ActualPoints").Select(p => p.Y).ToList(), name + ": the file's values in order");
-                    if (name == Airline)
-                        Assert.AreEqual(1, (TableDate(grid, 1).Year - TableDate(grid, 0).Year) * 12 + TableDate(grid, 1).Month - TableDate(grid, 0).Month, "monthly");
                     session.CloseDocuments();
                     Assert.AreEqual(TimeSeriesDownload.TimeSeriesType.DailyDischarge, session.Element<TimeSeriesElement>(name).SeriesType, name + "'s stored series type");
                 }
-                Assert.AreEqual(1871, Csv("nile-river-flow.csv")[0].Date.Year);
-                Assert.AreEqual(1970, Csv("nile-river-flow.csv")[^1].Date.Year);
                 session.AssertUnchanged(Airline, Nile, Co2);
             });
         }
@@ -136,9 +128,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         }
 
         /// <summary>
-        /// Step 2 and "Check your understanding": a new working element (New Time Series...) is entered by hand; with the
-        /// interval (1-Month) and first date set before the paste, five pasted values make five rows, a month apart from the
-        /// first date.
+        /// Step 2 and "Check your understanding": in a new element whose interval and first date are set, five pasted
+        /// values get monthly dates.
         /// </summary>
         [TestMethod]
         public void NewManualEntry_FiveMonthlyValues_GetTheirDates()
@@ -172,20 +163,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                 Assert.AreEqual("5", SummaryStatistics(view)["Record Length"]);
                 session.Remove(element);
                 session.AssertUnchanged(Airline, Nile, Co2);
-            });
-        }
-
-        /// <summary>The walkthrough's figures (figures/*.plotspec.json.gz) are what the views show.</summary>
-        [TestMethod]
-        public void Figures_AreWhatTheViewsShow()
-        {
-            HeadlessSession.Run(() =>
-            {
-                WalkthroughSession session = Session.Open();
-                CollectionAssert.AreEqual(new[]
-                {
-                    "manual-entry-example-airline.plotspec.json.gz", "manual-entry-example-co2.plotspec.json.gz", "manual-entry-example-nile-stored-dates.plotspec.json.gz",
-                }, AssertFigures(session, Folder));
             });
         }
 

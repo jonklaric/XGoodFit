@@ -3,19 +3,15 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 using RMC.BestFit.UI;
 using RMC_BestFit;
 using static RMC.BestFit.App.Tests.XGoodFit.UnivariateWalkthroughTesting;
+using static RMC.BestFit.App.Tests.XGoodFit.WalkthroughTesting;
 
 namespace RMC.BestFit.App.Tests.XGoodFit
 {
     /// <summary>
     /// XGoodFit addition: RMC-BestFit's walkthrough "OC Fisher Dam: trend assumptions and quantile priors"
     /// (examples/4-univariate-distribution-analysis/1-univariate-analysis/5-nonstationary-ffa/nsffa-oc-fisher-dam.md),
-    /// followed through the main window.
+    /// followed through the main window. docs/walkthrough-coverage/univariate.md maps each claim to its test.
     /// </summary>
-    /// <remarks>
-    /// The analyses' frequency and chronology figures and the native exports are compared, point for point, by
-    /// <see cref="UnivariateAnalysisViewTests.Plots_EqualRmcBestFitsExports_AndTheWalkthroughsFigures"/>.
-    /// docs/walkthrough-coverage/univariate.md maps each claim to its test.
-    /// </remarks>
     [TestClass]
     [DoNotParallelize]
     public sealed class WalkthroughOcFisherTests
@@ -24,7 +20,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         private const string Input = "OC Fisher Inflows";
         private static readonly WalkthroughExample Example = new WalkthroughExample("nsffa-oc-fisher-dam");
 
-        /// <summary>Closes the example.</summary>
         [ClassCleanup(ClassCleanupBehavior.EndOfClass)]
         public static void CloseExample() => Example.Close();
 
@@ -41,17 +36,14 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                 AssertRecords(Records(view), 106, 1916, 2021, 0, 0, 1, 0, Input);
                 Assert.AreEqual("Flow (cms)", Shown(properties.UnitLabel), "the unit label");
                 SelectTab(view, "Threshold Data");
-                string[] window = Row(view.ThresholdDataGrid, 0);
-                Assert.AreEqual("1853|1915|1,150|1", string.Join("|", window), "the historical window");
-                Assert.AreEqual(62, 1915 - 1853 + 1 - int.Parse(window[3]), "the years below the threshold");
+                Assert.AreEqual("1853|1915|1,150|1", string.Join("|", Row(view.ThresholdDataGrid, 0)), "the historical window");
+                Assert.AreEqual(62, ((RMC.BestFit.Models.ThresholdData)view.Element.DataFrame.ThresholdSeries[0]).NumberBelow, "the years below the threshold");
             });
         }
 
         /// <summary>
-        /// Steps 2-4, the trend table and the quantile priors: each alternative's trend models (only the log mean's
-        /// changes), start index 1853 and evaluation index (2021, or 0 for the stationary SFFA), alpha 0.5, and the
-        /// LnNormal priors (LN in the app) at AEP 0.1, 0.01 and 0.001 that all five enable (SFFA's means 275, 1014 and 2330, the NSFFA
-        /// alternatives' 261, 963 and 2214, with standard deviations 164, 550 and 1252).
+        /// Steps 2-4, the trend table and the quantile priors (LnNormal is LN in the app): each alternative's trend
+        /// models, trend settings and priors.
         /// </summary>
         [TestMethod]
         public void Analyses_HaveTheWalkthroughsTrendsAndPriors()
@@ -77,10 +69,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         }
 
         /// <summary>
-        /// "Saved individual results" and step 5: each fit's chains, thinning and draws, DIC, 1% AEP and limits, R-hat and
-        /// ESS, with DE-MCzs, seed 12345, posterior mean parameters and 90% intervals; the sinusoidal fit's frequency
-        /// coefficient of about 0.0064835 cycles a year (a period of about 154 years); and Select Parameter choosing
-        /// Mean (of log) (µ) for SFFA.
+        /// "Saved individual results" and step 5: each fit's settings and results, the sinusoidal fit's period, and
+        /// Select Parameter for SFFA.
         /// </summary>
         [TestMethod]
         public void Analyses_ShowTheSavedResults()
@@ -101,7 +91,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                         SelectTab(view, "MCMC Report");
                         string frequency = ReportRow(ReportText(view.MCMCReportControl), "PARAMETER SUMMARY STATISTICS", "Mean (of log) (µ) (γ)")[0];
                         AssertAgrees("0.0064835", frequency, "the sinusoid's frequency");
-                        Assert.AreEqual(154, System.Math.Round(1 / Parse(frequency)), "the sinusoid's period");
+                        Assert.AreEqual(154, System.Math.Round(1 / UsNumber(frequency)), "the sinusoid's period");
                         SelectTab(view, "Distribution Results");
                         SelectTab(view, "Tabular Results");
                         AssertAgrees("0.0064835", Statistic(view.SummaryStatisticsTable, "Mean (of log) (µ) (γ)"), "the sinusoid's frequency in the summary");
@@ -140,12 +130,12 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             {
                 var input = Example.Element<InputData>(Input);
                 Example.Open<InputDataControl, InputDataPropertiesControl>(input);
-                UnivariateAnalysisTesting.AssertFigure(input.ChronologyPlot, Figure(Folder + "images/nsffa-oc-fisher-dam-historical-chronology.plotspec.json.gz"), "the chronology");
+                UnivariateAnalysisTesting.AssertFigure(input.ChronologyPlot, SharedControlsTesting.NativePlot(Folder + "images/nsffa-oc-fisher-dam-historical-chronology.plotspec.json.gz"), "the chronology");
                 Example.CloseDocuments();
 
                 var (view, _) = Example.Open<UnivariateAnalysis, UnivariateAnalysisControl, UnivariateAnalysisPropertiesControl>("NSFFA - Sinusoidal Trend");
                 SelectTab(view, "Markov Chain Traces");
-                UnivariateAnalysisTesting.AssertFigure(view.MarkovChainTraceControl.Plot, Figure(Folder + "images/nsffa-oc-fisher-dam-sinusoidal-trace.plotspec.json.gz"), "the trace");
+                UnivariateAnalysisTesting.AssertFigure(view.MarkovChainTraceControl.Plot, SharedControlsTesting.NativePlot(Folder + "images/nsffa-oc-fisher-dam-sinusoidal-trace.plotspec.json.gz"), "the trace");
             });
         }
 

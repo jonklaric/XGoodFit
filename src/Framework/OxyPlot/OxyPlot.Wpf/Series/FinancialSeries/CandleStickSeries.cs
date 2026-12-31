@@ -44,10 +44,6 @@ namespace OxyPlot.Wpf
             nameof(CandleWidth),
             0.0);
 
-        /// <summary>
-        /// Initializes static members of the <see cref="CandleStickSeries" /> class.
-        /// </summary>
-        /// <remarks>XGoodFit port: registers the property-changed callbacks of the styled properties.</remarks>
         static CandleStickSeries()
         {
             IncreasingColorProperty.Changed.AddClassHandler<CandleStickSeries>(AppearanceChanged);

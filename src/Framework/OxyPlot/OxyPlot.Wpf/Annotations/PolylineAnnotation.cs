@@ -37,10 +37,6 @@ namespace OxyPlot.Wpf
             nameof(MinimumSegmentLength),
             2.0);
 
-        /// <summary>
-        /// Initializes static members of the <see cref="PolylineAnnotation" /> class.
-        /// </summary>
-        /// <remarks>XGoodFit port: registers the property-changed callbacks of the styled properties.</remarks>
         static PolylineAnnotation()
         {
             InterpolationAlgorithmProperty.Changed.AddClassHandler<PolylineAnnotation>(AppearanceChanged);

@@ -1,9 +1,7 @@
 <!--
-    XGoodFit port of upstream's GUI/Support/Controls/InfluenceDiagnosticsControl.xaml:
-    - The PreviewMouseDown handler, and the check box's Checked and Unchecked handlers, are added in the
-      code-behind (Avalonia has no Preview events in XAML; WpfCompat's toggle events).
-    - The combo boxes' first selections are their SelectedIndex: Avalonia drops IsSelected on items its
-      drop-down hasn't shown.
+    XGoodFit port of upstream's GUI/Support/Controls/InfluenceDiagnosticsControl.xaml (see docs/porting-guide.md
+    section 3). The combo boxes' first selections are their SelectedIndex: Avalonia drops IsSelected on items its
+    drop-down hasn't shown.
 -->
 <UserControl x:Class="RMC_BestFit.InfluenceDiagnosticsControl"
              xmlns="https://github.com/avaloniaui"

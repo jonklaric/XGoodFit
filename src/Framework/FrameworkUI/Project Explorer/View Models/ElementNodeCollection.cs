@@ -2,7 +2,6 @@ using FrameworkInterfaces;
 using Avalonia;
 using Avalonia.Data;
 using Avalonia.Threading;
-using WpfCompat;
 
 namespace FrameworkUI.ProjectExplorer
 {

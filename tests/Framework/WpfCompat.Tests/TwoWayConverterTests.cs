@@ -1,40 +1,29 @@
 using Avalonia.Controls;
 using Avalonia.Media;
-using Avalonia.Threading;
 using WpfCompat.Data;
 
 namespace WpfCompat.Tests;
 
 /// <summary>
-/// A WPF binding doesn't write back the value it has just shown; an Avalonia binding does, so a
-/// converter that shows a default for a missing value (NaN as 12) replaces the value. WpfCompat's
-/// TwoWayConverter and MultiBinding keep WPF's behaviour, and still write the user's edits back.
+/// WpfCompat's TwoWayConverter and MultiBinding don't write back the value a binding has just shown
+/// (see <see cref="TwoWayConverter"/>), and still write the user's edits back.
 /// </summary>
 [TestClass]
 public sealed class TwoWayConverterTests
 {
-    private static MultiBindingHost Show()
-    {
-        var host = new MultiBindingHost();
-        var window = new Window { Content = host };
-        window.Show();
-        Dispatcher.UIThread.RunJobs();
-        return host;
-    }
-
     [TestMethod]
     public void AvaloniasBinding_WritesBackTheValueItShows()
     {
         HeadlessSession.Run(() =>
         {
-            MultiBindingHost host = Show();
-            Assert.AreEqual("12", host.RawSizeText.Text);
+            MultiBindingHost host = MultiBindingHost.Show();
+            Assert.AreEqual("12", host.RawSizeBox.Text);
             Assert.IsTrue(double.IsNaN(host.RawSize), "a binding's first value isn't written back");
 
             // Later values are, as when an editor's plot is set after its bindings start.
             host.RawSize = 5;
             host.RawSize = double.NaN;
-            Assert.AreEqual("12", host.RawSizeText.Text);
+            Assert.AreEqual("12", host.RawSizeBox.Text);
             Assert.AreEqual(12, host.RawSize, "Avalonia's behaviour, which the wrapper is for: showing NaN as 12 made it 12");
             ((Window)host.Parent!).Close();
         });
@@ -45,14 +34,14 @@ public sealed class TwoWayConverterTests
     {
         HeadlessSession.Run(() =>
         {
-            MultiBindingHost host = Show();
-            Assert.AreEqual("12", host.SizeText.Text);
+            MultiBindingHost host = MultiBindingHost.Show();
+            Assert.AreEqual("12", host.SizeBox.Text);
             Assert.IsTrue(double.IsNaN(host.Size), "the source keeps its NaN, as in WPF");
             host.Size = 5;
             host.Size = double.NaN;
-            Assert.AreEqual("12", host.SizeText.Text);
+            Assert.AreEqual("12", host.SizeBox.Text);
             Assert.IsTrue(double.IsNaN(host.Size), "a later NaN too");
-            Assert.AreEqual("10", host.OtherSizeText.Text);
+            Assert.AreEqual("10", host.OtherSizeBox.Text);
             Assert.AreEqual(10, host.OtherSize);
             ((Window)host.Parent!).Close();
         });
@@ -63,20 +52,20 @@ public sealed class TwoWayConverterTests
     {
         HeadlessSession.Run(() =>
         {
-            MultiBindingHost host = Show();
-            host.SizeText.Text = "14";
+            MultiBindingHost host = MultiBindingHost.Show();
+            host.SizeBox.Text = "14";
             Assert.AreEqual(14, host.Size);
 
             // The other box shares the resource key, but x:Shared="False" gives it its own converter: 12,
             // which the first box showed, is an edit here.
-            host.OtherSizeText.Text = "12";
+            host.OtherSizeBox.Text = "12";
             Assert.AreEqual(12, host.OtherSize);
 
-            host.SizeText.Text = "12";
+            host.SizeBox.Text = "12";
             Assert.AreEqual(12, host.Size, "back to the number the box first showed is an edit too");
 
             host.Size = double.NaN;
-            Assert.AreEqual("12", host.SizeText.Text);
+            Assert.AreEqual("12", host.SizeBox.Text);
             Assert.IsTrue(double.IsNaN(host.Size));
             Assert.AreNotSame(host.FindResource("Size"), host.FindResource("Size"), "each lookup makes a converter");
             ((Window)host.Parent!).Close();
@@ -88,15 +77,15 @@ public sealed class TwoWayConverterTests
     {
         HeadlessSession.Run(() =>
         {
-            MultiBindingHost host = Show();
-            Assert.AreEqual("12", host.MultiSizeText.Text);
+            MultiBindingHost host = MultiBindingHost.Show();
+            Assert.AreEqual("12", host.MultiSizeBox.Text);
             Assert.IsTrue(double.IsNaN(host.MultiSize), "the source keeps its NaN, as in WPF");
             host.MultiSize = 5;
             host.MultiSize = double.NaN;
-            Assert.AreEqual("12", host.MultiSizeText.Text);
+            Assert.AreEqual("12", host.MultiSizeBox.Text);
             Assert.IsTrue(double.IsNaN(host.MultiSize), "a later NaN too");
 
-            host.MultiSizeText.Text = "16";
+            host.MultiSizeBox.Text = "16";
             Assert.AreEqual(16, host.MultiSize);
             ((Window)host.Parent!).Close();
         });

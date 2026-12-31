@@ -1,12 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
-using System.IO;
 using System.Linq;
-using System.Text.Json;
 using Avalonia.Controls;
 using Avalonia.VisualTree;
-using FrameworkUI.ProjectExplorer;
 using GenericControls;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using RMC.BestFit.UI;
@@ -23,7 +20,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
     {
         /// <summary>
         /// Records over this many observations open in category Large only: a view costs about 1 KB per observation
-        /// (NumericControls' table makes a row for each, as upstream's), as TimeSeriesDataTests has it.
+        /// (NumericControls' table makes a validating row for each, as upstream's), too much for a small CI machine.
         /// </summary>
         internal const int LargeRecord = 200000;
 
@@ -34,13 +31,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                 Assert.Inconclusive("Views of the examples' largest records take over a gigabyte: set XGOODFIT_LARGE_TESTS=1 to run this test.");
         }
 
-        /// <summary>A row of a walkthrough's inventory table ("Source and saved records").</summary>
-        /// <param name="Element">The saved element.</param>
-        /// <param name="Units">Its units (its Unit Label).</param>
-        /// <param name="First">The first saved date, yyyy-MM-dd.</param>
-        /// <param name="Last">The last saved date.</param>
-        /// <param name="Ordinates">The number of ordinates.</param>
-        /// <param name="Missing">The number of missing (nonfinite) values.</param>
+        /// <summary>A row of a walkthrough's inventory table: dates are yyyy-MM-dd, and Missing counts the nonfinite values.</summary>
         internal sealed record Record(string Element, string Units, string First, string Last, int Ordinates, int Missing);
 
         /// <summary>The Time Series view's left-hand tabs.</summary>
@@ -97,20 +88,14 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         internal static void AssertRecord(WalkthroughSession session, Record record)
         {
             var view = session.OpenDocument<TimeSeriesControl>(record.Element);
-            try
-            {
-                Assert.AreEqual(record.Units, Property(session.Properties, "Unit Label"), record.Element + ": the units");
-                (DateTime first, DateTime last) = Dates(view);
-                Assert.AreEqual(Day(record.First), first.Date, record.Element + ": the first saved date");
-                Assert.AreEqual(Day(record.Last), last.Date, record.Element + ": the last saved date");
-                Dictionary<string, string> statistics = SummaryStatistics(view);
-                Assert.AreEqual(record.Ordinates.ToString("N0", Us), statistics["Record Length"], record.Element + ": the ordinates");
-                Assert.AreEqual(record.Missing.ToString("N0", Us), statistics["Missing Values"], record.Element + ": the missing values");
-            }
-            finally
-            {
-                session.CloseDocuments();
-            }
+            Assert.AreEqual(record.Units, Property(session.Properties, "Unit Label"), record.Element + ": the units");
+            (DateTime first, DateTime last) = Dates(view);
+            Assert.AreEqual(Day(record.First), first.Date, record.Element + ": the first saved date");
+            Assert.AreEqual(Day(record.Last), last.Date, record.Element + ": the last saved date");
+            Dictionary<string, string> statistics = SummaryStatistics(view);
+            Assert.AreEqual(record.Ordinates.ToString("N0", Us), statistics["Record Length"], record.Element + ": the ordinates");
+            Assert.AreEqual(record.Missing.ToString("N0", Us), statistics["Missing Values"], record.Element + ": the missing values");
+            session.CloseDocuments();
         }
 
         /// <summary>A walkthrough's date (yyyy-MM-dd).</summary>
@@ -136,40 +121,22 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         /// Each figure of a walkthrough (figures/*.plotspec.json.gz beside the example) is what the view of its element shows
         /// on the figure's tab, series by series and point by point.
         /// </summary>
-        /// <param name="session">The example's session.</param>
         /// <param name="folder">The example's folder under the examples folder, with a trailing slash.</param>
         /// <returns>The figures compared, by file name.</returns>
-        internal static List<string> AssertFigures(WalkthroughSession session, string folder)
-        {
-            var compared = new List<string>();
-            string figures = Path.Combine(SharedControlsTesting.ExamplesFolder, folder, "figures");
-            foreach (string file in Directory.GetFiles(figures, "*.plotspec.json.gz").OrderBy(f => f, StringComparer.Ordinal))
+        internal static List<string> AssertFigures(WalkthroughSession session, string folder) =>
+            // The figures' titles are a factory-reset plot's; the application shows the plots the project saved.
+            AssertFigures<TimeSeriesControl>(session, folder + "figures/", "", (view, plotId, file) =>
             {
-                JsonElement figure = Data(folder + "figures/" + Path.GetFileName(file));
-                string element = figure.GetProperty("source").GetProperty("id").GetString();
-                string tab = figure.GetProperty("plotId").GetString() switch
+                string tab = plotId switch
                 {
                     "time_series_data.series" => "Time Series",
                     "time_series_data.seasonality" => "Seasonality Plot",
-                    string other => throw new AssertFailedException(file + ": a figure of " + other),
+                    _ => throw new AssertFailedException(file + ": a figure of " + plotId),
                 };
-                var view = session.OpenDocument<TimeSeriesControl>(element);
-                try
-                {
-                    Show(view, tab);
-                    OxyPlot.Wpf.Plot plot = view.GetCurrentPlot();
-                    Assert.AreSame(tab == "Time Series" ? view.TimeSeriesPlot : view.SeasonalityPlot, plot, file);
-                    // The figures' titles are a factory-reset plot's; the application shows the plots the project saved.
-                    AssertFigureData(plot, figure, Path.GetFileName(file));
-                    compared.Add(Path.GetFileName(file));
-                }
-                finally
-                {
-                    session.CloseDocuments();
-                }
-            }
-            return compared;
-        }
+                Show(view, tab);
+                Assert.AreSame(tab == "Time Series" ? view.TimeSeriesPlot : view.SeasonalityPlot, view.GetCurrentPlot(), file);
+                return view.GetCurrentPlot();
+            });
 
         /// <summary>
         /// The Seasonality Plot groups the observations by month: its horizontal axis is Month, labelled with month names,
@@ -189,49 +156,9 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                 points.Select(p => DateTime.FromOADate(p.X).Month).ToList(), "a point for each month, in order");
         }
 
-        /// <summary>
-        /// Adds a time series as the walkthroughs say: right-click Time Series Data in the explorer, choose New Time
-        /// Series..., and enter a name. Its document opens, with its properties beside it.
-        /// </summary>
-        /// <returns>The new element.</returns>
-        internal static TimeSeriesElement NewTimeSeries(WalkthroughSession session, string name)
-        {
-            ElementNodeCollection collection = session.Node.ChildNodes.OfType<ElementNodeCollection>().Single(c => c.ElementCollection is TimeSeriesCollection);
-            int count = collection.ElementCollection.Count;
-            session.Window.RightClick(collection.NodeHeader);
-            Assert.IsTrue(collection.ContextMenu!.IsOpen, "a right click opens the collection's menu");
-            MenuItem item = collection.ContextMenu.Items.OfType<MenuItem>().Single(m => m.Header as string == "New Time Series...");
-            NameDialog dialog = null;
-            using (session.Expect<NameDialog>())
-            using (BestFitShell.WhenOpened<NameDialog>(opened =>
-            {
-                dialog = opened;
-                opened.Text = name;
-                BestFitShell.ClickButton(opened, "OK");
-            }))
-            {
-                BestFitShell.Click(item);
-            }
-            collection.ContextMenu.Close();
-            BestFitShell.Frame();
-            Assert.IsNotNull(dialog, "New Time Series... asks for a name");
-            Assert.AreEqual(count + 1, collection.ElementCollection.Count, "a time series is added");
-            var added = (TimeSeriesElement)collection.ElementCollection[count];
-            Assert.AreEqual(name, added.Name);
-            session.OpenDocument<TimeSeriesControl>(added);
-            Assert.AreSame(added, ((TimeSeriesPropertiesControl)session.Properties).Element, "its properties show");
-            return added;
-        }
-
-        /// <summary>Picks the item of a properties row's combo box that shows <paramref name="text"/>, as a user does.</summary>
-        internal static void Choose(ContentPropertyControl row, string text)
-        {
-            var box = (ComboBox)row.InnerContent;
-            object item = box.Items.Cast<object>().SingleOrDefault(i => (i.GetType().GetProperty("DisplayName")?.GetValue(i) as string ?? i.ToString()) == text);
-            Assert.IsNotNull(item, row.Title + " offers " + text);
-            box.SelectedItem = item;
-            BestFitShell.Frame();
-        }
+        /// <summary>Adds a time series (see <see cref="NewElement{TCollection, TElement, TView}"/>).</summary>
+        internal static TimeSeriesElement NewTimeSeries(WalkthroughSession session, string name) =>
+            NewElement<TimeSeriesCollection, TimeSeriesElement, TimeSeriesControl>(session, "New Time Series...", name);
 
         /// <summary>Types <paramref name="text"/> into a properties row's text box.</summary>
         internal static void Type(Control row, string text)
@@ -246,7 +173,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         /// Sets up a new download source as a walkthrough says: a new time series with the source's Data Entry Method, its
         /// site number and data type (and depth unit). The Download button is then ready.
         /// </summary>
-        /// <returns>The new element and its properties.</returns>
         internal static (TimeSeriesElement Element, TimeSeriesPropertiesControl Properties) NewDownload(WalkthroughSession session, string name,
             string method, string site, string dataType, string depthUnit = null)
         {

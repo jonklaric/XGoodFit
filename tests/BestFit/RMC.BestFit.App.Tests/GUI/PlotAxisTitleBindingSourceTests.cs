@@ -4,7 +4,6 @@ using System.Collections.Generic;
 using System.IO;
 using System.Runtime.CompilerServices;
 using System.Text;
-using System.Text.RegularExpressions;
 
 namespace RMC.BestFit.App.Tests.GUI
 {
@@ -12,13 +11,8 @@ namespace RMC.BestFit.App.Tests.GUI
     /// Source-level regression tests for data-label-bound plot axis title wiring.
     /// </summary>
     /// <remarks>
-    /// XGoodFit port of upstream's GUI/PlotAxisTitleBindingSourceTests.cs: the audits read the ports,
-    /// src/BestFit/RMC.BestFit.App/GUI/**/*.axaml.cs (upstream's were .xaml.cs under src/RMC.BestFit.App). Run unchanged,
-    /// upstream's search for the sources finds upstream/RMC-BestFit/src/RMC.BestFit.App first and would audit
-    /// upstream's files. Besides WPF's binding calls, the direct-binding check also looks for Avalonia's: a property
-    /// is bound with Bind or the binding indexer ([!Property]) where WPF used BindingOperations.SetBinding, and a
-    /// binding goes by disposing of its expression (or ClearValue) where WPF used BindingOperations.ClearBinding (as
-    /// the port's PlotAxisTitleDefaults does). The other checks, and the residual plot's lines, are upstream's.
+    /// XGoodFit port: the audits read the port's files (porting guide, section 7). The direct-binding check also looks
+    /// for Avalonia's ways to bind a property, Bind and the binding indexer ([!Property]).
     /// <para>
     /// Constructing every WPF plot control requires the full App resource graph, so these tests
     /// pin the scoped binding policy in source: data/time-series label axes use
@@ -51,14 +45,6 @@ namespace RMC.BestFit.App.Tests.GUI
             Path.Combine("GUI", "Support", "Controls", "BivariateHeatMapControl.axaml.cs"),
             Path.Combine("GUI", "Support", "Controls", "InfluenceDiagnosticsControl.axaml.cs")
         };
-
-        /// <summary>
-        /// XGoodFit port: Avalonia's ways of binding a property (WPF's BindingOperations.SetBinding), and of removing a
-        /// title's binding (WPF's BindingOperations.ClearBinding).
-        /// </summary>
-        private static readonly Regex AvaloniaDirectBinding = new Regex(
-            @"\.Bind\(|\[!|\b(?:GetBindingExpressionBase|ClearValue)\([^;]*\bTitleProperty\b",
-            RegexOptions.CultureInvariant);
 
         /// <summary>
         /// Verifies every scoped App control routes data-label axis title updates through the helper.
@@ -95,7 +81,8 @@ namespace RMC.BestFit.App.Tests.GUI
                     || source.Contains("BindingOperations.ClearBinding", StringComparison.Ordinal)
                     || source.Contains("Axis.TitleProperty", StringComparison.Ordinal)
                     || source.Contains("OxyPlot.Wpf.Axis.TitleProperty", StringComparison.Ordinal)
-                    || AvaloniaDirectBinding.IsMatch(source))
+                    || source.Contains(".Bind(", StringComparison.Ordinal)
+                    || source.Contains("[!", StringComparison.Ordinal))
                 {
                     failures.Add(relativePath + " still binds or clears Axis.TitleProperty directly.");
                 }

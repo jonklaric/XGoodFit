@@ -19,17 +19,9 @@ namespace Reproducibility;
 /// again with its saved settings and seed, and reads the new results.
 /// </summary>
 /// <remarks>
-/// tools/BestFitFileCompat.Wpf compiles this file too, to do the same with upstream's own WPF RMC.BestFit.UI: the element
-/// layer's API is the same in both, and only the UI thread differs (<see cref="IUiThread"/>).
-/// </remarks>
-/// <remarks>
-/// A project is opened as the file-compatibility suite opens it (its ProjectRoundTrip): a copy in a new temporary folder,
-/// under its own file name, on a <see cref="BestFitProject"/> instance of its own, in en-US, the culture the examples
-/// were saved in. Every analysis's saved results are read first, right after opening, because estimating an analysis
-/// clears the results of those built on it. Then the analyses are estimated again in project order, as the
-/// application's Estimate button does (<see cref="IAnalysisElement.RunAsync"/>, or <see cref="FittingAnalysis.RunAsync"/>),
-/// on the application's UI thread (the port's: a headless Avalonia session's). An analysis built on others (a composite's components, a bivariate
-/// analysis's marginals) is estimated after them, with their new results, as a user would.
+/// tools/BestFitFileCompat.Wpf compiles this file too, to do the same with upstream's own WPF RMC.BestFit.UI: only the UI
+/// thread differs (<see cref="IUiThread"/>). A project is opened as the file-compatibility suite's ProjectRoundTrip opens
+/// it: a copy, under its own file name, on a <see cref="BestFitProject"/> instance of its own.
 /// </remarks>
 public static class Runner
 {
@@ -39,7 +31,6 @@ public static class Runner
     /// <summary>The culture the examples were saved in.</summary>
     private const string CultureName = "en-US";
 
-    /// <summary>Lists the analyses of the examples.</summary>
     public static int List(string examples, string[] only, IUiThread ui)
     {
         UseCulture();
@@ -71,9 +62,6 @@ public static class Runner
     }
 
     /// <summary>Estimates the examples' analyses again and writes the run file.</summary>
-    /// <param name="examples">The examples folder.</param>
-    /// <param name="output">The run file to write.</param>
-    /// <param name="only">The <c>--only</c> filters.</param>
     /// <param name="limit">How long an analysis's rerun may take before it is cancelled.</param>
     /// <param name="ui">The application's UI thread, where projects are opened and estimated.</param>
     /// <param name="application">The application whose element layer does it (<see cref="EnvironmentInfo.Application"/>).</param>
@@ -131,13 +119,6 @@ public static class Runner
                 {
                     records.Add(new AnalysisRecord(name, collection, element.Name, kind, before.Method, AnalysisStatus.NotEstimated, null, null, null));
                     Console.WriteLine($"{name} | {element.Name}: not estimated in the project");
-                    continue;
-                }
-                if (Skips.Reason(name, element.Name) is string skip)
-                {
-                    records.Add(new AnalysisRecord(name, collection, element.Name, kind, before.Method, AnalysisStatus.Skipped, skip, null,
-                        Values(before, null)));
-                    Console.WriteLine($"{name} | {element.Name}: skipped, {skip}");
                     continue;
                 }
 
@@ -231,8 +212,6 @@ public static class Runner
         static double? Larger(double? a, double? b) => a is null ? b : b is null ? a : Math.Max(Math.Abs(a.Value), Math.Abs(b.Value));
     }
 
-    // The order analyses are estimated in: those that use other analyses' results after them (a stable sort keeps the
-    // project's order within each stage).
     private static int Stage(IElement element) => element switch
     {
         CompositeAnalysis => 1,
@@ -241,7 +220,6 @@ public static class Runner
         _ => 0,
     };
 
-    /// <summary>Whether an analysis is estimated.</summary>
     private static bool IsEstimated(IElement element) => element switch
     {
         IAnalysisElement analysis => analysis.IsEstimated,

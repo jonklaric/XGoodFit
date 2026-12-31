@@ -54,4 +54,4 @@ The layout column is read as before, so no file format changes.
 
 ## How XGoodFit handles it
 
-XGoodFit (a port of RMC-BestFit to Avalonia) keeps this in its FrameworkUI shell port (branch `t3/port-frameworkui-shell`, not yet on `main`).
+XGoodFit (a port of RMC-BestFit to Avalonia) keeps this in its FrameworkUI shell port.

@@ -3,7 +3,6 @@ using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Headless;
 using Avalonia.Input;
-using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.VisualTree;
 using GenericControls;
@@ -34,8 +33,8 @@ public sealed class DistributionSelectorControlTests
         UnivariateDistributionFactory.CreateDistribution(UnivariateDistributionType.Pert),
     ];
 
-    // RMC-BestFit's prior distributions (InputDataControl's and ParameterPriorsControl's popups).
-    private static List<UnivariateDistributionBase> BestFitPriors() =>
+    // RMC-BestFit's prior distributions (InputDataControl's and QuantilePriorsControl's popups).
+    internal static List<UnivariateDistributionBase> BestFitPriors() =>
     [
         new GammaDistribution(), new GeneralizedBeta(), new LnNormal(), new LogNormal(), new Normal(),
         new Pert(), new StudentT(), new Triangular(), new TruncatedNormal(), new Uniform(),
@@ -48,7 +47,7 @@ public sealed class DistributionSelectorControlTests
         {
             List<UnivariateDistributionBase> defaults = DistributionSelectorControl.DefaultDistributions;
             Assert.IsFalse(defaults.Any(d => d.Type is UnivariateDistributionType.Empirical or UnivariateDistributionType.KernelDensity or UnivariateDistributionType.UserDefined));
-            Assert.IsTrue(defaults.Count > 20);
+            Assert.AreEqual(38, defaults.Count);
 
             var (window, selector) = ShowSelector();
             var combo = Combo(selector);

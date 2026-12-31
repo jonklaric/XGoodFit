@@ -1,10 +1,5 @@
 <!--
-    XGoodFit port of upstream's SavePlotImageDialog.xaml:
-    - The window's Style is its Theme; ToolTip is ToolTip.Tip and ToolTipService.ShowOnDisabled
-      Avalonia's ToolTip.ShowOnDisabled; Visibility="Collapsed" is IsVisible="False".
-    - The check box's Checked and Unchecked handlers are added in the code-behind (Avalonia's toggle
-      buttons only raise IsCheckedChanged).
-    - BitmapScalingMode is Avalonia's BitmapInterpolationMode.
+    XGoodFit port of upstream's SavePlotImageDialog.xaml, by the mappings in docs/porting-guide.md.
 -->
 <cntrls:MetroDialogWindow x:Class="OxyPlotControls.SavePlotImageDialog"
         xmlns="https://github.com/avaloniaui"

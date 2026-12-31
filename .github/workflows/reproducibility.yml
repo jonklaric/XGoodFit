@@ -1,9 +1,7 @@
 name: Reproducibility
 
-# Phase 9's numerical reproducibility check (docs/reproducibility.md). On each OS, XGoodFit estimates again every
-# analysis that RMC-BestFit's example projects hold as estimated, with its saved settings and seed
-# (tools/Reproducibility); on Windows, upstream's own WPF RMC-BestFit 2.0.1 does the same (tools/BestFitFileCompat.Wpf
-# rerun). A last job compares every run with the saved results (RMC-BestFit 2.0.x, Windows), with XGoodFit's Windows
+# The numerical reproducibility check (docs/reproducibility.md): each OS estimates the example projects' analyses again.
+# A last job compares each run, upstream's own on Windows too, with the saved results, with XGoodFit's Windows
 # run, and XGoodFit with RMC-BestFit on Windows, and writes the report to the job summary and an artifact; it fails if
 # any difference is unexplained. Upstream's long verification suite runs beside them on each OS. Long (about 400
 # job-minutes), so weekly and by hand, not on every push; and a week that changed nothing the results depend on is
@@ -14,8 +12,6 @@ on:
     inputs:
       only:
         description: 'Re-estimate only the analyses whose "<example path> | <analysis name>" contains this (empty: all)'
-        required: false
-        default: ''
   schedule:
     # Mondays, 04:23 UTC.
     - cron: '23 4 * * 1'
@@ -26,12 +22,10 @@ permissions:
 
 concurrency:
   group: reproducibility-${{ github.ref }}
-  cancel-in-progress: false
 
 env:
   DOTNET_NOLOGO: true
   DOTNET_CLI_TELEMETRY_OPTOUT: true
-  VSTEST_CONNECTION_TIMEOUT: '600'
 
 jobs:
   # Whether to run at all: by hand, always. On schedule, when a file the results depend on differs from the commit the
@@ -102,8 +96,6 @@ jobs:
       - uses: actions/checkout@v7
 
       - uses: actions/setup-dotnet@v6
-        with:
-          dotnet-version: '10.0.x'
 
       # No HEC-DSS natives: estimating never reads a DSS file (only a time series' import does).
       - name: Fetch sample data
@@ -157,8 +149,6 @@ jobs:
       - uses: actions/checkout@v7
 
       - uses: actions/setup-dotnet@v6
-        with:
-          dotnet-version: '10.0.x'
 
       - name: Fetch sample data
         shell: bash
@@ -203,8 +193,6 @@ jobs:
       - uses: actions/checkout@v7
 
       - uses: actions/setup-dotnet@v6
-        with:
-          dotnet-version: '10.0.x'
 
       - uses: actions/download-artifact@v8
         with:
@@ -241,9 +229,7 @@ jobs:
             artifacts/reproducibility/
           if-no-files-found: ignore
 
-  # Upstream's verification suite (RMC.BestFit.Verification: the model against published results, R and Python
-  # packages, and Bulletin 17C's reference data), which takes too long for every push: in two parts, the Univariate
-  # tests (half its time) and the rest. Exclusions, if any, are documented in the script.
+  # Too long for every push, so in two parts here: the Univariate tests (half its time) and the rest.
   verification:
     name: Upstream verification suite (${{ matrix.platform.name }}, ${{ matrix.part.name }})
     needs: changes
@@ -265,8 +251,6 @@ jobs:
       - uses: actions/checkout@v7
 
       - uses: actions/setup-dotnet@v6
-        with:
-          dotnet-version: '10.0.x'
 
       - name: Upstream verification suite
         shell: bash

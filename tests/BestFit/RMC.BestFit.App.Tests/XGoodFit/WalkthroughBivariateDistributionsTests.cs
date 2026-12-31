@@ -1,12 +1,10 @@
-using System;
-using System.Collections.Generic;
-using System.IO;
 using System.Linq;
 using System.Text.Json;
 using Avalonia.Controls;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using RMC.BestFit.UI;
 using RMC_BestFit;
+using static RMC.BestFit.App.Tests.XGoodFit.UnivariateWalkthroughTesting;
 using static RMC.BestFit.App.Tests.XGoodFit.WalkthroughBayesianTesting;
 using static RMC.BestFit.App.Tests.XGoodFit.WalkthroughTesting;
 using Wpf = OxyPlot.Wpf;
@@ -15,11 +13,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
 {
     /// <summary>
     /// XGoodFit addition: the bivariate distributions walkthrough
-    /// (examples/5-bivariate-distribution-analysis/1-bivariate-distributions/bivariate-distribution-examples.md) followed
-    /// through the main window: the twelve inputs, the twelve Normal marginals and six copulas with their saved parameters,
-    /// the X-Y Plot's plot and axis types, the AMH parameter views, the saved diagnostics of all eighteen fits, the one-row
-    /// joint results, and the figures. BivariateAnalysisViewTests compares the AMH exports and the Normal contour figures.
-    /// See docs/walkthrough-coverage/time-series-input-bivariate.md.
+    /// (examples/5-bivariate-distribution-analysis/1-bivariate-distributions/bivariate-distribution-examples.md),
+    /// followed through the main window. See docs/walkthrough-coverage/time-series-input-bivariate.md.
     /// </summary>
     [TestClass]
     [DoNotParallelize]
@@ -126,9 +121,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         }
 
         /// <summary>
-        /// The walkthrough's copulas: each family's analysis on its own two marginals, by inference from margins, with the
-        /// saved dependence parameter its summary statistics show; and "each bivariate result table contains one saved XY
-        /// query near probability one".
+        /// The walkthrough's copulas: their marginals, method and saved dependence parameters; and "each bivariate
+        /// result table contains one saved XY query near probability one".
         /// </summary>
         [TestMethod]
         public void Copulas_HaveTheirFamiliesMarginalsAndParameters()
@@ -172,10 +166,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         }
 
         /// <summary>
-        /// "Work through the views", steps 2-3: the Normal Copula's X-Y Plot with Plot Type = Scatter Plot and Axis Type = Value
-        /// shows the simulated points and the 100 observed pairs in value space; Probability puts them in marginal-CDF space
-        /// (each axis between zero and one); the Density Contour Plot's labels are natural-log densities (negative here), and
-        /// the Probability Contour Plot's are joint-exceedance probabilities.
+        /// "Work through the views", steps 2-3: the Normal Copula's X-Y Plot with each Plot Type and Axis Type.
         /// </summary>
         [TestMethod]
         public void XYPlot_PlotAndAxisTypes_AreTheWalkthroughs()
@@ -184,8 +175,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             {
                 WalkthroughSession session = Session.Open();
                 var view = session.OpenDocument<BivariateAnalysisControl>("Normal Copula");
-                ShowTab(view, "Distribution Results");
-                ShowTab(view, "X-Y Plot");
+                SelectTab(view, "Distribution Results");
+                SelectTab(view, "X-Y Plot");
                 Wpf.Plot plot = session.Element<BivariateAnalysis>("Normal Copula").CopulaPlot;
                 Assert.AreSame(plot, view.GetCurrentPlot());
                 Assert.AreEqual("Scatter Plot", ((ComboBoxItem)view.PlotTypeComboBox.SelectedItem).Content);
@@ -223,9 +214,9 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             {
                 WalkthroughSession session = Session.Open();
                 var view = session.OpenDocument<BivariateAnalysisControl>("AMH Copula");
-                ShowTab(view, "Kernel Density");
+                SelectTab(view, "Kernel Density");
                 CollectionAssert.Contains(view.KernelDensityControl.Plot.Axes.Select(a => a.Title).ToList(), "Dependency (θ)", "the posterior density of Dependency (θ)");
-                ShowTab(view, "Markov Chain Traces");
+                SelectTab(view, "Markov Chain Traces");
                 Assert.AreEqual(4, view.MarkovChainTraceControl.Plot.Series.Count, "the four saved chains");
                 StringAssert.Contains(Report(view), "Dependency (θ)", "the report's parameter summary");
                 session.CloseDocuments();
@@ -233,9 +224,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         }
 
         /// <summary>
-        /// "Compare the figures": each family's marginal-CDF scatter (Axis Type = Probability) and the Normal dependence
-        /// parameter's chains are what the views show. The Normal contour figures and the AMH exports are
-        /// BivariateAnalysisViewTests'.
+        /// "Compare the figures": the scatters and the Normal trace. BivariateAnalysisViewTests compares the Normal
+        /// contour figures and the AMH exports.
         /// </summary>
         [TestMethod]
         public void Figures_AreWhatTheViewsShow()
@@ -245,18 +235,18 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                 WalkthroughSession session = Session.Open();
                 foreach (string family in Families)
                 {
-                    JsonElement figure = Data(Folder + "images/bivariate-distribution-examples-" + family.ToLowerInvariant() + "-cdf.plotspec.json.gz");
+                    JsonElement figure = SharedControlsTesting.NativePlot(Folder + "images/bivariate-distribution-examples-" + family.ToLowerInvariant() + "-cdf.plotspec.json.gz");
                     var view = session.OpenDocument<BivariateAnalysisControl>(family + " Copula");
-                    ShowTab(view, "Distribution Results");
-                    ShowTab(view, "X-Y Plot");
+                    SelectTab(view, "Distribution Results");
+                    SelectTab(view, "X-Y Plot");
                     Choose(view.AxisTypeComboBox, "Probability");
                     AssertFigureData(view.GetCurrentPlot(), figure, family + "-cdf");
                     Choose(view.AxisTypeComboBox, "Value");
                     session.CloseDocuments();
                 }
                 var normal = session.OpenDocument<BivariateAnalysisControl>("Normal Copula");
-                ShowTab(normal, "Markov Chain Traces");
-                AssertFigureData(normal.MarkovChainTraceControl.Plot, Data(Folder + "images/bivariate-distribution-examples-normal-trace.plotspec.json.gz"), "normal-trace");
+                SelectTab(normal, "Markov Chain Traces");
+                AssertFigureData(normal.MarkovChainTraceControl.Plot, SharedControlsTesting.NativePlot(Folder + "images/bivariate-distribution-examples-normal-trace.plotspec.json.gz"), "normal-trace");
                 session.CloseDocuments();
                 session.AssertUnchanged(Copulas.Select(c => c.Name).ToArray());
             });

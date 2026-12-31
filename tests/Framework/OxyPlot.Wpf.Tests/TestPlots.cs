@@ -27,7 +27,6 @@ internal static class TestPlots
     /// <summary>The fitted line's colour, which the rendering tests look for.</summary>
     public static readonly Color FittedColor = Color.FromRgb(0xE0, 0x10, 0x10);
 
-    /// <summary>Builds the frequency plot.</summary>
     public static Plot FrequencyPlot()
     {
         var plot = new Plot
@@ -106,7 +105,7 @@ internal static class TestPlots
     /// <summary>
     /// Builds a plot with one of every axis, series and annotation type the serializers read back, each
     /// with some settings changed from their defaults (colours especially, whose text forms differ most
-    /// between WPF and Avalonia). It isn't drawn, so it has no data.
+    /// between WPF and Avalonia). It has no data.
     /// </summary>
     public static Plot EveryElement()
     {

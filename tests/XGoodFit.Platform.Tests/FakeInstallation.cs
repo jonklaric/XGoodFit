@@ -12,10 +12,10 @@ namespace XGoodFit.Platform.Tests;
 /// </summary>
 internal sealed class FakeInstallation : VelopackLocator, IProcessImpl, IDisposable
 {
-    public FakeInstallation(string version, string channel = "test-x64")
+    public FakeInstallation(string version, bool portable = false)
     {
+        IsPortable = portable;
         Root = Directory.CreateTempSubdirectory("xgf-platform-tests-").FullName;
-        Channel = channel;
         CurrentlyInstalledVersion = SemanticVersion.Parse(version);
         Directory.CreateDirectory(PackagesDir);
         Directory.CreateDirectory(AppContentDir);
@@ -32,6 +32,8 @@ internal sealed class FakeInstallation : VelopackLocator, IProcessImpl, IDisposa
 
     public override string? AppId => ProductInfo.AppId;
 
+    public override bool IsPortable { get; }
+
     public override string RootAppDir => Root;
 
     public override string PackagesDir => Path.Combine(Root, "packages");
@@ -40,13 +42,12 @@ internal sealed class FakeInstallation : VelopackLocator, IProcessImpl, IDisposa
 
     public override string AppContentDir => Path.Combine(Root, "current");
 
-    public override string? Channel { get; }
+    public override string? Channel => "test-x64";
 
     public override IProcessImpl Process => this;
 
     public override SemanticVersion? CurrentlyInstalledVersion { get; }
 
-    /// <summary>The processes Velopack started: executable and arguments.</summary>
     public List<(string Executable, string[] Arguments)> Started { get; } = [];
 
     /// <summary>The exit code Velopack exited with, if it did.</summary>

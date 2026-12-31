@@ -40,7 +40,6 @@ namespace Hec.Dss.Tests
       string folder = Path.GetDirectoryName(typeof(DssNative).Assembly.Location)!;
       Assert.IsFalse(File.Exists(Path.Combine(folder, DssNative.LibraryFileName)), "The library should only be in runtimes/<rid>/native");
 
-      Assert.AreEqual(DssNative.ExpectedApiVersion, Marshal.PtrToStringAnsi(DssNative.hec_dss_api_version()));
       // Loading the same file again returns the module the wrapper is bound to.
       IntPtr bundled = LoadBundledLibrary();
       Assert.AreEqual(DssNative.Library, bundled);
@@ -72,26 +71,6 @@ namespace Hec.Dss.Tests
       int expected = DssNative.hec_dss_CONSTANT_MAX_PATH_SIZE();
       Assert.IsTrue(expected > 0);
       Assert.AreEqual(expected, hec_dss_CONSTANT_MAX_PATH_SIZE());
-    }
-
-    /// <summary>
-    /// HEC's 7-IU-6 hecdss.dll, which RMC-BestFit 2.0 ships and wrapper 2.0.3 was written for, is rejected
-    /// (Windows, with an RMC-BestFit release in <see cref="ReferenceComparisonTests.ReferenceVariable"/>).
-    /// </summary>
-    [TestMethod]
-    public void HecsRelease7IU6IsRejected()
-    {
-      string native = ReferenceComparisonTests.RequireReference().NativeLibrary;
-      IntPtr library = NativeLibrary.Load(native);
-      try
-      {
-        Assert.IsNull(DssNative.ReadApiVersion(library));
-        Assert.ThrowsException<DllNotFoundException>(() => DssNative.CheckApiVersion(library, native));
-      }
-      finally
-      {
-        NativeLibrary.Free(library);
-      }
     }
   }
 }

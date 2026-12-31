@@ -40,9 +40,10 @@ public static class CommandManager
 
     static CommandManager()
     {
-        // Command routing starts with the first window's bindings; Keyboard.Modifiers and the
-        // dispatcher's shutdown state start with it.
+        // Command routing starts with the first window's bindings; Keyboard.Modifiers, the context menus'
+        // behaviour and the dispatcher's shutdown state start with it.
         Keyboard.Initialize();
+        ContextMenus.Initialize();
         DispatcherExtensions.Initialize();
         InputElement.KeyDownEvent.AddClassHandler<InputElement>(OnKeyDown);
         InputElement.KeyUpEvent.AddClassHandler<InputElement>((_, _) => InvalidateRequerySuggested(), handledEventsToo: true);
@@ -133,7 +134,7 @@ public static class CommandManager
     internal static bool CanExecute(RoutedCommand command, object? parameter, IInputElement? target)
     {
         target ??= FocusedTarget();
-        var args = new CanExecuteRoutedEventArgs(command, parameter, target);
+        var args = new CanExecuteRoutedEventArgs();
         foreach ((InputElement element, CommandBinding binding) in Route(command, target))
         {
             binding.OnCanExecute(element, args);
@@ -163,14 +164,25 @@ public static class CommandManager
     // The bindings for a command from the target up, in order.
     private static IEnumerable<(InputElement Element, CommandBinding Binding)> Route(ICommand command, IInputElement? target)
     {
-        var visited = new HashSet<Visual>();
-        for (Visual? visual = target as Visual; visual != null && visited.Add(visual); visual = Parent(visual))
+        for (Visual? visual = target as Visual; visual != null; visual = Parent(visual))
         {
             if (visual is InputElement element && element.GetValue(CommandBindingsProperty) is { Count: > 0 } bindings)
             {
                 foreach (CommandBinding binding in bindings.Where(b => b.Command == command).ToList())
                 {
                     yield return (element, binding);
+                }
+            }
+            // WPF's text boxes bind Undo and Redo to their own typing; with none left, the command carries on up.
+            if (visual is TextBox box)
+            {
+                if (command == ApplicationCommands.Undo)
+                {
+                    yield return (box, new CommandBinding(command, (_, _) => box.Undo(), (_, e) => e.CanExecute = box.CanUndo));
+                }
+                else if (command == ApplicationCommands.Redo)
+                {
+                    yield return (box, new CommandBinding(command, (_, _) => box.Redo(), (_, e) => e.CanExecute = box.CanRedo));
                 }
             }
         }

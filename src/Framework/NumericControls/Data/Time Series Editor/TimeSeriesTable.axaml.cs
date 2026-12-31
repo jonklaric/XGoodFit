@@ -187,15 +187,11 @@ namespace NumericControls
 
         #endregion
 
-        /// <summary>
-        /// The column of date and time selectors: upstream's <c>DateTimeSelectorColumn</c>, named in XAML.
-        /// </summary>
+        // XGoodFit port: the columns upstream names in XAML.
         private DataGridTemplateColumn DateTimeSelectorColumn => (DataGridTemplateColumn)TimeSeriesDataGrid.Columns[0];
 
-        /// <summary>The date and time column: upstream's <c>DateTimeColumn</c>, named in XAML.</summary>
         private DataGridTextColumn DateTimeColumn => (DataGridTextColumn)TimeSeriesDataGrid.Columns[1];
 
-        /// <summary>The value column: upstream's <c>ValueColumn</c>, named in XAML.</summary>
         private DataGridTextColumn ValueColumn => (DataGridTextColumn)TimeSeriesDataGrid.Columns[2];
 
         /// <summary>

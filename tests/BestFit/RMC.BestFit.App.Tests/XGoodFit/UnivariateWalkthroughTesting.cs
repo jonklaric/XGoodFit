@@ -2,14 +2,12 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
-using System.IO.Compression;
 using System.Linq;
 using System.Text.Json;
 using AvalonDock;
 using AvalonDock.Layout;
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Controls.Primitives;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using FrameworkInterfaces;
@@ -21,6 +19,7 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 using RMC.BestFit.UI;
 using RMC_BestFit;
 using WpfCompat;
+using static RMC.BestFit.App.Tests.XGoodFit.WalkthroughTesting;
 
 namespace RMC.BestFit.App.Tests.XGoodFit
 {
@@ -73,7 +72,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                     // As a user who chose three decimal digits in Tools > Options > Defaults (OptionsDialog's OK sets this).
                     UserSettings.DefaultValueDigits = 3;
                     // Upstream's Estimate button disables the main window's menus and panes while an analysis runs.
-                    Application.Current!.MainWindow = Window;
+                    Application.Current.MainWindow = Window;
                 }
                 bool done = false;
                 try
@@ -105,7 +104,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             if (Window == null) return;
             void close()
             {
-                Application.Current!.MainWindow = null;
+                Application.Current.MainWindow = null;
                 BestFitShell.Close(Window);
                 // The shell's project, a singleton, keeps the example until another opens: let it go.
                 BestFitProject.GetInstance().Close();
@@ -118,7 +117,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                 close();
             else
                 HeadlessSession.Run(close);
-            GC.Collect();
         }
 
         /// <summary>The project's element of type T named <paramref name="name"/>.</summary>
@@ -185,33 +183,13 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         private int _copies;
 
         /// <summary>
-        /// Presses an analysis's Estimate button, as a click does, and waits for the run to finish (the button shows again);
-        /// no dialog may open.
-        /// </summary>
-        /// <returns>How long the run took.</returns>
-        internal static TimeSpan Estimate(Button estimate, TimeSpan timeout)
-        {
-            var dialogs = new List<string>();
-            var watch = System.Diagnostics.Stopwatch.StartNew();
-            using (BestFitShell.WhenOpened<Window>(dialog => { dialogs.Add(dialog.Title); dialog.Close(); }))
-            {
-                BestFitShell.StartClick(estimate);
-                Assert.IsTrue(ShellPublicVariables.SimulationInProgress, "the analysis runs");
-                BestFitShell.WaitUntil(() => estimate.Visibility == Visibility.Visible && !ShellPublicVariables.SimulationInProgress, timeout, "the analysis to finish");
-            }
-            CollectionAssert.AreEqual(Array.Empty<string>(), dialogs, "no message");
-            Console.WriteLine("Estimate took " + watch.Elapsed);
-            return watch.Elapsed;
-        }
-
-        /// <summary>
-        /// Presses an analysis's Estimate button (see <see cref="Estimate(Button, TimeSpan)"/>) and waits for its document's
+        /// Presses an analysis's Estimate button (see <see cref="BestFitShell.Estimate"/>) and waits for its document's
         /// frequency table to show the new run (the view gives it new rows), checking that the document stayed shown.
         /// </summary>
-        internal void Estimate(Control view, DataGrid frequencyTable, Button estimate, TimeSpan timeout)
+        internal void Estimate(Control view, DataGrid frequencyTable, Button estimate, Button cancel)
         {
             object before = frequencyTable.ItemsSource;
-            Estimate(estimate, timeout);
+            BestFitShell.Estimate(estimate, cancel);
             Assert.IsNotNull(TopLevel.GetTopLevel(view), "the document is still shown after the run");
             BestFitShell.WaitUntil(() => frequencyTable.ItemsSource != null && !ReferenceEquals(frequencyTable.ItemsSource, before) && UnivariateWalkthroughTesting.Count(frequencyTable) > 0,
                 TimeSpan.FromSeconds(30), "the new frequency curve");
@@ -278,8 +256,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
     /// </summary>
     internal static class UnivariateWalkthroughTesting
     {
-        private static readonly CultureInfo Us = CultureInfo.GetCultureInfo("en-US");
-
         /// <summary>Selects the tab of <paramref name="root"/> whose header is <paramref name="header"/>, as a click on it does.</summary>
         internal static void SelectTab(Control root, string header)
         {
@@ -295,7 +271,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             if (cell == null)
             {
                 // A grid whose rows were just replaced (a new result) lays its rows out on the next layout pass.
-                BestFitShell.Settle();
+                Screenshots.Settle();
                 cell = ((CopyPasteDataGrid)grid).GetCell(row, column);
             }
             if (cell == null)
@@ -394,20 +370,9 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         internal static void AssertAgrees(string walkthrough, string shown, string label)
         {
             Assert.IsFalse(string.IsNullOrWhiteSpace(shown), $"{label}: the view shows nothing, the walkthrough {walkthrough}");
-            double expected = Parse(walkthrough), actual = Parse(shown);
+            double expected = UsNumber(walkthrough), actual = UsNumber(shown);
             double tolerance = 0.5 * Math.Pow(10, -Decimals(walkthrough)) + 0.5 * Math.Pow(10, -Decimals(shown));
             Assert.IsTrue(Math.Abs(expected - actual) <= tolerance * (1 + 1E-9), $"{label}: the walkthrough says {walkthrough}, the view shows {shown}");
-        }
-
-        /// <summary>A number as the walkthroughs and views write it (en-US, with group separators and a Unicode minus).</summary>
-        internal static double Parse(string number) =>
-            double.Parse(number.Replace('−', '-').Trim(), NumberStyles.Float | NumberStyles.AllowThousands, Us);
-
-        private static int Decimals(string number)
-        {
-            number = number.Trim();
-            int dot = number.IndexOf('.');
-            return dot < 0 ? 0 : number.Length - dot - 1;
         }
 
         /// <summary>
@@ -423,8 +388,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             Assert.AreEqual(point, row[4], $"{label}: the {table.Columns[4].Header} at {probability}{shown}");
             if (limitsTolerance > 0)
             {
-                Assert.AreEqual(Parse(lower), Parse(row[2]), limitsTolerance * Parse(lower), $"{label}: the lower limit ({table.Columns[2].Header}) at {probability}, within {limitsTolerance:P0} of {lower}{shown}");
-                Assert.AreEqual(Parse(upper), Parse(row[1]), limitsTolerance * Parse(upper), $"{label}: the upper limit ({table.Columns[1].Header}) at {probability}, within {limitsTolerance:P0} of {upper}{shown}");
+                Assert.AreEqual(UsNumber(lower), UsNumber(row[2]), limitsTolerance * UsNumber(lower), $"{label}: the lower limit ({table.Columns[2].Header}) at {probability}, within {limitsTolerance:P0} of {lower}{shown}");
+                Assert.AreEqual(UsNumber(upper), UsNumber(row[1]), limitsTolerance * UsNumber(upper), $"{label}: the upper limit ({table.Columns[1].Header}) at {probability}, within {limitsTolerance:P0} of {upper}{shown}");
                 Console.WriteLine($"{label}: limits {row[2]} - {row[1]} (Windows: {lower} - {upper})");
                 return;
             }
@@ -435,7 +400,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         /// <summary>Checks the interval headers of a frequency table for a central interval of <paramref name="width"/> (e.g. "90%").</summary>
         internal static void AssertIntervalWidth(DataGrid table, string width, string label)
         {
-            double alpha = (100 - Parse(width.TrimEnd('%'))) / 2;
+            double alpha = (100 - UsNumber(width.TrimEnd('%'))) / 2;
             Assert.AreEqual((100 - alpha).ToString("F1", Us) + "% CI", table.Columns[1].Header, label + ": the upper limit's header");
             Assert.AreEqual(alpha.ToString("F1", Us) + "% CI", table.Columns[2].Header, label + ": the lower limit's header");
         }
@@ -498,41 +463,27 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         /// macOS, puts a narrow no-break space before AM and PM).
         /// </summary>
         internal static int Year(string index) =>
-            int.TryParse(index, NumberStyles.Integer, Us, out int year) ? year : DateTime.Parse(index.Replace((char)0x202F, ' '), Us).Year;
+            int.TryParse(index, NumberStyles.Integer, Us, out int year) ? year : UsDate(index).Year;
 
         /// <summary>Checks an input's records against a row of a walkthrough's input table.</summary>
-        internal static void AssertRecords(InputRecords shown, int exact, int first, int last, int uncertain, int intervals, int windows, int lowFlags, string label)
-        {
-            Assert.AreEqual(exact, shown.Exact, label + ": the exact rows");
-            Assert.AreEqual(first, shown.First, label + ": the first index");
-            Assert.AreEqual(last, shown.Last, label + ": the last index");
-            Assert.AreEqual(uncertain, shown.Uncertain, label + ": the uncertain rows");
-            Assert.AreEqual(intervals, shown.Intervals, label + ": the interval rows");
-            Assert.AreEqual(windows, shown.Windows, label + ": the threshold windows");
-            Assert.AreEqual(lowFlags, shown.LowFlags, label + ": the low outlier flags");
-        }
+        internal static void AssertRecords(InputRecords shown, int exact, int first, int last, int uncertain, int intervals, int windows, int lowFlags, string label) =>
+            Assert.AreEqual(new InputRecords(exact, first, last, lowFlags, uncertain, intervals, windows), shown, label + ": the records");
 
-        /// <summary>The parts of a Univariate analysis's document the walkthroughs read.</summary>
         internal static BayesianView Parts(UnivariateAnalysisControl view) => new BayesianView(view, view.FrequencyCurveTable, view.SummaryStatisticsTable,
             view.MCMCReportControl, view.KernelDensityControl, view.MarkovChainTraceControl, view.AutocorrelationControl);
 
-        /// <summary>The parts of a Point Process analysis's document the walkthroughs read.</summary>
         internal static BayesianView Parts(PointProcessAnalysisControl view) => new BayesianView(view, view.FrequencyCurveTable, view.SummaryStatisticsTable,
             view.MCMCReportControl, view.KernelDensityControl, view.MarkovChainTraceControl, view.AutocorrelationControl);
 
-        /// <summary>The parts of a Mixture analysis's document the walkthroughs read.</summary>
         internal static BayesianView Parts(MixtureAnalysisControl view) => new BayesianView(view, view.FrequencyCurveTable, view.SummaryStatisticsTable,
             view.MCMCReportControl, view.KernelDensityControl, view.MarkovChainTraceControl, view.AutocorrelationControl);
 
-        /// <summary>The parts of a Univariate analysis's properties the walkthroughs read.</summary>
         internal static BayesianPanel Parts(UnivariateAnalysisPropertiesControl panel) =>
             new BayesianPanel(panel, panel.BayesianOptionsControl, panel.BayesianOutputControl, panel.UseJeffreysRule, panel.QuantilePriorsControl);
 
-        /// <summary>The parts of a Point Process analysis's properties the walkthroughs read.</summary>
         internal static BayesianPanel Parts(PointProcessAnalysisPropertiesControl panel) =>
             new BayesianPanel(panel, panel.BayesianOptionsControl, panel.BayesianOutputControl, panel.UseJeffreysRule, panel.QuantilePriorsControl);
 
-        /// <summary>The parts of a Mixture analysis's properties the walkthroughs read.</summary>
         internal static BayesianPanel Parts(MixtureAnalysisPropertiesControl panel) =>
             new BayesianPanel(panel, panel.BayesianOptionsControl, panel.BayesianOutputControl, panel.UseJeffreysRule, panel.QuantilePriorsControl);
 
@@ -575,17 +526,17 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         /// Jeffreys rule. Null skips a setting.
         /// </summary>
         internal static void AssertSampler(BayesianView view, BayesianPanel panel, string label, string chains = null, string thinning = null,
-            string warmup = null, string iterations = null, string draws = null, string seed = "12345", bool? jeffreys = true)
+            string warmup = null, string iterations = null, string draws = null, bool? jeffreys = true)
         {
             SelectTab(view.View, "MCMC Report");
             string report = ReportText(view.Report);
             Assert.AreEqual("DE-MCzs", ReportValue(report, "Sampler:"), label + ": the sampler");
-            Assert.AreEqual(seed, ReportValue(report, "PRNG Seed:"), label + ": the report's seed");
+            Assert.AreEqual("12345", ReportValue(report, "PRNG Seed:"), label + ": the report's seed");
             SelectTab(view.View, "Distribution Results");
             if (jeffreys != null)
                 Assert.AreEqual(jeffreys.Value, Ticked(panel.Jeffreys), label + ": Jeffreys' rule for scale");
             SelectTab(panel.Panel, "Options");
-            Assert.AreEqual(seed, Shown(panel.Options.PRNGSeed), label + ": the seed");
+            Assert.AreEqual("12345", Shown(panel.Options.PRNGSeed), label + ": the seed");
             foreach (var (control, value, what) in new[]
             {
                 ((Control)panel.Options.NumberOfChains, chains, "chains"), (panel.Options.ThinningInterval, thinning, "thinning interval"),
@@ -610,19 +561,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         /// </summary>
         internal static void SelectParameter(BayesianView view, string parameter, string mean, string median, string lower, string upper)
         {
-            foreach (var (tab, combo) in new (string, ComboBox)[]
-            {
-                ("Kernel Density", view.Density.ParameterComboBox), ("Markov Chain Traces", view.Trace.ParameterComboBox),
-                ("Autocorrelation", view.Autocorrelation.ParameterComboBox),
-            })
-            {
-                SelectTab(view.View, tab);
-                object item = combo.Items.Cast<object>().SingleOrDefault(i => i.ToString() == parameter);
-                Assert.IsNotNull(item, $"{tab}'s Select Parameter offers {parameter}: " + string.Join(", ", combo.Items.Cast<object>()));
-                combo.SelectedItem = item;
-                SharedControlsTesting.Settle();
-                Assert.AreEqual(parameter, combo.SelectedItem?.ToString(), tab + ": the parameter");
-            }
+            SelectParameter(view, parameter);
             SelectTab(view.View, "Kernel Density");
             // Rhat, ESS, Mean, Std Dev, lower limit, median, upper limit.
             string[] density = Row(view.Density.KDEDataGrid, 0);
@@ -636,20 +575,27 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         /// <summary>"Use Select Parameter to choose <paramref name="parameter"/>", for walkthroughs without a parameter summary.</summary>
         internal static void SelectParameter(BayesianView view, string parameter)
         {
-            foreach (var (tab, combo) in new (string, ComboBox)[]
-            {
-                ("Kernel Density", view.Density.ParameterComboBox), ("Markov Chain Traces", view.Trace.ParameterComboBox),
-                ("Autocorrelation", view.Autocorrelation.ParameterComboBox),
-            })
-            {
-                SelectTab(view.View, tab);
-                object item = combo.Items.Cast<object>().SingleOrDefault(i => i.ToString() == parameter);
-                Assert.IsNotNull(item, $"{tab}'s Select Parameter offers {parameter}: " + string.Join(", ", combo.Items.Cast<object>()));
-                combo.SelectedItem = item;
-                SharedControlsTesting.Settle();
-                Assert.AreEqual(parameter, combo.SelectedItem?.ToString(), tab + ": the parameter");
-            }
+            SelectTab(view.View, "Kernel Density");
+            SelectParameter(view.Density.ParameterComboBox, view.Density.Plot, parameter);
+            SelectTab(view.View, "Markov Chain Traces");
+            SelectParameter(view.Trace.ParameterComboBox, view.Trace.Plot, parameter);
+            SelectTab(view.View, "Autocorrelation");
+            SelectParameter(view.Autocorrelation.ParameterComboBox, view.Autocorrelation.Plot, parameter);
             SelectTab(view.View, "Distribution Results");
+        }
+
+        /// <summary>
+        /// Chooses another parameter in a plot's Select Parameter first (the walkthroughs' is often the one shown already),
+        /// then <paramref name="parameter"/>: the plot's title names each.
+        /// </summary>
+        internal static void SelectParameter(ComboBox combo, OxyPlot.Wpf.Plot plot, string parameter)
+        {
+            foreach (string choice in new[] { combo.Items.Cast<string>().First(p => p != parameter), combo.Items.Cast<string>().Single(p => p == parameter) })
+            {
+                combo.SelectedItem = choice;
+                SharedControlsTesting.Settle();
+                StringAssert.EndsWith(plot.Title, " of " + choice);
+            }
         }
 
         /// <summary>
@@ -660,7 +606,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         /// Index's minimum): it's read from the element's model.
         /// </summary>
         internal static void AssertTrends(UnivariateAnalysis element, UnivariateAnalysisPropertiesControl panel, bool nonstationary, string[] types,
-            int start, string timeIndex, string[] parameters = null, string alpha = "0.5")
+            int start, string timeIndex, string[] parameters = null)
         {
             string label = element.Name;
             SelectTab(panel, "Options");
@@ -670,7 +616,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             if (parameters != null)
                 CollectionAssert.AreEqual(parameters, rows.Select(r => r[0]).ToArray(), label + ": the trend models' parameters");
             Assert.AreEqual(timeIndex, Shown(panel.ParameterTimeStep), label + ": the time index");
-            Assert.AreEqual(alpha, Shown(panel.Alpha), label + ": alpha");
+            Assert.AreEqual("0.5", Shown(panel.Alpha), label + ": alpha");
             foreach (var trend in element.UnivariateDistribution.TrendModels)
                 Assert.AreEqual(start, trend.StartIndex, label + ": " + trend.OwnerName + "'s trend start index");
             SelectTab(panel, "General");
@@ -688,21 +634,20 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         /// 1% AEP's computed curve and confidence limits in Tabular Results; the uncertainty method, draws (output length),
         /// optimizer status, confidence level, seed and GMM strategy in the GMM Report; and the options in the properties.
         /// </summary>
-        internal static void AssertGmmResult(B17CAnalysisControl view, B17CAnalysisPropertiesControl panel, GmmResult expected, string width = "90%",
-            double limitsTolerance = 0)
+        internal static void AssertGmmResult(B17CAnalysisControl view, B17CAnalysisPropertiesControl panel, GmmResult expected, double limitsTolerance = 0)
         {
             string label = expected.Name;
             SelectTab(view, "Tabular Results");
-            AssertIntervalWidth(view.FrequencyCurveTable, width, label);
+            AssertIntervalWidth(view.FrequencyCurveTable, "90%", label);
             AssertQuantile(view.FrequencyCurveTable, "0.01", expected.Point, expected.Lower, expected.Upper, label, limitsTolerance);
             SelectTab(view, "GMM Report");
             string report = ReportText(view.GMMReportControl);
             Assert.AreEqual(GmmMethods[expected.Method], ReportValue(report, "Uncertainty Method:"), label + ": the report's uncertainty method");
-            Assert.AreEqual(Parse(expected.Draws).ToString("N0", Us), ReportValue(report, "Output Length:"), label + ": the report's draws");
+            Assert.AreEqual(UsNumber(expected.Draws).ToString("N0", Us), ReportValue(report, "Output Length:"), label + ": the report's draws");
             Assert.AreEqual(expected.Status, ReportValue(report, "Optimizer Status:"), label + ": the optimizer status");
             // Reports saved by earlier versions keep the legacy label "Credible Interval" (the walkthroughs say so).
             string interval = report.Contains("Confidence Interval:", StringComparison.Ordinal) ? "Confidence Interval:" : "Credible Interval:";
-            Assert.AreEqual(width, ReportValue(report, interval), label + ": the report's confidence interval");
+            Assert.AreEqual("90%", ReportValue(report, interval), label + ": the report's confidence interval");
             Assert.AreEqual("12345", ReportValue(report, "PRNG Seed:"), label + ": the report's seed");
             Assert.AreEqual("Iterative", ReportValue(report, "GMM Strategy:"), label + ": the GMM strategy");
             SelectTab(view, "Distribution Results");
@@ -710,7 +655,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             Assert.AreEqual(GmmMethods[expected.Method], Shown(panel.UncertaintyMethod), label + ": the uncertainty method");
             Assert.AreEqual(expected.Draws, Shown(panel.OutputLength), label + ": the output length");
             Assert.AreEqual("12345", Shown(panel.PRNGSeed), label + ": the seed");
-            Assert.AreEqual(width, Shown(panel.ConfidenceInterval), label + ": the confidence interval");
+            Assert.AreEqual("90%", Shown(panel.ConfidenceInterval), label + ": the confidence interval");
             SelectTab(panel, "General");
         }
 
@@ -718,10 +663,10 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         /// Checks a Bulletin 17C analysis's GMM settings that the walkthroughs list but the app doesn't show (they're read
         /// from the element's model): the optimizer, the most GMM iterations, the tolerances and convergence within them.
         /// </summary>
-        internal static void AssertGmmSettings(B17CAnalysis element, string optimizer = "BFGS")
+        internal static void AssertGmmSettings(B17CAnalysis element)
         {
             var gmm = element.GMM;
-            Assert.AreEqual(optimizer, gmm.OptimizerMethod.ToString(), element.Name + ": the optimizer");
+            Assert.AreEqual("BFGS", gmm.OptimizerMethod.ToString(), element.Name + ": the optimizer");
             Assert.AreEqual("Iterative", gmm.EstimationStrategy.ToString(), element.Name + ": the GMM strategy");
             Assert.AreEqual(100, gmm.MaxGMMIterations, element.Name + ": the most GMM iterations");
             Assert.AreEqual(1E-8, gmm.AbsoluteTolerance, element.Name + ": the absolute tolerance");
@@ -763,26 +708,22 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         /// the same title: each bar's centre (the figure's x), width and height.
         /// </summary>
         /// <param name="plot">The plot, shown.</param>
-        /// <param name="figure">The figure's data.</param>
-        /// <param name="label">What the assertions say.</param>
         /// <param name="title">The plot's title for the figure's series, where the figure relabels it.</param>
         internal static void AssertBars(OxyPlot.Wpf.Plot plot, JsonElement figure, string label, string title = null)
         {
             ((OxyPlot.IPlotModel)plot.ActualModel).Update(true);
-            foreach (JsonElement expected in figure.GetProperty("series").EnumerateArray())
+            JsonElement expected = figure.GetProperty("series").EnumerateArray().Single();
+            title ??= expected.GetProperty("name").GetString();
+            var series = plot.Series.OfType<OxyPlot.Wpf.HistogramSeries>().Where(s => s.Title == title).ToList();
+            Assert.AreEqual(1, series.Count, $"{label}: one histogram titled {title}, among " + string.Join(", ", plot.Series.Select(s => s.Title)));
+            var bars = ((System.Collections.IEnumerable)series[0].ItemsSource).Cast<OxyPlot.Series.HistogramItem>().ToList();
+            JsonElement x = expected.GetProperty("x"), y = expected.GetProperty("y"), width = expected.GetProperty("width");
+            Assert.AreEqual(x.GetArrayLength(), bars.Count, $"{label}: {title}'s bars");
+            for (int i = 0; i < bars.Count; i++)
             {
-                title ??= expected.GetProperty("name").GetString();
-                var series = plot.Series.OfType<OxyPlot.Wpf.HistogramSeries>().Where(s => s.Title == title).ToList();
-                Assert.AreEqual(1, series.Count, $"{label}: one histogram titled {title}, among " + string.Join(", ", plot.Series.Select(s => s.Title)));
-                var bars = ((System.Collections.IEnumerable)series[0].ItemsSource).Cast<OxyPlot.Series.HistogramItem>().ToList();
-                JsonElement x = expected.GetProperty("x"), y = expected.GetProperty("y"), width = expected.GetProperty("width");
-                Assert.AreEqual(x.GetArrayLength(), bars.Count, $"{label}: {title}'s bars");
-                for (int i = 0; i < bars.Count; i++)
-                {
-                    UnivariateAnalysisTesting.AssertClose(x[i].GetDouble(), (bars[i].RangeStart + bars[i].RangeEnd) / 2, $"{label}: {title} bar {i}'s centre");
-                    UnivariateAnalysisTesting.AssertClose(width[i].GetDouble(), bars[i].RangeEnd - bars[i].RangeStart, $"{label}: {title} bar {i}'s width");
-                    UnivariateAnalysisTesting.AssertClose(y[i].GetDouble(), bars[i].Value, $"{label}: {title} bar {i}");
-                }
+                UnivariateAnalysisTesting.AssertClose(PlotX(x[i]), (bars[i].RangeStart + bars[i].RangeEnd) / 2, $"{label}: {title} bar {i}'s centre");
+                UnivariateAnalysisTesting.AssertClose(width[i].GetDouble(), bars[i].RangeEnd - bars[i].RangeStart, $"{label}: {title} bar {i}'s width");
+                UnivariateAnalysisTesting.AssertClose(y[i].GetDouble(), bars[i].Value, $"{label}: {title} bar {i}");
             }
         }
 
@@ -791,15 +732,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         {
             ((OxyPlot.IPlotModel)plot.ActualModel).Update(true);
             return plot.Series.Where(s => s.Title == title).Sum(s => UnivariateAnalysisTesting.Points(s.InternalSeries, "ActualPoints").Count);
-        }
-
-        /// <summary>The walkthrough figure's data (an images/*.plotspec.json.gz or screenshots/*.json.gz under the examples folder).</summary>
-        internal static JsonElement Figure(string relative)
-        {
-            string path = SharedControlsTesting.Example(relative);
-            using var stream = new GZipStream(File.OpenRead(path), CompressionMode.Decompress);
-            using var document = JsonDocument.Parse(stream);
-            return document.RootElement.Clone();
         }
     }
 }

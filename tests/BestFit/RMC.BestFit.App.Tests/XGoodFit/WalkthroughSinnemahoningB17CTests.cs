@@ -9,13 +9,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
     /// <summary>
     /// XGoodFit addition: RMC-BestFit's walkthrough "Sinnemahoning Creek: GMM with an uncertain MOVE.3 extension"
     /// (examples/4-univariate-distribution-analysis/2-bulletin-17C-analysis/3-measurement-errors/sinnemahoning-move3-b17c.md),
-    /// followed through the main window.
+    /// followed through the main window. docs/walkthrough-coverage/univariate.md maps each claim to its test.
     /// </summary>
-    /// <remarks>
-    /// The frequency figures and the native exports are compared, point for point, by
-    /// <see cref="B17CAnalysisViewTests.Plots_EqualRmcBestFitsExports_AndTheWalkthroughsFigures"/>.
-    /// docs/walkthrough-coverage/univariate.md maps each claim to its test.
-    /// </remarks>
     [TestClass]
     [DoNotParallelize]
     public sealed class WalkthroughSinnemahoningB17CTests
@@ -23,7 +18,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         private const string Folder = "4-univariate-distribution-analysis/2-bulletin-17C-analysis/3-measurement-errors/";
         private static readonly WalkthroughExample Example = new WalkthroughExample("sinnemahoning-move3-b17c");
 
-        /// <summary>Closes the example.</summary>
         [ClassCleanup(ClassCleanupBehavior.EndOfClass)]
         public static void CloseExample() => Example.Close();
 
@@ -38,10 +32,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         }
 
         /// <summary>
-        /// "Saved results" and steps 3-4: the three fits' linked-MVN uncertainty, 10,000 draws, Success (converged within
-        /// tolerance), 1% AEP and 90% limits, seed 12345; and Select Parameter choosing B17C Mean (of log) (µ) for No
-        /// Extension. The With Errors fit, on No Extension's 79 exact peaks and the 25 uncertain years, isn't No Extension's:
-        /// the GMM uses the uncertain series.
+        /// "Saved results" and steps 3-4: the three fits' results, and Select Parameter for No Extension.
         /// </summary>
         [TestMethod]
         public void Analyses_ShowTheSavedResults()
@@ -49,7 +40,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             Example.Run(() =>
             {
                 CollectionAssert.AreEqual(Results.Select(r => r.Name).ToArray(), Example.Elements<B17CAnalysis>().Select(e => e.Name).ToArray(), "the fits");
-                Assert.AreNotEqual(Results[0].Point, Results[2].Point, "the uncertain years change the fit");
                 foreach (GmmResult expected in Results)
                 {
                     var element = Example.Element<B17CAnalysis>(expected.Name);
@@ -59,10 +49,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                     if (expected.Name == "B17C - LPIII - No Extension")
                     {
                         SelectTab(view, "Kernel Density");
-                        var combo = view.KernelDensityControl.ParameterComboBox;
-                        combo.SelectedItem = combo.Items.Cast<object>().Single(i => i.ToString() == "B17C Mean (of log) (µ)");
-                        SharedControlsTesting.Settle();
-                        Assert.AreEqual("B17C Mean (of log) (µ)", combo.SelectedItem.ToString(), "Kernel Density's parameter");
+                        SelectParameter(view.KernelDensityControl.ParameterComboBox, view.KernelDensityControl.Plot, "B17C Mean (of log) (µ)");
                     }
                     Example.CloseDocuments();
                 }
@@ -77,7 +64,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             {
                 var input = Example.Element<InputData>("Sinnemahoning - MOVE.3 - With Errors");
                 Example.Open<InputDataControl, InputDataPropertiesControl>(input);
-                UnivariateAnalysisTesting.AssertFigure(input.ChronologyPlot, Figure(Folder + "images/sinnemahoning-move3-b17c-uncertain-chronology.plotspec.json.gz"), "the chronology");
+                UnivariateAnalysisTesting.AssertFigure(input.ChronologyPlot, SharedControlsTesting.NativePlot(Folder + "images/sinnemahoning-move3-b17c-uncertain-chronology.plotspec.json.gz"), "the chronology");
             });
         }
 

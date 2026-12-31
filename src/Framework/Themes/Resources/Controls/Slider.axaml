@@ -15,10 +15,9 @@
     XGoodFit port notes:
     - Avalonia's Slider finds its track and track buttons by name (PART_Track, PART_DecreaseButton,
       PART_IncreaseButton), and the track and tick bars are bound to it, which WPF does by itself.
-    - Behaviour: pressing the track moves the thumb to the pointer, as WPF does with
-      IsMoveToPointEnabled="True"; by default WPF moves it by LargeChange instead
-      (Slider.DecreaseLarge/IncreaseLarge). Dragging the thumb centres it on the pointer, where WPF
-      keeps the point it was grabbed by.
+    - Behaviour: WpfCompat's WpfSlider.IsMoveToPointEnabled decides what pressing the track does; unset,
+      the thumb moves to the pointer. Dragging the thumb centres it on the pointer, where WPF keeps the
+      point it was grabbed by.
     - Defaults: WPF's Slider ranges from 0 to 10 with SmallChange 0.1 and LargeChange 1; Avalonia's
       ranges to 100 with steps of 1 and 10.
     - Avalonia's TickPlacement "Outside" is WPF's "Both". IsDragging is the thumb's :pressed.

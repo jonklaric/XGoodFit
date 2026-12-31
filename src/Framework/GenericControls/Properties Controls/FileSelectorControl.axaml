@@ -1,10 +1,6 @@
 <!--
     XGoodFit port of upstream's Properties Controls/FileSelectorControl.xaml:
-    - The resource dictionary is included as an Avalonia resource; the title and dot leader styles
-      are ControlThemes, applied as dynamic resources. The dot leader is WpfCompat's Line, which
-      stretches as WPF's does, and Visibility bindings are WpfCompat's.
-    - TextChanged is TextChanging, added in the code-behind: Avalonia raises TextChanged later, WPF
-      as the text changes.
+    - Resources/ResourceDictionary.axaml notes how the styles and the dot leader are ported.
 -->
 <UserControl x:Class="GenericControls.FileSelectorControl" x:Name="FileSelector"
              xmlns="https://github.com/avaloniaui"

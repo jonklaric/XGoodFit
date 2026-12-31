@@ -1,11 +1,9 @@
 using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
 using System.Text.Json;
 using Avalonia.Controls;
 using Avalonia.VisualTree;
-using FrameworkUI.ProjectExplorer;
 using GenericControls;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using RMC.BestFit.UI;
@@ -86,35 +84,16 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         /// view of its element shows with the figure's plot chosen, series by series and point by point.
         /// </summary>
         /// <returns>The figures compared, by file name.</returns>
-        internal static List<string> AssertFigures(WalkthroughSession session, string folder, string prefix)
-        {
-            var compared = new List<string>();
-            string images = Path.Combine(SharedControlsTesting.ExamplesFolder, folder, "images");
-            foreach (string file in Directory.GetFiles(images, prefix + "*.plotspec.json.gz").OrderBy(f => f, StringComparer.Ordinal))
+        internal static List<string> AssertFigures(WalkthroughSession session, string folder, string prefix) =>
+            AssertFigures<InputDataControl>(session, folder + "images/", prefix, (view, plotId, file) => ShowPlot(view, plotId switch
             {
-                JsonElement figure = Data(folder + "images/" + Path.GetFileName(file));
-                string choice = figure.GetProperty("plotId").GetString() switch
-                {
-                    "input_data.chronology" => "Chronology Plot",
-                    "input_data.frequency" => "Frequency Plot",
-                    "input_data.mean_residual_life" => "Mean Residual Life",
-                    "input_data.modified_scale" => "Modified Scale",
-                    "input_data.shape" => "Shape",
-                    string other => throw new AssertFailedException(file + ": a figure of " + other),
-                };
-                var view = session.OpenDocument<InputDataControl>(figure.GetProperty("source").GetProperty("id").GetString());
-                try
-                {
-                    AssertFigureData(ShowPlot(view, choice), figure, Path.GetFileName(file));
-                    compared.Add(Path.GetFileName(file));
-                }
-                finally
-                {
-                    session.CloseDocuments();
-                }
-            }
-            return compared;
-        }
+                "input_data.chronology" => "Chronology Plot",
+                "input_data.frequency" => "Frequency Plot",
+                "input_data.mean_residual_life" => "Mean Residual Life",
+                "input_data.modified_scale" => "Modified Scale",
+                "input_data.shape" => "Shape",
+                _ => throw new AssertFailedException(file + ": a figure of " + plotId),
+            }));
 
         /// <summary>
         /// A native export of a time series' plot beside an Input Data example (screenshots/*-native.json.gz) is what the
@@ -122,7 +101,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         /// </summary>
         internal static void AssertNativeTimeSeries(WalkthroughSession session, string folder, string capture)
         {
-            JsonElement native = Data(folder + "screenshots/" + capture);
+            JsonElement native = SharedControlsTesting.NativePlot(folder + "screenshots/" + capture);
             var view = session.OpenDocument<TimeSeriesControl>(native.GetProperty("element").GetString());
             try
             {
@@ -136,54 +115,9 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             }
         }
 
-        /// <summary>
-        /// Adds an input as the walkthroughs say: right-click Input Data in the explorer, choose New Input Data..., and enter
-        /// a name. Its document opens, with its properties beside it.
-        /// </summary>
-        internal static InputData NewInputData(WalkthroughSession session, string name)
-        {
-            ElementNodeCollection collection = session.Node.ChildNodes.OfType<ElementNodeCollection>().Single(c => c.ElementCollection is InputDataCollection);
-            int count = collection.ElementCollection.Count;
-            session.Window.RightClick(collection.NodeHeader);
-            Assert.IsTrue(collection.ContextMenu!.IsOpen, "a right click opens the collection's menu");
-            MenuItem item = collection.ContextMenu.Items.OfType<MenuItem>().Single(m => m.Header as string == "New Input Data...");
-            NameDialog dialog = null;
-            using (session.Expect<NameDialog>())
-            using (BestFitShell.WhenOpened<NameDialog>(opened =>
-            {
-                dialog = opened;
-                opened.Text = name;
-                BestFitShell.ClickButton(opened, "OK");
-            }))
-            {
-                BestFitShell.Click(item);
-            }
-            collection.ContextMenu.Close();
-            BestFitShell.Frame();
-            Assert.IsNotNull(dialog, "New Input Data... asks for a name");
-            Assert.AreEqual(count + 1, collection.ElementCollection.Count, "an input is added");
-            var added = (InputData)collection.ElementCollection[count];
-            Assert.AreEqual(name, added.Name);
-            session.OpenDocument<InputDataControl>(added);
-            Assert.AreSame(added, ((InputDataPropertiesControl)session.Properties).Element, "its properties show");
-            return added;
-        }
-
-        /// <summary>Picks the item of a properties row's combo box that shows <paramref name="text"/>, as a user does.</summary>
-        internal static void Choose(ContentPropertyControl row, string text)
-        {
-            object content = row.InnerContent;
-            var box = content as ComboBox ?? (ComboBox)((Border)content).Child;
-            object item = box.Items.Cast<object>().SingleOrDefault(i => ItemText(i) == text);
-            Assert.IsNotNull(item, row.Title + " offers " + text + ": " + string.Join(", ", box.Items.Cast<object>().Select(ItemText)));
-            box.SelectedItem = item;
-            BestFitShell.Frame();
-        }
-
-        private static string ItemText(object item) =>
-            item.GetType().GetProperty("DisplayName")?.GetValue(item) as string
-            ?? item.GetType().GetProperty("Name")?.GetValue(item) as string
-            ?? item.ToString();
+        /// <summary>Adds an input (see <see cref="NewElement{TCollection, TElement, TView}"/>).</summary>
+        internal static InputData NewInputData(WalkthroughSession session, string name) =>
+            NewElement<InputDataCollection, InputData, InputDataControl>(session, "New Input Data...", name);
 
         /// <summary>Whether a properties row's check box (the Multiple Grubbs-Beck Test's) is ticked.</summary>
         internal static bool IsTicked(BooleanPropertyControl row) => row.GetVisualDescendants().OfType<CheckBox>().Single().IsChecked == true;

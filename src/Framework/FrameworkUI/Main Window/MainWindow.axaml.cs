@@ -3,8 +3,11 @@ using System.Collections.Specialized;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
+using System.Security.Cryptography;
+using System.Text;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Data;
 using Avalonia.Input;
 using Avalonia.Interactivity;
@@ -195,7 +198,6 @@ namespace FrameworkUI
 
         #region Members
 
-        // XGoodFit port: no _avalonDockThemeDictionary: the dock theme is the docking manager's Theme.
         /// <summary>
         /// Layout anchorable for the project explorer dock.
         /// </summary>
@@ -552,13 +554,15 @@ namespace FrameworkUI
 
             if (e.PropertyName == nameof(ProjectNode.Name) || e.PropertyName == nameof(ProjectNode.Project.FullFileName))
             {
-                if (ProjectNode.Project.FullFileName.Contains(Path.GetTempPath()) == true)
+                if (ProjectNode.Project.FullFileName.StartsWith(Path.GetTempPath(), StringComparison.Ordinal) == true)
                 {
                     Title = $"{ShellPublicVariables.SoftwareName} {ShellPublicVariables.SoftwareVersion}  -  {ProjectNode.Project.Name}";
+                    _openProjectLock?.Dispose();
                 }
                 else
                 {
                     Title = $"{ShellPublicVariables.SoftwareName} {ShellPublicVariables.SoftwareVersion}  -  {ProjectNode.Project.FullFileName}";
+                    LockOpenProject(ProjectNode.Project.FullFileName);
                 }
             }
         }
@@ -763,6 +767,16 @@ namespace FrameworkUI
                 }
             }
 
+            // XGoodFit port: WPF AvalonDock's document pane activates its selected document when it's first shown, after
+            // the project has opened, and so shows its properties. Dock's AvalonDock adapter doesn't.
+            if (_loadFullLayout) Dispatcher.Post(ActivateRestoredDocument);
+        }
+
+        private void ActivateRestoredDocument()
+        {
+            LayoutDocument? document = MainDock.Layout.Descendents().OfType<LayoutDocument>()
+                .LastOrDefault(d => d.IsSelected && d.Parent is LayoutDocumentPane);
+            document?.IsActive = true;
         }
 
         /// <summary>
@@ -816,6 +830,8 @@ namespace FrameworkUI
                 // 
                 e.Model.IconSource = ResolveElementIcon(element);
                 e.Model.IsActiveChanged += Document_IsActiveChanged;
+                // XGoodFit port: activates the document when it's selected, as WPF AvalonDock's document pane does.
+                e.Model.IsSelectedChanged += Document_IsSelectedChanged;
                 e.Model.Closing += Document_Closing;
                 //
                 if (e.Model.IsSelected == true)
@@ -1114,7 +1130,8 @@ namespace FrameworkUI
             if (_propertiesWindowDock == null) return;
             if (_propertiesWindowDock.Content != null && _propertiesWindowDock.Content.Equals(control) == false)
             {
-                ClearAllBindings((UIElement)_propertiesWindowDock.Content);
+                // XGoodFit port: not upstream's ClearAllBindings. No panel binds its own properties, and disposing of
+                // Avalonia's bindings would stop the plot properties panel, shown again, from following the theme.
                 ProjectNode.PropertiesClosed((UIElement)_propertiesWindowDock.Content);
             }
             _propertiesWindowDock.Content = control;
@@ -1400,9 +1417,8 @@ namespace FrameworkUI
 
         /// <summary>
         /// XGoodFit port: Dock.Avalonia.AvalonDock keeps a closed document's content among the docking manager's
-        /// logical children, so every closed view (with what it holds) stayed in memory for the window's life. WPF's
-        /// AvalonDock holds them through weak references (its DockingManager.cs, line 805). The package's own removal,
-        /// which it doesn't make public, lets the content go; FrameworkUI.Tests' MainWindowTests checks that it does.
+        /// logical children, and so in memory; its own removal, which isn't public, lets the content go
+        /// (IssuesToRaise/Dock-Avalonia-AvalonDock-replaced-content-stays-logical-child.md).
         /// </summary>
         /// <param name="content">The closed document's content.</param>
         private void ReleaseClosedContent(object? content)
@@ -1582,23 +1598,21 @@ namespace FrameworkUI
             // Next, see if this project file is already open by another instance of this application
             var current = Process.GetCurrentProcess();
             var processes = Process.GetProcessesByName(current.ProcessName);
-            foreach (Process process in processes)
+            // XGoodFit port: .NET gives processes a MainWindowTitle on Windows only; elsewhere the other instance's lock tells.
+            bool alreadyOpen = OperatingSystem.IsWindows()
+                ? processes.Any(process => process.Id != current.Id && process.MainWindowTitle == ShellPublicVariables.SoftwareName + " " + ShellPublicVariables.SoftwareVersion + "  -  " + fullFileName + "")
+                : IsLockedByAnotherInstance(fullFileName);
+            if (alreadyOpen)
             {
-                if (process.Id != current.Id)
+                // There is already an instance with this project opened, so send a message or kill the current process.
+                if (killProcessIfAlreadyOpen == true)
                 {
-                    if (process.MainWindowTitle == ShellPublicVariables.SoftwareName + " " + ShellPublicVariables.SoftwareVersion + "  -  " + fullFileName + "")
-                    {
-                        // There is already an instance with this project opened, so send a message or kill the current process.
-                        if (killProcessIfAlreadyOpen == true)
-                        {
-                            current.Kill();
-                        }
-                        else
-                        {
-                            GenericControls.MessageBox.Show(Path.GetFileNameWithoutExtension(fullFileName) + " is already open in another instance of " + ShellPublicVariables.SoftwareName);
-                            return;
-                        }
-                    }
+                    current.Kill();
+                }
+                else
+                {
+                    GenericControls.MessageBox.Show(Path.GetFileNameWithoutExtension(fullFileName) + " is already open in another instance of " + ShellPublicVariables.SoftwareName);
+                    return;
                 }
             }
             CloseProject();
@@ -1720,7 +1734,7 @@ namespace FrameworkUI
         public void SaveProject()
         {
             // If this is a temporary project, then force a Save As...
-            if (ProjectNode.Project.FullFileName.Contains(Path.GetTempPath()) == true)
+            if (ProjectNode.Project.FullFileName.StartsWith(Path.GetTempPath(), StringComparison.Ordinal) == true)
             {
                 SaveProjectAs();
                 return;
@@ -1820,6 +1834,39 @@ namespace FrameworkUI
             Close();
         }
 
+        private bool _isClosing;
+
+        /// <summary>Closes the window once at a time: another close or Quit is refused while this one waits for its answer.</summary>
+        /// <param name="e">The event arguments.</param>
+        /// <remarks>
+        /// XGoodFit addition: macOS's Quit arrives whatever is open, and Avalonia's shutdown throws when it's already
+        /// under way. And the save question can lead to Save As, whose dialog only disables the window on Windows.
+        /// Quit is also refused while a dialog is open, as WPF's disabled window can't be closed. On Windows, where only
+        /// signing out arrives as one, it isn't.
+        /// </remarks>
+        protected override void OnClosing(WindowClosingEventArgs e)
+        {
+            bool isQuit = e.CloseReason == WindowCloseReason.ApplicationShutdown && !OperatingSystem.IsWindows();
+            if (_isClosing || (isQuit && Modal.IsWaiting))
+            {
+                e.Cancel = true;
+                return;
+            }
+            static void Refuse(object? sender, ShutdownRequestedEventArgs request) => request.Cancel = true;
+            var lifetime = Application.Current?.ApplicationLifetime as IClassicDesktopStyleApplicationLifetime;
+            _isClosing = true;
+            lifetime?.ShutdownRequested += Refuse;
+            try
+            {
+                base.OnClosing(e);
+            }
+            finally
+            {
+                lifetime?.ShutdownRequested -= Refuse;
+                _isClosing = false;
+            }
+        }
+
         /// <summary>
         /// On close, check for unsaved changes, compact project if needed, and save settings.
         /// </summary>
@@ -1886,6 +1933,10 @@ namespace FrameworkUI
             // Save Recent Files — same shutdown-resilience rationale.
             try { RecentFiles.SaveToXML(); }
             catch (Exception ex) { Debug.WriteLine($"[Closing] RecentFiles.SaveToXML failed: {ex.Message}"); }
+
+            // XGoodFit port: WPF's text boxes flush what they copy. Avalonia's don't, and Windows drops it when the program ends.
+            try { if (Clipboard is { } clipboard) Modal.Wait(clipboard.FlushAsync()); }
+            catch (Exception ex) { Debug.WriteLine($"[Closing] Flushing the clipboard failed: {ex.Message}"); }
         }
 
         /// <summary>
@@ -1983,10 +2034,14 @@ namespace FrameworkUI
         }
 
         /// <summary>
-        /// On close, shutdown application completely.
+        /// On close, let go of what outlives the window.
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The event data.</param>
+        /// <remarks>
+        /// XGoodFit port: without upstream's Application.Shutdown(). The application ends with its main window
+        /// (App.OnFrameworkInitializationCompleted), and Avalonia's Shutdown() closes this closed window again.
+        /// </remarks>
         private void MainWindow_Closed(object? sender, EventArgs e)
         {
             this.RemoveMouseMoveHandler(Me_MouseMove);
@@ -2000,7 +2055,6 @@ namespace FrameworkUI
             FileSizeManager.ReportProgress -= FileSizeManager_ReportProgress;
             AutoBackup.ReportProgress -= AutoBackup_ReportProgress;
             ThemeManager.ThemeChanged -= ThemeChanged;
-            Application.Current!.Shutdown();
         }
 
         #endregion
@@ -2958,22 +3012,58 @@ namespace FrameworkUI
         private CompositeMenuItems _toolsMenuItems = null!;
         private CompositeMenuItems _helpMenuItems = null!;
 
+        // The open project's lock file, held open while the project is (not on Windows; see LockOpenProject).
+        private FileStream? _openProjectLock;
+
+        /// <summary>
+        /// Tells the application's other instances that this one has a project open, and no longer the last one.
+        /// </summary>
+        /// <remarks>
+        /// XGoodFit addition: on Windows they find the window's title (<see cref="OpenRecentProject"/>). Elsewhere this
+        /// instance holds a lock on a file in the user's settings folder. The system releases it when the process ends,
+        /// however it ends, so a file a crash leaves behind locks nothing. The project file itself isn't locked, since
+        /// SQLite locks it.
+        /// </remarks>
+        /// <param name="fullFileName">The project's full file name.</param>
+        private void LockOpenProject(string fullFileName)
+        {
+            if (OperatingSystem.IsWindows()) return;
+            _openProjectLock?.Dispose();
+            try
+            {
+                _openProjectLock = new FileStream(LockFileName(fullFileName), FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None, 1, FileOptions.DeleteOnClose);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                // Another instance has the lock (File > New over its project), or the folder can't be written.
+            }
+        }
+
+        /// <summary>Whether another instance holds a project's lock (see <see cref="LockOpenProject"/>).</summary>
+        private static bool IsLockedByAnotherInstance(string fullFileName)
+        {
+            string lockFile = LockFileName(fullFileName);
+            if (!File.Exists(lockFile)) return false;
+            try
+            {
+                using var stream = new FileStream(lockFile, FileMode.Open, FileAccess.Read, FileShare.None);
+                return false;
+            }
+            catch (IOException)
+            {
+                return true;
+            }
+        }
+
+        // Named by a hash of the full path, since the command line can give a relative one: a path can be longer than a file
+        // name may be.
+        private static string LockFileName(string fullFileName) =>
+            Path.Combine(ShellPublicVariables.UserSettingsFolderPath, Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(Path.GetFullPath(fullFileName)))) + ".lock");
+
         /// <summary>
         /// Sets up what upstream's XAML sets up besides the window's elements.
         /// </summary>
-        /// <remarks>
-        /// XGoodFit addition:
-        /// <list type="bullet">
-        /// <item><description>The fields of the XAML layout's named anchorables.</description></item>
-        /// <item><description>Window.CommandBindings: WpfCompat's routed command bindings.</description></item>
-        /// <item><description>Window.InputBindings: Avalonia's key bindings for the same commands, with the
-        /// platform's command key for Control (Cmd on macOS).</description></item>
-        /// <item><description>The DragEnter, DragOver, Drop, Closing and Closed handlers.</description></item>
-        /// <item><description>The Project, Tools and Help menus' CompositeCollections.</description></item>
-        /// <item><description>The undo and redo lists' PreviewMouseMove, MouseLeave and
-        /// PreviewMouseLeftButtonUp handlers, and Undo All's and Redo All's MouseLeftButtonUp.</description></item>
-        /// </list>
-        /// </remarks>
+        /// <remarks>XGoodFit addition: see the class remarks, and MainWindow.axaml's note on the anchorables.</remarks>
         private void InitializeBindingsAndHandlers()
         {
             var anchorables = MainDock.Layout.Descendents().OfType<LayoutAnchorable>().ToList();
@@ -2989,7 +3079,7 @@ namespace FrameworkUI
             this.CommandBindings.Add(new CommandBinding(ApplicationCommands.Undo, UndoCommandBinding_Executed, UndoCommandBinding_CanExecute));
             this.CommandBindings.Add(new CommandBinding(ApplicationCommands.Redo, RedoCommandBinding_Executed, RedoCommandBinding_CanExecute));
 
-            KeyModifiers command = Application.Current?.PlatformSettings?.HotkeyConfiguration.CommandModifiers ?? KeyModifiers.Control;
+            KeyModifiers command = ApplicationCommands.CommandKey();
             KeyBindings.Add(new KeyBinding { Gesture = new KeyGesture(Key.N, command | KeyModifiers.Shift), Command = ApplicationCommands.New });
             KeyBindings.Add(new KeyBinding { Gesture = new KeyGesture(Key.O, command | KeyModifiers.Shift), Command = ApplicationCommands.Open });
             KeyBindings.Add(new KeyBinding { Gesture = new KeyGesture(Key.S, command), Command = ApplicationCommands.Save });
@@ -3002,7 +3092,11 @@ namespace FrameworkUI
             DragDrop.AddDragOverHandler(this, MainWindow_DragOver);
             DragDrop.AddDropHandler(this, MainWindow_Drop);
             Closing += MainWindow_Closing;
+            // As in WPF, the windows this one owns aren't told that it closes. Otherwise a dialog would clean up on a Quit
+            // that OnClosing then refuses.
+            ClosingBehavior = WindowClosingBehavior.OwnerWindowOnly;
             Closed += MainWindow_Closed;
+            Closed += (_, _) => _openProjectLock?.Dispose();
 
             _projectMenuItems = new CompositeMenuItems(ProjectMenu, ProjectMenuSeparator) { Items = ProjectMenuItems };
             _toolsMenuItems = new CompositeMenuItems(ToolsMenu, ToolsMenuSeparator) { Items = ToolsMenuItems };
@@ -3032,38 +3126,16 @@ namespace FrameworkUI
             else if (change.Property == HelpMenuItemsProperty) _helpMenuItems.Items = HelpMenuItems;
         }
 
-        /// <summary>
-        /// The dropped files' paths: WPF's <c>DataFormats.FileDrop</c> data, or null if no files were dropped.
-        /// </summary>
-        /// <param name="e">The drag event's data.</param>
-        /// <remarks>XGoodFit addition.</remarks>
+        /// <summary>XGoodFit addition: the dropped files' paths (WPF's <c>DataFormats.FileDrop</c>), or null if no files were dropped.</summary>
         private static string[]? DroppedFiles(DragEventArgs e) =>
             e.DataTransfer?.TryGetFiles()?.Select(file => file.TryGetLocalPath()).OfType<string>().ToArray();
-
-        /// <summary>
-        /// Removes every binding set on <paramref name="target"/>: WPF's <c>BindingOperations.ClearAllBindings</c>.
-        /// </summary>
-        /// <param name="target">The object to clear.</param>
-        /// <remarks>XGoodFit addition: Avalonia has no such call, so each of the object's properties' bindings is disposed of.</remarks>
-        private static void ClearAllBindings(AvaloniaObject target)
-        {
-            var properties = AvaloniaPropertyRegistry.Instance.GetRegistered(target)
-                .Concat(AvaloniaPropertyRegistry.Instance.GetRegisteredAttached(target.GetType()));
-            foreach (AvaloniaProperty property in properties)
-            {
-                BindingOperations.GetBindingExpressionBase(target, property)?.Dispose();
-            }
-        }
 
         /// <summary>
         /// A menu's items around those of a menu item collection: what upstream's CompositeCollections did.
         /// </summary>
         /// <remarks>
-        /// XGoodFit addition. Avalonia has no CompositeCollection. Upstream's Project, Tools and Help menus
-        /// list fixed items around a CollectionContainer for one of the window's menu item collections. Here
-        /// the menu holds the fixed items, and this inserts the collection's items before a given item (or
-        /// at the end), following the collection's changes. As upstream, the collections are the
-        /// properties' default instances, shared by every main window; a closed window lets go of them.
+        /// XGoodFit addition: the menu holds the fixed items, and this inserts the collection's before a given
+        /// item (or at the end) and follows its changes. As upstream, every main window shares the collections.
         /// </remarks>
         private sealed class CompositeMenuItems
         {
@@ -3072,7 +3144,6 @@ namespace FrameworkUI
             private readonly List<MenuItem> _inserted = new List<MenuItem>();
             private ObservableCollection<MenuItem>? _items;
 
-            /// <summary>Inserts a collection's items into <paramref name="menu"/> before <paramref name="before"/>, or at the end.</summary>
             public CompositeMenuItems(MenuItem menu, Control? before)
             {
                 _menu = menu;

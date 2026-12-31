@@ -1,30 +1,17 @@
 <Project Sdk="MSTest.Sdk/3.6.4">
 
   <!--
-    The file-compatibility suite (docs/migration-plan.md, Phase 6). Each test opens and saves one of
-    RMC-BestFit's example projects with the port (src/BestFit/RMC.BestFit.UI), as RMC-BestFit does, and
-    compares the saved file, table by table and cell by cell, with what upstream's WPF RMC-BestFit saves
-    from the same file: Golden/, written by tools/BestFitFileCompat.Wpf on Windows (Golden/README.md).
-    It also checks that the example opens to the in-memory state it opens to in WPF, and that the saved
-    file opens again to that state, with the same differences as in WPF.
+    The file-compatibility suite (docs/migration-plan.md, Phase 6): Golden/README.md says what it does and writes.
+    It needs the example projects (scripts/fetch-sample-data.sh RMC-BestFit). Without them its tests are skipped,
+    unless XGOODFIT_REQUIRE_HECDSS=1, as in CI, makes that a failure. Shared/*.cs also compiles into
+    tools/BestFitFileCompat.Wpf, the WPF side.
 
-    The steps, the description and the comparison are Shared/*.cs, which the WPF tool compiles too. The
-    tests are in category FileCompat and need the example projects (scripts/fetch-sample-data.sh
-    RMC-BestFit). Without them every test is reported as skipped, unless XGOODFIT_REQUIRE_HECDSS=1, as in
-    CI, makes that a failure. Each test writes the port's description and the file it saved to
-    artifacts/filecompat/<rid>/. ChangedFileTests saves a few examples the port changed first, under
-    changed/. tools/BestFitFileCompat.Wpf's open-saved command then opens all of them with upstream's WPF
-    RMC-BestFit (CI's file matrix, Golden/README.md).
+    ReproducibilityReportTests checks when tools/Reproducibility's comparison with RMC-BestFit's results fails.
   -->
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <!--
-      Without the example projects every test is skipped, and a run in which no test ran exits with code 8
-      ("zero tests ran"), which dotnet test would report as a failure. A fresh clone without the sample
-      data should see skipped tests instead, so dotnet test ignores that exit code here.
-    -->
+    <!-- When every test a filter picks is skipped, a run exits with code 8 ("zero tests ran"): not a failure here. -->
     <TestingPlatformCommandLineArguments>$(TestingPlatformCommandLineArguments) --ignore-exit-code 8</TestingPlatformCommandLineArguments>
   </PropertyGroup>
 
@@ -36,7 +23,14 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Compile Include="$(RepositoryRoot)tests/Shared/HeadlessSession.cs" Link="Shared/HeadlessSession.cs" />
+    <Compile Include="$(RepositoryRoot)tests/Framework/OxyPlot.Wpf.Tests/TestApp.cs" Link="Shared/TestApp.cs" />
+    <Using Include="XGoodFit.Testing" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="../../../src/BestFit/RMC.BestFit.UI/RMC.BestFit.UI.csproj" />
+    <ProjectReference Include="../../../tools/Reproducibility/Reproducibility.csproj" />
   </ItemGroup>
 
   <ItemGroup>

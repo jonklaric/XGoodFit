@@ -79,10 +79,6 @@ namespace OxyPlot.Wpf
             nameof(Resolution),
             100);
 
-        /// <summary>
-        /// Initializes static members of the <see cref="FunctionSeries" /> class.
-        /// </summary>
-        /// <remarks>XGoodFit port: registers the property-changed callbacks of the styled properties.</remarks>
         static FunctionSeries()
         {
             FunctionProperty.Changed.AddClassHandler<FunctionSeries>(OnFunctionChanged);

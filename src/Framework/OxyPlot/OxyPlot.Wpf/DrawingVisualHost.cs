@@ -27,8 +27,7 @@ namespace OxyPlot.Wpf
     /// changes; WPF's visual was its child and redrew by itself. Avalonia has no text formatting modes or
     /// ClearType hints, and no SnapsToDevicePixels, so those settings aren't ported. The edge mode
     /// (<see cref="DisableShapeAntiAliasing"/>) is the host's own, which its drawing uses; text stays
-    /// anti-aliased, as in WPF. The bitmap cache needs no scale of its own, as Avalonia's renders at the
-    /// top level's scaling.
+    /// anti-aliased, as in WPF.
     /// </para>
     /// </remarks>
     public class DrawingVisualHost : Control
@@ -43,13 +42,7 @@ namespace OxyPlot.Wpf
         /// </summary>
         public DrawingVisualHost()
         {
-            // XGoodFit port: WPF's text formatting mode and ClearType hints, set here for crisp text,
-            // have no Avalonia equivalents.
-
             this.UseLayoutRounding = true;
-
-            // XGoodFit port: the drawing isn't a child visual; this host draws it (Render), and renders
-            // again when it changes.
             this.visual.Changed += (s, e) => this.InvalidateVisual();
         }
 
@@ -147,6 +140,6 @@ namespace OxyPlot.Wpf
         }
 
         // XGoodFit port: WPF's OnDpiChanged override, which set the bitmap cache's RenderAtScale to the
-        // new monitor's scale, isn't needed: Avalonia's cache follows the top level's scaling itself.
+        // new monitor's scale, isn't needed: no bitmap cache is set (see UseBitmapCache).
     }
 }

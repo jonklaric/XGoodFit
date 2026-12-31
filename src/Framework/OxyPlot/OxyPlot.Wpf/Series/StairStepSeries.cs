@@ -36,10 +36,6 @@ namespace OxyPlot.Wpf
             nameof(VerticalStrokeThickness),
             double.NaN);
 
-        /// <summary>
-        /// Initializes static members of the <see cref="StairStepSeries" /> class.
-        /// </summary>
-        /// <remarks>XGoodFit port: registers the property-changed callbacks of the styled properties.</remarks>
         static StairStepSeries()
         {
             VerticalLineStyleProperty.Changed.AddClassHandler<StairStepSeries>(AppearanceChanged);

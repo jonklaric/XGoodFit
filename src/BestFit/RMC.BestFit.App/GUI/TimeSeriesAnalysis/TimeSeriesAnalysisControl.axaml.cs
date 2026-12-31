@@ -1,10 +1,5 @@
-// XGoodFit port of upstream's GUI/TimeSeriesAnalysis/TimeSeriesAnalysisControl.xaml.cs, as the Univariate view's:
-// the dependency property is an Avalonia styled property with upstream's callback; the XAML's PreviewMouseDown
-// handler and the label's MouseLeftButtonUp handler are added in the constructor (WpfCompat's mouse events), and
-// Avalonia's GetVisualAt is WPF's hit test. The plot hosts take the element's plots with WpfCompat's TakeContent
-// (WPF's Content). Avalonia's XAML can't name grid columns, so upstream's named columns are found by position, and
-// their bindings are Avalonia's reflection bindings. The dispatcher's Post is WPF's BeginInvoke; the annotations'
-// text alignments are Avalonia's; the cursors, colour converter, Point3D and Visibility are WpfCompat's.
+// XGoodFit port of upstream's GUI/TimeSeriesAnalysis/TimeSeriesAnalysisControl.xaml.cs. Each change is noted where
+// it's made, except the plain mappings in docs/porting-guide.md.
 using Numerics.Sampling;
 using OxyPlot.Wpf;
 using OxyPlot;
@@ -268,30 +263,11 @@ namespace RMC_BestFit
         /// </summary>
         private bool _isLoaded = false;
 
-        /// <summary>
-        /// XGoodFit port: upstream's UpperColumn, the time series table's second column (Avalonia's XAML can't name
-        /// a column).
-        /// </summary>
+        // XGoodFit port: upstream's named grid columns that the code uses, which Avalonia's XAML can't name.
         private DataGridTextColumn UpperColumn => (DataGridTextColumn)TimeSeriesTable.Columns[1];
-
-        /// <summary>
-        /// XGoodFit port: upstream's LowerColumn, the time series table's third column.
-        /// </summary>
         private DataGridTextColumn LowerColumn => (DataGridTextColumn)TimeSeriesTable.Columns[2];
-
-        /// <summary>
-        /// XGoodFit port: upstream's PredictiveColumn, the time series table's fourth column.
-        /// </summary>
         private DataGridTextColumn PredictiveColumn => (DataGridTextColumn)TimeSeriesTable.Columns[3];
-
-        /// <summary>
-        /// XGoodFit port: upstream's ModeColumn, the time series table's fifth column.
-        /// </summary>
         private DataGridTextColumn ModeColumn => (DataGridTextColumn)TimeSeriesTable.Columns[4];
-
-        /// <summary>
-        /// XGoodFit port: upstream's StatValueColumn, the summary statistics table's second column.
-        /// </summary>
         private DataGridTextColumn StatValueColumn => (DataGridTextColumn)SummaryStatisticsTable.Columns[1];
 
         /// <summary>
@@ -363,7 +339,6 @@ namespace RMC_BestFit
             // Marshal to UI thread if called from a background thread.
             if (!Dispatcher.CheckAccess())
             {
-                // XGoodFit port: Avalonia's Post is WPF's BeginInvoke.
                 Dispatcher.Post(new Action(() => Element_PropertyChanged(sender, e)));
                 return;
             }

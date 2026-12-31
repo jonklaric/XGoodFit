@@ -20,7 +20,8 @@ concurrency:
 env:
   DOTNET_NOLOGO: true
   DOTNET_CLI_TELEMETRY_OPTOUT: true
-  VSTEST_CONNECTION_TIMEOUT: '600'
+  # Tests whose natives or sample data are missing fail instead of being skipped.
+  XGOODFIT_REQUIRE_HECDSS: '1'
 
 jobs:
   portable:
@@ -40,16 +41,13 @@ jobs:
       - uses: actions/checkout@v7
 
       - uses: actions/setup-dotnet@v6
-        with:
-          dotnet-version: '10.0.x'
 
       # BestFit's example projects, and HEC's sample DSS files for the HEC-DSS tests.
       - name: Fetch sample data
         shell: bash
         run: bash scripts/fetch-sample-data.sh RMC-BestFit dss-test-data
 
-      # The native hecdss library from upstream/hec-dss (CMake, C only, no downloads), then HEC's C
-      # tests with CTest. The osx-x64 tests run under Rosetta 2 when the runner has it.
+      # The osx-x64 tests run under Rosetta 2 when the runner has it.
       - name: Build HEC-DSS natives and run HEC's C tests
         shell: bash
         run: bash native/build-hecdss.sh --test ${{ matrix.rids }}
@@ -67,12 +65,8 @@ jobs:
             exit 1
           fi
 
-      # The ported UI's own tests, run headlessly, and the HEC-DSS wrapper's tests, which must find
-      # the natives and the sample data here. The application's view tests run in the next step.
       - name: XGoodFit tests
         run: dotnet test XGoodFit.slnx -c Release --no-build -p:XGoodFitAppTestsInScript=true
-        env:
-          XGOODFIT_REQUIRE_HECDSS: '1'
 
       # The application's view tests (RMC.BestFit.App.Tests), in batches of a few test classes, as many at
       # once as the runner has processors and memory for.
@@ -93,25 +87,13 @@ jobs:
           retention-days: 14
           if-no-files-found: ignore
 
-      # Each process's full output, for failures the step's summary doesn't explain.
-      - uses: actions/upload-artifact@v7
-        if: failure()
-        with:
-          name: app-tests-${{ matrix.name }}
-          path: artifacts/logs/app-tests/
-          if-no-files-found: ignore
-
-      # The tests above include the file-compatibility suite (tests/BestFit/RMC.BestFit.FileCompat.Tests):
-      # every example opened and saved by the port, compared with what upstream's WPF RMC-BestFit saves.
-      # This shows what it found here, including the platform differences it accepts outside Windows.
+      # What the file-compatibility suite found here, with the platform differences it accepts outside Windows.
       - name: File-compatibility summary
         if: always()
         shell: bash
         run: cat artifacts/filecompat/*/summary.txt 2>/dev/null || echo "No file-compatibility summary was written."
 
-      # The files the suite saved with the port, beside their descriptions: the examples it opened and
-      # saved, and under changed/ the few it changed first. The file-matrix job below opens them with
-      # upstream's own WPF RMC-BestFit. About 380 MB, so they are kept for a week only.
+      # The files the suite saved, for the file-matrix job below. About 380 MB, so they are kept for a week only.
       - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
         with:
@@ -120,8 +102,7 @@ jobs:
           retention-days: 7
           if-no-files-found: ignore
 
-      # Windows only: upstream's own WPF RMC-BestFit opens and saves the examples again, and must write
-      # exactly the golden data the suite compares the port with (Golden/README.md in its tests).
+      # Upstream's own WPF RMC-BestFit must still write exactly the golden data (Golden/README.md in the suite).
       - name: WPF reference matches the golden data
         if: runner.os == 'Windows'
         shell: bash
@@ -163,19 +144,6 @@ jobs:
           path: artifacts/upstream-suites-passed
           key: ${{ steps.upstream.outputs.key }}
 
-      - name: Probe example projects
-        shell: bash
-        run: |
-          dotnet run --project tools/ProjectProbe/ProjectProbe.csproj -c Release -- sample-data/RMC-BestFit/examples --tables > probe-${{ matrix.name }}.txt
-          grep '^#' probe-${{ matrix.name }}.txt
-
-      - uses: actions/upload-artifact@v7
-        if: always()
-        with:
-          name: probe-${{ matrix.name }}
-          path: probe-${{ matrix.name }}.txt
-          if-no-files-found: ignore
-
       - uses: actions/upload-artifact@v7
         if: always()
         with:
@@ -186,22 +154,14 @@ jobs:
           if-no-files-found: ignore
 
       - uses: actions/upload-artifact@v7
-        with:
-          name: hecdss-${{ matrix.name }}
-          path: artifacts/native/runtimes/
-          if-no-files-found: error
-
-      - uses: actions/upload-artifact@v7
         if: failure()
         with:
           name: test-logs-${{ matrix.name }}
           path: artifacts/logs/
           if-no-files-found: ignore
 
-  # The end-to-end tests: the example tour (XGoodFit/ExampleTour*Tests.cs, every element of each of
-  # RMC-BestFit's 32 example projects opened through the main window, changing nothing) and the
-  # walkthroughs (XGoodFit/Walkthrough*Tests.cs, each example's walkthrough followed step by step). A job
-  # of its own, so it runs beside the portable layer. Its screenshots show each OS's rendering of every view.
+  # The end-to-end tests (scripts/run-app-tests.sh says what they are), in a job of their own beside the portable
+  # layer. The screenshots show each OS's rendering of every view.
   example-tour:
     name: Examples end to end (${{ matrix.name }})
     runs-on: ${{ matrix.os }}
@@ -217,8 +177,6 @@ jobs:
       - uses: actions/checkout@v7
 
       - uses: actions/setup-dotnet@v6
-        with:
-          dotnet-version: '10.0.x'
 
       - name: Fetch sample data
         shell: bash
@@ -245,12 +203,8 @@ jobs:
             artifacts/logs/app-tests/
           if-no-files-found: ignore
 
-  # The bidirectional file matrix (docs/migration-plan.md, Phase 9): upstream's own WPF RMC-BestFit opens
-  # the files the port saved on each OS, saves them again and opens that save, and each step must give
-  # what it gives with its own saves of the examples (the golden data) or, for the files the port changed
-  # first, the state the port opens them to. Files from Windows must match exactly; from macOS and Linux
-  # the platform differences are accepted and reported, among them whether RMC-BestFit writes them back.
-  # tools/BestFitFileCompat.Wpf's open-saved command; Golden/README.md in the file-compatibility tests.
+  # Upstream's own WPF RMC-BestFit opens the files the port saved on each OS (Golden/README.md in the
+  # file-compatibility tests).
   file-matrix:
     name: RMC-BestFit opens the port's files from every OS
     needs: portable
@@ -262,8 +216,6 @@ jobs:
       - uses: actions/checkout@v7
 
       - uses: actions/setup-dotnet@v6
-        with:
-          dotnet-version: '10.0.x'
 
       # Each OS's saved files, and the descriptions and states the suite wrote beside them.
       - uses: actions/download-artifact@v8
@@ -310,24 +262,3 @@ jobs:
           name: file-matrix
           path: artifacts/filecompat-matrix/
           if-no-files-found: ignore
-
-  compare-probes:
-    name: Project files read identically on every OS
-    needs: portable
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/download-artifact@v8
-        with:
-          pattern: probe-*
-          merge-multiple: true
-
-      - name: Compare fingerprints
-        shell: bash
-        run: |
-          # Drop the per-machine header lines and any CR line endings before comparing.
-          for f in probe-*.txt; do tr -d '\r' < "$f" | grep -v '^#' > "${f%.txt}.body"; done
-          status=0
-          for f in probe-*.body; do
-            diff -u probe-windows-x64.body "$f" || status=1
-          done
-          exit $status

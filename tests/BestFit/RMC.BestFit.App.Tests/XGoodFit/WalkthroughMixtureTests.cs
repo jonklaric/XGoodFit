@@ -4,19 +4,15 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 using RMC.BestFit.UI;
 using RMC_BestFit;
 using static RMC.BestFit.App.Tests.XGoodFit.UnivariateWalkthroughTesting;
+using static RMC.BestFit.App.Tests.XGoodFit.WalkthroughTesting;
 
 namespace RMC.BestFit.App.Tests.XGoodFit
 {
     /// <summary>
     /// XGoodFit addition: RMC-BestFit's walkthrough "Mixture distributions: latent components and exact zeros"
-    /// (examples/4-univariate-distribution-analysis/4-mixture-analysis/mixture-distribution-examples.md), followed through
-    /// the main window.
+    /// (examples/4-univariate-distribution-analysis/4-mixture-analysis/mixture-distribution-examples.md), followed
+    /// through the main window. docs/walkthrough-coverage/univariate.md maps each claim to its test.
     /// </summary>
-    /// <remarks>
-    /// The frequency figures, the three-Normal fit's trace and the native exports are compared, point for point, by
-    /// <see cref="MixtureAnalysisViewTests.Plots_EqualRmcBestFitsExports_AndTheWalkthroughsFigures"/>.
-    /// docs/walkthrough-coverage/univariate.md maps each claim to its test.
-    /// </remarks>
     [TestClass]
     [DoNotParallelize]
     public sealed class WalkthroughMixtureTests
@@ -25,7 +21,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         private const string ZeroInflatedData = "Mixture of 2 Normals and Zero Inflated - Data";
         private static readonly WalkthroughExample Example = new WalkthroughExample("mixture-distribution-examples");
 
-        /// <summary>Closes the example.</summary>
         [ClassCleanup(ClassCleanupBehavior.EndOfClass)]
         public static void CloseExample() => Example.Close();
 
@@ -43,7 +38,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                     var (view, properties) = Example.Open<InputData, InputDataControl, InputDataPropertiesControl>(name);
                     AssertRecords(Records(view), 100, 1, 100, 0, 0, 0, 0, name);
                     Assert.AreEqual("Value", Shown(properties.UnitLabel), name + ": the unit label");
-                    var values = Enumerable.Range(0, 100).Select(row => Parse(Text(view.ExactDataGrid, row, 1))).ToList();
+                    var values = Enumerable.Range(0, 100).Select(row => UsNumber(Text(view.ExactDataGrid, row, 1))).ToList();
                     Assert.AreEqual(zeros, values.Count(v => v == 0), name + ": the exact zeros");
                     Assert.AreEqual(100 - zeros, values.Count(v => v > 0), name + ": the positive values");
                     Example.CloseDocuments();
@@ -52,11 +47,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         }
 
         /// <summary>
-        /// Steps 1, 2 and 4, the component table and the priors: each fit's components in their saved order (means and
-        /// standard deviations) and masses (the last one the rest of the continuous mass); 5, 8 and 5 free parameters (the
-        /// weights constrained); the zero-inflated fit's zero mass fixed at the data's 0.10, the continuous masses summing to
-        /// 0.90; default flat priors, Jeffreys' rule and no quantile priors; and Select Parameter choosing Weight (w₁) for the
-        /// two-Normal fit.
+        /// Steps 1, 2 and 4, the component table and the priors: each fit's components, weights and free parameters,
+        /// the zero-inflated fit's fixed zero mass, and Select Parameter for the two-Normal fit.
         /// </summary>
         [TestMethod]
         public void Analyses_HaveTheWalkthroughsComponents()
@@ -89,11 +81,11 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                     {
                         string weight = parameters.Single(p => p.Name == $"Weight (w{(char)('₀' + i + 1)})").Mean;
                         AssertAgrees(masses[i], weight, $"{name}: component {i + 1}'s mass");
-                        rest -= Parse(weight);
+                        rest -= UsNumber(weight);
                         roundings += 0.5 * Math.Pow(10, -(weight.Length - weight.IndexOf('.') - 1));
                     }
                     // The last component's mass, which the model derives from the others: within their roundings.
-                    Assert.AreEqual(Parse(masses[^1]), rest, roundings, $"{name}: the last component's mass");
+                    Assert.AreEqual(UsNumber(masses[^1]), rest, roundings, $"{name}: the last component's mass");
                     // The zero mass isn't shown: it's the model's, from the data's share of exact zeros.
                     Assert.AreEqual(zero, element.MixtureDistribution.Mixture.ZeroWeight, 1E-12, name + ": the zero mass");
                     SelectTab(view, "Distribution Results");
@@ -105,9 +97,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         }
 
         /// <summary>
-        /// "Saved component values"' settings and results tables: each fit's chains and thinning, posterior mean parameters,
-        /// DIC, R-hat and ESS, 1% AEP and 90% bounds, with DE-MCzs, seed 12345, 1,750 warmup and 3,500 iterations and 10,000
-        /// draws.
+        /// "Saved component values"' settings and results tables.
         /// </summary>
         [TestMethod]
         public void Analyses_ShowTheSavedResults()
@@ -134,7 +124,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                 var input = Example.Element<InputData>(ZeroInflatedData);
                 var (view, _) = Example.Open<InputDataControl, InputDataPropertiesControl>(input);
                 SelectTab(view, "Histogram Plot");
-                AssertBars(input.HistogramPlot, Figure(Folder + "images/mixture-distribution-examples-zero-input-histogram.plotspec.json.gz"), "the histogram");
+                AssertBars(input.HistogramPlot, SharedControlsTesting.NativePlot(Folder + "images/mixture-distribution-examples-zero-input-histogram.plotspec.json.gz"), "the histogram");
             });
         }
 

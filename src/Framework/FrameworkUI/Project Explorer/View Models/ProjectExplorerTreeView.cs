@@ -65,7 +65,6 @@ namespace FrameworkUI.ProjectExplorer
             newValue.ParentTreeView = thisControl;
             thisControl.Items.Clear();
             thisControl.Items.Add(newValue);
-            // XGoodFit port: no Items.Refresh(); the items follow Items.
             thisControl.UpdateLayout();
 
         }

@@ -6,11 +6,7 @@
     code, so the project opts in to upstream files (Directory.Build.targets): only its ported copies and
     the upstream files listed in UpstreamCompileInclude compile.
 
-    Ported, as RMC-BestFit uses them (decision D10): ProbabilityOrdinatesControl, TimeSeriesTable (with
-    MathEditorControl and NumericEntryDialog), UncertainOrderedTableEditor and
-    DistributionSelectorControl, the row items and types they use, the icon dictionary and the theme.
-
-    Not ported, as nothing BestFit uses needs them:
+    Not ported, as nothing BestFit uses needs them (decision D10):
     - OrderedDataSelectorControl, OrderedDataTableEditor and OrdinateRowItem (BestFit's ordinate grids
       have their own RMC_BestFit.OrdinateRowItem).
     - UncertainOrderedDataSelectorControl, UncertainOrderedDataTableEditor, UncertainTableEditor and
@@ -25,7 +21,6 @@
     embed OxyPlotControls' toolbar, and the first two its properties control.
   -->
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
     <RootNamespace>NumericControls</RootNamespace>
     <AssemblyName>NumericControls</AssemblyName>
     <Nullable>disable</Nullable>

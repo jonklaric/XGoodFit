@@ -1,4 +1,3 @@
-using System.Globalization;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
@@ -44,7 +43,6 @@ internal static class TestSupport
     /// <summary>Shows <paramref name="content"/> in a focused window and lays it out.</summary>
     public static Window Show(Control content, double width = 500, double height = 400)
     {
-        UseAppResources();
         // The clipboard belongs to the window with the focus, which WpfCompat's command manager tracks.
         WpfCompat.Input.CommandManager.InvalidateRequerySuggested();
         var window = new Window { Width = width, Height = height, Content = content };
@@ -57,7 +55,6 @@ internal static class TestSupport
     /// <summary>Runs the jobs the dispatcher has, so layout and posted work are done.</summary>
     public static void Settle()
     {
-        Dispatcher.UIThread.RunJobs();
         Dispatcher.UIThread.RunJobs();
     }
 
@@ -80,7 +77,6 @@ internal static class TestSupport
         grid.GetVisualDescendants().OfType<DataGridCell>()
             .Single(c => c.OwningRow is { } r && r.IsVisible && r.Index == row && c.OwningColumn?.DisplayIndex == column && grid.Columns.Contains(c.OwningColumn));
 
-    /// <summary>The text a cell shows.</summary>
     public static string CellText(DataGrid grid, int row, int column) =>
         Cell(grid, row, column).GetVisualDescendants().OfType<TextBlock>().FirstOrDefault()?.Text ?? "";
 
@@ -100,36 +96,20 @@ internal static class TestSupport
         }
     }
 
-    /// <summary>Presses and releases a key.</summary>
-    public static void Press(this Window window, Key key, RawInputModifiers modifiers = RawInputModifiers.None)
+    public static void Press(this Window window, Key key)
     {
-        window.KeyPress(key, modifiers, PhysicalKey.None, null);
-        window.KeyRelease(key, modifiers, PhysicalKey.None, null);
+        window.KeyPress(key, RawInputModifiers.None, PhysicalKey.None, null);
+        window.KeyRelease(key, RawInputModifiers.None, PhysicalKey.None, null);
         Settle();
     }
-
-    /// <summary>A point of a visual, in its window's coordinates.</summary>
-    public static Point PointOf(this Window window, Visual visual, Point point) => visual.TranslatePoint(point, window)!.Value;
 
     /// <summary>Clicks the left button at a point of a visual (its centre by default).</summary>
-    public static void ClickAt(this Window window, Visual visual, Point? point = null, MouseButton button = MouseButton.Left)
+    public static void ClickAt(this Window window, Visual visual, Point? point = null)
     {
-        Point at = window.PointOf(visual, point ?? new Point(visual.Bounds.Width / 2, visual.Bounds.Height / 2));
-        window.MouseDown(at, button);
-        window.MouseUp(at, button);
+        Point at = visual.TranslatePoint(point ?? new Point(visual.Bounds.Width / 2, visual.Bounds.Height / 2), window)!.Value;
+        window.MouseDown(at, MouseButton.Left);
+        window.MouseUp(at, MouseButton.Left);
         Settle();
-    }
-
-    /// <summary>Runs <paramref name="answer"/> on the next window of type T that opens, once it's ready.</summary>
-    public static IDisposable WhenOpened<T>(Action<T> answer) where T : Window
-    {
-        IDisposable? handler = null;
-        handler = Window.WindowOpenedEvent.AddClassHandler<T>((window, _) =>
-        {
-            handler?.Dispose();
-            Dispatcher.UIThread.Post(() => answer(window), DispatcherPriority.Background);
-        });
-        return handler;
     }
 
     /// <summary>Answers the next message box with its first button, and gives back its text.</summary>
@@ -140,23 +120,4 @@ internal static class TestSupport
             message(window.FindControl<TextBlock>("MessageText")?.Text ?? "");
             window.FindControl<StackPanel>("ButtonPanel")!.Children.OfType<Button>().First().RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
         });
-}
-
-/// <summary>Sets the thread's culture for a test, and restores it.</summary>
-internal sealed class CultureScope : IDisposable
-{
-    private readonly CultureInfo _culture = CultureInfo.CurrentCulture;
-    private readonly CultureInfo _uiCulture = CultureInfo.CurrentUICulture;
-
-    public CultureScope(string name)
-    {
-        CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo(name);
-        CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(name);
-    }
-
-    public void Dispose()
-    {
-        CultureInfo.CurrentCulture = _culture;
-        CultureInfo.CurrentUICulture = _uiCulture;
-    }
 }

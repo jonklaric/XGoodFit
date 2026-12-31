@@ -20,18 +20,13 @@ namespace OxyPlot.Wpf
     /// <remarks>
     /// XGoodFit addition. WPF applies an assembly's generic.xaml by itself (ThemeInfo), so the plot view
     /// and tracker had their templates without any setup. Avalonia finds control themes only in
-    /// resources, so <see cref="PlotViewBase"/> and <see cref="TrackerControl"/> call
-    /// <see cref="EnsureLoaded"/>, which merges the dictionary into the application's resources once.
+    /// resources, so <see cref="PlotViewBase"/> calls <see cref="EnsureLoaded"/>, which merges the
+    /// dictionary into the application's resources once.
     /// It goes first among the merged dictionaries, so it is searched last: as with WPF's theme styles,
     /// a theme the application defines for the same control wins.
     /// </remarks>
     public static class GenericTheme
     {
-        /// <summary>
-        /// The location of the themes.
-        /// </summary>
-        public static readonly Uri Source = new Uri("avares://OxyPlot.Wpf.Shared/Themes/Generic.axaml");
-
         /// <summary>
         /// Whether the themes are in the application's resources.
         /// </summary>
@@ -49,7 +44,7 @@ namespace OxyPlot.Wpf
             }
 
             loaded = true;
-            var themes = (IResourceProvider)AvaloniaXamlLoader.Load(Source);
+            var themes = (IResourceProvider)AvaloniaXamlLoader.Load(new Uri("avares://OxyPlot.Wpf.Shared/Themes/Generic.axaml"));
             application.Resources.MergedDictionaries.Insert(0, themes);
         }
     }

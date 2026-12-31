@@ -6,9 +6,6 @@
     Namespaces mirror WPF's: WpfCompat for System.Windows, WpfCompat.Input for System.Windows.Input.
   -->
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
-    <RootNamespace>WpfCompat</RootNamespace>
-    <AssemblyName>WpfCompat</AssemblyName>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>

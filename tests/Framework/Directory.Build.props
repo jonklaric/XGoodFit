@@ -1,0 +1,27 @@
+<Project>
+
+  <!-- What every test project in this folder has. -->
+  <Import Project="../../Directory.Build.props" />
+
+  <PropertyGroup>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia.HarfBuzz" />
+    <PackageReference Include="Avalonia.Headless" />
+    <PackageReference Include="Avalonia.Skia" />
+    <PackageReference Include="Avalonia.Themes.Simple" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The shared helpers, and the application for the headless session unless the project has its own TestApp.cs. -->
+    <Compile Include="$(RepositoryRoot)tests/Shared/*.cs" LinkBase="Shared" />
+    <Compile Remove="$(RepositoryRoot)tests/Shared/TestApp.cs" Condition="Exists('$(MSBuildProjectDirectory)/TestApp.cs')" />
+    <Using Include="XGoodFit.Testing" />
+    <Using Include="XGoodFit.Testing.WindowAnswers" Static="true" />
+    <AssemblyAttribute Include="Microsoft.VisualStudio.TestTools.UnitTesting.DoNotParallelize" />
+  </ItemGroup>
+
+</Project>

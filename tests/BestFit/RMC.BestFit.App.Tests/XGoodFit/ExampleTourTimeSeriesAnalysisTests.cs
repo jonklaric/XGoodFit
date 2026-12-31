@@ -2,10 +2,7 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 namespace RMC.BestFit.App.Tests.XGoodFit
 {
-    /// <summary>
-    /// XGoodFit addition: the example tour (<see cref="ExampleTour"/>) of the Time Series Analysis (examples/7-time-series-analysis) examples: every element of
-    /// each project, through the main window, changes nothing.
-    /// </summary>
+    /// <summary>XGoodFit addition: the <see cref="ExampleTour"/> of examples/7-time-series-analysis.</summary>
     [TestClass]
     [DoNotParallelize]
     public sealed class ExampleTourTimeSeriesAnalysisTests

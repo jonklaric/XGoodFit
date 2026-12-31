@@ -17,7 +17,6 @@ namespace OxyPlot.Wpf.Tests;
 [TestClass]
 public sealed class RenderingTests
 {
-    /// <summary>Shows a plot in a window and returns a frame of it.</summary>
     internal static (Window Window, WriteableBitmap Frame) Show(Plot plot, double width = 640, double height = 480)
     {
         var window = new Window { Width = width, Height = height, Content = plot };
@@ -27,7 +26,6 @@ public sealed class RenderingTests
         return (window, frame);
     }
 
-    /// <summary>Counts the frame's pixels close to <paramref name="color"/>.</summary>
     internal static int CountPixels(WriteableBitmap frame, Color color, int tolerance = 40)
     {
         using var buffer = frame.Lock();

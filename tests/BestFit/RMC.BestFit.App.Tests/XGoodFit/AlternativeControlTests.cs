@@ -15,11 +15,8 @@ using static RMC.BestFit.App.Tests.XGoodFit.SharedControlsTesting;
 namespace RMC.BestFit.App.Tests.XGoodFit
 {
     /// <summary>
-    /// XGoodFit addition: the shared AlternativeControl (GUI/Support/Controls), on its own. Upstream's
-    /// AlternativeControlRefreshTests checks it through each analysis view that hosts it, which are ported after
-    /// it: these run the same checks on the selector directly (a result or status notification from a worker
-    /// thread refreshes a checked comparison once, on the selector's dispatcher; a queued one can't revive a stale
-    /// comparison; rebinding doesn't duplicate subscriptions), and the list's contents and order.
+    /// XGoodFit addition: the contents, order and type filter of the shared AlternativeControl's list
+    /// (GUI/Support/Controls). Upstream's AlternativeControlRefreshTests checks its refreshes.
     /// </summary>
     [TestClass]
     [DoNotParallelize]
@@ -27,71 +24,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
     {
         [TestCleanup]
         public void Cleanup() => WpfTestHost.ReleaseResources();
-
-        [STATestMethod]
-        [DataRow("AnalysisResults")]
-        [DataRow("IsEstimated")]
-        public void WorkerNotification_RefreshesTheComparison_OnTheSelectorsDispatcher(string propertyName)
-        {
-            using var fixture = new Fixture();
-            int owningThread = Environment.CurrentManagedThreadId;
-            int callbackThread = -1;
-            int calls = 0;
-            fixture.Selector.AnalysisAdded += _ => { callbackThread = Environment.CurrentManagedThreadId; calls++; };
-            fixture.Item.IsChecked = true;
-            Assert.AreEqual(1, calls, "Checking an alternative notifies synchronously on the owning thread.");
-            calls = 0;
-
-            OnWorkerThread(() => fixture.Notify(propertyName));
-            Assert.AreEqual(0, calls, "the worker's notification waits for the selector's dispatcher");
-            WpfTestHost.DrainDispatcher();
-
-            Assert.AreEqual(1, calls, "One source notification produces one comparison refresh.");
-            Assert.AreEqual(owningThread, callbackThread);
-        }
-
-        [STATestMethod]
-        [DataRow("Uncheck")]
-        [DataRow("Remove")]
-        [DataRow("ClearOwner")]
-        [DataRow("ReplaceOwner")]
-        public void QueuedNotification_IgnoresAStaleComparison(string change)
-        {
-            using var fixture = new Fixture();
-            fixture.Item.IsChecked = true;
-            int calls = 0;
-            fixture.Selector.AnalysisAdded += _ => calls++;
-            OnWorkerThread(() => fixture.Notify(nameof(IAnalysisElement.AnalysisResults)));
-
-            switch (change)
-            {
-                case "Uncheck": fixture.Item.IsChecked = false; break;
-                case "Remove": fixture.Collection.Remove(fixture.Alternative); break;
-                case "ClearOwner": fixture.Selector.Element = null; break;
-                case "ReplaceOwner": fixture.Selector.Element = new MixtureAnalysis("Replacement", fixture.Collection); break;
-                default: throw new ArgumentOutOfRangeException(nameof(change));
-            }
-            WpfTestHost.DrainDispatcher();
-            Assert.AreEqual(0, calls, "A completed background update must not resurrect an old comparison.");
-        }
-
-        [STATestMethod]
-        public void Rebinding_RefreshesACheckedAlternativeOnce()
-        {
-            using var fixture = new Fixture();
-            var owner = fixture.Selector.Element;
-            for (int i = 0; i < 3; i++)
-            {
-                fixture.Selector.Element = null;
-                fixture.Selector.Element = owner;
-            }
-            fixture.Selector.AnalysisList[0].IsChecked = true;
-            int calls = 0;
-            fixture.Selector.AnalysisAdded += _ => calls++;
-            OnWorkerThread(() => fixture.Notify(nameof(IAnalysisElement.AnalysisResults)));
-            WpfTestHost.DrainDispatcher();
-            Assert.AreEqual(1, calls);
-        }
 
         [STATestMethod]
         public void List_ShowsTheOtherAnalyses_AsUpstreamOrdersThem()
@@ -153,52 +85,24 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         }
 
         /// <summary>
-        /// Runs an action on a thread of its own and waits for it. (Upstream's test uses
-        /// <c>Task.Run(…).GetAwaiter().GetResult()</c>; the headless session's UI thread is a thread-pool thread, so
-        /// .NET runs such a task inline on it, and the notification wouldn't come from another thread.)
-        /// </summary>
-        private static void OnWorkerThread(Action action)
-        {
-            Exception failure = null;
-            var thread = new System.Threading.Thread(() =>
-            {
-                try { action(); }
-                catch (Exception ex) { failure = ex; }
-            });
-            thread.Start();
-            thread.Join();
-            if (failure != null) throw new AssertFailedException("The worker thread failed: " + failure);
-        }
-
-        /// <summary>
         /// A selector on an analysis whose collection holds others (stored without SQLite, as upstream's test does).
         /// </summary>
         private sealed class Fixture : IDisposable
         {
-            private static readonly MethodInfo RaisePropertyChange =
-                typeof(ElementBase).GetMethod("RaisePropertyChange", BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance);
-
             internal Fixture(params string[] alternatives)
             {
                 WpfTestHost.EnsureResources();
                 Collection = new UnivariateAnalysisCollection(BestFitProject.GetInstance());
                 var owner = new MixtureAnalysis("Current", Collection, false);
-                var stored = (alternatives.Length == 0 ? new[] { "Alternative" } : alternatives)
-                    .Select(name => (IElement)new MixtureAnalysis(name, Collection, false)).ToArray();
+                var stored = alternatives.Select(name => (IElement)new MixtureAnalysis(name, Collection, false)).ToArray();
                 Store(Collection, stored);
-                Alternative = (IAnalysisElement)stored[0];
                 Selector = new AlternativeControl { Element = owner };
                 Assert.AreEqual(stored.Length, Selector.AnalysisList.Count);
-                Item = Selector.AnalysisList[0];
             }
 
             internal ElementCollectionBase Collection { get; }
 
-            internal IAnalysisElement Alternative { get; }
-
             internal AlternativeControl Selector { get; }
-
-            internal AnalysisAlternativeItem Item { get; }
 
             internal static void Store(ElementCollectionBase collection, params IElement[] elements)
             {
@@ -216,9 +120,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                     .Invoke(Collection, new object[] { analysis });
                 return analysis;
             }
-
-            // Raises a result or status notification through the element-to-selector event chain.
-            internal void Notify(string propertyName) => RaisePropertyChange.Invoke(Alternative, new object[] { propertyName, false });
 
             public void Dispose()
             {

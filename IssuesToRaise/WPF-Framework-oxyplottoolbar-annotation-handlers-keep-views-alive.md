@@ -8,7 +8,7 @@
 
 ## Summary
 
-When the toolbar's `Plot` is set, it wires each of the plot's annotations for dragging: it adds lambdas to the annotation's internal `MouseDown`, `MouseMove` and `MouseUp` events, and does the same for annotations added later. The lambdas capture the toolbar. When the toolbar's `Plot` changes or the toolbar unloads, it removes its handlers from the plot model and the annotation collection, but not from the annotations. So each annotation holds every toolbar that ever showed its plot, and each toolbar holds its parent view.
+When the toolbar's `Plot` is set, it wires each of the plot's annotations for dragging: it adds lambdas to the annotation's internal `MouseDown`, `MouseMove` and `MouseUp` events, and does the same for annotations added later. The lambdas capture the toolbar. When the toolbar's `Plot` changes, it removes its handlers from the old plot's model and annotation collection, but not from the annotations. When it unloads, it removes only its theme handler. So each annotation holds every toolbar that ever showed its plot, and each toolbar holds its parent view.
 
 In an application where the plot outlives the view, as in RMC-BestFit, whose plots belong to the elements and are kept by each element's `PlotUndoManager`, every view that showed an annotated plot stays in memory, with its grids and plots, until the element goes. Many of RMC-BestFit's default plots have annotations: the ACF and PACF plots' confidence lines, the Input Data view's threshold diagnostics, and lines on the Time Series, Rating Curve and Time Series Analysis plots.
 
@@ -44,23 +44,23 @@ Keep the handlers the toolbar adds, and remove them when it lets go of the plot:
 
 ```csharp
 // one record per wired annotation
-private readonly List<(OxyPlot.Annotations.Annotation Target, EventHandler<OxyMouseDownEventArgs> Down,
+private readonly List<(Wpf.Annotation Annotation, OxyPlot.Annotations.Annotation Target, EventHandler<OxyMouseDownEventArgs> Down,
     EventHandler<OxyMouseEventArgs> Move, EventHandler<OxyMouseEventArgs> Up)> _annotationHandlers = new();
 
-private void DetachAnnotationHandlers()
+private void DetachAnnotationHandlers(Func<Wpf.Annotation, bool> which)
 {
-    foreach (var h in _annotationHandlers)
+    foreach (var h in _annotationHandlers.Where(h => which(h.Annotation)).ToList())
     {
         h.Target.MouseDown -= h.Down;
         h.Target.MouseMove -= h.Move;
         h.Target.MouseUp -= h.Up;
+        _annotationHandlers.Remove(h);
+        _annotationsWithMouseHandlers.Remove(h.Annotation);
     }
-    _annotationHandlers.Clear();
-    _annotationsWithMouseHandlers.Clear();
 }
 ```
 
-Call it in `InitializePlot`'s old-plot branch, in `Unloaded` (re-wiring in `Loaded` if the plot is still set), and for annotations removed from the collection (`e.OldItems`, and `Reset`). Or route the three events through one weak handler per annotation. No compatibility risk: dragging works the same on the current plot.
+Call it for every annotation in `InitializePlot`'s old-plot branch, and for only the removed ones when the collection changes (`e.OldItems`; after a `Reset`, those no longer in the collection), so that the others can still be dragged. `Unloaded` needs it for every annotation too, with the removal of the plot's other handlers (model, collection and layout), and `Loaded` then wires them all again if the plot is still set. Or route the three events through one weak handler per annotation. No compatibility risk: dragging works the same on the current plot.
 
 ## How XGoodFit handles it
 

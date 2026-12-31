@@ -33,7 +33,6 @@ namespace NumericControls
         public NumericEntryDialog()
         {
             InitializeComponent();
-            // XGoodFit port: Avalonia has no ContentRendered; Opened comes when the window shows.
             Opened += Window_ContentRendered;
         }
 

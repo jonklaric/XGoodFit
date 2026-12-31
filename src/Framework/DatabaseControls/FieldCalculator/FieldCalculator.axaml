@@ -1,9 +1,5 @@
 <!--
     XGoodFit port of upstream's FieldCalculator/FieldCalculator.xaml:
-    - The window's Style is its Theme. ToolTip is ToolTip.Tip and Visibility="Collapsed" is IsVisible="False"
-      (the code-behind shows them with WpfCompat's Visibility).
-    - The radio buttons' Checked handlers, the text box's TextChanged (as TextChanging) and the list's
-      MouseDoubleClick are added in the code-behind: Avalonia has none of those attributes.
     - Grid columns can't be named in Avalonia; the code-behind reaches FunctionsColumn through its grid.
     - The preview grid is GenericControls' CopyPasteDataGrid (ProDataGrid): RowStyle and CellStyle are
       RowTheme and CellTheme, based on Themes' ports of WPF's default row and cell themes, which upstream's

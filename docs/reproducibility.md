@@ -95,7 +95,7 @@ except for values that can be near zero:
 | Monte Carlo | ≤ 50 %, in a Monte Carlo value | A rounding difference changed which MCMC proposals were accepted, which bootstrap replicates' optimizers took another path, or where a differential-evolution search stopped: a different draw from the same distribution. |
 | since saved | anything, against the saved results | RMC-BestFit 2.0.1's own rerun differs from the saved results too: what RMC-BestFit computes has changed since the example was saved. Needs RMC-BestFit's run; without it, such differences are unexplained. |
 | known issue | anything, in one analysis on one platform | An unexplained difference already explained as an upstream issue, listed in `tools/Reproducibility/KnownIssues.cs` with its issue. Reported, with the issue, but doesn't fail the check; the same difference anywhere else still does. Remove the entry when the issue is fixed. |
-| unexplained | anything else | A deterministic value more than 1e-6 apart, an optimizer's more than 1e-3, a Monte Carlo value more than 50 %, a value one side has and the other hasn't, a rerun that fails, or saved results that two runs read differently (beyond rounding, in values computed from them). **Fails the check.** |
+| unexplained | anything else | A deterministic value more than 1e-6 apart, an optimizer's more than 1e-3, a Monte Carlo value more than 50 %, a value one side has and the other hasn't, a rerun that fails, saved results that two runs read differently (beyond rounding, in values computed from them), an analysis that only some runs find estimated in the project, or any difference at all between XGoodFit's Windows run and RMC-BestFit's. **Fails the check.** |
 
 The 50 % bound isn't a statement about Monte Carlo error, which is a few percent at most in the analyses' limits: it
 only stops a value that is no longer the same quantity from passing as Monte Carlo. The report lists the largest
@@ -125,17 +125,13 @@ several times to keep several. Runs split this way add up in the report. `--limi
 analysis's rerun that takes longer and lists it as skipped; none does. `compare --baseline <rid>` picks the run the
 others are compared with (default XGoodFit's `win-x64`).
 
-The upstream suites: `bash scripts/run-upstream-tests.sh` (every push's) and `bash scripts/run-upstream-tests.sh
---verification [FILTER]` (the verification suite, or the part a test filter selects).
-
 In CI, the [Reproducibility workflow](../.github/workflows/reproducibility.yml) runs every Monday and by hand (Actions,
 Reproducibility, Run workflow; its `only` input passes `--only`). A Monday on which nothing the results depend on
 has changed since the last run is skipped, but for the month's first, which catches a change in .NET or the runners. It reruns the examples with XGoodFit on windows-latest,
 ubuntu-latest, macos-latest (arm64) and macos-15-intel (x64, GitHub's last Intel image, until the macOS 15 images
-retire in 2027), and with RMC-BestFit 2.0.1 on windows-latest, each in two parts of about equal length: the Bayesian
-univariate examples, and the rest. It runs the verification suite on the same four OSes in two parts too (its
-Univariate tests, and the rest). Its report job writes the report's summary and notable cases to the run's summary, and
-all of it, with every run's JSON, to the `reproducibility-report` artifact. It fails if anything is unexplained.
+retire in 2027), and with RMC-BestFit 2.0.1 on windows-latest, and runs the verification suite on the same four OSes.
+The report's summary and notable cases are in the run's summary, and all of it, with every run's JSON, in the
+`reproducibility-report` artifact. The workflow fails if anything is unexplained.
 
 ## Findings
 
@@ -206,14 +202,13 @@ Three are listed, not compared: "B17C Example #3" (Bulletin 17C Bayesian example
     reports Success on Windows but its evaluation limit on Linux
     (`IssuesToRaise/RMC-BestFit-b17c-penalized-gmm-stops-at-tolerance-or-evaluation-limit.md`). Example #7's ERL,
     computed from the fit's covariance, moves 4e-5 for a 7e-7 move in the fit.
-- **macOS agrees with Windows as Linux does, except for one analysis on Intel.** On CI's macOS arm64 runner every
-  analysis falls in the same classes as on Linux. On the macOS x64 runner, Blakely Mountain Dam's "Systematic +
-  Historical + QPen" (the metric project) converges to another solution of its penalized GMM. Its skew is 0.0018
-  instead of −0.1797, its 1% AEP flow 5.5% higher, its 1-in-a-million flow 35% higher, and its AIC 1.43 worse. The
-  optimizer still reports Success. It's RMC-BestFit's own Bulletin 17C code meeting Apple's maths library on Intel,
-  not the port, so it was listed as a known issue (`tools/Reproducibility/KnownIssues.cs`). It has since been traced to
-  a fault in Numerics 2.2.0 that makes a false minimum near zero skew
-  (`IssuesToRaise/RMC-BestFit-b17c-conditional-moments-wrong-near-zero-skew.md`), and 2.3.0 fixes it.
+- **macOS agrees with Windows much as Linux does, except for one analysis on Intel.** On CI's macOS x64 runner, Blakely
+  Mountain Dam's "Systematic + Historical + QPen" converges to another solution of its penalized GMM: its 1% AEP flow is
+  5.5% higher and its 1-in-a-million flow 35% higher, and the optimizer still reports Success. It's RMC-BestFit's own
+  code meeting Apple's maths library, not the port, so it was listed as a known issue
+  (`tools/Reproducibility/KnownIssues.cs`). It has since been traced to a fault in Numerics 2.2.0 that makes a false
+  minimum near zero skew (`IssuesToRaise/RMC-BestFit-b17c-conditional-moments-wrong-near-zero-skew.md`), and 2.3.0
+  fixes it.
 - **Against the saved results, RMC-BestFit 2.0.1 itself differs wherever an analysis was saved by an earlier build.**
   The projects were last saved by builds from 2.0 Beta-4 (May 2026) to 2.0.1 (October 2026). The six projects saved by
   2.0.1 in October reproduce exactly but for two DICs (4e-6, `sum-two-normals`); the others' analyses differ where they

@@ -391,12 +391,8 @@
     - The editing TextBox style that upstream puts in the cell template's resources never reaches an
       editor (WPF and ProDataGrid give each column's editor its own style), so it isn't ported.
       DataGridEditingTextBoxStyle, which columns set, is.
-    - Column header styles set ColumnHeaderContent.Template where upstream sets ContentTemplate, which
-      ProDataGrid binds to the column's HeaderTemplate (see Themes' DataGrid.axaml).
-    - Thumbs aren't in the header templates: ProDataGrid resizes columns from the header's edges, and
-      its rows don't resize. The gripper styles are kept for code that uses the keys.
-    - IsKeyboardFocusWithin on a cell is :focus and :focus-within, Selector.IsSelectionActive is
-      WpfSelector.IsSelectionActive, and IsMouseOver is :pointerover (see Themes' DataGrid.axaml).
+    - Header content templates, header thumbs and the cells' focus, selection and mouse conditions are as in
+      Themes' DataGrid.axaml. Rows don't resize, so the gripper styles aren't ported either.
     -->
 
     <!-- ═══════════════════════════════════════════════════════════════════════════ -->
@@ -405,6 +401,8 @@
 
     <!-- Selectable DataGrid Cell Style shared by grid-level and manual column styles -->
     <ControlTheme x:Key="SelectableDataGridCellStyle" TargetType="DataGridCell">
+        <!-- XGoodFit port: from WPF's own cell style. Without a background only the cell's text takes the mouse. -->
+        <Setter Property="Background" Value="Transparent"/>
         <Setter Property="Foreground" Value="{Binding Foreground, RelativeSource={RelativeSource AncestorType=DataGridRow}}"/>
         <Setter Property="BorderThickness" Value="0"/>
         <Setter Property="FocusAdorner" Value="{x:Null}"/>
@@ -482,30 +480,6 @@
     <!-- ═══════════════════════════════════════════════════════════════════════════ -->
     <!-- DATAGRID COLUMN AND ROW HEADER STYLES                                        -->
     <!-- ═══════════════════════════════════════════════════════════════════════════ -->
-
-    <!-- Column Header Gripper Style for resizing columns -->
-    <ControlTheme x:Key="ColumnHeaderGripperStyle" TargetType="Thumb">
-        <Setter Property="Width" Value="2"/>
-        <Setter Property="Background" Value="Transparent"/>
-        <Setter Property="Cursor" Value="SizeWestEast"/>
-        <Setter Property="Template">
-            <ControlTemplate>
-                <Border Background="Transparent" Padding="{TemplateBinding Padding}"/>
-            </ControlTemplate>
-        </Setter>
-    </ControlTheme>
-
-    <!-- Row Header Gripper Style for resizing rows -->
-    <ControlTheme x:Key="RowHeaderGripperStyle" TargetType="Thumb">
-        <Setter Property="Height" Value="2"/>
-        <Setter Property="Background" Value="Transparent"/>
-        <Setter Property="Cursor" Value="SizeNorthSouth"/>
-        <Setter Property="Template">
-            <ControlTemplate>
-                <Border Background="Transparent" Padding="{TemplateBinding Padding}"/>
-            </ControlTemplate>
-        </Setter>
-    </ControlTheme>
 
     <!-- Theme-aware Column Header Style with gradient background and hover effects -->
     <ControlTheme x:Key="ColumnHeaderStyle" TargetType="DataGridColumnHeader">

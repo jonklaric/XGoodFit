@@ -175,7 +175,8 @@ namespace GenericControls
         /// <returns>An array of default invalid name characters.</returns>
         public static char[] GetDefaultInvalidCharacters()
         {
-            var invalidCharsList = new List<char>(System.IO.Path.GetInvalidFileNameChars());
+            // XGoodFit port: Windows' invalid characters on every OS, or a name given elsewhere is invalid there.
+            var invalidCharsList = new List<char>(FileNames.InvalidCharacters);
             invalidCharsList.Add('\'');
             invalidCharsList.Add('[');
             invalidCharsList.Add(']');

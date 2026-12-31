@@ -25,9 +25,7 @@ namespace RMC_BestFit
     /// <remarks>
     /// XGoodFit port: Avalonia's desktop lifetime raises Startup and closes with the main window
     /// (<see cref="OnFrameworkInitializationCompleted"/>), and its dispatcher reports unhandled
-    /// exceptions. Files to open come from <see cref="FileOpenRequests"/>: the command line, as
-    /// upstream's, and the files Finder opens on macOS. Updates are XGoodFit's own, through Velopack
-    /// (<see cref="VelopackUpdateService"/>).
+    /// exceptions.
     /// </remarks>
     public partial class App : Application
     {
@@ -35,10 +33,6 @@ namespace RMC_BestFit
         /// The RMC-BestFit version projects record (BestFitProject.SoftwareVersion), as RMC-BestFit 2.0.1's,
         /// so that files stay compatible both ways.
         /// </summary>
-        /// <remarks>
-        /// XGoodFit port: the window title and About box show XGoodFit's own version,
-        /// <see cref="XGoodFitVersion"/>, where upstream's show this one.
-        /// </remarks>
         internal const string ProductVersion = "2.0.1";
         internal const string ProductVersionDate = "October 2026";
 
@@ -139,21 +133,30 @@ namespace RMC_BestFit
             }
 
             // If the file is opened from the command line, then open from file
-            // XGoodFit port: FileOpenRequests reads the command line as upstream did here (one argument
-            // from a file manager, or several joined with spaces), and adds the files macOS's Finder
-            // opens, now and while the application runs. As upstream, a file opened from the command
-            // line that another copy has open ends this copy.
-            if (_fileOpenRequests != null)
-            {
-                _fileOpenRequests.FilesOpened += (_, request) =>
-                {
-                    string fullFileName = request.Paths.LastOrDefault(path => path.EndsWith(FrameworkUI.ShellPublicVariables.SoftwareExtension, StringComparison.OrdinalIgnoreCase));
-                    if (fullFileName != null)
-                        mainWindow.OpenRecentProject(fullFileName, request.Source == FileOpenSource.CommandLine);
-                };
-            }
+            // XGoodFit port: FileOpenRequests reads the command line as upstream did here, and adds the files macOS's
+            // Finder opens. As upstream, a command-line file that another copy has open ends this copy.
+            _fileOpenRequests.FilesOpened += (_, request) => OpenFiles(mainWindow, request);
 
             mainWindow.Show();
+        }
+
+        /// <summary>XGoodFit addition: opens the last project among the files the operating system asks for.</summary>
+        /// <param name="mainWindow">The main window.</param>
+        /// <param name="request">The files.</param>
+        internal static void OpenFiles(FrameworkUI.MainWindow mainWindow, FileOpenEventArgs request)
+        {
+            string fullFileName = request.Paths.LastOrDefault(path => path.EndsWith(FrameworkUI.ShellPublicVariables.SoftwareExtension, StringComparison.OrdinalIgnoreCase));
+            // macOS also sends the file its command line names, which a version 1.0 project's question may be about.
+            if (fullFileName == null || fullFileName == mainWindow.ProjectNode.Project.FullFileName) return;
+            // macOS opens files in the running application, where Windows starts another copy. A run works on the
+            // open project, and so may what a dialog was opened for.
+            if (FrameworkUI.ShellPublicVariables.SimulationInProgress || FrameworkUI.ShellPublicVariables.CompactionInProgress || Modal.IsWaiting)
+            {
+                GenericControls.MessageBox.Show($"'{Path.GetFileName(fullFileName)}' can't be opened while an analysis is running or a dialog is open.",
+                    "Open Project", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+            mainWindow.OpenRecentProject(fullFileName, request.Source == FileOpenSource.CommandLine);
         }
 
         /// <summary>
@@ -196,7 +199,7 @@ namespace RMC_BestFit
             // Create and Show the Main Window
             // XGoodFit port: the tree item style is a control theme, the node's Theme.
             FrameworkUI.MainWindow mainWindow = new FrameworkUI.MainWindow();
-            mainWindow.ProjectNode = new MainProjectNode(project) { Theme = (ControlTheme)Current!.FindResource("TreeViewItemStyle") };
+            mainWindow.ProjectNode = new MainProjectNode(project) { Theme = (ControlTheme)Current.FindResource("TreeViewItemStyle") };
 
             // Sync theme warning suppression from persisted settings to OxyPlotThemeManager
             OxyPlotControls.OxyPlotThemeManager.SuppressThemeChangeWarning = FrameworkUI.UserSettings.SuppressThemeChangeWarning;
@@ -242,10 +245,7 @@ namespace RMC_BestFit
         /// <returns>The checksum-enforcing update options for the running application version.</returns>
         /// <remarks>
         /// Keeping release-sensitive updater values in one factory makes their consistency directly testable.
-        /// XGoodFit port: XGoodFit's own releases (XGoodFitUpdateRepository in Directory.Build.props), with
-        /// the version read as upstream's ResolveCurrentVersion read it, or the installed package's
-        /// (<see cref="VelopackUpdateService.CreateOptions"/>). Velopack finds the packages, so there's no
-        /// asset name pattern, backup or executable name to give.
+        /// XGoodFit port: XGoodFit's own releases, which Velopack finds (<see cref="VelopackUpdateService.CreateOptions"/>).
         /// </remarks>
         internal static UpdateOptions CreateUpdateOptions() => VelopackUpdateService.CreateOptions();
 
@@ -304,8 +304,6 @@ namespace RMC_BestFit
         }
 
         /// <summary>Loads a bitmap from the application's resources.</summary>
-        /// <param name="uri">The resource's avares URI.</param>
-        /// <returns>The bitmap.</returns>
         private static Bitmap LoadBitmap(string uri)
         {
             using Stream stream = AssetLoader.Open(new Uri(uri));

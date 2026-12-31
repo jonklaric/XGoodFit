@@ -8,8 +8,6 @@ using Avalonia.Threading;
 using WpfCompat;
 using Avalonia.Controls;
 using Avalonia.Data;
-using Avalonia.Data.Converters;
-using WpfCompat.Data;
 using IMultiValueConverter = WpfCompat.Data.IMultiValueConverter;
 using Avalonia.Media;
 using WpfCompat.Media;

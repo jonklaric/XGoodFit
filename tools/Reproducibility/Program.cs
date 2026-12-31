@@ -1,18 +1,7 @@
 using System.Globalization;
 using Reproducibility;
 
-// The numerical reproducibility tool (docs/reproducibility.md).
-//
-//   Reproducibility list <examples> [--only <text>]...
-//       Lists the analyses of the example projects under <examples>, and whether each project holds it as estimated.
-//   Reproducibility run <examples> --out <file.json> [--only <text>]... [--limit <minutes>]
-//       Estimates again every analysis the projects hold as estimated, and writes the saved and the new results.
-//   Reproducibility compare <file.json or folder>... --report <report.md> [--baseline <rid>]
-//       Compares the runs of several machines; exits with 1 if any analysis is unexplained.
-//
-// --only keeps the analyses whose "<example path> | <analysis name>" contains the text (ignoring case); give it several
-// times to keep several. --limit cancels an analysis's rerun after that many minutes (default 10), and lists it as
-// skipped.
+// The numerical reproducibility tool: docs/reproducibility.md, and Usage below for its commands.
 
 Console.Out.NewLine = "\n";
 CultureInfo.DefaultThreadCurrentCulture = CultureInfo.DefaultThreadCurrentUICulture = CultureInfo.InvariantCulture;

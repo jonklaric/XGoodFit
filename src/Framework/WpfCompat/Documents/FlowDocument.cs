@@ -28,9 +28,6 @@ public sealed class FlowDocument
         ContentEnd = new TextPointer(this, isStart: false);
     }
 
-    /// <summary>Creates a document with one block.</summary>
-    public FlowDocument(Block block) : this() => Blocks.Add(block);
-
     /// <summary>The document's paragraphs.</summary>
     public ObservableCollection<Block> Blocks { get; } = new();
 
@@ -107,10 +104,7 @@ public sealed class TextPointer
     internal bool IsStart { get; }
 }
 
-/// <summary>
-/// WPF's <c>TextRange</c> over a whole <see cref="FlowDocument"/>: its text, which setting replaces
-/// with one paragraph.
-/// </summary>
+/// <summary>WPF's <c>TextRange</c> over a whole <see cref="FlowDocument"/>.</summary>
 public sealed class TextRange
 {
     private readonly FlowDocument _document;
@@ -150,18 +144,6 @@ public abstract class Block
 
     /// <summary>The block's font weight, or null for the document's.</summary>
     public FontWeight? FontWeight { get; set; }
-
-    /// <summary>The block's font style, or null for the document's.</summary>
-    public FontStyle? FontStyle { get; set; }
-
-    /// <summary>The block's font, or null for the document's.</summary>
-    public FontFamily? FontFamily { get; set; }
-
-    /// <summary>The block's text colour, or null for the document's.</summary>
-    public IBrush? Foreground { get; set; }
-
-    /// <summary>The block's text alignment.</summary>
-    public TextAlignment TextAlignment { get; set; } = TextAlignment.Left;
 }
 
 /// <summary>A paragraph of inlines, as WPF's <c>Paragraph</c>.</summary>
@@ -190,35 +172,12 @@ public sealed class Paragraph : Block
 /// <summary>A piece of a paragraph, as WPF's <c>Inline</c>.</summary>
 public abstract class Inline
 {
-    /// <summary>The inline's font size, or NaN for its paragraph's.</summary>
-    public double FontSize { get; set; } = double.NaN;
-
-    /// <summary>The inline's font weight, or null for its paragraph's.</summary>
-    public FontWeight? FontWeight { get; set; }
-
-    /// <summary>The inline's font style, or null for its paragraph's.</summary>
-    public FontStyle? FontStyle { get; set; }
-
-    /// <summary>The inline's font, or null for its paragraph's.</summary>
-    public FontFamily? FontFamily { get; set; }
-
-    /// <summary>The inline's text colour, or null for its paragraph's.</summary>
-    public IBrush? Foreground { get; set; }
-
-    /// <summary>The inline's text decorations, or null for none.</summary>
-    public TextDecorationCollection? TextDecorations { get; set; }
-
     internal abstract void AppendText(StringBuilder text);
 }
 
 /// <summary>A run of text, as WPF's <c>Run</c>.</summary>
 public sealed class Run : Inline
 {
-    /// <summary>Creates an empty run.</summary>
-    public Run()
-    {
-    }
-
     /// <summary>Creates a run of <paramref name="text"/>.</summary>
     public Run(string text) => Text = text;
 
@@ -237,11 +196,6 @@ public sealed class LineBreak : Inline
 /// <summary>A link to <see cref="NavigateUri"/>, as WPF's <c>Hyperlink</c>.</summary>
 public sealed class Hyperlink : Inline
 {
-    /// <summary>Creates an empty link.</summary>
-    public Hyperlink()
-    {
-    }
-
     /// <summary>Creates a link showing <paramref name="inline"/>.</summary>
     public Hyperlink(Inline inline) => Inlines.Add(inline);
 
@@ -283,16 +237,9 @@ public delegate void RequestNavigateEventHandler(object sender, RequestNavigateE
 /// <summary>The arguments of <see cref="Hyperlink.RequestNavigate"/>, as WPF's <c>System.Windows.Navigation.RequestNavigateEventArgs</c>.</summary>
 public sealed class RequestNavigateEventArgs : RoutedEventArgs
 {
-    /// <summary>Creates the arguments for navigating to <paramref name="uri"/>.</summary>
-    public RequestNavigateEventArgs(Uri uri, string? target)
-    {
-        Uri = uri;
-        Target = target;
-    }
+    /// <summary>Creates the arguments for navigating to <paramref name="uri"/>. Nothing ported uses <paramref name="target"/>, the frame to go in.</summary>
+    public RequestNavigateEventArgs(Uri uri, string? target) => Uri = uri;
 
     /// <summary>Where to go.</summary>
     public Uri Uri { get; }
-
-    /// <summary>The frame to go in, which nothing ported uses.</summary>
-    public string? Target { get; }
 }

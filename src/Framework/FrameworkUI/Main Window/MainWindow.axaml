@@ -1,22 +1,10 @@
 <!--
     XGoodFit port of upstream's Main Window/MainWindow.xaml:
-    - The window's Style is its Theme. AllowDrop is Avalonia's DragDrop.AllowDrop; the drag events,
-      Closing and Closed are handled in the code-behind, as are the command bindings (WpfCompat's routed
-      commands) and the key bindings (Avalonia's KeyBindings with the platform's command key: Ctrl, or
-      Cmd on macOS).
-    - Command="New" and the like are WpfCompat's {wpfi:Command}, and InputGestureText is InputGesture,
-      Cmd-based on macOS ({OnPlatform}).
-    - The window's resources: the icon dictionary, as upstream. MainWindowStyle.xaml isn't merged: all
-      its styles are keyed and only that file uses their keys, so none applies here (Themes' Merged
-      notes). The CollectionViewSources and CompositeCollections of the Project, Tools and Help menus
-      have no Avalonia counterpart: the menus hold upstream's fixed items, and the code-behind inserts
-      the project's items (ProjectMenuItems, ToolsMenuItems, HelpMenuItems) where the
-      CollectionContainers were.
-    - The toolbar's ToolBar style keys are Themes' string keys of the same names; the undo and redo
-      popups are light-dismissed (StaysOpen="False") below their buttons; their list boxes' item
-      container style is an item container theme, and Extended selection is Multiple. The list boxes'
-      PreviewMouseMove, MouseLeave and PreviewMouseLeftButtonUp handlers, and the Undo All and Redo All
-      texts' MouseLeftButtonUp (the texts are named for it), are added in the code-behind.
+    - The class remarks in MainWindow.axaml.cs list what the code-behind sets up instead of this file.
+    - InputGestureText is InputGesture, Cmd-based on macOS ({OnPlatform}).
+    - MainWindowStyle.xaml isn't merged: only that file uses its styles' keys (Themes' Merged notes).
+    - The undo and redo lists' Extended selection is Multiple, and the Undo All and Redo All texts are
+      named for their handlers.
     - The docking manager is Dock's AvalonDock adapter, which takes the xceed XML namespace. The layout's
       elements aren't named: the adapter's layout root, anchorables and document panes have no Name
       property for x:Name, and its anchorable panes' Name is written into the layout XML that projects

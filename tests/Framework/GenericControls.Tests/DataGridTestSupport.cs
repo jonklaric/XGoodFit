@@ -6,20 +6,16 @@ using Avalonia.Markup.Xaml.Styling;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Themes;
-using WpfCompat;
 
 namespace GenericControls.Tests;
 
 /// <summary>The rows the grid tests show: plain objects, as most of upstream's grids show.</summary>
 public sealed class GridRow
 {
-    /// <summary>A text value.</summary>
     public string Name { get; set; } = "";
 
-    /// <summary>A double value.</summary>
     public double Value { get; set; }
 
-    /// <summary>An integer value.</summary>
     public int Count { get; set; }
 }
 
@@ -39,7 +35,6 @@ public sealed class RuleRow : DataGridRowItem
     {
     }
 
-    /// <summary>The row's name.</summary>
     public string Name
     {
         get => _name;
@@ -50,7 +45,6 @@ public sealed class RuleRow : DataGridRowItem
         }
     }
 
-    /// <summary>The row's value.</summary>
     public double Value
     {
         get => _value;
@@ -61,7 +55,6 @@ public sealed class RuleRow : DataGridRowItem
         }
     }
 
-    /// <inheritdoc/>
     public override void AddValidationRules()
     {
         AddRule(nameof(Name), () => UniqueRule(nameof(Name), "Names must be unique."), "Names must be unique.");
@@ -69,10 +62,8 @@ public sealed class RuleRow : DataGridRowItem
         AddRule(nameof(Value), () => OrderRule<double, RuleRow>(row => row.Value, nameof(Value)), "Values must increase.");
     }
 
-    /// <inheritdoc/>
     public override string PropertyDisplayName(string propertyName) => propertyName == nameof(Value) ? "Value (cfs)" : propertyName;
 
-    /// <inheritdoc/>
     public override bool IsGridDisplayable(string propertyName) => propertyName != nameof(RuleMap);
 }
 
@@ -112,7 +103,6 @@ internal static class GridTesting
     /// <summary>Runs the jobs the dispatcher has, so layout and posted work are done.</summary>
     public static void Settle()
     {
-        Dispatcher.UIThread.RunJobs();
         Dispatcher.UIThread.RunJobs();
     }
 
@@ -162,18 +152,6 @@ internal static class GridTesting
     {
         button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
         Settle();
-    }
-
-    /// <summary>Runs <paramref name="answer"/> on the next window of type T that opens, once it's ready.</summary>
-    public static IDisposable WhenOpened<T>(Action<T> answer) where T : Window
-    {
-        IDisposable? handler = null;
-        handler = Window.WindowOpenedEvent.AddClassHandler<T>((window, _) =>
-        {
-            handler?.Dispose();
-            Dispatcher.UIThread.Post(() => answer(window), DispatcherPriority.Background);
-        });
-        return handler;
     }
 
     /// <summary>Answers the next message box with OK, and gives back its text.</summary>

@@ -25,9 +25,6 @@ namespace NumericControls
         /// Raises <paramref name="handler"/>, with the header as its sender, when a column header of
         /// <paramref name="grid"/> whose theme is <paramref name="style"/> (or is based on it) is clicked.
         /// </summary>
-        /// <param name="grid">The grid.</param>
-        /// <param name="style">The header style whose headers raise the handler.</param>
-        /// <param name="handler">The Click handler.</param>
         public static void Add(DataGrid grid, ControlTheme style, EventHandler<RoutedEventArgs> handler)
         {
             DataGridColumnHeader pressed = null;

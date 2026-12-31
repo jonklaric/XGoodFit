@@ -22,9 +22,7 @@ namespace GenericControls
     /// </list>
     /// </para>
     /// <para>
-    /// XGoodFit port: the properties are Avalonia styled properties. Avalonia has no Preview events, so the
-    /// key and text-input handlers tunnel; TextChanged comes from the text box's TextChanging, which Avalonia
-    /// raises as the text changes, as WPF raises TextChanged.
+    /// XGoodFit port: the properties are Avalonia styled properties.
     /// </para>
     /// </remarks>
     public partial class NumericTextBox:UserControl
@@ -234,8 +232,7 @@ namespace GenericControls
         /// <param name="e">The text composition event arguments.</param>
         private void TextBox_PreviewTextInput(object sender, TextInputEventArgs e)
         {
-            // XGoodFit port: WPF's SelectionStart is where the selection starts; Avalonia's is where it was
-            // started, which can be its end.
+            // XGoodFit port: WPF's SelectionStart is where the selection starts; Avalonia's can be its end.
             e.Handled = !NumberFormatHelper.IsValidNumericInput(
                 e.Text,
                 this.NumericTBox.Text,

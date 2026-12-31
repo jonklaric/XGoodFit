@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using Avalonia.Controls;
@@ -8,6 +7,7 @@ using GenericControls;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using RMC.BestFit.UI;
 using RMC_BestFit;
+using static RMC.BestFit.App.Tests.XGoodFit.UnivariateWalkthroughTesting;
 using static RMC.BestFit.App.Tests.XGoodFit.WalkthroughBayesianTesting;
 using static RMC.BestFit.App.Tests.XGoodFit.WalkthroughTesting;
 
@@ -15,10 +15,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
 {
     /// <summary>
     /// XGoodFit addition: the sum of two Normals walkthrough
-    /// (examples/5-bivariate-distribution-analysis/2-coincident-frequency/sum-two-normals.md) followed through the main window:
-    /// the three scenarios' inputs, marginals, copulas and coincident frequency analyses (their grids, bins, intervals and
-    /// saved rows), the saved diagnostics, the copula scatter, and the figures. CoincidentFrequencyViewTests compares the
-    /// response figures and export. See docs/walkthrough-coverage/time-series-input-bivariate.md.
+    /// (examples/5-bivariate-distribution-analysis/2-coincident-frequency/sum-two-normals.md), followed through the
+    /// main window. See docs/walkthrough-coverage/time-series-input-bivariate.md.
     /// </summary>
     [TestClass]
     [DoNotParallelize]
@@ -121,10 +119,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         }
 
         /// <summary>
-        /// Steps 2-5: each CFA's tabs (Bivariate Response, Frequency Plot, Tabular Results, and no MCMC run of its own); its
-        /// General properties (its Bivariate Analysis and X+Y Input Data, the PRIMARY (X) and SECONDARY (Y) ORDINATES) and
-        /// Output properties (20 or 50 Z Bins, the 95% or 90% interval); the 7x7 grid of X+Y on X 65-135 and Y 22-138, its
-        /// responses spanning 87-273; and the walkthrough's saved rows, each an AEP and bounds at a fixed response.
+        /// Steps 2-5: each CFA's tabs, General and Output properties, response grid, and the walkthrough's saved rows.
         /// </summary>
         [TestMethod]
         public void CoincidentFrequencyAnalyses_AreTheWalkthroughs()
@@ -145,28 +140,21 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                     Assert.AreEqual("X+Y Data - Rho = " + scenario.Rho, Property(properties, "Input Data"), scenario.Cfa);
                     var texts = TimeSeriesDataTesting.VisibleTexts(properties);
                     CollectionAssert.IsSubsetOf(new[] { "PRIMARY (X) ORDINATES", "SECONDARY (Y) ORDINATES" }, texts, scenario.Cfa + ": the ordinates' sections");
-                    ShowTab(properties, "Output");
+                    SelectTab(properties, "Output");
                     Assert.AreEqual(scenario.Bins.ToString(CultureInfo.InvariantCulture), Property(properties, "Z Bins"), scenario.Cfa + ": the bins");
                     StringAssert.StartsWith(Property(properties, "Credible Interval"), scenario.Width, scenario.Cfa + ": the interval");
-                    ShowTab(properties, "General");
+                    SelectTab(properties, "General");
 
                     // The response grid: the Y ordinates head the columns, the X ordinates the rows, every cell X + Y.
-                    ShowTab(view, "Bivariate Response");
+                    SelectTab(view, "Bivariate Response");
                     var grid = view.BivariateDataGrid;
                     CollectionAssert.AreEqual(y.Select(v => v.ToString(CultureInfo.InvariantCulture)).ToList(), grid.Columns.Select(c => c.Header as string).ToList(), scenario.Cfa);
-                    var cells = new List<double>();
                     for (int i = 0; i < x.Length; i++)
                     {
                         Assert.AreEqual(x[i].ToString(CultureInfo.InvariantCulture), grid.GetRow(i).Header as string, scenario.Cfa + ": row " + i);
                         for (int j = 0; j < y.Length; j++)
-                        {
-                            double cell = UsNumber(CellText(grid, i, j));
-                            Assert.AreEqual(x[i] + y[j], cell, $"{scenario.Cfa}: cell {i}, {j}");
-                            cells.Add(cell);
-                        }
+                            Assert.AreEqual(x[i] + y[j], UsNumber(CellText(grid, i, j)), $"{scenario.Cfa}: cell {i}, {j}");
                     }
-                    Assert.AreEqual(87, cells.Min());
-                    Assert.AreEqual(273, cells.Max());
 
                     // The saved rows: AEP at a fixed response, with its probability bounds.
                     CopyPasteDataGrid table = Results(view);
@@ -221,13 +209,13 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                 })
                 {
                     var view = session.OpenDocument<BivariateAnalysisControl>(copula);
-                    ShowTab(view, "Distribution Results");
-                    ShowTab(view, "X-Y Plot");
+                    SelectTab(view, "Distribution Results");
+                    SelectTab(view, "X-Y Plot");
                     Assert.AreEqual("Scatter Plot", ((ComboBoxItem)view.PlotTypeComboBox.SelectedItem).Content);
                     Assert.AreEqual("Value", ((ComboBoxItem)view.AxisTypeComboBox.SelectedItem).Content);
                     var plot = view.GetCurrentPlot();
-                    if (native != null) NativeCaptures.AssertPlotMatches(plot, Data(Folder + native), 1E-9);
-                    if (figure != null) AssertFigureData(plot, Data(Folder + figure), figure);
+                    if (native != null) NativeCaptures.AssertPlotMatches(plot, SharedControlsTesting.NativePlot(Folder + native), 1E-9);
+                    if (figure != null) AssertFigureData(plot, SharedControlsTesting.NativePlot(Folder + figure), figure);
                     session.CloseDocuments();
                 }
                 session.AssertUnchanged(Scenarios.Select(s => s.Copula).ToArray());

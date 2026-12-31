@@ -1,5 +1,4 @@
 using System;
-using System.Globalization;
 using System.Linq;
 using Avalonia.Controls;
 using Avalonia.VisualTree;
@@ -7,28 +6,22 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 using RMC.BestFit.UI;
 using RMC_BestFit;
 using static RMC.BestFit.App.Tests.XGoodFit.UnivariateWalkthroughTesting;
+using static RMC.BestFit.App.Tests.XGoodFit.WalkthroughTesting;
 
 namespace RMC.BestFit.App.Tests.XGoodFit
 {
     /// <summary>
     /// XGoodFit addition: RMC-BestFit's walkthrough "Precipitation frequency: annual maxima and point-process models"
-    /// (examples/4-univariate-distribution-analysis/3-point-process-analysis/point-process-examples.md), followed through
-    /// the main window.
+    /// (examples/4-univariate-distribution-analysis/3-point-process-analysis/point-process-examples.md), followed
+    /// through the main window. docs/walkthrough-coverage/univariate.md maps each claim to its test.
     /// </summary>
-    /// <remarks>
-    /// The frequency figures and the native exports are compared, point for point, by
-    /// <see cref="PointProcessAnalysisViewTests.Plots_EqualRmcBestFitsExports_AndTheWalkthroughsFigures"/>.
-    /// docs/walkthrough-coverage/univariate.md maps each claim to its test.
-    /// </remarks>
     [TestClass]
     [DoNotParallelize]
     public sealed class WalkthroughPointProcessTests
     {
         private const string Folder = "4-univariate-distribution-analysis/3-point-process-analysis/";
-        private static readonly CultureInfo Us = CultureInfo.GetCultureInfo("en-US");
         private static readonly WalkthroughExample Example = new WalkthroughExample("point-process-examples");
 
-        /// <summary>Closes the example.</summary>
         [ClassCleanup(ClassCleanupBehavior.EndOfClass)]
         public static void CloseExample() => Example.Close();
 
@@ -51,8 +44,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                     var grid = view.TimeSeriesTable.GetVisualDescendants().OfType<DataGrid>().Single(g => g.Name == "TimeSeriesDataGrid");
                     // Date Time is the grid's second column; the dates are shown in en-US (on Linux and macOS with a
                     // narrow no-break space before AM and PM).
-                    Assert.AreEqual(first, Date(Text(grid, 0, 1)), name + ": the first position");
-                    Assert.AreEqual(last, Date(Text(grid, Count(grid) - 1, 1)), name + ": the last position");
+                    Assert.AreEqual(first, UsDate(Text(grid, 0, 1)), name + ": the first position");
+                    Assert.AreEqual(last, UsDate(Text(grid, Count(grid) - 1, 1)), name + ": the last position");
                     Assert.AreEqual(positions, Count(grid).ToString("N0", Us), name + ": the positions");
                     SelectTab(view, "Summary Statistics");
                     Assert.AreEqual(positions, Statistic(view.SummaryStatisticsDataGrid, "Record Length"), name + ": the record length");
@@ -63,13 +56,9 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             });
         }
 
-        // A date and time as the grids show them.
-        private static DateTime Date(string shown) => DateTime.Parse(shown.Replace((char)0x202F, ' '), Us);
-
         /// <summary>
-        /// The input table and steps 2 and the block-year notes: the POT samples' 253 and 439 events (above 1 and 2.5 in,
-        /// one step apart, no smoothing; 3.776 and 3.658 events a year), and the annual maxima's 67 and 120 values (water
-        /// years starting in October and September).
+        /// The input table, step 2 and the block-year notes: the POT samples' settings and events, and the annual
+        /// maxima.
         /// </summary>
         [TestMethod]
         public void Inputs_HoldTheWalkthroughsRecords()
@@ -108,10 +97,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         }
 
         /// <summary>
-        /// Step 3 and the block-year notes: each point-process analysis's input, threshold and inferred exposure (67 and 120
-        /// years); the stationary models' October start (a setting the panel shows only for seasonal models) and the seasonal
-        /// model's August start; and the seasonal point estimate's change points 99.53338 and 246.45066 followed by two GEV
-        /// parameter triples (eight parameters).
+        /// Step 3 and the block-year notes: each analysis's input, threshold, exposure and start month (which the panel
+        /// shows only for seasonal models), and the seasonal point estimate.
         /// </summary>
         [TestMethod]
         public void PointProcesses_HaveTheWalkthroughsSettings()
@@ -131,7 +118,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                     Assert.AreEqual(years, Shown(properties.TotalYears), name + ": the exposure");
                     Assert.AreEqual(seasonal, Ticked(properties.IsSeasonal), name + ": seasonal");
                     Assert.AreEqual(seasonal, properties.StartMonth.IsEffectivelyVisible, name + ": the start month shows");
-                    Assert.AreEqual(month, SelectedName((ComboBox)properties.StartMonth.InnerContent), name + ": the block year's start");
+                    Assert.AreEqual(month, ((MonthItem)((ComboBox)properties.StartMonth.InnerContent).SelectedItem).DisplayName, name + ": the block year's start");
                     if (seasonal)
                     {
                         Assert.AreEqual("Water Year", Shown(properties.TimeBlock), name + ": the block");
@@ -148,9 +135,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         }
 
         /// <summary>
-        /// "Saved frequency results": each fit's chains, thinning and draws, DIC, 1% AEP and limits, R-hat and ESS, with
-        /// DE-MCzs, seed 12345, posterior mean parameters and 90% intervals; and Select Parameter choosing Location (ξ) for
-        /// USC00040741 - Point Process.
+        /// "Saved frequency results": each fit's settings and results, and Select Parameter for USC00040741 - Point
+        /// Process.
         /// </summary>
         [TestMethod]
         public void Analyses_ShowTheSavedResults()
@@ -193,32 +179,11 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             {
                 var input = Example.Element<InputData>("USC00040741 - POT");
                 var (view, _) = Example.Open<InputDataControl, InputDataPropertiesControl>(input);
-                UnivariateAnalysisTesting.AssertFigure(input.ChronologyPlot, Figure(Folder + "images/point-process-examples-big-bear-pot-chronology.plotspec.json.gz"), "the chronology");
+                UnivariateAnalysisTesting.AssertFigure(input.ChronologyPlot, SharedControlsTesting.NativePlot(Folder + "images/point-process-examples-big-bear-pot-chronology.plotspec.json.gz"), "the chronology");
                 SelectTab(view, "Seasonality Plot");
-                AssertSeasonality(input.SeasonalityPlot, Figure(Folder + "images/point-process-examples-big-bear-seasonality.plotspec.json.gz"));
+                AssertBars(input.SeasonalityPlot, SharedControlsTesting.NativePlot(Folder + "images/point-process-examples-big-bear-seasonality.plotspec.json.gz"), "the seasonality");
             });
         }
-
-        // The seasonality figure's bars: each month's share of the events, centred mid-month in a leap year (2020).
-        private static void AssertSeasonality(OxyPlot.Wpf.Plot plot, System.Text.Json.JsonElement figure)
-        {
-            ((OxyPlot.IPlotModel)plot.ActualModel).Update(true);
-            var expected = figure.GetProperty("series")[0];
-            var series = plot.Series.OfType<OxyPlot.Wpf.HistogramSeries>().Single(s => s.Title == expected.GetProperty("name").GetString());
-            var bars = ((System.Collections.IEnumerable)series.ItemsSource).Cast<OxyPlot.Series.HistogramItem>().ToList();
-            Assert.AreEqual(expected.GetProperty("x").GetArrayLength(), bars.Count, "the months");
-            for (int i = 0; i < bars.Count; i++)
-            {
-                DateTime centre = DateTime.Parse(expected.GetProperty("x")[i].GetString(), CultureInfo.InvariantCulture);
-                UnivariateAnalysisTesting.AssertClose(OxyPlot.Axes.DateTimeAxis.ToDouble(centre), (bars[i].RangeStart + bars[i].RangeEnd) / 2, $"month {i + 1}'s centre");
-                UnivariateAnalysisTesting.AssertClose(expected.GetProperty("width")[i].GetDouble(), bars[i].RangeEnd - bars[i].RangeStart, $"month {i + 1}'s days");
-                UnivariateAnalysisTesting.AssertClose(expected.GetProperty("y")[i].GetDouble(), bars[i].Value, $"month {i + 1}'s share");
-            }
-        }
-
-        // The name a combo box of the panel shows for its selected item (its display name), even when the panel hides it.
-        private static string SelectedName(ComboBox combo) =>
-            combo.SelectedItem?.GetType().GetProperty("DisplayName")?.GetValue(combo.SelectedItem) as string ?? combo.SelectedItem?.ToString();
 
         // The walkthrough's table of saved frequency results (inches of daily precipitation).
         private static readonly BayesianResult[] Results =

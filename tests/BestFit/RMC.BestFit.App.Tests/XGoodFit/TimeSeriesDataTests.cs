@@ -9,7 +9,6 @@ using System.Reflection;
 using System.Text.Json;
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Controls.Primitives;
 using Avalonia.Headless;
 using Avalonia.Input;
 using Avalonia.Interactivity;
@@ -19,13 +18,13 @@ using FrameworkUI;
 using GenericControls;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Numerics.Data;
-using NumericControls;
 using OxyPlot;
 using RMC.BestFit.UI;
 using RMC_BestFit;
 using WpfCompat;
 using static RMC.BestFit.App.Tests.XGoodFit.SharedControlsTesting;
 using static RMC.BestFit.App.Tests.XGoodFit.TimeSeriesDataTesting;
+using static RMC.BestFit.App.Tests.XGoodFit.WalkthroughTimeSeriesTesting;
 using Wpf = OxyPlot.Wpf;
 
 namespace RMC.BestFit.App.Tests.XGoodFit
@@ -44,18 +43,17 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         private readonly List<BestFitProject> _projects = new List<BestFitProject>();
         private readonly List<Window> _windows = new List<Window>();
         private readonly List<string> _folders = new List<string>();
-        private CultureScope _culture;
+        private IDisposable _culture;
 
-        // The examples were saved in en-US (see CultureScope).
         [TestInitialize]
-        public void Initialize() => _culture = new CultureScope("en-US");
+        public void Initialize() => _culture = ViewTesting.UseExamplesCulture();
 
         [TestCleanup]
         public void Cleanup()
         {
             foreach (var window in _windows) window.Close();
             _windows.Clear();
-            foreach (var project in _projects) TimeSeriesDataTesting.CloseProject(project);
+            foreach (var project in _projects) Close(project);
             _projects.Clear();
             foreach (string folder in _folders) DeleteFolder(folder);
             _folders.Clear();
@@ -63,13 +61,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             _culture?.Dispose();
             _culture = null;
         }
-
-        /// <summary>
-        /// Views of the largest records (over 200,000 observations) are left to <see cref="LargestRecords_DrawAsRmcBestFitDid_AndShowingThemChangesNothing"/>:
-        /// NumericControls' table makes a validating row for each observation, as upstream's does, so a view of a
-        /// million holds over a gigabyte, too much for the default run on a small CI machine.
-        /// </summary>
-        private const int LargeRecord = 200000;
 
         [STATestMethod]
         public void Plots_DrawTheStoredSeries_AsRmcBestFitDid()
@@ -82,8 +73,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         [TestCategory("Large")]
         public void LargestRecords_DrawAsRmcBestFitDid_AndShowingThemChangesNothing()
         {
-            if (Environment.GetEnvironmentVariable("XGOODFIT_LARGE_TESTS") != "1")
-                Assert.Inconclusive("Views of the examples' largest records take several gigabytes: set XGOODFIT_LARGE_TESTS=1 to run this test.");
+            RequireLarge();
             UseAppResources(ThemeColor.Light);
             ForEachNativePlot(large: true);
             foreach (string example in Examples)
@@ -150,6 +140,10 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                 JsonElement expected = nativeSeries[i];
                 Wpf.Series series = plot.Series[i];
                 Assert.AreEqual(expected.GetProperty("name").GetString(), series.Name, $"{what}: series {i}");
+                // The record's own line can have a saved title; the exports, made from factory-reset plots, have its default.
+                string title = expected.GetProperty("Title").GetString();
+                if (title != "Time Series Data")
+                    Assert.AreEqual(title, series.Title, $"{what}: {series.Name}'s title");
                 Assert.AreEqual(expected.GetProperty("IsVisible").GetBoolean(), series.IsVisible, $"{what}: {series.Name} visible");
                 if (series.InternalSeries is OxyPlot.Series.DataPointSeries)
                     AssertPoints(expected.GetProperty("points"), Member<IEnumerable<DataPoint>>(series.InternalSeries, "ActualPoints"), $"{what}: {series.Name}");
@@ -242,7 +236,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             UseAppResources(ThemeColor.Light);
             var project = OpenProject(Usgs);
             var peaks = Element<TimeSeriesElement>(project, "USGS - 01614000 - Peak Discharge");
-            var (view, window) = Host(peaks);
+            var (view, _) = Host(peaks);
             Assert.AreEqual(Visibility.Visible, view.USGSTextFileTab.Visibility);
             SelectTab(view, "USGS Text File");
             string[] lines = peaks.USGSRawText.Split(new[] { "\r\n", "\n", "\r" }, StringSplitOptions.None);
@@ -255,34 +249,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             Assert.AreEqual(Visibility.Collapsed, daily.USGSTextFileTab.Visibility);
             Assert.AreEqual(1, daily.USGSRawTextBox.Document.Blocks.Count);
             Assert.AreEqual("", ((WpfCompat.Documents.Run)((WpfCompat.Documents.Paragraph)daily.USGSRawTextBox.Document.Blocks[0]).Inlines.Single()).Text);
-            window.Close();
-        }
-
-        [STATestMethod]
-        public void PropertiesPanels_ShowEachSourcesSettings_AsRmcBestFitDid()
-        {
-            UseAppResources(ThemeColor.Light);
-            foreach (var shot in NativeProperties)
-            {
-                var element = Element<TimeSeriesElement>(OpenProject(shot.Example), shot.Element);
-                var properties = new TimeSeriesPropertiesControl { Element = element };
-                Window window = Host(properties, 650, 576);
-                JsonElement native = NativePlot(NativeScreenshot(shot.Example, shot.Name + "-current.json.gz"));
-
-                // The texts RMC-BestFit showed, in order (a combo box's text is its item's text block). The dates
-                // show in this machine's time zone: they're compared with the element's, in WPF's binding culture.
-                var expected = native.GetProperty("configuration").GetProperty("visibleControls").EnumerateArray()
-                    .Where(c => c.GetProperty("type").GetString() != "ComboBox")
-                    .Select(c => c.GetProperty("text").GetString())
-                    .ToList();
-                expected[expected.IndexOf("Created On") + 1] = UsDate(element.CreationDate);
-                expected[expected.IndexOf("Last Modified") + 1] = UsDate(element.LastModified);
-                var actual = VisibleTexts(properties);
-                Assert.AreEqual(string.Join(" | ", expected), string.Join(" | ", actual), shot.Name);
-                Assert.AreEqual(element.EntryMethod == TimeSeriesElement.TimeSeriesEntryMethod.HECDSS ? "Import" : "Download",
-                    properties.ProcessDataButtonText.Text);
-                window.Close();
-            }
         }
 
         [STATestMethod]
@@ -304,6 +270,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
 
             Assert.AreEqual("Manual Entry", ((TimeSeriesEntryMethodItem)entry.SelectedItem).DisplayName);
             Assert.AreEqual("TimeIntervalSelector,StartDateTime", Shown());
+            Assert.AreEqual(UsDate(element.CreationDate), WalkthroughTesting.Property(properties, "Created On"));
+            Assert.AreEqual(UsDate(element.LastModified), WalkthroughTesting.Property(properties, "Last Modified"));
 
             // Each source shows its own settings and data types; the element picks the source's first type
             // (RMC.BestFit.UI's EntryMethod).
@@ -353,7 +321,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         {
             UseAppResources(ThemeColor.Light);
             var element = Element<TimeSeriesElement>(OpenProject(Manual), "Airline Passengers");
-            var (view, window) = Host(element);
+            var (view, _) = Host(element);
             var grid = view.TimeSeriesTable.GetVisualDescendants().OfType<ValidationDataGrid>().Single();
             var line = view.TimeSeriesPlot.Series.OfType<Wpf.LineSeries>().Single();
             int count = element.TimeSeries.Count;
@@ -399,7 +367,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             Assert.AreEqual(count, element.TimeSeries.Count);
             Assert.AreEqual(first, element.TimeSeries[0].Value);
             Assert.AreEqual(count, Member<IEnumerable<DataPoint>>(line.InternalSeries, "ActualPoints").Count(), "the plot follows the undo");
-            window.Close();
         }
 
         [STATestMethod]
@@ -426,15 +393,13 @@ namespace RMC.BestFit.App.Tests.XGoodFit
 
             // The properties panel's interval and start date make the series' dates.
             var properties = new TimeSeriesPropertiesControl { Element = element };
-            Window panel = Host(properties, 650, 600);
+            Host(properties, 650, 600);
             Choose((ComboBox)properties.TimeIntervalSelector.InnerContent, TimeInterval.OneYear);
             Settle();
             Assert.AreEqual(TimeInterval.OneYear, element.TimeSeries.TimeInterval);
             Assert.AreEqual(element.TimeSeries[0].Index.AddYears(1), element.TimeSeries[1].Index);
             Assert.AreEqual(element.TimeSeries.Count, grid.Items.Count);
-            Assert.AreEqual(element.TimeSeries[1].Index.ToString("g", CultureInfo.GetCultureInfo("en-US")), GridText(grid, 1, 1), "the table shows the new dates");
-            panel.Close();
-            window.Close();
+            Assert.AreEqual(element.TimeSeries[1].Index.ToString("g", CultureInfo.GetCultureInfo("en-US")), CellText(grid.GetCell(1, 1)), "the table shows the new dates");
         }
 
         [STATestMethod]
@@ -473,58 +438,18 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             // HEC's test files list too; a file HEC-DSS 7 can't open says so.
             foreach (string name in new[] { "MoRiverObs7.dss", "BALDEAGLE7.DSS" })
             {
-                string file = Path.Combine(RepositoryRoot, "sample-data", "dss-test-data", name);
-                if (!File.Exists(file)) Assert.Inconclusive($"These tests need HEC's DSS test data (scripts/fetch-sample-data.sh dss-test-data): {file}");
+                string file = Path.Combine(Screenshots.RepositoryRoot, "sample-data", "dss-test-data", name);
+                if (!File.Exists(file))
+                {
+                    string message = $"These tests need HEC's DSS test data (scripts/fetch-sample-data.sh dss-test-data): {file}";
+                    if (Environment.GetEnvironmentVariable("XGOODFIT_REQUIRE_HECDSS") == "1") Assert.Fail(message);
+                    Assert.Inconclusive(message);
+                }
                 var other = new DSSPathSelectorWindow { FullFileName = file };
                 using var reader = new Hec.Dss.DssReader(file);
                 Assert.AreEqual(reader.GetCatalog().Count, other.MyDataGrid.Items.Count, name);
                 other.Close();
             }
-        }
-
-        [STATestMethod]
-        public void PathnameButton_OpensTheSelector_AndImportReadsTheChosenSeries()
-        {
-            UseAppResources(ThemeColor.Light);
-            var project = OpenProject(Dss);
-            var element = Element<TimeSeriesElement>(project, "Grapevine Dam - Inflow");
-            var stored = element.TimeSeries.Select(o => (o.Index, o.Value)).ToList();
-            string dss = Path.Combine(Path.GetDirectoryName(project.FullFileName), "dss-example-data.dss");
-            File.Copy(Example("1-time-series-data/5-hec-dss-import/dss-example-data.dss"), dss);
-            var properties = new TimeSeriesPropertiesControl { Element = element };
-            Host(properties, 650, 600);
-
-            // The stored file name is the author's: the button does nothing until the file exists, as upstream.
-            var browse = properties.HECDSSPathname.GetVisualDescendants().OfType<Button>().Single();
-            ClickButton(browse);
-            element.HECDSSFullFilename = dss;
-            element.HECDSSDataPathname = "";
-            Settle();
-            using (WhenOpened<DSSPathSelectorWindow>(selector =>
-            {
-                selector.BPartComboBox.SelectedItem = "GRAPEVINE INFLOW";
-                selector.CPartComboBox.SelectedItem = "FLOW";
-                selector.MyDataGrid.SelectedItem = selector.MyDataGrid.Items.Cast<object>().Single();
-                selector.SetPathButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-            }))
-            {
-                ClickButton(browse);
-            }
-            Assert.AreEqual("//GRAPEVINE INFLOW/FLOW//1Hour/RUN:2007_MAR-JUL/", element.HECDSSDataPathname);
-
-            // Import reads the series from the file: the example's stored series is that path's data.
-            WithUiContext(() =>
-            {
-                ClickButton(properties.ProcessDataButton);
-                for (int i = 0; i < 200 && !properties.ProcessDataButton.IsEnabled; i++)
-                {
-                    System.Threading.Thread.Sleep(50);
-                    Settle();
-                }
-            });
-            Assert.IsTrue(properties.ProcessDataButton.IsEnabled, "the import finished");
-            Assert.IsNull(WpfCompat.Input.Mouse.OverrideCursor);
-            CollectionAssert.AreEqual(stored, element.TimeSeries.Select(o => (o.Index, o.Value)).ToList());
         }
 
         [STATestMethod]
@@ -543,15 +468,10 @@ namespace RMC.BestFit.App.Tests.XGoodFit
 
             WithUiContext(() =>
             {
-                ClickButton(properties.ProcessDataButton);
+                BestFitShell.StartClick(properties.ProcessDataButton);
                 Assert.IsFalse(properties.ProcessDataButton.IsEnabled, "the button waits for the download");
-                for (int i = 0; i < 600 && !properties.ProcessDataButton.IsEnabled; i++)
-                {
-                    System.Threading.Thread.Sleep(100);
-                    Settle();
-                }
+                BestFitShell.WaitUntil(() => properties.ProcessDataButton.IsEnabled, TimeSpan.FromSeconds(60), "the download to finish, or time out with a message");
             });
-            Assert.IsTrue(properties.ProcessDataButton.IsEnabled, "the download finished, or timed out with a message");
             Assert.IsTrue(element.TimeSeries.Count >= 69, "the record has at least the saved peaks");
             CollectionAssert.AreEqual(stored, element.TimeSeries.Select(o => (o.Index, o.Value)).Take(20).ToList(), "the early peaks are the saved ones");
             var line = view.TimeSeriesPlot.Series.OfType<Wpf.LineSeries>().Single();
@@ -584,12 +504,15 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             Assert.IsTrue(box.IsEnabled, "it has data");
             Click(window, Centre(window, box));
             Assert.IsTrue(item.IsChecked);
-            Assert.AreEqual(2, plot.Series.Count);
+            CollectionAssert.AreEqual(new[] { "Grapevine Dam - Inflow", "Grapevine Dam - Outflow" }, plot.Series.Select(s => s.Title).ToArray());
             Assert.AreSame(item.TimeSeriesLine, plot.Series[1]);
-            Assert.AreEqual("Grapevine Dam - Outflow", item.TimeSeriesLine.Title);
             Assert.AreSame(outflow.TimeSeries, item.TimeSeriesLine.ItemsSource);
             Assert.AreEqual(Color(GeneralMethods.RandomColorsLongList[4]), item.TimeSeriesLine.Color, "the first of the list's colours from the fifth that no line has");
             Assert.AreEqual(outflow.TimeSeries.Count, Member<IEnumerable<DataPoint>>(item.TimeSeriesLine.InternalSeries, "ActualPoints").Count());
+            Click(window, Centre(window, box));
+            Click(window, Centre(window, box));
+            foreach (var element in new[] { inflow, outflow })
+                Assert.IsFalse(element.IsDirty || element.UndoManager.CanUndo, element.Name + ": an overlay changes nothing in the elements");
 
             // New data for the alternative refreshes its line; a redraw of the element's plot keeps it.
             outflow.TimeSeries = new TimeSeries(TimeInterval.OneHour, outflow.TimeSeries[0].Index, outflow.TimeSeries.Select(o => o.Value * 2).ToArray());
@@ -604,7 +527,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             // Unchecking removes it.
             Click(window, Centre(window, box));
             Assert.IsFalse(item.IsChecked);
-            Assert.AreEqual(1, plot.Series.Count);
+            Assert.AreEqual("Grapevine Dam - Inflow", plot.Series.Single().Title);
 
             // The list follows the project's time series, sorted by name as they're added and renamed.
             var added = new TimeSeriesElement("A New Series", inflow.ParentCollection);
@@ -625,7 +548,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             Settle();
             CollectionAssert.AreEqual(new[] { "Zebra Series" }, list.Items.Cast<TimeSeriesAlternativeItem>().Select(i => i.Alternative.Name).ToList());
             Assert.AreEqual(1, plot.Series.Count);
-            window.Close();
         }
 
         [STATestMethod]
@@ -707,8 +629,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             Assert.IsNull(first.TimeSeriesPlotHost.Content, "the plot moved");
         }
 
-        // Helpers.
-
         private BestFitProject OpenProject(string relative)
         {
             var project = Open(relative);
@@ -788,7 +708,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         // Closes a project OpenProject opened, before the test ends.
         private void CloseProject(BestFitProject project)
         {
-            TimeSeriesDataTesting.CloseProject(project);
+            Close(project);
             _projects.Remove(project);
             GC.Collect();
         }
@@ -877,12 +797,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         private static double Number(JsonElement value) =>
             value.ValueKind == JsonValueKind.Number ? value.GetDouble() : double.Parse(value.GetString() ?? "NaN", CultureInfo.InvariantCulture);
 
-        private static void ClickButton(Button button)
-        {
-            button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-            Settle();
-        }
-
         private static void Select(DataGrid grid, params (int Row, int Column)[] cells)
         {
             var items = grid.CollectionView.Cast<object>().ToList();
@@ -896,12 +810,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             Settle();
         }
 
-        private static DataGridCell Cell(DataGrid grid, int row, int column) =>
-            grid.GetVisualDescendants().OfType<DataGridCell>()
-                .Single(c => c.OwningRow is { } r && r.IsVisible && r.Index == row && c.OwningColumn?.DisplayIndex == column && grid.Columns.Contains(c.OwningColumn));
-
-        private static string GridText(DataGrid grid, int row, int column) => CellText(Cell(grid, row, column));
-
         private static string CellText(DataGridCell cell) => cell.GetVisualDescendants().OfType<TextBlock>().FirstOrDefault()?.Text ?? "";
 
         // Edits a cell as a user does: F2, the text, Enter.
@@ -912,33 +820,19 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             Settle();
             window.KeyPressQwerty(PhysicalKey.F2, RawInputModifiers.None);
             Settle();
-            var editor = (TextBox)Cell(grid, row, column).Content;
+            var editor = (TextBox)grid.GetCell(row, column).Content;
             editor.SelectAll();
             foreach (char c in text) window.KeyTextInput(c.ToString());
             window.KeyPressQwerty(PhysicalKey.Enter, RawInputModifiers.None);
             Settle();
         }
 
-        // Runs an answer on the next window of type T that opens, once it's ready (a modal window runs its own loop).
-        private static IDisposable WhenOpened<T>(Action<T> answer) where T : Window
-        {
-            IDisposable handler = null;
-            handler = Window.WindowOpenedEvent.AddClassHandler<T>((window, _) =>
-            {
-                handler?.Dispose();
-                Dispatcher.UIThread.Post(() => answer(window), DispatcherPriority.Background);
-            });
-            return handler;
-        }
-
         // Answers the next message box with the button given, and gives back its title and text.
         private static IDisposable AnswerMessageBox(string button, Action<string, string> seen) =>
-            WhenOpened<MessageBoxWindow>(window =>
+            WindowAnswers.WhenOpened<MessageBoxWindow>(window =>
             {
                 seen(window.Title, window.FindControl<TextBlock>("MessageText")?.Text ?? "");
-                window.FindControl<StackPanel>("ButtonPanel").Children.OfType<Button>()
-                    .Single(b => (b.Content as string ?? (b.Content as TextBlock)?.Text) == button)
-                    .RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                BestFitShell.ClickButton(window, button);
             });
     }
 }

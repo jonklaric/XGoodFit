@@ -5,7 +5,6 @@ using System.Globalization;
 using System.Linq;
 using System.Reflection;
 using System.Text.Json;
-using System.Text.RegularExpressions;
 using Avalonia.Controls;
 using FrameworkInterfaces;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
@@ -71,9 +70,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         /// Adds a time series to the project's Time Series Data, as opening a project does (nothing is saved), and lets the
         /// views hear of it.
         /// </summary>
-        /// <param name="project">The project.</param>
-        /// <param name="name">The new series' name.</param>
-        /// <returns>The series.</returns>
         internal static TimeSeriesElement AddSeries(BestFitProject project, string name)
         {
             var collection = project.ElementCollections.OfType<TimeSeriesCollection>().Single();
@@ -117,8 +113,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         /// and its vertical lines' positions too (the time series plot's end of training), which that check doesn't read.
         /// </summary>
         /// <param name="plot">The plot, shown and updated.</param>
-        /// <param name="capture">The export's capture data.</param>
-        /// <param name="label">What the assertions say.</param>
         internal static void AssertNativeExport(Wpf.Plot plot, JsonElement capture, string label)
         {
             UnivariateAnalysisTesting.AssertNative(plot, capture, label);
@@ -150,23 +144,11 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             var corrections = figure.TryGetProperty("displayCorrections", out JsonElement c) && c.ValueKind == JsonValueKind.Array
                 ? c.EnumerateArray().Select(e => e.GetString()).ToList() : new List<string>();
             bool intervals = corrections.Any(s => s.StartsWith("Prediction intervals include residual", StringComparison.Ordinal));
-            var relabelled = new Dictionary<string, string>();
-            foreach (string correction in corrections)
-            {
-                var match = Regex.Match(correction, @"labeled (.+) rather than (.+)\.$");
-                if (match.Success) relabelled[match.Groups[1].Value] = match.Groups[2].Value;
-            }
-            string Title(string name)
-            {
-                if (relabelled.TryGetValue(name, out string original)) return original;
-                return intervals ? name.Replace("Prediction Intervals", "Credible Intervals", StringComparison.Ordinal) : name;
-            }
-
             var matched = new List<string>();
             foreach (JsonElement expected in figure.GetProperty("series").EnumerateArray())
             {
                 string name = expected.GetProperty("name").GetString();
-                string title = Title(name);
+                string title = intervals ? name.Replace("Prediction Intervals", "Credible Intervals", StringComparison.Ordinal) : name;
                 string kind = expected.GetProperty("kind").GetString();
                 var series = plot.Series.Where(s => s.Title == title).ToList();
                 if (series.Count == 0 && kind == "line")

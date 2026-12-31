@@ -14,7 +14,7 @@ namespace Reproducibility;
 /// and with the baseline (XGoodFit on win-x64). When RMC-BestFit's own run is there, a value that is unexplained against
 /// the saved results, but that RMC-BestFit's own rerun is unexplained against too, is classed
 /// <see cref="ValueClass.SinceSaved"/>: RMC-BestFit doesn't reproduce its own saved result either. The step fails if
-/// any analysis is unexplained.
+/// any analysis is unexplained, which any difference between the port and RMC-BestFit on one platform is.
 /// </remarks>
 public sealed class Report
 {
@@ -23,6 +23,7 @@ public sealed class Report
     private readonly IReadOnlyList<string> _platforms;
     private readonly string _baseline;
     private readonly string? _reference;
+    private readonly string? _port;
     private readonly Dictionary<string, RunFile[]> _runs;
     private readonly List<string> _keys;
     private readonly Dictionary<(string Key, string Platform), AnalysisRecord> _records = new();
@@ -35,6 +36,8 @@ public sealed class Report
         _baseline = baseline ?? (_platforms.Contains("win-x64") ? "win-x64" : _platforms[0]);
         if (!_platforms.Contains(_baseline)) throw new ArgumentException($"No run from the baseline platform {_baseline}.");
         _reference = _platforms.FirstOrDefault(p => p.Contains(" RMC-BestFit", StringComparison.Ordinal));
+        // XGoodFit's run on the platform of RMC-BestFit's, whichever run is the baseline.
+        _port = _platforms.FirstOrDefault(p => p == _reference?.Split(' ')[0]);
 
         // Runs split with --only add up; an analysis run twice on one platform keeps its first record.
         foreach (var (platform, runs) in _runs)
@@ -63,7 +66,6 @@ public sealed class Report
         return new Report(files, baseline);
     }
 
-    /// <summary>Writes the report.</summary>
     public string Write()
     {
         var rows = _keys.Select(MakeRow).ToList();
@@ -78,7 +80,7 @@ public sealed class Report
             $"**optimizer** (at most {Classes.OptimizerBound:0e0}, in a value an iterative optimizer located); " +
             $"**Monte Carlo** (at most {Classes.MonteCarloBound:P0}, in a value from random sampling); " +
             "**since saved** (against the saved results, where RMC-BestFit's own rerun differs from them too); " +
-            "**unexplained** (anything else, which fails the check).");
+            "**unexplained** (anything else, and any difference between XGoodFit and RMC-BestFit on Windows, which fails the check).");
         md.AppendLine();
 
         md.AppendLine("## Runs");
@@ -87,7 +89,7 @@ public sealed class Report
         md.AppendLine("|---|---|---|---|---|---|---|---|");
         foreach (string platform in _platforms)
             foreach (RunFile run in _runs[platform])
-                md.AppendLine($"| {platform} | {run.Environment.Application ?? Runner.XGoodFit} | {run.Environment.OsDescription} " +
+                md.AppendLine($"| {platform} | {run.Environment.Application} | {run.Environment.OsDescription} " +
                     $"({run.Environment.Architecture}) | {run.Environment.Framework} | {run.Environment.ProcessorCount} | {run.Environment.Machine} | " +
                     $"{run.Environment.Started} | {Minutes(run.Seconds)}" +
                     (run.Only.Length > 0 ? $" (only {string.Join(", ", run.Only.Select(o => "`" + Escape(o) + "`"))})" : "") + " |");
@@ -104,15 +106,15 @@ public sealed class Report
         foreach (string platform in _platforms.Where(p => p != _baseline))
             md.AppendLine(SummaryRow($"{platform} vs {_baseline}", rows.Select(r => r.VsBaseline.GetValueOrDefault(platform)).ToList()));
         md.AppendLine();
-        if (_reference != null)
+        if (_reference != null && _port != null)
         {
-            var port = rows.Select(r => r.VsBaseline.GetValueOrDefault(_reference)).Where(c => c != null).ToList();
+            var port = rows.Select(r => r.PortVsReference).Where(c => c != null).ToList();
             md.AppendLine(port.All(c => c!.Class == ValueClass.Identical)
-                ? $"**XGoodFit and {_reference.Split(' ', 2)[1]} give identical results on {_baseline}:** all {port.Count} analyses compared, bit for bit."
-                : $"**XGoodFit and {_reference.Split(' ', 2)[1]} differ on {_baseline} in {port.Count(c => c!.Class != ValueClass.Identical)} of {port.Count} analyses:** " +
+                ? $"**XGoodFit and {_reference.Split(' ', 2)[1]} give identical results on {_port}:** all {port.Count} analyses compared, bit for bit."
+                : $"**XGoodFit and {_reference.Split(' ', 2)[1]} differ on {_port} in {port.Count(c => c!.Class != ValueClass.Identical)} of {port.Count} analyses:** " +
                   "the port should compute exactly what RMC-BestFit does; see below.");
         }
-        else
+        else if (_reference == null)
         {
             md.AppendLine("No run of RMC-BestFit's own element layer (tools/BestFitFileCompat.Wpf rerun), so differences from the saved results " +
                 "can't be classed *since saved*.");
@@ -156,8 +158,7 @@ public sealed class Report
 
     private static string SummaryRow(string label, IReadOnlyList<Comparison?> comparisons)
     {
-        var counts = Enum.GetValues<ValueClass>().ToDictionary(c => c, c => comparisons.Count(x => x?.Class == c));
-        return $"| {label} | " + string.Join(" | ", Enum.GetValues<ValueClass>().Select(c => counts[c].ToString(CultureInfo.InvariantCulture))) +
+        return $"| {label} | " + string.Join(" | ", Enum.GetValues<ValueClass>().Select(c => comparisons.Count(x => x?.Class == c).ToString(CultureInfo.InvariantCulture))) +
             $" | {comparisons.Count(c => c == null)} |";
     }
 
@@ -223,28 +224,22 @@ public sealed class Report
 
         var all = rows.SelectMany(r => r.All().Select(x => (Row: r, x.What, x.Comparison))).ToList();
 
-        md.AppendLine("### Largest differences in deterministic values");
-        md.AppendLine();
-        md.AppendLine("Values that only rounding should move: closed-form results, and fitting analyses' log-likelihoods (AIC, BIC).");
-        md.AppendLine();
-        var deterministic = all.Where(x => x.Comparison.LargestEstimate != null)
-            .OrderByDescending(x => x.Comparison.MaxEstimateRelative).Take(NotableCount).ToList();
-        if (deterministic.Count == 0) md.AppendLine("None: every deterministic value is identical.");
-        foreach (var (row, what, c) in deterministic)
-            md.AppendLine(Line(row, what, c.LargestEstimate!));
-        md.AppendLine();
-
-        md.AppendLine("### Largest differences in values an optimizer located");
-        md.AppendLine();
-        md.AppendLine("Bulletin 17C's GMM fits, their curves and statistics: within the optimizer's tolerance, they may differ up to " +
-            $"{Classes.OptimizerBound:0e0}.");
-        md.AppendLine();
-        var optimizer = all.Where(x => x.Comparison.LargestOptimizer != null)
-            .OrderByDescending(x => x.Comparison.LargestOptimizer!.Relative).Take(NotableCount).ToList();
-        if (optimizer.Count == 0) md.AppendLine("None: every such value is identical.");
-        foreach (var (row, what, c) in optimizer)
-            md.AppendLine(Line(row, what, c.LargestOptimizer!));
-        md.AppendLine();
+        void AppendLargest(string title, string text, string none, Func<Comparison, Difference?> pick)
+        {
+            md.AppendLine($"### {title}").AppendLine().AppendLine(text).AppendLine();
+            var largest = all.Where(x => pick(x.Comparison) != null)
+                .OrderByDescending(x => pick(x.Comparison)!.Relative).Take(NotableCount).ToList();
+            if (largest.Count == 0) md.AppendLine(none);
+            foreach (var (row, what, c) in largest)
+                md.AppendLine(Line(row, what, pick(c)!));
+            md.AppendLine();
+        }
+        AppendLargest("Largest differences in deterministic values",
+            "Values that only rounding should move: closed-form results, and fitting analyses' log-likelihoods (AIC, BIC).",
+            "None: every deterministic value is identical.", c => c.LargestEstimate);
+        AppendLargest("Largest differences in values an optimizer located",
+            $"Bulletin 17C's GMM fits, their curves and statistics: within the optimizer's tolerance, they may differ up to {Classes.OptimizerBound:0e0}.",
+            "None: every such value is identical.", c => c.LargestOptimizer);
 
         foreach (var (cls, title) in new[]
         {
@@ -340,6 +335,19 @@ public sealed class Report
             }
         }
 
+        // On one platform the port and RMC-BestFit run the same code: any difference is the port's.
+        if (Rerun(_port) is { } port && Rerun(_reference) is { } original)
+        {
+            row.PortVsReference = Comparison.Of(Side(port, v => v.Rerun), Side(original, v => v.Rerun));
+            if (row.PortVsReference.Largest is { } d)
+                row.Problems.Add($"{_port} differs from {_reference}: `{Escape(d.Name)}` {Value(d.Left)} against {Value(d.Right)} ({Number(d.Relative)})");
+        }
+
+        // Every run opens the same file, so an analysis is estimated in all of them or in none.
+        if (records.Values.Select(r => r.Status == AnalysisStatus.NotEstimated).Distinct().Count() > 1)
+            row.Problems.Add("not estimated in the project as read by " +
+                string.Join(", ", records.Where(p => p.Value.Status == AnalysisStatus.NotEstimated).Select(p => p.Key)));
+
         // A rerun on some runs only (the others skipped or failed it) is reported, and a failure is unexplained.
         if (records.Values.Select(r => r.Status).Distinct().Count() > 1)
             _problems.Add($"{Escape(first.Name)} ({Short(first.Example)}): " +
@@ -347,6 +355,9 @@ public sealed class Report
         row.Class = row.Problems.Count > 0 ? ValueClass.Unexplained
             : row.All().Select(x => x.Comparison.Class).DefaultIfEmpty(ValueClass.Identical).Max();
         return row;
+
+        List<ResultValue>? Rerun(string? platform) =>
+            platform != null && records.TryGetValue(platform, out AnalysisRecord? record) && record.Status == AnalysisStatus.Rerun ? record.Values : null;
     }
 
     private static List<Value> Side(IEnumerable<ResultValue> values, Func<ResultValue, double?> pick) =>
@@ -384,17 +395,12 @@ public sealed class Report
 
     private static string Minutes(double seconds) => TimeSpan.FromSeconds(seconds).ToString(@"h\:mm\:ss", CultureInfo.InvariantCulture);
 
-    private sealed class AnalysisRow(string key, string example, string name, string kind, string method, Dictionary<string, AnalysisRecord> records)
+    private sealed record AnalysisRow(string Key, string Example, string Name, string Kind, string Method, Dictionary<string, AnalysisRecord> Records)
     {
-        public string Key { get; } = key;
-        public string Example { get; } = example;
-        public string Name { get; } = name;
-        public string Kind { get; } = kind;
-        public string Method { get; } = method;
-        public Dictionary<string, AnalysisRecord> Records { get; } = records;
         public Dictionary<string, Comparison> VsSaved { get; } = new();
         public Dictionary<string, string> Known { get; } = new();
         public Dictionary<string, Comparison> VsBaseline { get; } = new();
+        public Comparison? PortVsReference { get; set; }
         public List<string> Problems { get; } = new();
         public ValueClass Class { get; set; }
 

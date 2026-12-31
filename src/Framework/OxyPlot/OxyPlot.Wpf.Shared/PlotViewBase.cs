@@ -23,6 +23,7 @@ namespace OxyPlot.Wpf
     using Avalonia.Media;
     using Avalonia.Threading;
     using Avalonia.VisualTree;
+    using WpfCompat;
     using WpfCompat.Input;
     using CursorType = OxyPlot.CursorType;
 
@@ -30,25 +31,9 @@ namespace OxyPlot.Wpf
     /// Base class for WPF PlotView implementations.
     /// </summary>
     /// <remarks>
-    /// XGoodFit port: an Avalonia <see cref="TemplatedControl"/>.
-    /// <list type="bullet">
-    /// <item>Its theme, from the ported Themes/Generic.axaml, is shared by every derived view
-    /// (<see cref="StyleKeyOverride"/>, WPF's DefaultStyleKey). <see cref="GenericTheme"/> loads it, as
-    /// WPF applied generic.xaml by itself.</item>
-    /// <item>Its dependency properties are styled properties, with the same defaults. The templates are
-    /// Avalonia's <see cref="IControlTemplate"/> and the cursors Avalonia's.</item>
-    /// <item>WPF's <c>Control</c> takes focus by default; this control does too, so the keyboard
-    /// reaches the plot controller.</item>
-    /// <item>Rendering is scheduled with Avalonia's dispatcher at the same (Render) priority.</item>
-    /// <item>The DPI scale is the top level's render scaling, re-read when it changes
-    /// (WPF's <c>OnDpiChanged</c>).</item>
-    /// <item>Mouse events are Avalonia's pointer events. WPF's touch manipulation events have no
-    /// Avalonia equivalent; Avalonia reports touch as pointer events, which drive the controller as
-    /// mouse input. <c>IsManipulationEnabled</c> is gone with them.</item>
-    /// <item>Avalonia opens a context menu by itself on any right-button release; this control keeps
-    /// WPF's rule of opening it only on a right click without a drag (a right drag pans).</item>
-    /// <item>The clipboard is Avalonia's, which is asynchronous.</item>
-    /// </list>
+    /// XGoodFit port: an Avalonia <see cref="TemplatedControl"/> with styled properties; the other changes are
+    /// noted on the members. WPF's <c>Control</c> takes focus by default; this control does too, so the keyboard
+    /// reaches the plot controller. The clipboard is Avalonia's, which is asynchronous.
     /// </remarks>
     [TemplatePart(PartGrid, typeof(Grid))]
     public abstract partial class PlotViewBase : TemplatedControl, IPlotView
@@ -643,7 +628,7 @@ namespace OxyPlot.Wpf
         /// <param name="text">The text.</param>
         public void SetClipboardText(string text)
         {
-            _ = TopLevel.GetTopLevel(this)?.Clipboard?.SetTextAsync(text);
+            _ = TopLevel.GetTopLevel(this)?.Clipboard?.SetTextAndFlushAsync(text);
         }
 
         /// <summary>

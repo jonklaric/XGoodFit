@@ -31,10 +31,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
     /// </remarks>
     internal static class ExampleTour
     {
-        /// <summary>The test category of the tour's tests.</summary>
         public const string Category = "Examples";
 
-        /// <summary>Tours the example project named <paramref name="example"/>.</summary>
         public static void Run(string example)
         {
             BestFitShell.Start();
@@ -52,12 +50,9 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             finally
             {
                 BestFitShell.Close(window);
-                // The shell clears the Message Window when it opens a project (MainWindow.OpenProject).
-                Messenger.GetInstance().Clear();
             }
         }
 
-        /// <summary>Opens one element's document and properties, shows their tabs, captures them and closes them.</summary>
         private static void Visit(MainWindow window, MainProjectNode node, IElement element, string example, int index)
         {
             string name = example + ": " + element.Name;
@@ -78,7 +73,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             Assert.IsNotNull(elementNode, name + " is in the project explorer");
             window.DoubleClick(elementNode.NodeHeader);
             BestFitShell.Frame();
-            LayoutDocument document = Documents(window).SingleOrDefault(d => d.Content is Control c && ReferenceEquals(node.GetControlElement(c), element));
+            LayoutDocument document = BestFitShell.Documents(window).SingleOrDefault(d => d.Content is Control c && ReferenceEquals(node.GetControlElement(c), element));
             Assert.IsNotNull(document, name + ": its document opened");
             var view = (Control)document.Content;
 
@@ -87,12 +82,11 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             Assert.IsNotNull(properties, name + ": its properties are shown");
             Assert.AreSame(element, node.GetControlElement(properties), name + ": the properties are its own");
             ShowEveryTab(properties);
-            Directory.CreateDirectory(Path.Combine(BestFitShell.RepositoryRoot, "artifacts", "screenshots", "examples", example));
-            BestFitShell.Capture(window, $"examples/{example}/{index:00}-{FileName(element.Name)}");
+            SharedControlsTesting.Capture(window, $"examples/{example}/{index:00}-{FileName(element.Name)}");
 
             document.Close();
             BestFitShell.Frame();
-            Assert.IsFalse(Documents(window).Contains(document), name + ": its document closed");
+            Assert.IsFalse(BestFitShell.Documents(window).Contains(document), name + ": its document closed");
 
             Assert.AreEqual(0, dialogs.Count, name + ": no dialog opened, but " + string.Join(", ", dialogs));
             Assert.IsFalse(element.IsDirty, name + " is unchanged");
@@ -130,9 +124,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         /// <summary>An analysis element's IsEstimated, or null for elements without one.</summary>
         private static bool? Estimated(IElement element) =>
             element.GetType().GetProperty("IsEstimated")?.GetValue(element) as bool?;
-
-        private static List<LayoutDocument> Documents(MainWindow window) =>
-            window.FindControl<DockingManager>("MainDock").Layout.Descendents().OfType<LayoutDocument>().ToList();
 
         private static LayoutAnchorable PropertiesPane(MainWindow window) =>
             window.FindControl<DockingManager>("MainDock").Layout.Descendents().OfType<LayoutAnchorable>()

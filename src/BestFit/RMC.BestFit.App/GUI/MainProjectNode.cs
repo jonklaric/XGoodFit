@@ -40,21 +40,10 @@ namespace RMC_BestFit
     /// <para>
     /// XGoodFit port: WPF's controls, images and events are Avalonia's, with WpfCompat's resource lookups,
     /// dialogs, message box types and flow documents; documents and properties panels are Controls
-    /// (FrameworkUI's UIElement). What else differs:
-    /// <list type="bullet">
-    /// <item><description>WPF's <c>Window.GetWindow(this)</c> is the node's top level, and the batch run
-    /// window is shown for it (<c>Show(owner)</c>): Avalonia's <c>Show()</c> doesn't use an owner set
-    /// beforehand.</description></item>
-    /// <item><description>The Help menu's Terms and About icons come from the application's resources.
+    /// (FrameworkUI's UIElement). The Help menu's Terms and About icons come from the application's resources.
     /// Upstream looked them up from the node, which WPF answers from the application's resources too, but
     /// the base constructor defines the menus before the node is in a tree, where Avalonia's lookup doesn't
-    /// reach the application.</description></item>
-    /// <item><description>The Help menu's separator template makes its line for each item, as WPF's
-    /// <c>FrameworkElementFactory</c> does. <c>SnapsToDevicePixels</c> isn't ported: Avalonia rounds
-    /// layout to device pixels by default.</description></item>
-    /// <item><description>The Terms viewer is found with <c>FindControl</c>, WPF's <c>FindName</c>, and
-    /// window icons are made from the images (WpfCompat's <c>WindowIconSource</c>).</description></item>
-    /// </list>
+    /// reach the application.
     /// </para>
     /// </remarks>
     public class MainProjectNode : FrameworkUIController
@@ -439,7 +428,6 @@ namespace RMC_BestFit
 
             // Terms & Conditions for Use
             // XGoodFit port: the application's resources, which the node can't reach yet (see the class remarks).
-            // The terms are RMC-BestFit's, which the header says.
             var tcuMenuItem = new MenuItem() { Header = "RMC-BestFit Terms & Conditions for Use", Icon = Application.Current.TryFindResource("TCUIcon") };
             tcuMenuItem.Click += (s, e) =>
             {
@@ -476,15 +464,9 @@ namespace RMC_BestFit
         }
 
         /// <summary>
-        /// XGoodFit addition: the About box, as upstream's About item made it (the application's name and
-        /// icon), with XGoodFit's branding (plan §1.1).
+        /// XGoodFit addition: the About box, as upstream's About item made it, with XGoodFit's version, and the
+        /// credit and disclaimer in place of the Risk Management Center's details (plan §1.1).
         /// </summary>
-        /// <returns>The About window, not shown.</returns>
-        /// <remarks>
-        /// It shows XGoodFit's own version (<see cref="App.XGoodFitVersion"/>; projects keep recording
-        /// RMC-BestFit's 2.0.1, <see cref="App.ProductVersion"/>), and the credit and disclaimer in place of
-        /// the Risk Management Center's name, address and logo.
-        /// </remarks>
         internal static AboutWindow CreateAboutWindow()
         {
             var window = new AboutWindow();
@@ -642,7 +624,8 @@ namespace RMC_BestFit
         private static MenuItem CreateHelpMenuSeparator()
         {
             // XGoodFit port: the template makes the line for each item it's applied to, as WPF's
-            // FrameworkElementFactory does (see the class remarks).
+            // FrameworkElementFactory does. SnapsToDevicePixels isn't ported: Avalonia rounds layout to
+            // device pixels by default.
             var template = new FuncControlTemplate<MenuItem>((menuItem, scope) =>
             {
                 var separatorLine = new Border();

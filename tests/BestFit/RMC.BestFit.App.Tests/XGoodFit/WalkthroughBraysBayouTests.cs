@@ -9,13 +9,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
     /// <summary>
     /// XGoodFit addition: RMC-BestFit's walkthrough "Brays Bayou: conditional flood frequency with changing parameters"
     /// (examples/4-univariate-distribution-analysis/1-univariate-analysis/5-nonstationary-ffa/nsffa-brays-bayou-texas.md),
-    /// followed through the main window.
+    /// followed through the main window. docs/walkthrough-coverage/univariate.md maps each claim to its test.
     /// </summary>
-    /// <remarks>
-    /// The analyses' frequency and chronology figures and the native exports are compared, point for point, by
-    /// <see cref="UnivariateAnalysisViewTests.Plots_EqualRmcBestFitsExports_AndTheWalkthroughsFigures"/>.
-    /// docs/walkthrough-coverage/univariate.md maps each claim to its test.
-    /// </remarks>
     [TestClass]
     [DoNotParallelize]
     public sealed class WalkthroughBraysBayouTests
@@ -24,14 +19,12 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         private const string Metric = "USGS 08075000 Brays Bayou - Metric";
         private static readonly WalkthroughExample Example = new WalkthroughExample("nsffa-brays-bayou-texas");
 
-        /// <summary>Closes the example.</summary>
         [ClassCleanup(ClassCleanupBehavior.EndOfClass)]
         public static void CloseExample() => Example.Close();
 
         /// <summary>
-        /// The input table and step 1: four inputs of 90 peaks during 1929-2024 (three in cfs, the metric one in m³/s), each
-        /// with the 1930-1935 gap as six years below a threshold: 35,100 cfs (994 m³/s), but 200,000 cfs in the second copy,
-        /// which the walkthrough's table also gives as 35,100.
+        /// The input table and step 1: the four inputs' records and their 1930-1935 gap below a threshold. The second
+        /// copy's is 200,000 cfs, where the walkthrough's table gives 35,100 for it too.
         /// </summary>
         [TestMethod]
         public void Inputs_HoldTheWalkthroughsRecords()
@@ -50,18 +43,15 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                     AssertRecords(Records(view), 90, 1929, 2024, 0, 0, 1, 0, name);
                     Assert.AreEqual(unit, Shown(properties.UnitLabel), name + ": the unit label");
                     SelectTab(view, "Threshold Data");
-                    string[] window = Row(view.ThresholdDataGrid, 0);
-                    Assert.AreEqual("1930|1935|" + threshold + "|0", string.Join("|", window), name + ": the gap's window");
-                    Assert.AreEqual(6, 1935 - 1930 + 1 - int.Parse(window[3]), name + ": the years below the threshold");
+                    Assert.AreEqual("1930|1935|" + threshold + "|0", string.Join("|", Row(view.ThresholdDataGrid, 0)), name + ": the gap's window");
+                    Assert.AreEqual(6, ((RMC.BestFit.Models.ThresholdData)view.Element.DataFrame.ThresholdSeries[0]).NumberBelow, name + ": the years below the threshold");
                     Example.CloseDocuments();
                 }
             });
         }
 
         /// <summary>
-        /// Steps 2-4 and the trend table: every fit uses the metric input; the mean, standard deviation and skew of log flow
-        /// in that order, with each alternative's trend models; the trend start index 1929; the evaluation index 2024; alpha
-        /// 0.5; no quantile priors, default flat priors and Jeffreys' rule.
+        /// Steps 2-4 and the trend table: each fit's input, trend models, trend settings and priors.
         /// </summary>
         [TestMethod]
         public void Analyses_HaveTheWalkthroughsTrendModels()
@@ -85,9 +75,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         }
 
         /// <summary>
-        /// "Read the saved results": each fit's chains, thinning and draws, DIC, 1% AEP at 2024 and limits, R-hat and ESS,
-        /// with DE-MCzs, seed 12345, posterior mean parameters and 90% intervals; and Select Parameter choosing
-        /// Mean (of log) (µ) (α) for NSFFA - Constant.
+        /// "Read the saved results": each fit's settings and results at 2024, and Select Parameter for NSFFA -
+        /// Constant.
         /// </summary>
         [TestMethod]
         public void Analyses_ShowTheSavedResults()
@@ -122,7 +111,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                 CollectionAssert.AreEqual(new[] { "NSFFA - Linear - Logistic", "NSFFA - Logistic - Logistic", "NSFFA - Step - Logistic" }, rows.Select(r => r[0]).ToArray(), "the components");
                 foreach (var (row, weight) in rows.Zip(new[] { "0.000156752", "0.029356226", "0.970487022" }))
                     AssertAgrees(weight, row[1], row[0] + "'s DIC weight");
-                UnivariateAnalysisTesting.AssertFigure(average.FrequencyPlot, Figure(Folder + "images/nsffa-brays-bayou-texas-model-average.plotspec.json.gz"), "the model average");
+                UnivariateAnalysisTesting.AssertFigure(average.FrequencyPlot, SharedControlsTesting.NativePlot(Folder + "images/nsffa-brays-bayou-texas-model-average.plotspec.json.gz"), "the model average");
             });
         }
 
@@ -134,7 +123,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             {
                 var input = Example.Element<InputData>(Metric);
                 Example.Open<InputDataControl, InputDataPropertiesControl>(input);
-                UnivariateAnalysisTesting.AssertFigure(input.ChronologyPlot, Figure(Folder + "images/nsffa-brays-bayou-texas-input-chronology.plotspec.json.gz"), "the chronology");
+                UnivariateAnalysisTesting.AssertFigure(input.ChronologyPlot, SharedControlsTesting.NativePlot(Folder + "images/nsffa-brays-bayou-texas-input-chronology.plotspec.json.gz"), "the chronology");
             });
         }
 

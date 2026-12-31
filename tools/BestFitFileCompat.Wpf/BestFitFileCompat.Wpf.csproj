@@ -1,16 +1,10 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <!--
-    The reference side of the file-compatibility suite (docs/migration-plan.md, Phase 6). It opens and
-    saves every example project with upstream's own WPF RMC.BestFit.UI (upstream/RMC-BestFit/src/
-    RMC.BestFit.UI, 2.0.1, built from the vendored source as it is), and writes descriptions of the saved
-    files: the golden data of tests/BestFit/RMC.BestFit.FileCompat.Tests, which do the same with the port.
-    The steps, the description and the comparison are the tests' own Shared/*.cs files, compiled here too.
-    It also checks the other direction (docs/migration-plan.md, Phase 9): open-saved opens the files the
-    port saved on each OS with the same upstream code (OpenSaved.cs), and simulate makes macOS's and
-    Linux's from the Windows ones to try that here (Simulate.cs). And for the reproducibility check
-    (docs/reproducibility.md), rerun estimates the examples' analyses again with the same upstream code,
-    as tools/Reproducibility does with the port, with that tool's own files (Rerun.cs).
+    The WPF side of the file-compatibility suite (tests/BestFit/RMC.BestFit.FileCompat.Tests/Golden/README.md):
+    upstream's own RMC.BestFit.UI saves the examples, and opens what the port saved. For the reproducibility check
+    (docs/reproducibility.md), rerun estimates the examples' analyses again with the same upstream code, so
+    this compiles tools/Reproducibility's files too (Rerun.cs).
 
     Upstream's project builds as upstream's does, against the RMC.Wpf.Framework.* 1.0.5 packages from
     nuget.org (upstream/RMC-BestFit/Directory.Packages.props). Two inputs come from XGoodFit:
@@ -27,7 +21,6 @@
     <TargetFramework>net10.0-windows</TargetFramework>
     <UseWPF>true</UseWPF>
     <Nullable>enable</Nullable>
-    <ImplicitUsings>disable</ImplicitUsings>
     <RootNamespace>BestFitFileCompat</RootNamespace>
     <!--
       Upstream's project is referenced with HecDssAssemblyPath set, which its own references (RMC.BestFit,
@@ -42,7 +35,7 @@
 
   <ItemGroup>
     <Compile Include="../../tests/BestFit/RMC.BestFit.FileCompat.Tests/Shared/*.cs" LinkBase="Shared" />
-    <Compile Include="../Reproducibility/Records.cs;../Reproducibility/Classes.cs;../Reproducibility/Extract.cs;../Reproducibility/Runner.cs;../Reproducibility/Skips.cs"
+    <Compile Include="../Reproducibility/Records.cs;../Reproducibility/Classes.cs;../Reproducibility/Extract.cs;../Reproducibility/Runner.cs"
              LinkBase="Reproducibility" />
   </ItemGroup>
 

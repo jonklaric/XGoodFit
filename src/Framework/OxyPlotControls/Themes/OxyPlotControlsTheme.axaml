@@ -1,15 +1,12 @@
 <!--
     XGoodFit port of upstream's Themes/OxyPlotControlsTheme.xaml (conversion rules: Themes' Button.axaml,
     ComboBox.axaml and Expander.axaml):
-    - Styles are ControlThemes, triggers nested styles in upstream's order, and implicit styles
-      ControlThemes keyed by their type and based on the keyed ones. The control themes have setters
-      only, so the user controls keep their content templates.
     - The expander header's inline style is the keyed theme OxyPropertyExpanderHeaderStyle, and its
       expand site PART_ContentPresenter, as Avalonia's Expander needs. Defaults from WPF's Aero2 styles
       under upstream's: the expander's content alignment Stretch, BorderBrush and BorderThickness="1"; the
       combo box's content alignment (WPF Control: Left, Top) and drop-down height.
-    - The combo box template follows Themes' port of the same template (PART_Popup, PART_ItemsPresenter;
-      the WPF-only parts listed in Resources/ResourceDictionary.axaml aren't ported).
+    - The combo box template follows Themes' port of the same template (ComboBox.axaml, which lists what
+      isn't ported).
     - The expander header's Segoe UI falls back to Selawik, as Themes' default font does.
     - The properties tab item's header presenter is PART_ContentPresenter (Themes' TabControl.axaml).
     - SavePlotImageDialogStyle is ported, though, as in WPF, the dialog sets its own theme (MetroDialogStyle),

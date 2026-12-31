@@ -78,14 +78,7 @@ namespace GenericControls
             return child as T;
         }
 
-        /// <summary>
-        /// Builds the control that shows <paramref name="param"/>: a presenter that takes the template
-        /// <see cref="SelectTemplate"/> chooses for it once it's in the visual tree, where it can see whether
-        /// it's in a <see cref="ComboBoxItem"/>.
-        /// </summary>
-        /// <param name="param">The data object.</param>
-        /// <returns>The presenter.</returns>
-        /// <remarks>XGoodFit addition: Avalonia's <see cref="IDataTemplate"/>.</remarks>
+        /// <inheritdoc/>
         public Control Build(object param)
         {
             var presenter = new ContentPresenter { Content = param };
@@ -93,12 +86,7 @@ namespace GenericControls
             return presenter;
         }
 
-        /// <summary>
-        /// Gets whether this template shows <paramref name="data"/>: it shows any item, as a selector does.
-        /// </summary>
-        /// <param name="data">The data object.</param>
-        /// <returns>True.</returns>
-        /// <remarks>XGoodFit addition: Avalonia's <see cref="IDataTemplate"/>.</remarks>
+        /// <inheritdoc/>
         public bool Match(object data) => true;
     }
 }

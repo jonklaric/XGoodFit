@@ -44,13 +44,3 @@ def port(upstream_dir, dest_dir, rel, reps, dst=None):
     with open(out, 'w', encoding='utf-8', newline='\n') as f:
         f.write(s)
     return s
-
-
-def edit(path, reps):
-    """Applies replacements to a file in the repository."""
-    os.chdir(REPO)
-    s = open(path, encoding='utf-8-sig').read()
-    s = apply(s, reps, path)
-    with open(path, 'w', encoding='utf-8', newline='\n') as f:
-        f.write(s)
-    return s

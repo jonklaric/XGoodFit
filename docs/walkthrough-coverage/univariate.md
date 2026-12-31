@@ -6,18 +6,16 @@ folder to the XGoodFit test that checks it.
 
 ## How the walkthrough tests work
 
+The [porting guide, section 7](../porting-guide.md#7-tests-and-checks) explains them. Here:
+
 - One test class per walkthrough, `tests/BestFit/RMC.BestFit.App.Tests/XGoodFit/Walkthrough<Name>Tests.cs`, with the
   shared helpers in `UnivariateWalkthroughTesting.cs` (`WalkthroughExample`, `UnivariateWalkthroughTesting`).
-- Each class opens a copy of its example once, in the main window (`BestFitShell`), and each test double-clicks the
-  elements it reads in the project explorer, which opens their documents with their properties beside them, then reads
-  what those show: grid cells, report text, property boxes, check boxes, plot series.
 - The window uses three decimal digits for values (Tools > Options > Defaults), the walkthroughs' rounding, so the
   frequency tables show the walkthroughs' numbers as they write them: those are compared as text. Values a view shows
   with other precision are compared within both roundings (`AssertAgrees`): R-hat with the MCMC Report's four decimals,
   parameter summaries with its six significant digits, DIC with the summary statistics' four decimals. Tests run in
   en-US (the examples' culture); dates shown with ICU's narrow no-break space before AM/PM are normalised.
-- Run a class with `bash scripts/run-app-tests.sh Release <Class>`; the walkthrough classes form the opt-in
-  `Walkthroughs` group. No test downloads anything.
+- No test downloads anything.
 - The area tests already compare many of the walkthroughs' figures point for point with RMC-BestFit's native exports
   and the figures' plot data, on views hosted outside the main window. Those figures are mapped to them ("Area:"),
   and the walkthrough classes compare the rest through the main window.
@@ -49,7 +47,7 @@ examples and gives no results, settings or figures: nothing to check. Its one-da
 | Units: m³/s, and the label Value the 1951–2005 inputs retain | `Inputs_HoldTheWalkthroughsRecords` |
 | Step 1: the 2002 flood in the 1951–2005 record | `Inputs_HoldTheWalkthroughsRecords` |
 | Intervals 180–300 (1655), 240–400 (1803), 202.5–337.5 (1829) | `Inputs_HoldTheWalkthroughsRecords` |
-| Window 1600–1950 at 300 m³/s, 348 below, none above | `Inputs_HoldTheWalkthroughsRecords` (the grid shows start, end, threshold and number above; the years below are the window's years less the entered events and those above) |
+| Window 1600–1950 at 300 m³/s, 348 below, none above | `Inputs_HoldTheWalkthroughsRecords` (the grid shows start, end, threshold and number above; the years below are the element's) |
 | The models are GEV (not LP3) | `Analyses_ShowTheSavedResultsAndSettings` |
 | Step 3: Posterior Mode for 1951–2005, Posterior Mean for 1951–2001 | `Analyses_ShowTheSavedResultsAndSettings` |
 | Step 5: the three-prior fit's 95% interval and 1,200/2,400 warmup/iterations; 90% and 1,750/3,500 for the other eight | `Analyses_ShowTheSavedResultsAndSettings` |
@@ -78,7 +76,7 @@ examples and gives no results, settings or figures: nothing to check. Its one-da
 | Results table (five rows) and the saved settings (DE-MCzs, 6/30, seed, 10,000, 1,750/3,500, Jeffreys) | `Analyses_ShowTheSavedResultsAndSettings` |
 | Example #3's parameter summaries; Select Parameter: Mean (of log) (µ) | `FirstAnalysis_ReportsTheParameterSummaries` |
 | Step 3: Example #5's skew prior Normal(0, 0.30), default flat priors off; the others default | `Example5_HasTheRegionalSkewPrior` |
-| Figure: trace companion | `Figures_ShowTheTrace` |
+| Figure: trace companion | Area: UAV |
 | Figures: Examples 3, 4, 5, 6a, 6b frequency; native frequency, kernel density, trace, autocorrelation | Area: UAV |
 
 ## Bulletin 17C datasets: Bayesian fits and a GMM comparison

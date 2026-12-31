@@ -20,12 +20,10 @@ namespace OxyPlot.Wpf
     /// <remarks>
     /// This class provides common text properties such as content, color,
     /// positioning, rotation, and font settings for text-based annotations.
-    /// XGoodFit port: its dependency properties are Avalonia styled properties with the same names, types
-    /// and defaults, and their change callbacks are registered in the static constructor; WPF's text
-    /// alignments are Avalonia's <c>HorizontalAlignment</c> and <c>VerticalAlignment</c>, with the same
-    /// names; the font family passed to the OxyPlot annotation is the family's WPF text form (WpfCompat's
-    /// <c>FontFamilyConverter</c>), as Avalonia's <c>ToString()</c> gives a resource key for a family with
-    /// fallbacks.
+    /// XGoodFit port: styled properties, whose change callbacks are registered in the static constructor;
+    /// the text alignments are Avalonia's, with the same names; the OxyPlot annotation gets the font family's
+    /// WPF text form (WpfCompat's <c>FontFamilyConverter</c>), as Avalonia's <c>ToString()</c> gives a
+    /// resource key for a family with fallbacks.
     /// </remarks>
     public abstract class TextualAnnotation : Annotation
     {
@@ -92,10 +90,6 @@ namespace OxyPlot.Wpf
             nameof(FontSize),
             double.NaN);
 
-        /// <summary>
-        /// Initializes static members of the <see cref="TextualAnnotation" /> class.
-        /// </summary>
-        /// <remarks>XGoodFit port: registers the property-changed callbacks of the styled properties.</remarks>
         static TextualAnnotation()
         {
             TextProperty.Changed.AddClassHandler<TextualAnnotation>(AppearanceChanged);

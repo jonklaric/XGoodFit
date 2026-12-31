@@ -1,10 +1,5 @@
-// XGoodFit port of upstream's GUI/TimeSeriesAnalysis/TimeSeriesAnalysisPropertiesControl.xaml.cs, as the
-// Univariate properties panel's: the dependency properties are Avalonia styled properties with upstream's callback,
-// and the XAML's PreviewMouseLeftButtonDown handlers are added in the constructor (WpfCompat's mouse events). The
-// time series' sorted, live view is WpfCompat's CollectionViewSource, which the combo boxes get keeping their
-// selected series (SetItemsSourceKeepingSelection), as WPF's do. NumericUpDown is GenericControls' (Avalonia has
-// one too). The dispatcher's Post is WPF's BeginInvoke; the cursors, message box enums, main window, tool tips and
-// Visibility are WpfCompat's.
+// XGoodFit port of upstream's GUI/TimeSeriesAnalysis/TimeSeriesAnalysisPropertiesControl.xaml.cs. Each change is
+// noted where it's made, except the plain mappings in docs/porting-guide.md.
 using GenericControls;
 using Numerics.Utilities;
 using FrameworkInterfaces;
@@ -126,40 +121,12 @@ namespace RMC_BestFit
             thisControl.AttachElementHandlers(newElement);
             thisControl._previousName = newElement.Name;
             thisControl.PropertyAttributes.GetClassAttributes(newElement);
-            // XGoodFit port: without the previous element in the series' selector (see ReconcileWithoutPreviousElement).
-            thisControl.ReconcileWithoutPreviousElement(e.OldValue, thisControl.LoadTimeSeries,
+            // XGoodFit port: without the previous element in the series' selector (see SelectorItems).
+            SelectorItems.ReconcileWithoutPreviousElement(e.OldValue, thisControl.LoadTimeSeries,
                 (ComboBox)((Border)thisControl.TimeSeriesDataComboBox.InnerContent).Child);
             thisControl.UpdateTrainingSteps();
             thisControl.UpdateStepSplitDisplay();
 
-        }
-
-        /// <summary>
-        /// XGoodFit port: reconciles the source lists for a new element with the source selectors' data context gone,
-        /// so that the previous element, which their two-way bindings still have as their source until the Element
-        /// change reaches them, isn't written. When the reconciliation takes the previous project's selected source
-        /// from a list, Avalonia's selector writes the cleared selection back into the previous element (clearing a
-        /// time series analysis's fit); WPF's binding writes nothing into a source its path has left.
-        /// </summary>
-        /// <param name="previous">The previous element; without one, no binding has a stale source.</param>
-        /// <param name="reconcile">The reconciliation.</param>
-        /// <param name="selectors">The selectors whose selection is bound to the element's sources.</param>
-        private void ReconcileWithoutPreviousElement(object previous, Action reconcile, params ComboBox[] selectors)
-        {
-            if (previous == null)
-            {
-                reconcile();
-                return;
-            }
-            foreach (ComboBox selector in selectors) selector.DataContext = null;
-            try
-            {
-                reconcile();
-            }
-            finally
-            {
-                foreach (ComboBox selector in selectors) selector.ClearValue(DataContextProperty);
-            }
         }
 
         /// <summary>
@@ -782,6 +749,7 @@ namespace RMC_BestFit
             csv.SortDescriptions.Add(new SortDescription(nameof(IElement.Name), ListSortDirection.Ascending));
             var view = csv.View;
             view.MoveCurrentToPosition(-1);
+            // XGoodFit port: a plain set would first write null through the bound selection into the element.
             cmbo.SetItemsSourceKeepingSelection(view);
         }
 

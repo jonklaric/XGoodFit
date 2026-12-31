@@ -582,9 +582,7 @@ namespace OxyPlot.Wpf
             // XGoodFit port: the theme key is PlotViewBase.StyleKeyOverride (WPF's DefaultStyleKey).
             PaddingProperty.OverrideDefaultValue<Plot>(new Thickness(8));
             PaddingProperty.Changed.AddClassHandler<Plot>(AppearanceChanged);
-            // XGoodFit port: WPF gives every plot generic.xaml's background (White) as soon as it is made,
-            // even outside a window, so that is the value a plot saves and draws. Avalonia themes reach
-            // only controls in a window, so the theme's White is the default here instead of null.
+            // XGoodFit port: the theme's background, not null, as in PlotViewBase; a plot saves and draws it.
             BackgroundProperty.OverrideDefaultValue<Plot>(Brushes.White);
             BackgroundProperty.Changed.AddClassHandler<Plot>(AppearanceChanged);
             BorderBrushProperty.OverrideDefaultValue<Plot>(null);
@@ -1128,9 +1126,6 @@ namespace OxyPlot.Wpf
             set => this.SetValue(LegendFontWeightProperty, value);
         }
 
-        // XGoodFit port: WPF's LogicalChildren enumerator (annotations, axes, then series) isn't ported:
-        // Avalonia keeps the logical children in a list, which SyncLogicalTree maintains.
-
         /// <summary>
         /// Invalidates the plot and updates the model.
         /// </summary>
@@ -1525,10 +1520,9 @@ namespace OxyPlot.Wpf
         /// <summary>
         /// Synchronizes the logical tree with collection changes.
         /// </summary>
-        /// <remarks>XGoodFit port: Avalonia keeps the logical children in a list, where WPF enumerated the
-        /// three collections (and only set each item's logical parent). So an item is added once, and when
-        /// a collection is cleared (a reset, which lists no old items) the items no longer in any of the
-        /// collections are removed from the list, which also clears their logical parent.</remarks>
+        /// <remarks>XGoodFit port: an item is added to Avalonia's list once, and when a collection is cleared (a
+        /// reset, which lists no old items) the items no longer in any of the collections are removed from the
+        /// list, which also clears their logical parent.</remarks>
         private void SyncLogicalTree(NotifyCollectionChangedEventArgs e)
         {
             if (e.NewItems != null)

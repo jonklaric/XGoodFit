@@ -1,7 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
-using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.VisualTree;
@@ -110,6 +109,23 @@ public sealed class PropertyEditorTests
     }
 
     [TestMethod]
+    public void NumericPropertySelector_KeepsTheDecimalsItDoesNotShow()
+    {
+        HeadlessSession.Run(() =>
+        {
+            using var culture = new CultureScope("en-US");
+            var control = new NumericPropertySelectorControl { Title = "Width", NumericOptions = [0.5, 1, 2] };
+            Window window = TestInput.Show(control, out _, 500);
+
+            control.SelectedNumber = 1.234567;
+
+            Assert.AreEqual("1.23457", control.NumericComboBox.Text);
+            Assert.AreEqual(1.234567, control.SelectedNumber);
+            window.Close();
+        });
+    }
+
+    [TestMethod]
     public void NumericSliderProperty_KeepsItsSliderAndTextInStep()
     {
         HeadlessSession.Run(() =>
@@ -189,10 +205,8 @@ public sealed class PropertyEditorTests
     {
         private bool _value;
 
-        /// <inheritdoc/>
         public event System.ComponentModel.PropertyChangedEventHandler? PropertyChanged;
 
-        /// <summary>The bound value.</summary>
         public bool Value
         {
             get => _value;

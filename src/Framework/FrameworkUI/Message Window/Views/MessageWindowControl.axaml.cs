@@ -48,9 +48,7 @@ namespace FrameworkUI.MessageWindow
         public MessageWindowControl()
         {
             InitializeComponent();
-            // XGoodFit port: the grid's MouseDoubleClick and LostFocus from upstream's XAML (WpfCompat's
-            // MouseDoubleClick also sees the presses the grid handles, as WPF's does).
-            // CopyPasteDataGrid's context menus are suppressed: upstream's plain DataGrid had none.
+            // XGoodFit port: the grid's handlers from upstream's XAML.
             MyDataGrid.AddMouseDoubleClickHandler(MyDataGrid_MouseDoubleClick);
             MyDataGrid.LostFocus += MyDataGrid_LostFocus;
             PlainDataGrid.SuppressContextMenus(MyDataGrid);
@@ -223,12 +221,8 @@ namespace FrameworkUI.MessageWindow
         }
 
         /// <summary>
-        /// Sets a button's style, replacing its binding to one of the window's styles as WPF's assignment
-        /// did.
+        /// Sets a button's style in place of its binding, as WPF's assignment did (XGoodFit addition).
         /// </summary>
-        /// <param name="button">The button.</param>
-        /// <param name="style">The style.</param>
-        /// <remarks>XGoodFit addition: Avalonia keeps a binding when a value is set.</remarks>
         private static void SetStyle(Button button, ControlTheme style)
         {
             BindingOperations.GetBindingExpressionBase(button, ThemeProperty)?.Dispose();

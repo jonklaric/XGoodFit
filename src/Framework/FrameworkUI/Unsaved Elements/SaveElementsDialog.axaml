@@ -2,11 +2,7 @@
     XGoodFit port of upstream's Unsaved Elements/SaveElementsDialog.xaml:
     - The window's Style is its Theme, and its Icon, an image resource in WPF, is WpfCompat's
       WindowIconSource.Icon.
-    - The grid is GenericControls' CopyPasteDataGrid as a plain WPF DataGrid (see the message window's
-      notes): the implicit DataGrid theme, and the WPF defaults CopyPasteDataGrid changes set back,
-      with DataGridStyle's row height. Its context menus are suppressed in the code-behind. RowStyle is
-      RowTheme, based on the ported WPF default row; column header styles are HeaderTheme;
-      ElementStyle is DataGridColumnStyles.ElementStyle.
+    - The grid is a CopyPasteDataGrid as in MessageWindowControl.axaml, with DataGridStyle's row height.
     - RenderOptions.BitmapScalingMode is BitmapInterpolationMode.
 -->
 <cntrls:MetroWindow x:Class="FrameworkUI.SaveElementsDialog"

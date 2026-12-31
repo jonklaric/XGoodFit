@@ -15,29 +15,6 @@ using static RMC.BestFit.App.Tests.XGoodFit.SharedControlsTesting;
 namespace RMC.BestFit.App.Tests.XGoodFit
 {
     /// <summary>
-    /// Sets the thread's culture for a test, and restores it. The examples were saved in en-US, and RMC-BestFit
-    /// reads their dates in the current culture (as the file-compatibility suite notes), so the tests that open
-    /// them run in en-US, as the native screenshots' machine did.
-    /// </summary>
-    internal sealed class CultureScope : IDisposable
-    {
-        private readonly CultureInfo _culture = CultureInfo.CurrentCulture;
-        private readonly CultureInfo _uiCulture = CultureInfo.CurrentUICulture;
-
-        public CultureScope(string name)
-        {
-            CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo(name);
-            CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(name);
-        }
-
-        public void Dispose()
-        {
-            CultureInfo.CurrentCulture = _culture;
-            CultureInfo.CurrentUICulture = _uiCulture;
-        }
-    }
-
-    /// <summary>
     /// XGoodFit addition: the Time Series Data examples (sample-data/RMC-BestFit/examples/1-time-series-data), the
     /// elements their native screenshots show, and the Time Series Data views shown on them as the application
     /// shows them.
@@ -99,40 +76,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             example.Substring(0, example.LastIndexOf('/')) + "/screenshots/" + file;
 
         /// <summary>
-        /// Closes a project <see cref="SharedControlsTesting.Open"/> opened, and lets it go. FrameworkInterfaces'
-        /// Messenger keeps every element that has had a message as a key until it's cleared, which the application
-        /// does when it opens the next project (MainWindow.OpenProject): without that, each example a test opened,
-        /// with its decades of observations, stayed in memory for the rest of the run.
-        /// </summary>
-        public static void CloseProject(BestFitProject project)
-        {
-            Close(project);
-            FrameworkInterfaces.Messaging.Messenger.GetInstance().Clear();
-        }
-
-        /// <summary>Deletes a test's temporary folder, retrying while HEC-DSS or SQLite let go of its files.</summary>
-        public static void DeleteFolder(string folder)
-        {
-            for (int attempt = 0; attempt < 10 && System.IO.Directory.Exists(folder); attempt++)
-            {
-                try
-                {
-                    System.IO.Directory.Delete(folder, recursive: true);
-                }
-                catch (System.IO.IOException)
-                {
-                    GC.Collect();
-                    GC.WaitForPendingFinalizers();
-                    System.Threading.Thread.Sleep(100);
-                }
-                catch (UnauthorizedAccessException)
-                {
-                    System.Threading.Thread.Sleep(100);
-                }
-            }
-        }
-
-        /// <summary>
         /// Shows the document view on an element in a window, as MainProjectNode makes it, with a tab selected.
         /// </summary>
         public static (TimeSeriesControl View, Window Window) ShowView(TimeSeriesElement element, string tab = "Time Series", double width = 1400, double height = 720)
@@ -177,9 +120,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
 
         /// <summary>A date as WPF's binding culture (en-US) shows it.</summary>
         public static string UsDate(DateTime date) => date.ToString(FormattingCulture.Current);
-
-        /// <summary>The plot's series' titles, in order.</summary>
-        public static string Titles(OxyPlot.Wpf.Plot plot) => string.Join(" | ", plot.Series.Select(s => s.Title));
 
         /// <summary>An OxyPlot data point's text, for comparisons.</summary>
         public static string Text(DataPoint point) => point.X.ToString("R", CultureInfo.InvariantCulture) + "," + point.Y.ToString("R", CultureInfo.InvariantCulture);

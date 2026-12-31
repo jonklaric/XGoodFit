@@ -1,8 +1,6 @@
 <!--
     XGoodFit port of upstream's Properties Controls/ResizeableTextPropertyControl.xaml:
-    - The resource dictionary is included as an Avalonia resource; the title and dot leader styles
-      are ControlThemes, applied as dynamic resources. The dot leader is WpfCompat's Line, which
-      stretches as WPF's does, and Visibility bindings are WpfCompat's.
+    - Resources/ResourceDictionary.axaml notes how the styles and the dot leader are ported.
     - The hidden text box is transparent and invisible to the pointer, WPF's Hidden. Height="Auto"
       is Avalonia's default height, so it isn't set.
 -->

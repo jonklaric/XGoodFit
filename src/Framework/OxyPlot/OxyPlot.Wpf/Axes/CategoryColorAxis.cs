@@ -41,10 +41,6 @@ namespace OxyPlot.Wpf
             nameof(InvalidCategoryColor),
             MoreColors.Undefined);
 
-        /// <summary>
-        /// Initializes static members of the <see cref="CategoryColorAxis" /> class.
-        /// </summary>
-        /// <remarks>XGoodFit port: registers the property-changed callbacks of the styled properties.</remarks>
         static CategoryColorAxis()
         {
             PaletteProperty.Changed.AddClassHandler<CategoryColorAxis>(AppearanceChanged);

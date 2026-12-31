@@ -11,8 +11,7 @@
     <UpstreamRoot>$(RepositoryRoot)upstream/</UpstreamRoot>
     <UpstreamFrameworkSrc>$(UpstreamRoot)WPF-Framework/src/</UpstreamFrameworkSrc>
     <UpstreamBestFitSrc>$(UpstreamRoot)RMC-BestFit/src/</UpstreamBestFitSrc>
-    <LangVersion>latest</LangVersion>
-    <Deterministic>true</Deterministic>
+    <TargetFramework>net10.0</TargetFramework>
     <!-- `dotnet test` shows each failed test's name and message (MSTest.Sdk hides them otherwise), so CI logs say what failed. -->
     <TestingPlatformShowTestsFailure>true</TestingPlatformShowTestsFailure>
   </PropertyGroup>

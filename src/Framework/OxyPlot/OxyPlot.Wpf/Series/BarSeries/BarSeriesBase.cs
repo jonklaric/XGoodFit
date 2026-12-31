@@ -109,10 +109,6 @@ namespace OxyPlot.Wpf
             nameof(ValueField),
             null);
 
-        /// <summary>
-        /// Initializes static members of the <see cref="BarSeriesBase" /> class.
-        /// </summary>
-        /// <remarks>XGoodFit port: registers the property-changed callbacks of the styled properties.</remarks>
         static BarSeriesBase()
         {
             BaseValueProperty.Changed.AddClassHandler<BarSeriesBase>(AppearanceChanged);

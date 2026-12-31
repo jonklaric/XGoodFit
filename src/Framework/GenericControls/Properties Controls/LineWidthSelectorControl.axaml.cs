@@ -198,8 +198,7 @@ namespace GenericControls
         /// <summary>
         /// Event raised when a property value changes. 
         /// </summary>
-        /// <remarks>XGoodFit port: <c>new</c> hides Avalonia's own PropertyChanged event; this class's
-        /// <see cref="INotifyPropertyChanged"/> implementation raises this one.</remarks>
+        /// <remarks>XGoodFit port: the <see cref="INotifyPropertyChanged"/> event; <c>new</c> hides Avalonia's own.</remarks>
         public new event PropertyChangedEventHandler PropertyChanged;
 
         /// <summary>
@@ -224,8 +223,7 @@ namespace GenericControls
             ComboBox comboBox = (ComboBox)sender;
             // Get the TextBox from the ComboBox template to check cursor position
             TextBox editableTextBox = comboBox.Template.FindName("PART_EditableTextBox", comboBox) as TextBox;
-            // XGoodFit port: WPF's SelectionStart is where the selection starts; Avalonia's is where it was
-            // started, which can be its end.
+            // XGoodFit port: WPF's SelectionStart is where the selection starts; Avalonia's can be its end.
             int selectionStart = editableTextBox is null ? 0 : Math.Min(editableTextBox.SelectionStart, editableTextBox.SelectionEnd);
             string selectedText = editableTextBox?.SelectedText;
 

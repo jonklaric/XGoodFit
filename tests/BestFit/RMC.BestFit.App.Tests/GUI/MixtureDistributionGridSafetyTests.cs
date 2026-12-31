@@ -1,8 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Data;
-using Avalonia.Headless;
-using Avalonia.Threading;
 using Avalonia.VisualTree;
 using GenericControls;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
@@ -23,12 +21,8 @@ namespace RMC.BestFit.App.Tests.GUI
     /// No estimation runs. Tests use default unestimated analyses and the production resource graph.
     /// Application resources and WPF controls require serialized STA execution.
     /// <para>
-    /// XGoodFit port of upstream's GUI/MixtureDistributionGridSafetyTests.cs, run against the Avalonia panel:
-    /// the panel is shown in a window of upstream's size, since Avalonia applies a control's template (and the grid
-    /// realizes its cells) only in a tree with a root, and rendering is the headless session's. FindName is
-    /// FindControl; the grid's ItemsSource is ProDataGrid's (not an ItemsControl's), and a binding on it is found
-    /// with BindingOperations.GetBindingExpressionBase (WPF's IsDataBound); selected cells are ProDataGrid's
-    /// DataGridCellInfo of the row's item and the column; and the combo box's item is selected, as a click does.
+    /// XGoodFit port, on the Avalonia panel: it's shown in a window, since Avalonia applies templates (and the grid
+    /// realizes its cells) only in a tree with a root. The grid is ProDataGrid's.
     /// </para>
     /// </remarks>
     [TestClass]
@@ -226,8 +220,6 @@ namespace RMC.BestFit.App.Tests.GUI
         /// <summary>
         /// XGoodFit port: whether the grid's items come from a binding (WPF's BindingOperations.IsDataBound).
         /// </summary>
-        /// <param name="grid">The grid.</param>
-        /// <returns>True if its ItemsSource is bound.</returns>
         private static bool IsItemsSourceBound(CopyPasteDataGrid grid) =>
             BindingOperations.GetBindingExpressionBase(grid, DataGrid.ItemsSourceProperty) != null;
 
@@ -263,9 +255,7 @@ namespace RMC.BestFit.App.Tests.GUI
                 Element = new MixtureAnalysis("GridProbe", Collection);
                 Control = new MixtureAnalysisPropertiesControl { Element = Element };
                 Grid = Control.FindControl<CopyPasteDataGrid>("DistributionDataGrid");
-                _window = new Window { Width = 850, Height = 1100, Content = Control };
-                _window.Show();
-                Render();
+                _window = XGoodFit.ViewTesting.Show(Control, 850, 1100);
                 Element.UndoManager.Clear();
             }
 
@@ -285,14 +275,7 @@ namespace RMC.BestFit.App.Tests.GUI
             /// Realizes cells and executes deferred row edits and layout callbacks.
             /// </summary>
             /// <remarks>XGoodFit port: the headless session's layout and rendering (WPF's Measure, Arrange and UpdateLayout).</remarks>
-            internal void Render()
-            {
-                Dispatcher.UIThread.RunJobs();
-                AvaloniaHeadlessPlatform.ForceRenderTimerTick();
-                WpfTestHost.DrainDispatcher();
-                AvaloniaHeadlessPlatform.ForceRenderTimerTick();
-                WpfTestHost.DrainDispatcher();
-            }
+            internal void Render() => XGoodFit.ViewTesting.Settle();
 
             /// <summary>
             /// Selects actual realized cells so framework row lookup participates in the test.

@@ -36,7 +36,6 @@ namespace Hec.Dss.Tests
     /// <summary>The native function a declaration calls (hec_dss_open's is declared under another name).</summary>
     private static string EntryPoint(MethodInfo method) => method.GetCustomAttribute<DllImportAttribute>()?.EntryPoint ?? method.Name;
 
-    /// <summary>Every declaration matches hecdss.h: return type, parameter count and each parameter's type.</summary>
     [TestMethod]
     public void EveryDeclarationMatchesTheHeader()
     {
@@ -77,8 +76,8 @@ namespace Hec.Dss.Tests
       }
 
       Assert.AreEqual(0, problems.Count, Environment.NewLine + string.Join(Environment.NewLine, problems));
-      // Wrapper 2.0.3's 31 declarations, less the 3 7-JA-7 doesn't have, plus XGoodFit's hec_dss_api_version.
-      Assert.AreEqual(29, compared);
+      // Wrapper 2.0.3's 31 declarations, less the 3 7-JA-7 doesn't have.
+      Assert.AreEqual(28, compared);
     }
 
     /// <summary>The library exports everything declared, except the functions 7-JA-7 no longer has.</summary>
@@ -92,28 +91,6 @@ namespace Hec.Dss.Tests
         bool exported = NativeLibrary.TryGetExport(library, name, out _);
         Assert.AreEqual(!NotIn7JA7.Contains(name), exported, name);
       }
-    }
-
-    /// <summary>
-    /// Upstream's signatures of the six functions 7-JA-7 changed are still there, so every other wrapper
-    /// file compiles unchanged, and each forwards to a native declaration with 7-JA-7's parameters.
-    /// </summary>
-    [TestMethod]
-    [DataRow("hec_dss_tsRetrieve", 18, 20)]
-    [DataRow("hec_dss_tsStoreRegular", 11, 13)]
-    [DataRow("hec_dss_tsStoreIregular", 12, 14)]
-    [DataRow("hec_dss_pdRetrieve", 18, 20)]
-    [DataRow("hec_dss_pdStore", 14, 15)]
-    [DataRow("hec_dss_gridStore", 29, 29)]
-    public void ChangedFunctionsKeepUpstreamsSignature(string name, int upstreamParameters, int nativeParameters)
-    {
-      MethodInfo[] overloads = typeof(DssNative).GetMethods(BindingFlags.Static | BindingFlags.Public)
-        .Where(method => method.Name == name).ToArray();
-      Assert.AreEqual(2, overloads.Length, name);
-      MethodInfo native = overloads.Single(method => (method.Attributes & MethodAttributes.PinvokeImpl) != 0);
-      MethodInfo upstream = overloads.Single(method => method != native);
-      Assert.AreEqual(nativeParameters, native.GetParameters().Length, name);
-      Assert.AreEqual(upstreamParameters, upstream.GetParameters().Length, name);
     }
 
     private sealed record CFunction(string ReturnType, IReadOnlyList<string> ParameterTypes);

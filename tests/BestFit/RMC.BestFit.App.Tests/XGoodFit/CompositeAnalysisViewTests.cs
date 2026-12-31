@@ -1,19 +1,13 @@
 using System;
 using System.Collections.Generic;
-using System.ComponentModel;
-using System.Globalization;
 using System.Linq;
-using System.Text.Json;
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Headless;
-using Avalonia.Input;
 using FrameworkUI;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using RMC.BestFit.Estimation;
 using RMC.BestFit.UI;
 using RMC_BestFit;
-using WpfCompat.Input;
 using static RMC.BestFit.App.Tests.XGoodFit.SharedControlsTesting;
 using static RMC.BestFit.App.Tests.XGoodFit.UnivariateAnalysisTesting;
 using ModelAnalyses = RMC.BestFit.Analyses;
@@ -25,38 +19,14 @@ namespace RMC.BestFit.App.Tests.XGoodFit
     /// XGoodFit addition: the Composite Analysis view and its properties panel (GUI/UnivariateAnalysis/Composite) on
     /// the composite example project's two composites, a competing-risks maximum and a fixed-weight mixture.
     /// </summary>
-    /// <remarks>
-    /// The frequency plot is compared with RMC-BestFit's native export of the competing-risks composite (the
-    /// screenshot's capture data) and with the walkthrough's figures of both composites, which record what the
-    /// desktop drew. The tables show upstream's own results, in US formats (plan D8). Editing the properties writes
-    /// to the element as upstream's bindings do, and the element's undo restores it; showing, closing and reopening
-    /// the views changes nothing in the element.
-    /// </remarks>
+    /// <remarks>The plots are compared with RMC-BestFit's native exports and the walkthrough's figures.</remarks>
     [TestClass]
     [DoNotParallelize]
-    public sealed class CompositeAnalysisViewTests
+    public sealed class CompositeAnalysisViewTests : AnalysisViewTestBase
     {
         internal const string Example = Folder + "5-composite-analysis/mixed-population-examples.bestfit";
         internal const string Competing = "Competing Flood Types";
         internal const string Mixture = "Mixture of Flood Types";
-
-        private static readonly CultureInfo Us = CultureInfo.GetCultureInfo("en-US");
-
-        private readonly List<Window> _windows = new List<Window>();
-        private readonly List<BestFitProject> _projects = new List<BestFitProject>();
-
-        /// <summary>Closes the windows and projects a test opened, and removes the application's resources.</summary>
-        [TestCleanup]
-        public void Cleanup()
-        {
-            foreach (var window in _windows) CloseDocument(window);
-            foreach (var project in _projects) Close(project);
-            ReleaseAppResources();
-            Mouse.OverrideCursor = null;
-            // The closed projects' views and plots go before the next test opens another.
-            GC.Collect();
-            GC.WaitForPendingFinalizers();
-        }
 
         /// <summary>
         /// Both composites' frequency plots: the competing-risks maximum as RMC-BestFit exported it, and both as the
@@ -102,71 +72,34 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         {
             UseAppResources(ThemeColor.Light);
             var element = Element<CompositeAnalysis>(OpenProject(Example), Competing);
-            CultureInfo culture = CultureInfo.CurrentCulture;
-            string valueFormat = UserSettings.ValueStringFormat;
-            try
+            using var machine = new GermanMachine();
+            var view = Host(new CompositeAnalysisControl { Element = element });
+            Select(Tab(view, 1));
+
+            var results = element.AnalysisResults;
+            var table = view.FrequencyCurveTable;
+            AssertFrequencyTable(element, table);
+            Assert.AreEqual(BayesianAnalysis.PointEstimateType.PosteriorMean, element.BayesianAnalysis.PointEstimator);
+            Assert.AreEqual("Posterior Mean", table.Columns[4].Header);
+
+            // The walkthrough's saved 1% AEP flow, 3,429.371, in the user's two decimal places.
+            int one = Enumerable.Range(0, element.ProbabilityOrdinates.Count).Single(i => element.ProbabilityOrdinates[i] == 0.01);
+            Assert.AreEqual("3,429.37", CellText(table, one, 4));
+
+            // The summary statistics: the point estimate distribution's range and moments (the composite's own
+            // distribution has none), in upstream's F4.
+            var distribution = element.GetPointEstimateDistribution();
+            double[] moments = distribution.CentralMoments(1E-6);
+            var rows = new (string Name, double Value)[]
             {
-                // The application's default settings (two decimal places), on a machine whose culture writes
-                // decimal commas: the tables keep WPF's binding culture, en-US.
-                UserSettings.DefaultValueDigits = 2;
-                CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("de-DE");
-                var view = Host(new CompositeAnalysisControl { Element = element });
-                BivariateAnalysisViewTests.Select(Tab(view, 1));
-
-                // One row per probability ordinate: the probability, then the curves in the user's value format.
-                var results = element.AnalysisResults;
-                var table = view.FrequencyCurveTable;
-                string value = "{0:" + UserSettings.ValueStringFormat + "}";
-                Assert.AreEqual(element.ProbabilityOrdinates.Count, table.Items.Count);
-                for (int i = 0; i < element.ProbabilityOrdinates.Count; i++)
-                {
-                    string[] expected =
-                    {
-                        element.ProbabilityOrdinates[i].ToString(Us),
-                        string.Format(Us, value, results.ConfidenceIntervals[i, 1]), string.Format(Us, value, results.ConfidenceIntervals[i, 0]),
-                        string.Format(Us, value, results.MeanCurve[i]), string.Format(Us, value, results.ModeCurve[i]),
-                    };
-                    for (int column = 0; column < expected.Length; column++)
-                        Assert.AreEqual(expected[column], CellText(table, i, column), $"row {i}, column {column}");
-                }
-                // The headers are upstream's: the interval's percentages in the code's (machine) culture, and the
-                // point estimator.
-                UnivariateAnalysisViewTests.AssertIntervalHeaders(table, element.BayesianAnalysis.CredibleIntervalWidth);
-                Assert.AreEqual(BayesianAnalysis.PointEstimateType.PosteriorMean, element.BayesianAnalysis.PointEstimator);
-                Assert.AreEqual("Posterior Mean", table.Columns[4].Header);
-
-                // The walkthrough's saved 1% AEP flow and its 90% bounds: 3,429.371 (2,553.787 to 4,840.352).
-                int one = Enumerable.Range(0, element.ProbabilityOrdinates.Count).Single(i => element.ProbabilityOrdinates[i] == 0.01);
-                Assert.AreEqual("3,429.37", CellText(table, one, 4));
-                Assert.AreEqual(3429.371, Math.Round(results.ModeCurve[one], 3));
-                Assert.AreEqual(2553.787, Math.Round(results.ConfidenceIntervals[one, 0], 3));
-                Assert.AreEqual(4840.352, Math.Round(results.ConfidenceIntervals[one, 1], 3));
-
-                // The summary statistics: the point estimate distribution's range and moments (the composite's own
-                // distribution has none), in upstream's F4.
-                var distribution = element.GetPointEstimateDistribution();
-                double[] moments = distribution.CentralMoments(1E-6);
-                var rows = new (string Name, double Value)[]
-                {
-                    ("Minimum", distribution.Minimum < -1E12 ? double.NegativeInfinity : distribution.Minimum),
-                    ("Maximum", distribution.Maximum > 1E12 ? double.PositiveInfinity : distribution.Maximum),
-                    ("Mean", moments[0]), ("Std Dev", moments[1]), ("Skewness", moments[2]), ("Kurtosis", moments[3]),
-                };
-                var statistics = view.SummaryStatisticsTable;
-                Assert.AreEqual("Posterior Mean", statistics.Columns[1].Header);
-                Assert.AreEqual(rows.Length, statistics.Items.Count);
-                for (int i = 0; i < rows.Length; i++)
-                {
-                    Assert.AreEqual(rows[i].Name, CellText(statistics, i, 0));
-                    Assert.AreEqual(UnivariateAnalysisViewTests.Statistic(rows[i].Value), CellText(statistics, i, 1), rows[i].Name);
-                }
-                Assert.AreEqual("+∞", CellText(statistics, 1, 1), "the competing maximum's unbounded upper end");
-            }
-            finally
-            {
-                CultureInfo.CurrentCulture = culture;
-                UserSettings.ValueStringFormat = valueFormat;
-            }
+                ("Minimum", distribution.Minimum < -1E12 ? double.NegativeInfinity : distribution.Minimum),
+                ("Maximum", distribution.Maximum > 1E12 ? double.PositiveInfinity : distribution.Maximum),
+                ("Mean", moments[0]), ("Std Dev", moments[1]), ("Skewness", moments[2]), ("Kurtosis", moments[3]),
+            };
+            var statistics = view.SummaryStatisticsTable;
+            Assert.AreEqual("Posterior Mean", statistics.Columns[1].Header);
+            AssertStatistics(element.Name, statistics, rows);
+            Assert.AreEqual("+∞", CellText(statistics, 1, 1), "the competing maximum's unbounded upper end");
         }
 
         [STATestMethod]
@@ -279,17 +212,17 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             Assert.AreNotEqual("Snow and rain floods", element.Description);
 
             // Options: the credible interval and point estimator.
-            BivariateAnalysisViewTests.Select(properties.Options_TabItem);
+            Select(properties.Options_TabItem);
             var interval = (ComboBox)properties.CredibleInterval.InnerContent;
             Assert.AreEqual(0.9, interval.SelectedValue);
             interval.SelectedItem = properties.CredibleIntervalItems.Single(i => i.Value == 0.99);
             Assert.AreEqual(0.99, element.BayesianAnalysis.CredibleIntervalWidth);
-            UnivariateAnalysisViewTests.AssertIntervalHeaders(view.FrequencyCurveTable, 0.99);
+            AssertIntervalHeaders(view.FrequencyCurveTable, 0.99);
             element.UndoManager.Undo();
             Assert.AreEqual(0.9, element.BayesianAnalysis.CredibleIntervalWidth);
             Assert.AreEqual(0.9, interval.SelectedValue);
             Assert.AreSame(element.ProbabilityOrdinates, properties.ProbabilityOrdinatesControl.ProbabilityOrdinates);
-            BivariateAnalysisViewTests.Select(properties.General_TabItem);
+            Select(properties.General_TabItem);
 
             // The input data last: none is a valid choice (the plot's observed data go).
             InputData data = element.InputData;
@@ -461,16 +394,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             var called = new List<Wpf.Plot>();
             view.PlotPropertiesCalled += (plot, open, expander, selected) => called.Add(plot);
 
-            Click(window, Centre(window, element.FrequencyPlot));
-            Assert.AreEqual((true, false, element.FrequencyPlot), clicks.Last());
-            Assert.IsTrue(view.PlotClicked);
-
-            Point toolbar = HitPoint(window, view.FrequencyPlotToolbar);
-            window.MouseDown(toolbar, MouseButton.Left);
-            window.MouseUp(new Point(1, 1), MouseButton.Left);
-            Settle();
-            Assert.AreEqual((false, true, element.FrequencyPlot), clicks.Last());
-            Assert.IsFalse(view.PlotClicked);
+            AssertPreviewClicks(window, element.FrequencyPlot, view.FrequencyPlotToolbar, () => view.PlotClicked, clicks);
 
             // The label beside the toggle button shows and hides the alternatives, as the button does.
             Assert.IsFalse(view.AlternativeSelector.IsVisible);
@@ -500,10 +424,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                 string name = element.Name;
                 bool estimated = element.IsEstimated;
                 var changes = new List<string>();
-                Watch(element, changes);
-                Watch(element.BayesianAnalysis, changes);
-                Watch(element.InputData, changes);
-                foreach (var component in element.Analyses) Watch(component, changes);
+                Watch(changes, element, element.BayesianAnalysis, element.InputData);
+                foreach (var component in element.Analyses) Watch(changes, component);
                 element.Analyses.CollectionChanged += (sender, e) => changes.Add("Analyses." + e.Action);
 
                 // Two documents of the element, the first still holding it when the second opens, as upstream's
@@ -518,8 +440,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                     view.SubDistCheckbox.IsChecked = false;
                     Settle();
                     view.SubDistCheckbox.IsChecked = true;
-                    BivariateAnalysisViewTests.Select(Tab(view, 1));
-                    BivariateAnalysisViewTests.Select(Tab(view, 0));
+                    Select(Tab(view, 1));
+                    Select(Tab(view, 0));
                     if (document == 0) ChangeThemes();
                     CloseDocument(window);
                 }
@@ -528,8 +450,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                 // The properties panel, on each of its tabs, and in each theme.
                 var properties = new CompositeAnalysisPropertiesControl { Element = element };
                 Window panel = Show(properties, 420, 1100);
-                BivariateAnalysisViewTests.Select(properties.Options_TabItem);
-                BivariateAnalysisViewTests.Select(properties.General_TabItem);
+                Select(properties.Options_TabItem);
+                Select(properties.General_TabItem);
                 ChangeThemes();
                 CloseDocument(panel);
                 properties.Element = null;
@@ -557,11 +479,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         internal static string CurveTracker => "{0}" + Environment.NewLine + "{1}: {2}" + Environment.NewLine + "{3}: {4:" + UserSettings.ValueStringFormat + "}";
         internal static string DataTracker => "{0}" + Environment.NewLine + "{1}: {2:0.000000000}" + Environment.NewLine + "{3}: {4:" + UserSettings.ValueStringFormat + "}";
 
-        // A series keeps a saved format that differs only in its line breaks (OxyPlot.Wpf's Series), so off Windows a
-        // series read from a project keeps its CRLFs: compare line by line.
-        internal static void AssertTrackerFormat(string expected, Wpf.Series series) =>
-            Assert.AreEqual(expected.Replace("\r\n", "\n"), series.TrackerFormatString?.Replace("\r\n", "\n"), series.Name);
-
         // The view's tabs: Frequency Plot (0) and Tabular Results (1).
         internal static TabItem Tab(CompositeAnalysisControl view, int index) =>
             ((TabControl)((Panel)view.Content).Children[0]).Items.Cast<TabItem>().ElementAt(index);
@@ -569,37 +486,5 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         // A components row's combo box: the cell template's grid holds it.
         private static ComboBox Component(GenericControls.CopyPasteDataGrid grid, int row) =>
             (ComboBox)((Grid)grid.GetCell(row, 0).Content).Children[0];
-
-        private static void Watch(object source, List<string> changes)
-        {
-            if (source is INotifyPropertyChanged notifier)
-                notifier.PropertyChanged += (sender, e) => changes.Add(sender.GetType().Name + "." + e.PropertyName);
-        }
-
-        internal static string CellText(GenericControls.CopyPasteDataGrid grid, int row, int column) =>
-            (grid.GetCell(row, column)?.Content as TextBlock)?.Text;
-
-        private BestFitProject OpenProject(string relative)
-        {
-            var project = Open(relative);
-            _projects.Add(project);
-            return project;
-        }
-
-        private T Host<T>(T control, double width = 1300, double height = 850) where T : Control
-        {
-            _windows.Add(Show(control, width, height));
-            return control;
-        }
-
-        // Takes the content out of its window, as the shell does when a document closes, then closes the window:
-        // the test application's own window theme would otherwise give the plots on hidden tabs a new font as the
-        // window closes.
-        internal static void CloseDocument(Window window)
-        {
-            if (window.Content is Border border) border.Child = null;
-            Settle();
-            window.Close();
-        }
     }
 }

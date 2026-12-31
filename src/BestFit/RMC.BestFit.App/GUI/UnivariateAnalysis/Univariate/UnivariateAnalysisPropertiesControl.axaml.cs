@@ -1,10 +1,5 @@
-// XGoodFit port of upstream's GUI/UnivariateAnalysis/Univariate/UnivariateAnalysisPropertiesControl.xaml.cs: the
-// dependency properties are Avalonia styled properties with upstream's callback, and the XAML's
-// PreviewMouseLeftButtonDown handlers are added in the constructor (WpfCompat's mouse events). The input data's
-// sorted, live view is WpfCompat's CollectionViewSource, which its combo box gets keeping the selected input data
-// (SetItemsSourceKeepingSelection), as WPF's does. The trend model grid's header styles are ControlThemes, and
-// Avalonia's XAML can't name grid columns: upstream's named columns are found by position. The cursors, message
-// box enums, main window, tool tips and Visibility are WpfCompat's.
+// XGoodFit port of upstream's GUI/UnivariateAnalysis/Univariate/UnivariateAnalysisPropertiesControl.xaml.cs. Each
+// change is noted where it's made, except the plain mappings in docs/porting-guide.md.
 using FrameworkInterfaces;
 using GenericControls;
 using RMC.BestFit.Models;
@@ -15,7 +10,6 @@ using System.ComponentModel;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Templates;
-using Avalonia.Data;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Media;
@@ -23,7 +17,6 @@ using Avalonia.Styling;
 using Numerics.Distributions;
 using Numerics.Utilities;
 using System.Collections.Generic;
-using Avalonia.Controls.Primitives;
 using System.Linq;
 using RMC.BestFit.Models.TrendFunctions.Support;
 using WpfCompat;
@@ -554,6 +547,7 @@ namespace RMC_BestFit
             csv.SortDescriptions.Add(new SortDescription(nameof(IElement.Name), ListSortDirection.Ascending));
             var view = csv.View;
             view.MoveCurrentToPosition(-1);
+            // XGoodFit port: a plain set would first write null through the bound selection into the element.
             cmbo.SetItemsSourceKeepingSelection(view);
         }
 
@@ -730,13 +724,13 @@ namespace RMC_BestFit
                 // Parameter Column Header
                 // XGoodFit port: styles are ControlThemes, whose BasedOn is WPF's basedOn (see HeaderThemeOf). A
                 // setter can't hold a control, as WPF's can: the tool tip's text block is a template.
-                var style = new ControlTheme(typeof(DataGridColumnHeader)) { BasedOn = HeaderThemeOf(ParameterNameColumn, "Left_ColumnHeaderStyle") };
+                var style = new ControlTheme(typeof(DataGridColumnHeader)) { BasedOn = ParameterPriorsControl.HeaderThemeOf(ParameterNameColumn, "Left_ColumnHeaderStyle") };
                 style.Setters.Add(new Setter(ToolTip.TipProperty, new FuncTemplate<TextBlock>(() => new TextBlock() { Text = "The model parameter names.", FontWeight = FontWeight.Normal, TextAlignment = TextAlignment.Left, TextWrapping = TextWrapping.Wrap })));
                 ParameterNameColumn.HeaderTheme = style;
 
                 // Distribution Column Header
                 // XGoodFit port: as the parameter column's.
-                style = new ControlTheme(typeof(DataGridColumnHeader)) { BasedOn = HeaderThemeOf(TrendModelColumn, "Center_ColumnHeaderStyle") };
+                style = new ControlTheme(typeof(DataGridColumnHeader)) { BasedOn = ParameterPriorsControl.HeaderThemeOf(TrendModelColumn, "Center_ColumnHeaderStyle") };
                 style.Setters.Add(new Setter(ToolTip.TipProperty, new FuncTemplate<TextBlock>(() => new TextBlock() { Text = "Set the parameter trend model type.", FontWeight = FontWeight.Normal, TextAlignment = TextAlignment.Left, TextWrapping = TextWrapping.Wrap })));
                 TrendModelColumn.HeaderTheme = style;
 
@@ -794,36 +788,9 @@ namespace RMC_BestFit
             }
         }
 
-        /// <summary>
-        /// XGoodFit port: upstream's ParameterNameColumn, the trend model grid's first column (Avalonia's XAML
-        /// can't name a column).
-        /// </summary>
+        // XGoodFit port: upstream's named grid columns that the code uses, which Avalonia's XAML can't name.
         private DataGridTextColumn ParameterNameColumn => (DataGridTextColumn)TrendModelDataGrid.Columns[0];
-
-        /// <summary>
-        /// XGoodFit port: upstream's TrendModelColumn, the trend model grid's second column.
-        /// </summary>
         private DataGridTemplateColumn TrendModelColumn => (DataGridTemplateColumn)TrendModelDataGrid.Columns[1];
-
-        /// <summary>
-        /// XGoodFit port: the header theme a column's XAML gives it, as WPF finds it.
-        /// </summary>
-        /// <param name="column">The column.</param>
-        /// <param name="key">The resource its XAML names.</param>
-        /// <returns>The theme.</returns>
-        /// <remarks>
-        /// WPF's DynamicResource reference finds the application's resource at once, and a local value
-        /// replaces it. Avalonia's is a binding, which reaches the application's resources only once the grid
-        /// is in a window and which a local value doesn't clear: the next resource change would overwrite the
-        /// tool tip's theme. So the theme is the application's while the binding hasn't found it, and the
-        /// binding goes (as ParameterPriorsControl's).
-        /// </remarks>
-        private static ControlTheme HeaderThemeOf(DataGridColumn column, string key)
-        {
-            var theme = column.HeaderTheme ?? Application.Current?.TryFindResource(key) as ControlTheme;
-            BindingOperations.GetBindingExpressionBase(column, DataGridColumn.HeaderThemeProperty)?.Dispose();
-            return theme;
-        }
 
     }
 }

@@ -46,10 +46,6 @@ namespace OxyPlot.Wpf
             nameof(Resolution),
             400);
 
-        /// <summary>
-        /// Initializes static members of the <see cref="FunctionAnnotation" /> class.
-        /// </summary>
-        /// <remarks>XGoodFit port: registers the property-changed callbacks of the styled properties.</remarks>
         static FunctionAnnotation()
         {
             TypeProperty.Changed.AddClassHandler<FunctionAnnotation>(AppearanceChanged);

@@ -3,9 +3,9 @@
   <!--
     Avalonia port of upstream/WPF-Framework/src/DatabaseControls: the TableViewer, which shows and edits a
     DatabaseManager table (RMC-BestFit's parameter sets use it), and the windows it opens: find, the field
-    calculator (also its select-by-attribute mode), the column statistics, and the calculator help. Its
-    files are WPF code, so the project opts in to upstream files (Directory.Build.targets): only the ported
-    copies and the upstream files listed in UpstreamCompileInclude compile.
+    calculator (also its select-by-attribute mode) and the column statistics. Nothing opens the calculator
+    help. The files are WPF code, so the project opts in to upstream files (Directory.Build.targets): only
+    the ported copies and the upstream files listed in UpstreamCompileInclude compile.
 
     Not ported (decision D10):
     - FieldCalculator/ExpressionTextBox.cs, ErrorWindow.xaml(.cs) and ErrorItem.cs: upstream's own project
@@ -14,7 +14,6 @@
     - Resources/*.png and *.ico: only XAML that upstream has commented out uses them.
   -->
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
     <RootNamespace>DatabaseControls</RootNamespace>
     <AssemblyName>DatabaseControls</AssemblyName>
     <Nullable>enable</Nullable>
@@ -23,11 +22,8 @@
     <UpstreamProjectDir>$(UpstreamFrameworkSrc)DatabaseControls/</UpstreamProjectDir>
     <UpstreamCompileMode>OptIn</UpstreamCompileMode>
     <!--
-      AVLN3001: the runtime loader can't load the XAML of a window without a public parameterless
-      constructor by its URI. As upstream's, the FieldCalculator, SelectByAttribute, ColumnStatsWindow and
-      CalculatorHelpWindow take what they show and are only made with it, never loaded by URI; a
-      parameterless constructor would be API that upstream lacks. Avalonia's XAML compiler logs this
-      warning to MSBuild directly, so it can't be turned off for single files.
+      AVLN3001 (porting guide, section 6): as upstream's, FieldCalculator, SelectByAttribute,
+      ColumnStatsWindow and CalculatorHelpWindow have only constructors that take what they show.
     -->
     <MSBuildWarningsAsMessages>$(MSBuildWarningsAsMessages);AVLN3001</MSBuildWarningsAsMessages>
   </PropertyGroup>

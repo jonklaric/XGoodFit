@@ -3,8 +3,6 @@ using System.Collections.Generic;
 using System.Linq;
 using Avalonia.Controls;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using OxyPlotControls;
-using RMC.BestFit.App.Tests.GUI.Support;
 using RMC.BestFit.Models;
 using RMC.BestFit.UI;
 using RMC_BestFit;
@@ -18,38 +16,12 @@ namespace RMC.BestFit.App.Tests.XGoodFit
     /// </summary>
     [TestClass]
     [DoNotParallelize]
-    public sealed class FittingAnalysisViewTests
+    public sealed class FittingAnalysisViewTests : ExampleViewTestBase
     {
         /// <summary>The example with distribution fitting analyses.</summary>
-        internal const string Viglione = "4-univariate-distribution-analysis/1-univariate-analysis/1-information-expansion/viglione-et-al-2013.bestfit";
+        internal const string Viglione = UnivariateAnalysisViewTests.Viglione;
 
-        /// <summary>The radio buttons that choose plots.</summary>
         internal static readonly string[] PlotRadioButtons = { "PDFPlotRadioButton", "CDFPlotRadioButton", "PPPlotRadioButton", "QQPlotRadioButton", "FrequencyPlotRadioButton" };
-
-        private IDisposable _themeDefaults;
-
-        private IDisposable _culture;
-
-        /// <summary>Sets up the shared resources and the plot toolbar's theme switch.</summary>
-        [TestInitialize]
-        public void Initialize()
-        {
-            OxyPlotThemeManager.SuppressThemeChangeWarning = true;
-            // avares://XGoodFit resolves to the first loaded assembly whose name starts with XGoodFit: load the application's.
-            _ = typeof(FittingAnalysisControl).Assembly;
-            WpfTestHost.EnsureResources();
-            _themeDefaults = ViewTesting.ApplyThemeDefaults();
-            _culture = ViewTesting.UseExamplesCulture();
-        }
-
-        /// <summary>Releases the shared resources.</summary>
-        [TestCleanup]
-        public void Cleanup()
-        {
-            _culture?.Dispose();
-            _themeDefaults?.Dispose();
-            WpfTestHost.ReleaseResources();
-        }
 
         /// <summary>
         /// Showing each fit's document (every plot, both tabs, every distribution type) and properties changes
@@ -198,6 +170,39 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         }
 
         /// <summary>
+        /// A document too narrow for its results columns opens, and its check boxes still show and hide the
+        /// distributions; the columns keep their least width.
+        /// </summary>
+        [STATestMethod]
+        public void NarrowDocument_Opens_AndItsCheckBoxesWork()
+        {
+            using var opened = ViewTesting.Open(Viglione);
+            var element = opened.Elements<FittingAnalysis>().First();
+            var control = new FittingAnalysisControl { Element = element };
+            Window window = ViewTesting.Show(control, 110, 600);
+            try
+            {
+                var selectAll = control.FindControl<CheckBox>("SelectAllCheckBox");
+                element.FittedDistributions[0].ShowResults = false;
+                Assert.IsFalse(selectAll.IsChecked == true);
+                selectAll.IsChecked = true;
+                Assert.IsTrue(element.FittedDistributions.All(f => f.ShowResults));
+                selectAll.IsChecked = false;
+                Assert.IsFalse(element.FittedDistributions.Any(f => f.ShowResults));
+
+                element.FittedDistributions[0].ShowResults = true;
+                control.FindControl<TabItem>("TabularResultsTab").IsSelected = true;
+                ViewTesting.Settle();
+                var column = control.FindControl<GenericControls.CopyPasteDataGrid>("SummaryStatisticsDataGrid").Columns[1];
+                Assert.AreEqual(column.MinWidth, column.ActualWidth);
+            }
+            finally
+            {
+                window.Close();
+            }
+        }
+
+        /// <summary>
         /// The properties panel shows the analysis's input data (selected without writing to the analysis) and its
         /// probability ordinates.
         /// </summary>
@@ -228,8 +233,28 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             }
         }
 
-        // A number as upstream's grid columns show it (DoubleToNAConverter, then the format).
-        private static string Formatted(double value, string format, IFormatProvider culture) =>
+        /// <summary>
+        /// A name with a character that Windows refuses in file names is invalid on every OS, and a project that has
+        /// one still opens with its results, as on Windows.
+        /// </summary>
+        [STATestMethod]
+        public void ANameWindowsRefuses_IsInvalid_AndItsProjectStillOpens()
+        {
+            using var opened = ViewTesting.Open(Viglione);
+            var element = opened.Elements<FittingAnalysis>().First();
+            Assert.IsTrue(element.IsValid);
+            element.Name = "Flow: 2020";
+            Assert.IsFalse(element.IsValid);
+
+            opened.Project.Save();
+            using var again = new ViewTesting.OpenedProject(opened.Project.FullFileName);
+            var reopened = again.Element<FittingAnalysis>("Flow: 2020");
+            Assert.IsTrue(reopened.IsEstimated);
+            Assert.IsFalse(reopened.IsValid);
+        }
+
+        /// <summary>A number as upstream's grid columns show it (DoubleToNAConverter, then the format).</summary>
+        internal static string Formatted(double value, string format, IFormatProvider culture) =>
             double.IsNaN(value) ? "N/A" : double.IsPositiveInfinity(value) ? "+∞" : double.IsNegativeInfinity(value) ? "-∞" : value.ToString(format, culture);
     }
 }

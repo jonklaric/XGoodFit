@@ -1,6 +1,5 @@
 using System.Linq;
 using Avalonia.Controls;
-using FrameworkUI;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using RMC.BestFit.UI;
 using RMC_BestFit;
@@ -18,32 +17,19 @@ namespace RMC.BestFit.App.Tests.XGoodFit
     /// Compare with RMC-BestFit's native exports of the same fits, beside the examples
     /// (<c>sample-data/RMC-BestFit/examples/4-univariate-distribution-analysis/**/screenshots/*.png</c>: the plot alone,
     /// on white, from factory-reset plots, so their styling isn't the saved plots'), and the walkthroughs' figures
-    /// (<c>images/*.png</c>, drawn from the desktop's coordinates). UnivariateAnalysisShellTests captures the main
-    /// window with the analyses open. Run them alone with the filter TestCategory=Capture.
+    /// (<c>images/*.png</c>, drawn from the desktop's coordinates). BootstrapCaptures and UnivariateAnalysisShellTests capture
+    /// the main window with an analysis open. Run them alone with the filter TestCategory=Capture.
     /// </remarks>
     [TestClass]
     [DoNotParallelize]
-    public sealed class UnivariateAnalysisCaptures
+    public sealed class UnivariateAnalysisCaptures : AnalysisCaptureBase
     {
-        private static readonly ThemeColor[] Themes = { ThemeColor.Light, ThemeColor.Dark, ThemeColor.Blue };
-
-        /// <summary>Removes the application's resources and sets the Light theme back.</summary>
-        [TestCleanup]
-        public void Cleanup()
-        {
-            ThemeManager.SetTheme(ThemeColor.Light);
-            ReleaseAppResources();
-        }
-
         [STATestMethod]
         [TestCategory("Capture")]
         public void CaptureTheUnivariateView_InEveryTheme()
         {
-            foreach (ThemeColor theme in Themes)
+            foreach (string suffix in EveryTheme())
             {
-                UseAppResources(theme);
-                OverlayPopups();
-                string suffix = "-" + theme.ToString().ToLowerInvariant();
                 var project = Open(UnivariateAnalysisViewTests.ArrFlike);
                 try
                 {
@@ -52,7 +38,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                     var view = new UnivariateAnalysisControl { Element = element };
                     Window window = Show(view, 1185, 760);
                     Capture(window, "univariate-frequency" + suffix);
-                    Select(UnivariateAnalysisViewTests.TabularResults(view));
+                    Select(TabularResults(view.FrequencyResultsTabItem));
                     Capture(window, "univariate-tables" + suffix);
                     Select(view.KernelDensityTabItem);
                     Capture(window, "univariate-kernel-density" + suffix);
@@ -64,17 +50,11 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                     Capture(window, "univariate-parameter-sets" + suffix);
                     Select(view.MCMCReportTabItem);
                     Capture(window, "univariate-mcmc-report" + suffix);
-                    UnivariateAnalysisViewTests.CloseDocument(window);
+                    CloseDocument(window);
 
                     // The properties panel, on each tab, as the shell's properties pane shows it.
                     var properties = new UnivariateAnalysisPropertiesControl { Element = element };
-                    window = Show(properties, 420, 1000);
-                    Capture(window, "univariate-properties-general" + suffix);
-                    Select(properties.Options_TabItem);
-                    Capture(window, "univariate-properties-options" + suffix);
-                    Select(properties.Output_TabItem);
-                    Capture(window, "univariate-properties-output" + suffix);
-                    UnivariateAnalysisViewTests.CloseDocument(window);
+                    CapturePanel(properties, "univariate-properties", suffix, properties.Options_TabItem, properties.Output_TabItem);
                     properties.Element = null;
                     view.Element = null;
                 }
@@ -98,12 +78,12 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                     Settle();
                     Capture(window, "univariate-frequency-alternative" + suffix);
                     foreach (var item in view.AlternativeSelector.AnalysisList) item.IsChecked = false;
-                    UnivariateAnalysisViewTests.CloseDocument(window);
+                    CloseDocument(window);
                     var properties = new UnivariateAnalysisPropertiesControl { Element = element };
                     window = Show(properties, 420, 1000);
                     Select(properties.Options_TabItem);
                     Capture(window, "univariate-properties-options-nonstationary" + suffix);
-                    UnivariateAnalysisViewTests.CloseDocument(window);
+                    CloseDocument(window);
                     properties.Element = null;
                     view.Element = null;
                 }
@@ -118,11 +98,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         [TestCategory("Capture")]
         public void CaptureTheB17CView_InEveryTheme()
         {
-            foreach (ThemeColor theme in Themes)
+            foreach (string suffix in EveryTheme())
             {
-                UseAppResources(theme);
-                OverlayPopups();
-                string suffix = "-" + theme.ToString().ToLowerInvariant();
                 var project = Open(B17CAnalysisViewTests.Blakely);
                 try
                 {
@@ -139,14 +116,10 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                     Capture(window, "b17c-influence" + suffix);
                     Select(view.GMMReportTabItem);
                     Capture(window, "b17c-gmm-report" + suffix);
-                    UnivariateAnalysisViewTests.CloseDocument(window);
+                    CloseDocument(window);
 
                     var properties = new B17CAnalysisPropertiesControl { Element = element };
-                    window = Show(properties, 420, 1000);
-                    Capture(window, "b17c-properties-general" + suffix);
-                    Select(properties.Options_TabItem);
-                    Capture(window, "b17c-properties-options" + suffix);
-                    UnivariateAnalysisViewTests.CloseDocument(window);
+                    CapturePanel(properties, "b17c-properties", suffix, properties.Options_TabItem);
                     properties.Element = null;
                     view.Element = null;
                 }

@@ -5,12 +5,8 @@
       are ResourceIncludes; x:Array is WpfCompat's ArrayExtension.
     - FocusVisual is a FocusAdornerTemplate. SystemColors and SystemParameters values are Themes' fixed
       resources (Merged.axaml).
-    - ComboBoxTemplate follows Themes' port of the same template: Avalonia's ComboBox needs PART_Popup and
-      PART_ItemsPresenter, and the drop-down's scroll viewer takes the ComboBox's ScrollViewer settings,
-      which WPF's picks up by itself. Not ported, as there: the opaque rectangle and ClearTypeHint
-      behind the items (a WPF ClearType aid), KeyboardNavigation.DirectionalNavigation, the grouping
-      triggers, the popup animation, ContentTemplateSelector and ContentStringFormat, and the WPF touch
-      and pen settings (ScrollViewer.PanningMode, Stylus.IsFlicksEnabled, CanContentScroll).
+    - ComboBoxTemplate follows Themes' port of the same template (ComboBox.axaml, which lists what isn't
+      ported).
     - CleanButtonStyle and CleanComboBoxStyle set the defaults WPF's Aero2 styles gave under upstream's:
       the button's Foreground, the combo box's content alignment (WPF Control: Left, Top) and drop-down
       height.

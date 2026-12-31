@@ -43,4 +43,4 @@ No file format is involved.
 
 ## How XGoodFit handles it
 
-XGoodFit (a port of RMC-BestFit to Avalonia) keeps the visual-tree lookup in its OxyPlotControls port (branch `t3/port-oxyplot-controls`, not yet on `main`), so the options are missing there as well.
+XGoodFit (a port of RMC-BestFit to Avalonia) keeps the visual-tree lookup in its OxyPlotControls port, so the options are missing there as well.

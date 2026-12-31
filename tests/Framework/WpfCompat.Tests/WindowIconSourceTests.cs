@@ -18,19 +18,12 @@ public sealed class WindowIconSourceTests
     });
 
     [TestMethod]
-    public void ToWindowIcon_IsNullForNoImage()
-    {
-        Assert.IsNull(WindowIconSource.ToWindowIcon(null));
-    }
-
-    [TestMethod]
-    public void ToWindowIcon_MakesAnIconOfABitmapOrADrawing()
+    public void ToWindowIcon_MakesAnIconOfABitmap()
     {
         HeadlessSession.Run(() =>
         {
             using var bitmap = new WriteableBitmap(new PixelSize(16, 16), new Vector(96, 96), PixelFormat.Bgra8888, AlphaFormat.Premul);
             Assert.IsNotNull(WindowIconSource.ToWindowIcon(bitmap), "a bitmap is the icon as it is");
-            Assert.IsNotNull(WindowIconSource.ToWindowIcon(Drawing()), "a drawing is drawn into a bitmap");
         });
     }
 

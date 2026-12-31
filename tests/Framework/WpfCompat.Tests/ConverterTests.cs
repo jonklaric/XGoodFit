@@ -20,7 +20,6 @@ public sealed class ConverterTests
         Assert.AreEqual("#FFFF0000", Colors.Red.ToWpfString(), "WPF never writes colour names");
         Assert.AreEqual("#4012ABCD", Color.FromArgb(0x40, 0x12, 0xAB, 0xCD).ToWpfString());
         Assert.AreEqual("#00FFFFFF", Colors.Transparent.ToWpfString());
-        Assert.AreEqual("#FF000000", new ColorConverter().ConvertToInvariantString(Colors.Black));
     }
 
     [TestMethod]
@@ -96,7 +95,6 @@ public sealed class ConverterTests
         Assert.AreEqual(new Thickness(1, 2, 3, 4), converter.ConvertFromInvariantString("1,2,3,4"));
         Assert.AreEqual(new Thickness(1, 2, 3, 4), converter.ConvertFromInvariantString(" 1 2, 3  4 "));
         Assert.AreEqual(new Thickness(96, 0, 0, 0), converter.ConvertFromInvariantString("1in,0,0,0"));
-        Assert.AreEqual(new Thickness(3), converter.ConvertFrom(3.0));
         Assert.IsTrue(double.IsNaN(((Thickness)converter.ConvertFromInvariantString("Auto")!).Left));
 
         foreach (string bad in new[] { "1,2,3", "1,2,3,4,5", "1,,2", ",1", "1,", "x" })

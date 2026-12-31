@@ -99,8 +99,7 @@ namespace FrameworkInterfaces.Messaging
         /// <returns>A frozen solid-color brush.</returns>
         private static SolidColorBrush CreateFrozenBrush(Color color)
         {
-            // XGoodFit port: Avalonia brushes can't be frozen, and belong to the thread that makes them,
-            // so the default brushes are made on first use (see the default colours).
+            // XGoodFit port: Avalonia brushes can't be frozen (see the default colours).
             var brush = new SolidColorBrush(color);
             return brush;
         }

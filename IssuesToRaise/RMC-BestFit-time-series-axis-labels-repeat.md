@@ -66,7 +66,7 @@ if (options["plot-id"] == "time_series_data.series" && axis is OxyPlot.Axes.Date
 - **Y axis:** leave `StringFormat` unset (OxyPlot's default format shows fractional ticks), or choose the format from the axis range when the plot updates, as the exporter does (`"G4"` below a span of 10).
 - **Dates:** set `IntervalType` with the format, as the exporter does: months with `"MMM yyyy"` above about 120 days, days with `"dd MMM yyyy"` below. Or pick the format from the actual tick interval rather than the record length.
 
-Then the exporter's corrections can be removed, and the examples' figures will match the application. I haven't checked whether projects save an axis's `StringFormat` with their plot settings; if they do, plots saved with `"N0"` would keep it until reset, unless a saved `"N0"` is treated like the default.
+Then the exporter's corrections can be removed, and the examples' figures will match the application. Projects save an axis's `StringFormat` with their plot settings (WPF-Framework's `AxisSerializer`), so plots saved with `"N0"` keep it until reset, unless a saved `"N0"` is treated like the default.
 
 ## How XGoodFit handles it
 

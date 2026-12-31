@@ -6,7 +6,6 @@ using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
-using Avalonia.Platform;
 using Avalonia.Threading;
 using GenericControls;
 using OxyPlot.Wpf;
@@ -22,12 +21,7 @@ namespace OxyPlotControls
     /// </summary>
     /// <remarks>
     /// XGoodFit port: the Save As dialog and the message boxes are WpfCompat's and GenericControls',
-    /// which wait as WPF's do; ContentRendered is Opened; the timer and dispatcher are Avalonia's. WPF's
-    /// window Left and Top, ActualWidth and SystemParameters.WorkArea are read from Avalonia's window
-    /// position, bounds and primary screen (<see cref="WorkArea"/>, <see cref="GetLeft"/>,
-    /// <see cref="GetTop"/>, <see cref="SetLeftTop"/>). The window icon is a <see cref="WindowIcon"/>,
-    /// so the vector icon is drawn into a bitmap. Each preview replaces the bitmap shown before, which
-    /// is disposed (Avalonia bitmaps hold native memory).
+    /// which wait as WPF's do. The other changes are noted at the code.
     /// </remarks>
     public partial class SavePlotImageDialog : MetroDialogWindow
     {
@@ -122,7 +116,6 @@ namespace OxyPlotControls
         /// <summary>
         /// XGoodFit port: frees the last preview bitmap once the window has closed.
         /// </summary>
-        /// <param name="e">The event data.</param>
         protected override void OnClosed(EventArgs e)
         {
             base.OnClosed(e);
@@ -164,14 +157,8 @@ namespace OxyPlotControls
 
                 var drawing = new GeometryDrawing { Brush = iconBrush, Geometry = geometry };
                 var drawingImage = new DrawingImage(drawing);
-                // XGoodFit port: a window icon is a bitmap in Avalonia; draw the vector icon at 16 x 16
-                // device-independent pixels, twice the pixels for high-DPI title bars.
-                var bitmap = new RenderTargetBitmap(new PixelSize(32, 32), new Vector(192, 192));
-                using (var context = bitmap.CreateDrawingContext())
-                {
-                    context.DrawImage(drawingImage, new Rect(0, 0, 16, 16));
-                }
-                Icon = new WindowIcon(bitmap);
+                // XGoodFit port: a window icon is a bitmap in Avalonia, so the vector icon is drawn into one.
+                Icon = WindowIconSource.ToWindowIcon(drawingImage);
             }
             catch
             {
@@ -395,7 +382,6 @@ namespace OxyPlotControls
         /// XGoodFit port: shows a new preview and disposes the one it replaces (Avalonia bitmaps hold
         /// native memory, which WPF's garbage collection freed).
         /// </summary>
-        /// <param name="preview">The new preview.</param>
         private void SetPreview(Bitmap preview)
         {
             var old = PreviewImage.Source as IDisposable;
@@ -547,7 +533,7 @@ namespace OxyPlotControls
         private static string GetDefaultFileName(string? plotTitle)
         {
             string source = string.IsNullOrWhiteSpace(plotTitle) ? "plot" : plotTitle.Trim();
-            char[] invalidCharacters = Path.GetInvalidFileNameChars();
+            char[] invalidCharacters = FileNames.InvalidCharacters; // XGoodFit port: Windows' on every OS
             var fileName = new char[source.Length];
 
             for (int i = 0; i < source.Length; i++)

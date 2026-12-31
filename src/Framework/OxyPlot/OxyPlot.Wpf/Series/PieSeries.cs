@@ -19,10 +19,8 @@ namespace OxyPlot.Wpf
     /// A pie series displays data as slices of a circular pie chart. Each slice
     /// represents a proportion of the whole, making it useful for showing
     /// percentage or proportional data.
-    /// XGoodFit port: its dependency properties are Avalonia styled properties with the same names, types
-    /// and defaults, and their change callbacks are registered in the static constructor; the defaults WPF
-    /// overrode for this class are overridden in the same way, and the base class's change callbacks still
-    /// run too, as in WPF.
+    /// XGoodFit port: styled properties; the static constructor registers their change callbacks and sets the
+    /// defaults WPF overrode for this class. The base class's callbacks still run too, as in WPF.
     /// </remarks>
     public class PieSeries : ItemsSeries
     {

@@ -1,9 +1,5 @@
-// XGoodFit port of upstream's GUI/Support/Controls/MarkovChainTraceControl.xaml.cs: the dependency properties
-// are Avalonia styled properties with upstream's callbacks; the XAML's PreviewMouseDown handler and the check
-// box's Checked and Unchecked handlers are added in the constructor (WpfCompat's mouse and toggle events),
-// and Avalonia's GetVisualAt is WPF's hit test. The wait cursor is WpfCompat's, and WPF's IsVisible and
-// IsVisibleChanged are IsVisibleInWindow and IsVisible changes while the control is in a window; the debug
-// timing posts to Avalonia's dispatcher.
+// XGoodFit port of upstream's GUI/Support/Controls/MarkovChainTraceControl.xaml.cs. Each change is noted where it's
+// made, except the plain mappings in docs/porting-guide.md.
 using Numerics;
 using Numerics.Data.Statistics;
 using OxyPlot;
@@ -45,11 +41,8 @@ namespace RMC_BestFit
             // Hook IsVisibleChanged so the plot is only (re)built when the trace tab is actually
             // visible. When the tab is hidden, updates are marked dirty and deferred until the user
             // switches back — matching the canonical "lazy tab-gated rendering" pattern in the project coding standards.
-            // XGoodFit port: WPF's IsVisibleChanged follows IsVisible, true while the control and its ancestors
-            // are visible and it is in a window (see IsVisibleInWindow). Avalonia raises no such event: while the
-            // control is in a window, a change to its own or an ancestor's IsVisible is one (see
-            // OnVisualIsVisibleChanged), and Loaded, raised again when the control is put back in a window, covers
-            // the rest.
+            // XGoodFit port: in place of IsVisibleChanged, which Avalonia lacks (see OnVisualIsVisibleChanged). Loaded,
+            // raised again when the control is put back in a window, covers that change.
             this.AttachedToVisualTree += (sender, e) => _isVisibleChanges = IsVisibleProperty.Changed.AddClassHandler<Visual>(OnVisualIsVisibleChanged);
             this.DetachedFromVisualTree += (sender, e) =>
             {
@@ -57,8 +50,7 @@ namespace RMC_BestFit
                 _isVisibleChanges = null;
             };
 
-            // XGoodFit port: upstream's XAML PreviewMouseDown, Checked and Unchecked handlers (Avalonia has no
-            // Preview events in XAML, and its check box raises IsCheckedChanged where WPF's raises Checked and Unchecked).
+            // XGoodFit port: upstream's XAML PreviewMouseDown, Checked and Unchecked handlers.
             this.AddPreviewMouseDownHandler(UserControl_PreviewMouseDown);
             IncludeWarmUpCheckBox.AddCheckedHandler(IncludeWarmUpCheckBox_Checked);
             IncludeWarmUpCheckBox.AddUncheckedHandler(IncludeWarmUpCheckBox_Unchecked);
@@ -705,17 +697,12 @@ namespace RMC_BestFit
             _cachedStartE = startE;
         }
 
-        /// <summary>
-        /// XGoodFit port: the class handler that raises WPF's IsVisibleChanged while the control is in a window.
-        /// </summary>
         private IDisposable _isVisibleChanges;
 
         /// <summary>
         /// XGoodFit port: raises WPF's IsVisibleChanged (<see cref="UserControl_IsVisibleChanged"/>) when the
         /// control's own or an ancestor's IsVisible changes.
         /// </summary>
-        /// <param name="visual">The visual whose IsVisible changed.</param>
-        /// <param name="e">The change.</param>
         private void OnVisualIsVisibleChanged(Visual visual, AvaloniaPropertyChangedEventArgs e)
         {
             if (visual == this || visual.IsVisualAncestorOf(this))

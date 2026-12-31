@@ -6,7 +6,6 @@
     copy exists here (Directory.Build.targets).
   -->
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
     <RootNamespace>Themes</RootNamespace>
     <AssemblyName>Themes</AssemblyName>
     <Nullable>disable</Nullable>
@@ -27,11 +26,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!--
-      The substitutes for Windows' fonts where they aren't installed (ThemeFonts): Selawik for Segoe UI
-      (also Resources/Defaults.axaml), Cascadia Mono for Consolas, Caladea for Cambria, Carlito for
-      Calibri.
-    -->
+    <!-- The substitutes for Windows' fonts where they aren't installed (ThemeFonts). -->
     <AvaloniaResource Include="$(UpstreamRoot)Selawik/*.ttf" Link="Assets/Fonts/%(Filename)%(Extension)" />
     <AvaloniaResource Include="$(UpstreamRoot)CascadiaCode/*.ttf;$(UpstreamRoot)Caladea/*.ttf;$(UpstreamRoot)Carlito/*.ttf" Link="Assets/Fonts/%(Filename)%(Extension)" />
   </ItemGroup>

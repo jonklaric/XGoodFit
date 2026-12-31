@@ -13,9 +13,9 @@ namespace OxyPlot.Wpf
     using Avalonia;
     using Avalonia.Controls;
     using Avalonia.Input.Platform;
-    using Avalonia.Media;
     using Avalonia.Threading;
     using Avalonia.VisualTree;
+    using WpfCompat;
     using WpfCompat.Input;
 
     /// <summary>
@@ -144,8 +144,7 @@ namespace OxyPlot.Wpf
         }
 
         /// <inheritdoc/>
-        /// <remarks>XGoodFit port: replaces WPF's <c>OnRender</c>, which rendered the plot when WPF rendered this
-        /// control; see the class remarks. The plot renders after layout, at render priority.</remarks>
+        /// <remarks>XGoodFit port: replaces WPF's <c>OnRender</c>; see the class remarks.</remarks>
         protected override void OnSizeChanged(SizeChangedEventArgs e)
         {
             base.OnSizeChanged(e);
@@ -248,7 +247,7 @@ namespace OxyPlot.Wpf
 
             var exporter = new PngExporter() { Width = (int)this.Bounds.Width, Height = (int)this.Bounds.Height };
             var bitmap = exporter.ExportToBitmap(this.ActualModel);
-            _ = TopLevel.GetTopLevel(this)?.Clipboard?.SetBitmapAsync(bitmap);
+            _ = TopLevel.GetTopLevel(this)?.Clipboard?.SetBitmapAndFlushAsync(bitmap);
         }
 
 

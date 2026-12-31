@@ -9,6 +9,7 @@ using GenericControls;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using RMC.BestFit.UI;
 using RMC_BestFit;
+using static RMC.BestFit.App.Tests.XGoodFit.UnivariateWalkthroughTesting;
 using static RMC.BestFit.App.Tests.XGoodFit.WalkthroughBayesianTesting;
 using static RMC.BestFit.App.Tests.XGoodFit.WalkthroughTesting;
 
@@ -16,11 +17,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
 {
     /// <summary>
     /// XGoodFit addition: the Waimea and Makaweli walkthrough
-    /// (examples/5-bivariate-distribution-analysis/2-coincident-frequency/waimea-river-stage-frequency.md) followed through the
-    /// main window: the four inputs (counts, flags, perception windows), the seven LP3 alternatives and their priors, the
-    /// copulas and their eligible pairs, the conditional CFA, the saved diagnostics and 1% AEP quantiles, the retained legacy
-    /// material, and the figures. CoincidentFrequencyViewTests compares the CFA's frequency figure and export. See
-    /// docs/walkthrough-coverage/time-series-input-bivariate.md.
+    /// (examples/5-bivariate-distribution-analysis/2-coincident-frequency/waimea-river-stage-frequency.md), followed
+    /// through the main window. See docs/walkthrough-coverage/time-series-input-bivariate.md.
     /// </summary>
     [TestClass]
     [DoNotParallelize]
@@ -87,10 +85,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         public static void CloseExample() => Session.Close();
 
         /// <summary>
-        /// "Inspect the four inputs": Waimea's 64 exact peaks (1914-2023, cfs) with three low flags (1973, 1984, 1987) and
-        /// two perception windows (1919-1943 and 1997-2016) at 37,100 cfs, 25 and 20 below and none above; Makaweli's 75
-        /// (1945-2019) and the conditional 54 (1946-2019) in Value units, without flags or windows; Simulated Proof's 10,000
-        /// indexed 1-10,000. None has uncertain or interval data.
+        /// "Inspect the four inputs": their records, low flags and perception windows.
         /// </summary>
         [TestMethod]
         public void Inputs_AreTheWalkthroughs()
@@ -137,10 +132,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         }
 
         /// <summary>
-        /// "Trace the marginal information": seven LP3 alternatives; the RR alternatives enable three LogNormal quantile priors
-        /// (base-10 log means and SDs at AEP 0.1, 0.01 and 0.002); the two RSkew alternatives disable the default flat priors
-        /// and put a Normal prior (mean -0.157, SD 0.46) on the log skew, with Uniform bounds on the mean of log flow (0-6)
-        /// and the scale (positive-2), and Jeffreys' rule for the scale. The MCMC Reports show the parameter priors.
+        /// "Trace the marginal information": the seven LP3 alternatives and their priors. The quantile priors' means
+        /// and SDs are of base-10 logs, and the MCMC Reports show the parameter priors.
         /// </summary>
         [TestMethod]
         public void MarginalAlternatives_AndTheirPriors_AreTheWalkthroughs()
@@ -158,16 +151,16 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                 foreach (IElement analysis in analyses)
                 {
                     var view = session.OpenDocument<Control>(analysis.Name);
-                    Control properties = session.Properties;
+                    var properties = (UnivariateAnalysisPropertiesControl)session.Properties;
                     Assert.AreEqual("Log-Pearson Type III", Property(properties, "Distribution"), analysis.Name + ": LP3");
                     var element = (UnivariateAnalysis)analysis;
                     bool rr = analysis.Name.Contains("RR Prior");
                     var quantilePriors = element.UnivariateDistribution.QuantilePriors;
-                    Assert.AreEqual(rr, IsTicked(properties, "Enable Priors on Quantiles"), analysis.Name + ": quantile priors on");
+                    Assert.AreEqual(rr, QuantilePriorsEnabled(properties.QuantilePriorsControl), analysis.Name + ": quantile priors on");
                     if (rr)
                     {
                         var expected = priors[analysis.Name.StartsWith("Waimea") ? "Waimea" : "Makaweli"];
-                        var shown = QuantilePriorTexts(properties);
+                        var shown = Priors(properties.QuantilePriorsControl).Select(row => row[1]).ToList();
                         Assert.AreEqual(3, shown.Count, analysis.Name + ": three quantile priors, " + string.Join(" | ", shown));
                         for (int i = 0; i < 3; i++)
                         {
@@ -183,7 +176,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                     string report = Report(view);
                     if (analysis.Name.EndsWith("RSkew", StringComparison.Ordinal))
                     {
-                        Assert.IsFalse(IsTicked(properties, "Use Default Flat Priors"), analysis.Name + ": the default flat priors are off");
+                        Assert.IsFalse(Ticked(properties.ParameterPriorsControl.UsePriorDistributionDefaults), analysis.Name + ": the default flat priors are off");
                         // The report's PRIOR CONFIGURATION: each parameter's prior, as "N (mean, SD)" or "U (lower, upper)".
                         StringAssert.Matches(report, new System.Text.RegularExpressions.Regex(@"^\s*Skew \(of log\).*\sN \(-0\.157, 0\.46\)", System.Text.RegularExpressions.RegexOptions.Multiline),
                             analysis.Name + ": a Normal prior on the log skew, mean -0.157 and SD 0.46");
@@ -191,7 +184,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                             analysis.Name + ": Uniform bounds 0-6 on the mean of log flow");
                         StringAssert.Matches(report, new System.Text.RegularExpressions.Regex(@"^\s*Std Dev \(of log\).*\sU \(0, 2\)", System.Text.RegularExpressions.RegexOptions.Multiline),
                             analysis.Name + ": Uniform bounds up to 2 on the scale");
-                        Assert.IsTrue(IsTicked(properties, "Use Jeffreys' Rule for Scale"), analysis.Name + ": Jeffreys' rule for the scale");
+                        Assert.IsTrue(Ticked(properties.UseJeffreysRule), analysis.Name + ": Jeffreys' rule for the scale");
                     }
                     session.CloseDocuments();
                 }
@@ -200,9 +193,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         }
 
         /// <summary>
-        /// "Follow the analysis connections" and the copula table: every copula's family, saved dependence parameter (AMH's
-        /// near its upper bound of 1) and marginals; the ordinary copulas' 52 eligible pairs and the conditional one's 51; the
-        /// saved query at (0, 0) returns probability one.
+        /// "Follow the analysis connections" and the copula table: each copula's family, dependence, marginals and
+        /// eligible pairs, and the saved query at (0, 0).
         /// </summary>
         [TestMethod]
         public void Copulas_HaveTheirFamiliesMarginalsParametersAndPairs()
@@ -222,8 +214,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                     if (family == "AliMikhailHaq")
                         Assert.AreEqual(0.999995, element.BivariateDistribution.Parameters[0].Value, 5E-7, "AMH's point estimate, about 0.999995");
 
-                    ShowTab(view, "Distribution Results");
-                    ShowTab(view, "X-Y Plot");
+                    SelectTab(view, "Distribution Results");
+                    SelectTab(view, "X-Y Plot");
                     int pairs = Points(view.GetCurrentPlot().Series.Single(s => s.Title == "Exact Data").InternalSeries, "ActualPoints").Count;
                     Assert.AreEqual(y == ConditionalY ? 51 : 52, pairs, name + ": the eligible pairs");
 
@@ -239,9 +231,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         }
 
         /// <summary>
-        /// "Follow the analysis connections", step 5, and the CFA rows: CFA - Normal - Conditional uses Normal Copula -
-        /// Conditional, with an empty Input Data binding; its 10x5 response grid spans 7.14-28.15; its 50 response outputs
-        /// carry 90% bounds from 10,000 draws; the walkthrough's rows are an AEP and bounds at a fixed response.
+        /// "Follow the analysis connections", step 5, and the CFA rows: its empty Input Data binding, response grid,
+        /// bins and saved rows.
         /// </summary>
         [TestMethod]
         public void ConditionalCfa_IsTheWalkthroughs()
@@ -254,13 +245,13 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                 Assert.AreEqual("Normal Copula - Conditional", Property(properties, "Bivariate Analysis"));
                 var element = session.Element<CoincidentFrequencyAnalysis>(Cfa);
                 Assert.IsNull(element.InputData, "no observed-response input");
-                ShowTab(properties, "Output");
+                SelectTab(properties, "Output");
                 Assert.AreEqual("50", Property(properties, "Z Bins"));
                 StringAssert.StartsWith(Property(properties, "Credible Interval"), "90%");
-                ShowTab(properties, "General");
+                SelectTab(properties, "General");
                 Assert.AreEqual(10000, element.BayesianAnalysis.OutputLength, "10,000 output draws");
 
-                ShowTab(view, "Bivariate Response");
+                SelectTab(view, "Bivariate Response");
                 var grid = view.BivariateDataGrid;
                 Assert.AreEqual(10, grid.Items.Count, "ten X ordinates");
                 Assert.AreEqual(5, grid.Columns.Count, "five Y ordinates");
@@ -320,9 +311,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         }
 
         /// <summary>
-        /// "Retained legacy material": the database keeps ten legacy Bayesian Estimation Analysis records (which the
-        /// application doesn't list), and the fitting analysis 16031000_WaimeaPk binds the Waimea input with 15 successful,
-        /// visible fits.
+        /// "Retained legacy material": the legacy records, which the application doesn't list, and the fitting
+        /// analysis's 15 fits.
         /// </summary>
         [TestMethod]
         public void LegacyMaterial_IsRetained()
@@ -333,14 +323,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                 using (var sqlite = new DatabaseManager.SQLiteManager(session.Project.FullFileName))
                 {
                     sqlite.Open();
-                    try
-                    {
-                        Assert.AreEqual(10, sqlite.GetTableManager("Bayesian Estimation Analysis").NumberOfRows, "the legacy records");
-                    }
-                    finally
-                    {
-                        sqlite.Close();
-                    }
+                    Assert.AreEqual(10, sqlite.GetTableManager("Bayesian Estimation Analysis").NumberOfRows, "the legacy records");
                 }
                 var view = session.OpenDocument<Control>("16031000_WaimeaPk");
                 Assert.AreEqual(Waimea, Property(session.Properties, "Input Data"));
@@ -357,10 +340,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         }
 
         /// <summary>
-        /// "Read the current figures": Waimea's chronology, the RR-prior/RSkew Waimea marginal's frequency curve, the
-        /// conditional Makaweli marginal's, and the conditional pairs in marginal-CDF space are what the views show; the
-        /// conditional copula's Value-space scatter is RMC-BestFit's export of it. The conditional joint-exceedance contours
-        /// and the CFA's figure and export are BivariateAnalysisViewTests' kind of check and CoincidentFrequencyViewTests'.
+        /// "Read the current figures", but not the joint-exceedance contours (BivariateAnalysisViewTests checks
+        /// contours) or the CFA's figure and export (CoincidentFrequencyViewTests does).
         /// </summary>
         [TestMethod]
         public void Figures_AreWhatTheViewsShow()
@@ -369,25 +350,25 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             {
                 WalkthroughSession session = Session.Open();
                 var input = session.OpenDocument<InputDataControl>(Waimea);
-                AssertFigureData(WalkthroughInputDataTesting.ShowPlot(input, "Chronology Plot"), Data(Folder + "images/waimea-river-stage-frequency-waimea-chronology.plotspec.json.gz"), "waimea-chronology");
+                AssertFigureData(WalkthroughInputDataTesting.ShowPlot(input, "Chronology Plot"), SharedControlsTesting.NativePlot(Folder + "images/waimea-river-stage-frequency-waimea-chronology.plotspec.json.gz"), "waimea-chronology");
                 session.CloseDocuments();
 
                 foreach (var (name, figure) in new[] { (XMarginal, "waimea-priors"), (ConditionalY, "makaweli-conditional") })
                 {
                     var view = session.OpenDocument<UnivariateAnalysisControl>(name);
-                    ShowTab(view, "Distribution Results");
-                    ShowTab(view, "Frequency Plot");
-                    AssertFigureData(view.GetCurrentPlot(), Data(Folder + "images/waimea-river-stage-frequency-" + figure + ".plotspec.json.gz"), figure);
+                    SelectTab(view, "Distribution Results");
+                    SelectTab(view, "Frequency Plot");
+                    AssertFigureData(view.GetCurrentPlot(), SharedControlsTesting.NativePlot(Folder + "images/waimea-river-stage-frequency-" + figure + ".plotspec.json.gz"), figure);
                     session.CloseDocuments();
                 }
 
                 var copula = session.OpenDocument<BivariateAnalysisControl>("Normal Copula - Conditional");
-                ShowTab(copula, "Distribution Results");
-                ShowTab(copula, "X-Y Plot");
-                NativeCaptures.AssertPlotMatches(copula.GetCurrentPlot(), Data(Folder + "screenshots/waimea-conditional-scatter.json.gz"), 1E-9);
+                SelectTab(copula, "Distribution Results");
+                SelectTab(copula, "X-Y Plot");
+                NativeCaptures.AssertPlotMatches(copula.GetCurrentPlot(), SharedControlsTesting.NativePlot(Folder + "screenshots/waimea-conditional-scatter.json.gz"), 1E-9);
                 copula.AxisTypeComboBox.SelectedItem = copula.AxisTypeComboBox.Items.OfType<ComboBoxItem>().Single(i => i.Content as string == "Probability");
                 BestFitShell.Frame();
-                AssertFigureData(copula.GetCurrentPlot(), Data(Folder + "images/waimea-river-stage-frequency-conditional-cdf.plotspec.json.gz"), "conditional-cdf");
+                AssertFigureData(copula.GetCurrentPlot(), SharedControlsTesting.NativePlot(Folder + "images/waimea-river-stage-frequency-conditional-cdf.plotspec.json.gz"), "conditional-cdf");
                 copula.AxisTypeComboBox.SelectedItem = copula.AxisTypeComboBox.Items.OfType<ComboBoxItem>().Single(i => i.Content as string == "Value");
                 session.CloseDocuments();
                 session.AssertUnchanged(Waimea, XMarginal, ConditionalY, "Normal Copula - Conditional");
@@ -405,18 +386,5 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             Select(Tab(WalkthroughInputDataTesting.DataTabs(view), "Exact Data"));
             return rows;
         }
-
-        // The quantile priors' distributions as the properties panel's table shows them.
-        private static List<string> QuantilePriorTexts(Control properties)
-        {
-            var control = properties.FindControl<QuantilePriorsControl>("QuantilePriorsControl");
-            var grid = control.GetVisualDescendants().OfType<CopyPasteDataGrid>().First();
-            return Enumerable.Range(0, grid.Items.Count).Select(i => CellText(grid, i, 1)).ToList();
-        }
-
-        // Whether a properties panel's check box row titled title is ticked.
-        private static bool IsTicked(Control properties, string title) =>
-            properties.GetVisualDescendants().OfType<BooleanPropertyControl>().Single(b => b.Title == title)
-                .GetVisualDescendants().OfType<CheckBox>().Single().IsChecked == true;
     }
 }

@@ -1,11 +1,11 @@
 <!--
     XGoodFit port of upstream's Properties Controls/NumericPropertySelectorControl.xaml:
-    - The resource dictionary is included as an Avalonia resource; the title and dot leader styles
-      are ControlThemes, applied as dynamic resources. The dot leader is WpfCompat's Line, which
-      stretches as WPF's does, and Visibility bindings are WpfCompat's.
+    - Resources/ResourceDictionary.axaml notes how the styles and the dot leader are ported.
     - PreviewMouseUp and MouseUp are pointer-release handlers, and PreviewTextInput and PreviewKeyDown
       tunnelling handlers, all added in the code-behind.
     - The item container style is a style for the combo box's items.
+    - The number converter is wrapped in WpfCompat's TwoWayConverter, with the binding's StringFormat:
+      Avalonia's binding would write the rounded number it shows back.
 -->
 <UserControl x:Class="GenericControls.NumericPropertySelectorControl" x:Name="NumericPropertySelector"
              xmlns="https://github.com/avaloniaui"
@@ -14,6 +14,7 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:local="using:GenericControls"
              xmlns:wpf="using:WpfCompat"
+             xmlns:wpfd="using:WpfCompat.Data"
              xmlns:wpfs="using:WpfCompat.Shapes"
              xmlns:glob="using:System.Globalization"
              mc:Ignorable="d"
@@ -24,7 +25,9 @@
                 <ResourceInclude Source="avares://GenericControls/Resources/ResourceDictionary.axaml"/>
                 <ResourceDictionary>
                     <local:BooleanToVisibilityConverter x:Key="BoolToVisConverter" TrueValue="Visible" FalseValue="Collapsed"/>
-                    <local:DoubleConverter x:Key="DoubleConverter"/>
+                    <wpfd:TwoWayConverter x:Key="DoubleConverter" x:Shared="False" StringFormat="{}{0:0.#####}">
+                        <local:DoubleConverter/>
+                    </wpfd:TwoWayConverter>
                 </ResourceDictionary>
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>
@@ -48,7 +51,7 @@
         <ComboBox x:Name="NumericComboBox" Grid.Column="2" HorizontalAlignment="Stretch" IsTextSearchEnabled="True" 
                   IsEditable="{Binding ElementName=NumericPropertySelector, Path=IsEditable}" 
                   ItemsSource="{Binding ElementName=NumericPropertySelector, Path=NumericOptions}" 
-                  Text="{Binding Path=SelectedNumber, ElementName=NumericPropertySelector, UpdateSourceTrigger=PropertyChanged, StringFormat={}{0:0.#####}, Mode=TwoWay, TargetNullValue='N/A', FallbackValue='N/A', Converter={StaticResource DoubleConverter}, ConverterCulture={x:Static glob:CultureInfo.CurrentCulture}}"
+                  Text="{Binding Path=SelectedNumber, ElementName=NumericPropertySelector, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay, TargetNullValue='N/A', FallbackValue='N/A', Converter={StaticResource DoubleConverter}, ConverterCulture={x:Static glob:CultureInfo.CurrentCulture}}"
                   SizeChanged="ControlSizeChanged">
                   <!--Width="{Binding Path=ComboBoxWidth, ElementName=NumericPropertySelector, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}"-->
             <ComboBox.Styles>

@@ -1,13 +1,14 @@
 using Avalonia.Data;
-using System.Collections.ObjectModel;
 using System.Data;
-using System.Globalization;
 using Avalonia;
 using Avalonia.Collections;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
+using Avalonia.Controls.Templates;
 using Avalonia.Headless;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.Styling;
 using Avalonia.VisualTree;
 using WpfCompat;
 using static GenericControls.Tests.GridTesting;
@@ -95,8 +96,7 @@ public sealed class CopyPasteDataGridTests
     {
         HeadlessSession.Run(() =>
         {
-            CultureInfo culture = CultureInfo.CurrentCulture;
-            CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("en-US");
+            using var culture = new CultureScope("en-US");
             var rows = Rows(3);
             var (window, grid) = ShowGrid(rows);
             int pasted = 0;
@@ -119,7 +119,6 @@ public sealed class CopyPasteDataGridTests
             Assert.AreEqual(1, pasted);
             Assert.AreEqual("A", ((TextBlock)Cell(grid, 2, 0).Content!).Text, "the grid shows the pasted values");
             window.Close();
-            CultureInfo.CurrentCulture = culture;
         });
     }
 
@@ -128,34 +127,26 @@ public sealed class CopyPasteDataGridTests
     {
         HeadlessSession.Run(() =>
         {
-            CultureInfo culture = CultureInfo.CurrentCulture;
-            try
-            {
-                var rows = Rows(2);
-                var (window, grid) = ShowGrid(rows);
+            var rows = Rows(2);
+            var (window, grid) = ShowGrid(rows);
 
-                CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("de-DE");
-                Select(grid, (0, 1));
-                Clipboard.SetText("1,5\t1.234\nabc\t4,0");
-                grid.PasteClipboard();
-                Assert.AreEqual(1.5, rows[0].Value, "German decimal comma");
-                Assert.AreEqual(1234, rows[0].Count, "German thousands separator, then converted to int");
-                Assert.IsTrue(double.IsNaN(rows[1].Value), "not a number: NaN");
-                Assert.AreEqual(4, rows[1].Count);
+            using var german = new CultureScope("de-DE");
+            Select(grid, (0, 1));
+            Clipboard.SetText("1,5\t1.234\nabc\t4,0");
+            grid.PasteClipboard();
+            Assert.AreEqual(1.5, rows[0].Value, "German decimal comma");
+            Assert.AreEqual(1234, rows[0].Count, "German thousands separator, then converted to int");
+            Assert.IsTrue(double.IsNaN(rows[1].Value), "not a number: NaN");
+            Assert.AreEqual(4, rows[1].Count);
 
-                CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("en-US");
-                Clipboard.SetText("1,234.5\tabc\n+Infinity");
-                Select(grid, (0, 1));
-                grid.PasteClipboard();
-                Assert.AreEqual(1234.5, rows[0].Value);
-                Assert.AreEqual(1234, rows[0].Count, "an int column keeps its value when the text isn't a number");
-                Assert.AreEqual(double.PositiveInfinity, rows[1].Value);
-                window.Close();
-            }
-            finally
-            {
-                CultureInfo.CurrentCulture = culture;
-            }
+            using var american = new CultureScope("en-US");
+            Clipboard.SetText("1,234.5\tabc\n+Infinity");
+            Select(grid, (0, 1));
+            grid.PasteClipboard();
+            Assert.AreEqual(1234.5, rows[0].Value);
+            Assert.AreEqual(1234, rows[0].Count, "an int column keeps its value when the text isn't a number");
+            Assert.AreEqual(double.PositiveInfinity, rows[1].Value);
+            window.Close();
         });
     }
 
@@ -508,6 +499,38 @@ public sealed class CopyPasteDataGridTests
     }
 
     [TestMethod]
+    public void Editing_WritesOnlyTextThatWasEdited()
+    {
+        HeadlessSession.Run(() =>
+        {
+            var rows = Rows(3);
+            var (window, grid) = ShowGrid(rows, g => g.AutoGeneratingColumn += (_, e) =>
+                ((ReflectionBinding)((DataGridTextColumn)e.Column).Binding!).StringFormat = e.PropertyName == nameof(GridRow.Value) ? "F0" : null);
+            rows[0].Value = 10.25;
+            void EditAndEnter(string? text)
+            {
+                grid.CurrentCell = new DataGridCellInfo(rows[0], grid.Columns[1], 0, 1);
+                Settle();
+                window.KeyPressQwerty(PhysicalKey.F2, RawInputModifiers.None);
+                Settle();
+                var editor = (TextBox)Cell(grid, 0, 1).Content!;
+                Assert.AreEqual("10", editor.Text);
+                editor.SelectAll();
+                window.Type(text ?? "");
+                window.KeyPressQwerty(PhysicalKey.Enter, RawInputModifiers.None);
+                Settle();
+                Assert.AreEqual("1,1", string.Join(" ", grid.SelectedCells.Select(c => $"{c.RowIndex},{c.Column.DisplayIndex}")), "Enter commits and moves down");
+            }
+
+            EditAndEnter(null);
+            Assert.AreEqual(10.25, rows[0].Value, "nothing was typed, so the rounded text isn't written");
+            EditAndEnter("10");
+            Assert.AreEqual(10, rows[0].Value, "typed text is written, though it's the text the cell showed");
+            window.Close();
+        });
+    }
+
+    [TestMethod]
     public void Keyboard_MovesTheCellSelection_AsInWpf()
     {
         HeadlessSession.Run(() =>
@@ -542,6 +565,146 @@ public sealed class CopyPasteDataGridTests
             window.KeyTextInput("7");
             Assert.AreEqual("0,2", Press(PhysicalKey.Enter, RawInputModifiers.Shift), "Shift+Enter commits an edit, then moves up");
             Assert.AreEqual(7, rows[1].Count);
+            window.Close();
+        });
+    }
+
+    [TestMethod]
+    [DataRow(true)]
+    [DataRow(false, DisplayName = "the grid is the window's only control")]
+    public void Tab_InAnEditor_EditsTheNextCellOfTheRow_AsInWpf(bool followed)
+    {
+        HeadlessSession.Run(() =>
+        {
+            var rows = Rows(3);
+            var (window, grid) = ShowGrid(rows);
+            var next = new TextBox();
+            if (followed)
+            {
+                window.Content = null;
+                window.Content = new StackPanel { Children = { grid, next } };
+                Settle();
+            }
+            void Edit(int row, int column)
+            {
+                grid.Focus();
+                grid.CurrentCell = new DataGridCellInfo(rows[row], grid.Columns[column], row, column);
+                Settle();
+                window.KeyPressQwerty(PhysicalKey.F2, RawInputModifiers.None);
+                Settle();
+                (window.FocusManager!.GetFocusedElement() as TextBox)?.SelectAll();
+            }
+            // Types text, presses Tab, and returns the current cell, whether it's edited and the text selected in it.
+            string TypeAndTab(string text, RawInputModifiers modifiers = RawInputModifiers.None)
+            {
+                window.Type(text);
+                window.KeyPressQwerty(PhysicalKey.Tab, modifiers);
+                window.KeyReleaseQwerty(PhysicalKey.Tab, modifiers);
+                Settle();
+                string cell = $"{grid.CurrentCell.RowIndex},{grid.CurrentCell.Column.DisplayIndex}";
+                return Cell(grid, grid.CurrentCell.RowIndex, grid.CurrentCell.Column.DisplayIndex).Content is TextBox { IsFocused: true } editor
+                    ? $"{cell} edits '{editor.SelectedText}'"
+                    : grid.IsFocused ? cell : "outside";
+            }
+
+            Edit(0, 0);
+            Assert.AreEqual("0,1 edits '10.5'", TypeAndTab("First"));
+            Assert.AreEqual("0,2 edits '1'", TypeAndTab("8"));
+            Assert.AreEqual("1,0", TypeAndTab("9"), "another row's cell is only selected");
+            Assert.AreEqual("1,0", string.Join(" ", grid.SelectedCells.Select(c => $"{c.RowIndex},{c.Column.DisplayIndex}")));
+            Assert.AreEqual(("First", 8d, 9), (rows[0].Name, rows[0].Value, rows[0].Count));
+
+            Edit(1, 1);
+            Assert.AreEqual("1,0 edits 'Item 2'", TypeAndTab("7", RawInputModifiers.Shift));
+            Assert.AreEqual("0,2", TypeAndTab("Second", RawInputModifiers.Shift));
+            Assert.AreEqual(("Second", 7d), (rows[1].Name, rows[1].Value));
+
+            Edit(2, 2);
+            Assert.AreEqual(followed ? "outside" : "2,2", TypeAndTab("6"), "the last cell's Tab leaves the grid");
+            Assert.AreEqual(6, rows[2].Count);
+            Assert.AreEqual(followed, next.IsFocused);
+            window.Close();
+        });
+    }
+
+    [TestMethod]
+    [DataRow("CopyPasteDataGridCellStyle")]
+    [DataRow("DataGridCellStyle")]
+    public void TheBlankPartOfACell_TakesTheMouse(string cellTheme)
+    {
+        HeadlessSession.Run(() =>
+        {
+            UseAppResources();
+            var (window, grid) = ShowGrid(Rows(3), g =>
+            {
+                g.CellTheme = (ControlTheme)Application.Current!.FindResource(cellTheme)!;
+                g.ColumnWidth = new DataGridLength(100);
+            });
+            AvaloniaHeadlessPlatform.ForceRenderTimerTick(); // the mouse finds only what has been rendered
+            string Selected() => string.Join(" ", grid.SelectedCells.Select(c => $"{c.RowIndex},{c.Column.DisplayIndex}").Order());
+            Point Blank(int row, int column) => window.CenterOf(Cell(grid, row, column));
+
+            window.Click(Cell(grid, 1, 1));
+            Settle();
+            Assert.AreEqual("1,1", Selected());
+
+            window.MouseDown(Blank(0, 0), MouseButton.Left);
+            window.MouseMove(Blank(1, 1), RawInputModifiers.LeftMouseButton);
+            window.MouseUp(Blank(1, 1), MouseButton.Left);
+            Settle();
+            Assert.AreEqual("0,0 0,1 1,0 1,1", Selected(), "dragging selects the rectangle of cells");
+
+            window.Click(Cell(grid, 2, 1));
+            window.Click(Cell(grid, 2, 1));
+            Settle();
+            Assert.IsInstanceOfType<TextBox>(Cell(grid, 2, 1).Content, "a double click edits the cell");
+            window.Close();
+        });
+    }
+
+    [TestMethod]
+    [DataRow(PhysicalKey.Tab, RawInputModifiers.None, "1,0")]
+    [DataRow(PhysicalKey.Enter, RawInputModifiers.Shift, "0,1")]
+    public void AGridInACellsPopup_IsEditedWithTheMouse_AndTakesItsKeys(PhysicalKey key, RawInputModifiers modifiers, string innerCell)
+    {
+        HeadlessSession.Run(() =>
+        {
+            // As the priors tables' distribution popup, whose table of parameters is a grid too.
+            var rows = Rows(3);
+            var inner = new CopyPasteDataGrid { RowType = typeof(GridRow), ItemsSource = rows };
+            var popup = new Popup { Child = inner };
+            var (window, outer) = ShowGrid(Rows(3), g => g.Columns.Add(new DataGridTemplateColumn
+            {
+                CellTemplate = new FuncDataTemplate<GridRow>((row, _) => row?.Count == 2 ? new Panel { Children = { popup } } : new Panel()),
+            }));
+            static string Current(DataGrid grid) => $"{grid.CurrentCell.RowIndex},{grid.CurrentCell.Column?.DisplayIndex}";
+            outer.CurrentCell = new DataGridCellInfo(outer.Items[1], outer.Columns[0], 1, 0);
+            popup.IsOpen = true;
+            Settle();
+
+            // Shift+Enter moves up, so it starts from the second row.
+            int row = key == PhysicalKey.Tab ? 0 : 1;
+            DataGridCell cell = Cell(inner, row, key == PhysicalKey.Tab ? 2 : 1);
+            Settle();
+            AvaloniaHeadlessPlatform.ForceRenderTimerTick(); // the mouse finds only what has been rendered
+            TopLevel root = TopLevel.GetTopLevel(inner)!;
+            Point at = cell.TranslatePoint(new Point(cell.Bounds.Width / 2, cell.Bounds.Height / 2), root)!.Value;
+            for (int i = 0; i < 2; i++)
+            {
+                root.MouseDown(at, MouseButton.Left);
+                root.MouseUp(at, MouseButton.Left);
+                Settle();
+            }
+            Assert.IsInstanceOfType<TextBox>(cell.Content, "a double click edits the popup's cell");
+
+            ((TextBox)cell.Content!).SelectAll();
+            window.KeyTextInput("12");
+            window.KeyPressQwerty(key, modifiers);
+            Settle();
+            Assert.AreEqual("1,0", Current(outer), "the grid behind the popup keeps its cell");
+            Assert.AreEqual(innerCell, Current(inner), "the popup's grid takes the key");
+            Assert.AreEqual(12, key == PhysicalKey.Tab ? rows[0].Count : rows[1].Value, "and commits the edit");
+            popup.IsOpen = false;
             window.Close();
         });
     }

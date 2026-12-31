@@ -1,9 +1,5 @@
 using System;
-using System.Collections;
 using System.Collections.Generic;
-using System.Collections.Specialized;
-using System.ComponentModel;
-using System.Globalization;
 using System.Linq;
 using System.Text.Json;
 using Avalonia;
@@ -18,11 +14,11 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Numerics.Distributions.Copulas;
 using OxyPlot;
 using RMC.BestFit.Estimation;
-using RMC.BestFit.Models;
 using RMC.BestFit.UI;
 using RMC_BestFit;
 using WpfCompat.Media.Media3D;
 using static RMC.BestFit.App.Tests.XGoodFit.SharedControlsTesting;
+using static RMC.BestFit.App.Tests.XGoodFit.UnivariateAnalysisTesting;
 using Wpf = OxyPlot.Wpf;
 
 namespace RMC.BestFit.App.Tests.XGoodFit
@@ -35,37 +31,16 @@ namespace RMC.BestFit.App.Tests.XGoodFit
     /// The copula plot is compared with RMC-BestFit's native export of the AMH fit (the screenshot's capture
     /// data: the 10,000 points simulated from the saved seed and the paired observations), and with the
     /// walkthrough's figures, which record what the desktop computed (the probability-space scatter, the
-    /// log-density and joint-exceedance contour grids). The tables show upstream's own results, in US formats
-    /// (plan D8). Editing the properties writes to the element as upstream's bindings do, and the element's
-    /// undo restores it; showing the views changes nothing in the element.
+    /// log-density and joint-exceedance contour grids).
     /// </remarks>
     [TestClass]
     [DoNotParallelize]
-    public sealed class BivariateAnalysisViewTests
+    public sealed class BivariateAnalysisViewTests : AnalysisViewTestBase
     {
         internal const string Examples = "5-bivariate-distribution-analysis/1-bivariate-distributions/bivariate-distribution-examples.bestfit";
         internal static readonly string[] Copulas = { "AMH Copula", "Clayton Copula", "Frank Copula", "Gumbel Copula", "Joe Copula", "Normal Copula" };
         private const string Shots = "5-bivariate-distribution-analysis/1-bivariate-distributions/screenshots/amh-";
         private const string Figures = "5-bivariate-distribution-analysis/1-bivariate-distributions/images/bivariate-distribution-examples-";
-
-        private static readonly CultureInfo Us = CultureInfo.GetCultureInfo("en-US");
-
-        private readonly List<Window> _windows = new List<Window>();
-        private readonly List<BestFitProject> _projects = new List<BestFitProject>();
-
-        /// <summary>
-        /// Closes the windows and projects a test opened, and lets go of them (MSTest keeps the test class's instance), and
-        /// removes the application's resources.
-        /// </summary>
-        [TestCleanup]
-        public void Cleanup()
-        {
-            foreach (var window in _windows) window.Close();
-            _windows.Clear();
-            foreach (var project in _projects) Close(project);
-            _projects.Clear();
-            ReleaseAppResources();
-        }
 
         [STATestMethod]
         public void CopulaPlot_DrawsTheSavedFits_AsRmcBestFitDid()
@@ -174,7 +149,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             // Upstream asks the inner X-Y Plot tab first, which stays selected under the other outer tabs.
             Select(view.KernelDensityTabItem);
             Assert.AreSame(amh.CopulaPlot, view.GetCurrentPlot(), "upstream's order of tests");
-            Select(InnerTab(view, 1));
+            Select(TabularResults(view.CopulaResultsTabItem));
             foreach (var (tab, expected, shown) in tabs)
             {
                 Select(tab);
@@ -220,66 +195,34 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         {
             UseAppResources(ThemeColor.Light);
             var amh = Element<BivariateAnalysis>(OpenProject(Examples), "AMH Copula");
-            CultureInfo culture = CultureInfo.CurrentCulture;
-            string valueFormat = UserSettings.ValueStringFormat;
-            try
-            {
-                // The application's default settings (two decimal places), on a machine whose culture writes
-                // decimal commas: the tables keep WPF's binding culture, en-US.
-                UserSettings.DefaultValueDigits = 2;
-                CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("de-DE");
-                var view = Host(new BivariateAnalysisControl { Element = amh });
-                Select(InnerTab(view, 1));
+            using var machine = new GermanMachine();
+            var view = Host(new BivariateAnalysisControl { Element = amh });
+            Select(TabularResults(view.CopulaResultsTabItem));
 
-                // One row per X-Y ordinate: the ordinate, then the joint results in scientific notation.
-                var results = amh.AnalysisResults;
-                var table = view.FrequencyCurveTable;
-                string value = "{0:" + UserSettings.ValueStringFormat + "}";
-                Assert.AreEqual(amh.XYOrdinates.Count, table.Items.Count);
-                for (int i = 0; i < amh.XYOrdinates.Count; i++)
-                {
-                    string[] expected =
-                    {
-                        string.Format(Us, value, amh.XYOrdinates[i].X), string.Format(Us, value, amh.XYOrdinates[i].Y.Mean),
-                        results.ConfidenceIntervals[i, 1].ToString("E4", Us), results.ConfidenceIntervals[i, 0].ToString("E4", Us),
-                        results.MeanCurve[i].ToString("E4", Us), results.ModeCurve[i].ToString("E4", Us),
-                    };
-                    for (int column = 0; column < expected.Length; column++)
-                        Assert.AreEqual(expected[column], CellText(table, i, column), $"row {i}, column {column}");
-                }
-                // The headers are upstream's: the interval's percentages in the code's (machine) culture, and the
-                // point estimator.
-                double alpha = (1 - amh.BayesianAnalysis.CredibleIntervalWidth) / 2;
-                Assert.AreEqual(((1 - alpha) * 100).ToString("F1") + "% CI", table.Columns[2].Header);
-                Assert.AreEqual((alpha * 100).ToString("F1") + "% CI", table.Columns[3].Header);
-                Assert.AreEqual(BayesianAnalysis.PointEstimateType.PosteriorMean, amh.BayesianAnalysis.PointEstimator);
-                Assert.AreEqual("Posterior Mean", table.Columns[5].Header);
+            // One row per X-Y ordinate: the ordinate, then the joint results in scientific notation.
+            var results = amh.AnalysisResults;
+            var table = view.FrequencyCurveTable;
+            Assert.AreEqual(amh.XYOrdinates.Count, table.Items.Count);
+            for (int i = 0; i < amh.XYOrdinates.Count; i++)
+                AssertRow(amh.Name, table, i, Value(amh.XYOrdinates[i].X), Value(amh.XYOrdinates[i].Y.Mean),
+                    results.ConfidenceIntervals[i, 1].ToString("E4", Us), results.ConfidenceIntervals[i, 0].ToString("E4", Us),
+                    results.MeanCurve[i].ToString("E4", Us), results.ModeCurve[i].ToString("E4", Us));
+            AssertIntervalHeaders(table, amh.BayesianAnalysis.CredibleIntervalWidth, upper: 2);
+            Assert.AreEqual(BayesianAnalysis.PointEstimateType.PosteriorMean, amh.BayesianAnalysis.PointEstimator);
+            Assert.AreEqual("Posterior Mean", table.Columns[5].Header);
 
-                // The summary statistics: the copula's parameter, then the fit's criteria, with a rule above AIC.
-                var statistics = view.SummaryStatisticsTable;
-                var parameters = amh.BivariateDistribution.Parameters;
-                var rows = parameters.Select(p => (p.DisplayName, p.Value))
-                    .Concat(new[]
-                    {
-                        ("AIC", results.AIC), ("BIC", results.BIC), ("DIC", results.DIC),
-                        ("WAIC", amh.BayesianAnalysis.WAIC), ("LOO-CV", amh.BayesianAnalysis.LOOIC), ("RMSE", results.RMSE),
-                    }).ToList();
-                Assert.AreEqual(rows.Count, statistics.Items.Count);
-                Assert.AreEqual("Posterior Mean", statistics.Columns[1].Header);
-                for (int i = 0; i < rows.Count; i++)
+            // The summary statistics: the copula's parameter, then the fit's criteria, with a rule above AIC.
+            var statistics = view.SummaryStatisticsTable;
+            var parameters = amh.BivariateDistribution.Parameters;
+            var rows = parameters.Select(p => (p.DisplayName, p.Value))
+                .Concat(new[]
                 {
-                    Assert.AreEqual(rows[i].Item1, CellText(statistics, i, 0));
-                    Assert.AreEqual(double.IsNaN(rows[i].Item2) ? "N/A" : rows[i].Item2.ToString("F4", Us), CellText(statistics, i, 1), rows[i].Item1);
-                    DataGridRow row = statistics.GetRow(i);
-                    Assert.AreEqual(rows[i].Item1 == "AIC" ? new Thickness(0, 2, 0, 0) : new Thickness(0), row.BorderThickness, rows[i].Item1);
-                }
-                Assert.AreEqual(Application.Current.FindResource("EnvironmentWindowText"), statistics.GetRow(parameters.Count).BorderBrush);
-            }
-            finally
-            {
-                CultureInfo.CurrentCulture = culture;
-                UserSettings.ValueStringFormat = valueFormat;
-            }
+                    ("AIC", results.AIC), ("BIC", results.BIC), ("DIC", results.DIC),
+                    ("WAIC", amh.BayesianAnalysis.WAIC), ("LOO-CV", amh.BayesianAnalysis.LOOIC), ("RMSE", results.RMSE),
+                }).ToList();
+            Assert.AreEqual("Posterior Mean", statistics.Columns[1].Header);
+            AssertStatistics(amh.Name, statistics, rows, "AIC");
+            Assert.AreEqual(Application.Current.FindResource("EnvironmentWindowText"), statistics.GetRow(parameters.Count).BorderBrush);
         }
 
         [STATestMethod]
@@ -421,7 +364,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             view.AxisTypeComboBox.IsDropDownOpen = false;
 
             // A diagnostic plot's toolbar asks for its plot's properties through the view.
-            Select(InnerTab(view, 1));
+            Select(TabularResults(view.CopulaResultsTabItem));
             Select(view.HistogramTabItem);
             var properties = view.HistogramControl.PlotToolbar.FindControl<Button>("PropertiesButton");
             Click(window, HitPoint(window, properties));
@@ -439,12 +382,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             {
                 var element = Element<BivariateAnalysis>(project, name);
                 var changes = new List<string>();
-                Watch(element, changes);
-                Watch(element.BivariateDistribution, changes);
-                foreach (var parameter in element.BivariateDistribution.Parameters) Watch(parameter, changes);
-                Watch(element.BayesianAnalysis, changes);
-                Watch(element.MarginalX, changes);
-                Watch(element.MarginalY, changes);
+                Watch(changes, element, element.BivariateDistribution, element.BayesianAnalysis, element.MarginalX, element.MarginalY);
+                foreach (var parameter in element.BivariateDistribution.Parameters) Watch(changes, parameter);
                 element.XYOrdinates.CollectionChanged += (sender, e) => changes.Add("XYOrdinates." + e.Action);
 
                 // The view, on each of its tabs and plot settings.
@@ -459,7 +398,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                         Settle();
                     }
                 }
-                Select(InnerTab(view, 1));
+                Select(TabularResults(view.CopulaResultsTabItem));
                 foreach (TabItem tab in ((TabControl)view.DistributionResultsTabItem.Parent).Items.Cast<TabItem>())
                     Select(tab);
                 Select(view.DistributionResultsTabItem);
@@ -475,11 +414,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
 
                 // The properties panel, on each of its tabs.
                 var properties = new BivariateAnalysisPropertiesControl { Element = element };
-                window = Show(properties, 420, 1100);
-                Select(properties.Options_TabItem);
-                Select(properties.Output_TabItem);
-                Select(properties.General_TabItem);
-                CloseDocument(window);
+                ShowPanel(properties, properties.Options_TabItem, properties.Output_TabItem, properties.General_TabItem);
                 properties.Element = null;
 
                 Assert.AreEqual(0, changes.Count, $"{name}: showing the views changed " + string.Join(", ", changes));
@@ -489,46 +424,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             }
         }
 
-        // Takes the content out of its window, as the shell does when a document closes, then closes the window:
-        // the test application's own window theme would otherwise give the plots on hidden tabs a new font as the
-        // window closes.
-        private static void CloseDocument(Window window)
-        {
-            ((Border)window.Content).Child = null;
-            Settle();
-            window.Close();
-        }
-
-        private BestFitProject OpenProject(string relative)
-        {
-            var project = Open(relative);
-            _projects.Add(project);
-            return project;
-        }
-
-        private T Host<T>(T control, double width = 1300, double height = 850) where T : Control
-        {
-            _windows.Add(Show(control, width, height));
-            return control;
-        }
-
-        /// <summary>Selects a tab, as a click on its header does, and lets the view update.</summary>
-        internal static void Select(TabItem tab)
-        {
-            ((TabControl)tab.Parent).SelectedItem = tab;
-            Settle();
-        }
-
-        /// <summary>The Distribution Results tab's inner tabs: X-Y Plot (0) and Tabular Results (1).</summary>
-        internal static TabItem InnerTab(BivariateAnalysisControl view, int index) =>
-            ((TabControl)view.CopulaResultsTabItem.Parent).Items.Cast<TabItem>().ElementAt(index);
-
         private static ComboBox MarginalBox(ContentPropertyControl property) => (ComboBox)((Border)property.InnerContent).Child;
-
-        // Upstream builds the formats with Environment.NewLine, and a series keeps a saved format that differs only
-        // in its line breaks (OxyPlot.Wpf's Series), so off Windows a series read from a project keeps its CRLFs.
-        private static void AssertTrackerFormat(string expected, Wpf.Series series) =>
-            Assert.AreEqual(expected.Replace("\r\n", "\n"), series.TrackerFormatString?.Replace("\r\n", "\n"), series.Name);
 
         private static Wpf.ScatterPointSeries Scatter(Wpf.Plot plot, string name) =>
             plot.Series.OfType<Wpf.ScatterPointSeries>().Single(s => s.Name == name);
@@ -612,37 +508,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             }
         }
 
-        // The plot's title, and its axes' titles, formats and ranges, as RMC-BestFit's export recorded them.
-        internal static void AssertPlot(JsonElement native, Wpf.Plot plot)
-        {
-            Assert.AreEqual(native.GetProperty("title").GetString(), plot.Title);
-            foreach (JsonElement axis in native.GetProperty("axes").EnumerateArray())
-            {
-                string position = axis.GetProperty("position").GetString();
-                var actual = plot.ActualModel.Axes.Single(a => a.Position.ToString() == position);
-                double minimum = axis.GetProperty("ActualMinimum").GetDouble();
-                double maximum = axis.GetProperty("ActualMaximum").GetDouble();
-                double tolerance = (maximum - minimum) * 1E-9;
-                Assert.AreEqual(axis.GetProperty("Title").GetString(), actual.Title, position);
-                if (axis.TryGetProperty("StringFormat", out JsonElement format) && format.ValueKind == JsonValueKind.String)
-                    Assert.AreEqual(format.GetString(), actual.StringFormat, position);
-                Assert.AreEqual(minimum, actual.ActualMinimum, tolerance, position);
-                Assert.AreEqual(maximum, actual.ActualMaximum, tolerance, position);
-            }
-        }
-
         // Doubles the desktop wrote with the same .NET code: equal but for the last bits of another OS's maths.
         private static double Tolerance(double value) => Math.Max(1E-12, Math.Abs(value) * 1E-9);
-
-        private static void Watch(object source, List<string> changes)
-        {
-            if (source is INotifyPropertyChanged notifier)
-                notifier.PropertyChanged += (sender, e) => changes.Add(sender.GetType().Name + "." + e.PropertyName);
-        }
-
-        private static string Hex(Color color) => $"#{color.A:x2}{color.R:x2}{color.G:x2}{color.B:x2}";
-
-        private static string CellText(GenericControls.CopyPasteDataGrid grid, int row, int column) =>
-            (grid.GetCell(row, column)?.Content as TextBlock)?.Text;
     }
 }

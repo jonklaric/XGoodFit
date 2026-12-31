@@ -58,13 +58,10 @@ namespace NumericControls.Distributions.Univariate
     /// </list>
     /// </para>
     /// <para>
-    /// XGoodFit port: the dependency properties are Avalonia styled properties with upstream's callbacks,
-    /// Brush is IBrush and Style is ControlTheme. Avalonia can't name a grid column, so
-    /// <see cref="DataStatsColumn"/> is the summary grid's third column, and a column's Visibility is its
-    /// IsVisible. Avalonia's API is annotated for nullability, which this file enables: a few handlers take
-    /// an <c>object?</c> sender, and casts of nullable values take <c>!</c>. The seealso references to
-    /// DistributionWithSelectorControl and DistributionSelectorPopup are left out: they aren't ported
-    /// (decision D10).
+    /// XGoodFit port: the dependency properties are Avalonia styled properties. Avalonia's API is annotated
+    /// for nullability, which this file enables: a few handlers take an <c>object?</c> sender, and casts of
+    /// nullable values take <c>!</c>. DistributionWithSelectorControl and DistributionSelectorPopup, which
+    /// upstream's seealso names, aren't ported (decision D10).
     /// </para>
     /// </remarks>
     /// <example>
@@ -268,8 +265,8 @@ namespace NumericControls.Distributions.Univariate
                         if (thisControl.Distributions[i].Equals(newDistribution) == false)
                         {
                             thisControl.Distributions[i] = newDistribution;
-                            // XGoodFit port: WPF's Items.Refresh() (see RefreshDistributionCombobox).
-                            thisControl.RefreshDistributionCombobox(i);
+                            // XGoodFit port: WPF's Items.Refresh() clears the selection of an item that has left the list.
+                            if (thisControl.DistributionCombobox.SelectedIndex == i) thisControl.DistributionCombobox.SelectedIndex = -1;
                         }
                         //
                         thisControl._propertyChanging = true;
@@ -769,25 +766,6 @@ namespace NumericControls.Distributions.Univariate
             UpdateDistributionStats();
         }
         private bool _distributionChanging = false;
-
-        /// <summary>
-        /// Refreshes the distribution combo box after the distribution at <paramref name="replacedIndex"/> has
-        /// been replaced in its list: WPF's <c>DistributionCombobox.Items.Refresh()</c>.
-        /// </summary>
-        /// <param name="replacedIndex">The index of the replaced distribution.</param>
-        /// <remarks>
-        /// XGoodFit addition. WPF's refresh reads the plain list again, and clears the selection (raising
-        /// SelectionChanged) when the selected item has left the list, as the replaced distribution has.
-        /// Avalonia's items read the list as they go, so what the refresh changes is that selection: the
-        /// combo box's selection is cleared if the replaced distribution was the selected one.
-        /// </remarks>
-        private void RefreshDistributionCombobox(int replacedIndex)
-        {
-            if (DistributionCombobox.SelectedIndex == replacedIndex)
-            {
-                DistributionCombobox.SelectedIndex = -1;
-            }
-        }
 
         /// <summary>
         /// Clears validation errors from all parameters in the parameter list.

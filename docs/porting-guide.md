@@ -32,10 +32,6 @@ compared with its upstream original.
   on Avalonia's UI thread.
 - `scripts/porting/xgf_port.py` ports a file by exact, checked replacements: it copies the upstream
   file and fails if a replacement doesn't match, so everything else stays as upstream wrote it.
-- The application's startup (RMC.BestFit.App) follows `packaging/README.md`: the first line of
-  `Main` is `PlatformStartup.BuildVelopackApp(args)?.Run();`, `OnFrameworkInitializationCompleted`
-  creates `FileOpenRequests.For(this)` and handles `FilesOpened`, and the main window's
-  `UpdateService` is a `VelopackUpdateService` when the app is installed (`XGoodFit.Platform`).
 - Native libraries are build outputs (`native/build-hecdss.sh` writes `artifacts/native`), never
   committed. The project that wraps one ships it as `runtimes/<rid>/native` assets, which reach every
   project that references it (see `src/Hec.Dss`).
@@ -46,8 +42,9 @@ compared with its upstream original.
   "fix" upstream code. Behaviour must stay the same, including upstream's quirks: note them, don't
   change them.
 - Keep upstream's comments and doc comments. Explain each change in an `XGoodFit port:` comment, in
-  a `.axaml` header or a `<remarks>` paragraph: what changed and why, briefly. Say what wasn't ported
-  and why, such as WPF pen or touch settings.
+  a `.axaml` header or a `<remarks>` paragraph: what changed and why, briefly. A mapping that sections 3
+  and 4 have needn't be repeated in each file. Say what wasn't ported and why, such as WPF pen or touch
+  settings.
 - XGoodFit's own new files say so (`XGoodFit addition:`), with a summary of why they exist.
 - Build with no warnings. Don't suppress a warning unless there's no better fix, and say why at the
   suppression.
@@ -66,9 +63,9 @@ compared with its upstream original.
 | Property trigger on another property | property selector `^[Prop=Value]` |
 | `MultiTrigger` | combined selector `^:a:b`. A false condition is `:not(...)`, but not right before `>` inside `/template/` |
 | Overlapping triggers | the same order: later styles win where they overlap |
-| `DataTrigger` | a bound class and a style in the element's `Styles`: `Classes.invalid="{Binding ElementName=c, Path=!IsValid}"` with `<Style Selector="Border.invalid">` (see `NameTextBox.axaml`); or a converter, or `Xaml.Behaviors` |
-| `Visibility="Collapsed"` | `IsVisible="False"` |
-| A tool tip in a `ComboBox.ItemContainerStyle` | `<ComboBox.Styles><Style Selector="ComboBoxItem">` setting `ToolTip.Tip` |
+| `DataTrigger` | a bound class and a style in the element's `Styles`: `Classes.invalid="{Binding ElementName=c, Path=!IsValid}"` with `<Style Selector="Border.invalid">` (see `NameTextBox.axaml`); or a converter. Never reshape the data model to avoid a trigger |
+| `Visibility="Collapsed"` / `"Visible"` | `IsVisible="False"` / left out, as it's the default |
+| A tool tip in a `ComboBox.ItemContainerStyle` | `<ComboBox.Styles><Style Selector="ComboBoxItem">` setting `ToolTip.Tip`: an `ItemContainerTheme` would replace the items' theme |
 | `Popup Placement="Right"` | `Placement="RightEdgeAlignedTop"`; `PopupAnimation` and `AllowsTransparency` aren't ported |
 | Combo box items that are numbers | an item template whose binding formats with `FormattingCulture` (D8) |
 | An enum `DataTrigger` | `Classes.x="{Binding P, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static local:E.V}}"` with styles in the element's `Styles` |
@@ -82,13 +79,15 @@ compared with its upstream original.
 | A `ToolTip` setter holding a `<ToolTip>` element (cells, column headers) | `<Setter Property="ToolTip.Tip"><Template>…</Template></Setter>`; in code `new Setter(ToolTip.TipProperty, new FuncTemplate<TextBlock>(…))`: one control can't be shared between cells |
 | `DisplayMemberPath` / `SelectedValuePath` | `DisplayMemberBinding="{Binding X}"` / `SelectedValueBinding="{Binding Y}"` |
 | `ListView` without a `GridView` | `ListBox` with `Theme="{DynamicResource ListViewStyle}"` |
-| `Visibility="Hidden"` | `Opacity="0"` with `IsHitTestVisible="False"` (keeps its space) |
+| `Visibility="Hidden"` | `wpf:WpfElement.Visibility="Hidden"` (`xmlns:wpf="using:WpfCompat"`), which keeps its space and takes no pointer, focus or Tab. `Opacity="0"` with `IsHitTestVisible="False"` does for an element that never takes the focus |
 | `Visibility="{Binding …, Converter=…}"` | `wpf:WpfElement.Visibility="{Binding …}"` (`xmlns:wpf="using:WpfCompat"`): the converters produce WpfCompat's `Visibility`. Never bind one to `IsVisible`, which reads Visible (0) as false |
 | `{Binding IsEnabled, …}` (reading it) | `IsEffectivelyEnabled`: WPF's `IsEnabled` includes the parents', Avalonia's doesn't |
-| `pack://application:,,,/Asm;component/Path` | `avares://Asm/Path` |
+| `pack://application:,,,/Asm;component/Path` | `avares://Asm/Path` (a merged dictionary is a `ResourceInclude`) |
 | `{Binding X, RelativeSource={RelativeSource FindAncestor, AncestorType=T}}` | `{Binding $parent[T].X}` |
 | `{Binding X, ElementName=n}` | unchanged (Avalonia has `ElementName`), or `{Binding #n.X}` |
 | `ActualWidth` / `ActualHeight` | `Bounds.Width` / `Bounds.Height` |
+| A `ScrollViewer`'s `ViewportWidth` | `Viewport.Width` |
+| An implicit `TabPanel` style in a tab control | a style of its items panel: `<Style Selector="TabControl /template/ ItemsPresenter#PART_ItemsPresenter > WrapPanel">` in `TabControl.Styles` |
 | `ContentPresenter` with `ContentSource` | `Content="{TemplateBinding Content}"` and `ContentTemplate` bound explicitly. A ContentControl's presenter is named `PART_ContentPresenter` |
 | `ToolTip="…"` | `ToolTip.Tip="…"` |
 | `PreviewKeyDown="H"`, `PreviewMouse…="H"` | no attribute: `AddHandler(KeyDownEvent, H, RoutingStrategies.Tunnel)` in the code-behind |
@@ -140,7 +139,7 @@ Templates and themes:
 | `PropertyChangedCallback` | `OnPropertyChanged` override, or `Property.Changed.AddClassHandler<T>(…)` in a static constructor (put it before the callback's doc comment) |
 | `CoerceValueCallback` | the `coerce:` parameter of `Register` |
 | `RoutedEvent` / `EventManager.RegisterRoutedEvent` | `RoutedEvent.Register<TOwner, TArgs>` |
-| `PreviewMouseLeftButtonDown += H` and the other WPF mouse events | `this.AddPreviewMouseLeftButtonDownHandler(H)` (WpfCompat.Input's `MouseEvents`: WPF's button filter and routing). `H` takes Avalonia's pointer arguments, with WPF's `ChangedButton`, `LeftButton`, `RightButton` and `OriginalSource` as extension properties. Wheel deltas are notches (WPF: 120 per notch) |
+| `PreviewMouseLeftButtonDown += H` and the other WPF mouse events | `this.AddPreviewMouseLeftButtonDownHandler(H)` (WpfCompat.Input's `MouseEvents`: WPF's button filter and routing). `H` takes Avalonia's pointer arguments, with WPF's `ChangedButton`, `LeftButton` and `OriginalSource` as extension properties. Wheel deltas are notches (WPF: 120 per notch) |
 | `Keyboard.Modifiers`, `ModifierKeys` | WpfCompat.Input's (Command counts as Control on macOS) |
 | `Checked="H"` / `Unchecked="H"` on toggle buttons and check boxes | `toggle.AddCheckedHandler(H)` / `AddUncheckedHandler(H)` in the code-behind (WpfCompat): Avalonia 12 only has `IsCheckedChanged` |
 | `RichTextBox` (editable) | AvaloniaEdit's `TextEditor` (see ExpressionParserControls' `ExpressionControl`) |
@@ -152,7 +151,7 @@ Templates and themes:
 | `x.Visibility = Visibility.Hidden` | unchanged, with `using WpfCompat;` (an extension property that agrees with `IsVisible`) |
 | `CommandBindings.Add(…)`, `RoutedCommand`, `ApplicationCommands`, `SystemCommands`, `ExecutedRoutedEventArgs` | WpfCompat's (`using WpfCompat.Input;`) |
 | `Window.ResizeMode` | `WpfWindow.ResizeMode` (WpfCompat). Metro windows have it as a property |
-| `Brush`, `Color`, `ImageSource` | `IBrush`, `Color`, `IImage`. Solid colour brushes are `ISolidColorBrush`: `Brushes.*` and brushes parsed from text are immutable ones, not `SolidColorBrush` |
+| `Brush`, `Color`, `ImageSource` | `IBrush`, `Color`, `IImage`. Solid colour brushes are `ISolidColorBrush`: `Brushes.*` and brushes parsed from text are immutable ones, not `SolidColorBrush`. `ColorConverter` is WpfCompat.Media's |
 | `Color.AreClose(a, b)` | `a == b` (the same for colours made of bytes) |
 | `FontFamily.Source` | `WpfCompat.Media.FontFamilyConverter.ToString(family)`, WPF's text form. Not `ToString()`, which adds the font collection's key to some families (`fonts:SystemFonts#Segoe UI`) |
 | `FindResource(k)` / `TryFindResource(k)` | `this.FindResource(k)` (Avalonia's, returns `UnsetValue` where WPF throws) / `this.TryFindResource(k)` (WpfCompat's) |
@@ -166,7 +165,8 @@ Templates and themes:
 | `comboBoxItem.IsSelected = true` | the combo box's `SelectedItem`: Avalonia drops `IsSelected` on items its drop-down hasn't shown |
 | A binding made in code with `ElementName` | `Source = element`: `ElementName` fails in code |
 | `Cursors.Wait`, `Mouse.OverrideCursor` | WpfCompat.Input's |
-| `Application.Current.MainWindow` / `Windows` / `Shutdown()` | unchanged, with `using WpfCompat;` (the desktop lifetime's) |
+| `Application.Current.MainWindow` / `Windows` | unchanged, with `using WpfCompat;` (the desktop lifetime's) |
+| `Application.Current.Shutdown()` when the main window has closed | nothing: the application ends with its main window, and Avalonia's `Shutdown()` closes that window again |
 | `SystemParameters.VerticalScrollBarWidth`, drag distances | WpfCompat's `SystemParameters` |
 | `BindingOperations.GetBindingExpression` | `BindingOperations.GetBindingExpressionBase` |
 | `BindingOperations.ClearBinding(o, P)` | `BindingOperations.GetBindingExpressionBase(o, P)?.Dispose()`: Avalonia's `ClearValue` leaves a binding in place |
@@ -197,7 +197,7 @@ Templates and themes:
 | `System.Windows.Point` as plot items | Avalonia's `Point` (the same X and Y) |
 | A grid column's `Visibility` | `IsVisible`: a column isn't a visual, so WpfCompat's `Visibility` doesn't reach it |
 | A code-built `Style` with `new DataTrigger { Binding, Value }` | a `ControlTheme` with a setter of NumericControls' `DataTrigger.BindingProperty` and a nested `new Style(x => x.Nesting().PropertyEquals(DataTrigger.BindingProperty, value))` (see `CompositeAnalysisPropertiesControl.SetDataGridStyle`) |
-| `SetResourceReference(P, k)`, then `ClearValue(P)` | dispose the reference's binding first: `BindingOperations.GetBindingExpressionBase(o, P)?.Dispose()` |
+| `SetResourceReference(P, k)`, then `ClearValue(P)` | a class on the element and a style that sets the resource (see `CoincidentFrequencyControl`'s `DataGridCell.invalid`), or dispose what `SetResourceReference` returned: `GetBindingExpressionBase` doesn't find its binding, and can return the theme's |
 | `LiveSortingProperties.Add(p)`, where p is the sort property | drop it: WpfCompat's view sorts live by its sort descriptions' properties |
 | Grid rows found with `ItemContainerGenerator.ContainerFromIndex`, without scrolling | the realized `DataGridRow` with that `Index` among the visual descendants (`CopyPasteDataGrid.GetRow` scrolls) |
 
@@ -224,7 +224,7 @@ XML. Code that uses it changes only where Avalonia's types differ:
 | `PropertyChanged` (`INotifyPropertyChanged`) | The same event, declared `new` over Avalonia's; cast to `AvaloniaObject` for Avalonia's |
 | `OnMouse*`, `OnManipulation*` overrides | `OnPointerPressed`, `Moved`, `Released`, `WheelChanged`, `Entered`, `Exited`; no touch gestures |
 | `public override OnApplyTemplate()` | `protected override OnApplyTemplate(TemplateAppliedEventArgs)` |
-| Clipboard copy | `SetTextAsync` / `SetBitmapAsync`, not awaited |
+| Clipboard copy | WpfCompat's `SetTextAndFlushAsync` / `SetBitmapAndFlushAsync`, not awaited |
 | `PlotCommands`, `ApplicationCommands.Copy` | WpfCompat's routed commands: `((RoutedCommand)command).Execute(parameter, plot)` |
 | `DrawingVisualHost.Visual` (WPF's `DrawingVisual`) | The port's `DrawingVisual`; `RenderOpen()` returns a `DrawingRecorder` |
 | `TextFormattingMode` on render contexts | Removed |
@@ -305,9 +305,9 @@ Watch for others when porting:
 - **A local value doesn't clear a one-way binding:** in WPF, setting a property that has a one-way
   binding clears the binding; Avalonia keeps it, and the next source change overwrites the value.
   The value set is held by the binding, so disposing the binding afterwards resets it to the default.
-  Where upstream relies on an edit detaching a binding (axis titles bound to data labels), let the
-  binding's converter return `BindingOperations.DoNothing` once something else has set the target
-  (see `PlotAxisTitleDefaults.TitleBinding` in RMC.BestFit.UI).
+  Where upstream relies on an edit detaching a binding, or copies one with
+  `BindingOperations.GetBinding` (axis titles bound to data labels), use `WpfBindingOperations` in
+  WpfCompat.Data.
 - **Singletons that hold Avalonia objects:** an Avalonia object belongs to the thread that makes it,
   where WPF's frozen brushes belonged to none. Make such objects on first use by the UI rather than in
   a static initializer that any thread may run first (see FrameworkInterfaces' `Messenger`).
@@ -328,8 +328,6 @@ Watch for others when porting:
 - **Resource elements handed out by code** (`new ContentControl { Content = TryFindResource(k) }`) need
   `x:Shared="False"`, or the first parent's whole tree (a document, its element, its project) stays
   alive through the shared element.
-- **WpfCompat's `CollectionViewSource`** sorts by property paths (`"Alternative.Name"`), live and through
-  weak events; a path that doesn't resolve keeps the collection's order, as in WPF.
 - **DataTable views in grids:** Avalonia's reflection binding can't choose among `DataRowView`'s or
   `DataRow`'s overloaded indexers, so `[column]` paths show nothing, and ProDataGrid's own generated
   columns for a `DataView` are affected too. Bind each column with
@@ -347,10 +345,10 @@ Watch for others when porting:
   Directory). Spaces and slashes break alike.
 - **Avalonia's two-way binding writes into a source its path has left; WPF's doesn't.** A property-changed
   callback that changes a selector's items (reconciling a properties panel's source lists for a new element)
-  writes the cleared selection into the previous element. Take the selector's data context away first (see
-  `ReconcileWithoutPreviousElement` in the Time Series Analysis, Composite and Coincident Frequency panels).
-  The other panels reconcile in their element callbacks too; the app makes a new panel per element, so they
-  don't meet it.
+  writes the cleared selection into the previous element. Take the selector's data context away first, as
+  WpfCompat's `SelectorItems.ReconcileWithoutPreviousElement` does for the Time Series Analysis, Composite and
+  Coincident Frequency panels. The other panels reconcile in their element callbacks too; the app makes a new
+  panel per element, so they don't meet it.
 - **Undo can replace a model:** the Point Process, Mixture and other elements restore their model from an
   XML snapshot, a new object, and announce it under the model's name (`PointProcess`,
   `MixtureDistribution`). Re-read the element's model after an undo.
@@ -360,7 +358,10 @@ Watch for others when porting:
 - **Avalonia's selectors drop a moved item from their selection:** WpfCompat's live-sorted view
   announces the moves of the items the moved one passes instead.
 - **A two-way target that can't keep a null it's shown gives back its default** (a value type's default,
-  a brush of the default colour): `TwoWayConverter` treats that as an echo.
+  a brush of the default colour): `TwoWayConverter` treats that as an echo. Give the `TwoWayConverter` a
+  two-way binding's `TargetNullValue` and `StringFormat`: on the binding they apply after the converter.
+- **Avalonia closes a context menu after its item's click handlers, keeps the menu before open below a new one,
+  and leaves a closed one its old theme's colours:** WpfCompat's `ContextMenus` makes all three as in WPF.
 - **Closing a test window brings `SimpleTheme`'s window font back,** and plots on hidden tabs inherit it:
   take the content out first, as the shell does.
 - **A plain ProDataGrid** shows no rows when given unlimited height (in a ScrollViewer or an Auto row),
@@ -434,38 +435,34 @@ Watch for others when porting:
     (`[TestCategory("Large")]`). FrameworkInterfaces' Messenger forgets a source once it has no messages
     (upstream kept it, and with it the element and its project).
 - **Leak checks:** follow `ReleaseTests`. Make the objects in a `[MethodImpl(MethodImplOptions.NoInlining)]`
-  method, sleep about 150 ms, tick the render timer, run the dispatcher's jobs, collect, and check the weak
-  references.
+  method, sleep about 150 ms and tick the render timer (until a tick with real time elapsed, the animation
+  clock holds a control closed right after a state change), run the dispatcher's jobs, collect, and check the
+  weak references.
 - **The headless UI thread is a thread-pool thread,** so `Task.Run(…).GetAwaiter().GetResult()` on it runs
   inline: use `new Thread`. Click async handlers in `[STATestMethod]`s with
   `AvaloniaSynchronizationContext.InstallIfNeeded()`. In tests, set a combo box's `SelectedItem`, not its
   `SelectedValue` (which raises SelectionChanged before the two-way binding writes back).
 - **The examples' native screenshots are factory-reset plot exports:** compare their data (`.json.gz`),
   not their styling. Exports and walkthrough figures can relabel series (their `displayCorrections`):
-  map the labels back. A walkthrough figure can disagree with the saved results that the app shows;
-  the native export is then the reference.
+  map the labels back.
 - **Open each view twice:** upstream's MainProjectNode leaves a closed document's view holding its
   element, so a document opened again must take the plots from it.
-- **In `WeakReference` leak checks,** a control closed right after a state change stays referenced by the
-  animation clock until a render tick with real time elapsed: sleep and tick before collecting.
 - **A model setter with side effects can record several undos** (`IsNonstationary` also sets
   `ParameterTimeIndex`): expect upstream's undo steps.
 - **Waiting for reprocessed results:** the shared diagnostic controls clear the wait cursor too, and an
   earlier queued notification can clear it first. Wait for the view's own update (a table row, a series
   title), not only for `Mouse.OverrideCursor`.
 - **Double-clicking the same spot again** within 500 ms continues the click count (headless input uses real
-  time), and a third click opens nothing: wait before double-clicking an explorer node again.
+  time), and a third click opens nothing. `BestFitShell.DoubleClick` handles this and an explorer node's
+  slow-click rename timer; elsewhere, wait before double-clicking again.
 - **Shell test classes:** open each example once per class where you can (see
   `PointProcessMixtureTesting.SharedExample`), and declare the main-window captures first: their theme
   switches restyle whatever earlier shell tests left alive.
 - **Is a figure stale?** A walkthrough figure's `source.runId` and a native export's `sourceSha256` are the
   SHA-256 of the project file they were made from. When they differ from the shipped file's hash, the figure
   shows an earlier fit: check that before calling a difference a port bug.
-- **Rating curve and time series figures:** horizontal bands are `xLower`/`xUpper` at each `y`; bars are `x`
-  (the centre), `width` and `y` (the height, OxyPlot's `HistogramItem.Value`); two-point lines are the plot's
-  line annotations (a vertical line's X, a horizontal line's Y, or a sloped line's equation); dates are ISO
-  strings (compare their OLE dates); bands are titled "Prediction Intervals" where the plots say "Credible
-  Intervals". `RatingCurveTimeSeriesTesting.AssertWalkthroughFigure` reads all of this.
+- **Rating curve and time series figures:** `RatingCurveTimeSeriesTesting.AssertWalkthroughFigure` reads their
+  format.
 - **Times on Linux and macOS:** ICU's en-US time format puts a narrow no-break space (U+202F) before AM and
   PM, where Windows has a plain space. Build expected dates with the same culture (`ToString(Us)`), or replace
   `(char)0x202F` before comparing with a literal.
@@ -509,18 +506,11 @@ Watch for others when porting:
   - When a walkthrough's value differs from the application's, the saved results and the native exports are
     RMC-BestFit's reference. Estimate with the saved seed (MCMC 5-20 s, a bias-corrected bootstrap about
     5 s) shows whether the saved results are what the saved settings give.
-- **Closed documents in one long-lived main window** stay alive through upstream's roots (views stay
-  subscribed to their elements; OxyPlotToolbar never detaches its annotation handlers) besides the docking
-  package's, which the port releases (`MainWindow.ReleaseClosedContent`). Long test sessions close documents
-  with `WalkthroughSession.CloseDocuments`, which releases them all.
 - **Don't build while a test run holds the test executable** (MSB3021): the run's later classes can load a
   half-copied build.
-- **Headless time:** input is stamped with the real time, and the dispatcher's timers don't run during the
-  tests' job runs. `BestFitShell.DoubleClick` therefore selects an explorer node before double-clicking it
-  (a slow first press would outlast the double-click time) and lets the node's slow-click rename timer run
-  out (a click while it runs starts renaming the node, which then opens nothing). The capture waits
-  (150-300 ms) are needed, and captures aren't byte-comparable between runs: window titles show temporary
-  paths, the batch window shows elapsed time, and the bivariate contours race.
+- **Captures:** the waits (150-300 ms) are needed, since the dispatcher's timers don't run during the tests'
+  job runs. Captures aren't byte-comparable between runs: window titles show temporary paths, the batch
+  window shows elapsed time, and the bivariate contours race.
 - **Factory-reset exports** lack the annotations users saved (Waimea's levee line), and the mixture
   walkthrough's figures use logarithmic value axes where the saved plots are linear: compare series data.
 - **Standalone captures** have no value format set: set `UserSettings.DefaultValueDigits = 2`, and restore
@@ -537,25 +527,20 @@ Watch for others when porting:
   the natives and two of its tests need the example projects. So before `dotnet test`, run
   `native/build-hecdss.sh` and `scripts/fetch-sample-data.sh RMC-BestFit dss-test-data`, as CI does. To compare with an upstream release, load its
   binaries in their own `AssemblyLoadContext` (see `tests/Hec.Dss.Tests`).
-- **Tests:** each ported project gets a headless MSTest project in `tests/`, copying
-  `HeadlessSession.cs` from an existing one. Test what a screenshot can't show: commands, state, layout
-  rules.
+- **Tests:** each ported project gets a headless MSTest project in `tests/`, which links
+  `tests/Shared/HeadlessSession.cs` (those in `tests/Framework` do by themselves). Test what a screenshot can't
+  show: commands, state, layout rules.
 - **File compatibility:** `tests/BestFit/RMC.BestFit.FileCompat.Tests` opens and saves every example
   project with the port and compares each saved file, cell by cell, with what upstream's WPF
-  RMC-BestFit saves (golden data from `tools/BestFitFileCompat.Wpf`, Windows only; see its
-  `Golden/README.md` to regenerate). XML that RMC-BestFit stores has the OS's line ends, so cross-OS
-  comparisons normalise them. The suite keeps every file it saves beside its description
-  (`artifacts/filecompat/<rid>/`), with four it changed first (`ChangedFileTests`, under `changed/`).
-  Upstream's WPF RMC-BestFit then opens, saves and reopens them (`tools/BestFitFileCompat.Wpf open-saved`, CI's
-  file-matrix job). Files from Windows must match exactly. Elsewhere, line ends, dates' narrow no-break
-  spaces, `FullFileName`'s separator and last-bit numbers are accepted, and RMC-BestFit's save removes all
-  of them. A change to what the port writes, such as D13's date format, must keep that job green. To try
-  macOS's or Linux's files on Windows, `simulate` rewrites the Windows saves from that OS's CI
-  descriptions. A new changed-file case needs only an `Apply` and a `Check`. Its `Unsaved` list names what
-  upstream's elements don't save. To build a WPF reference tool, compile shared source into both it and the
-  tests, build the upstream WPF project in place with `AdditionalProperties` and
-  `DisableTransitiveProjectReferences`, and give builds with other global properties their own
-  `--artifacts-path`.
+  RMC-BestFit saves. CI's file-matrix job then opens the port's files in RMC-BestFit: a change to what the
+  port writes, such as D13's date format, must keep it green. The suite's
+  [Golden/README.md](../tests/BestFit/RMC.BestFit.FileCompat.Tests/Golden/README.md) says what's accepted on
+  each OS, how to regenerate the golden data, and how to try macOS's and Linux's files on Windows. A new
+  changed-file case (`ChangedFileTests`) needs only an `Apply` and a `Check`; its `Unsaved` list names what
+  upstream's elements don't save.
+- **To build a WPF reference tool,** compile shared source into both it and the tests, build the upstream WPF
+  project in place with `AdditionalProperties` and `DisableTransitiveProjectReferences`, and give builds with
+  other global properties their own `--artifacts-path`.
 - **Gallery:** `tools/ThemeGallery` shows controls in all three themes, and `capture <dir>` renders
   PNGs for review. Captures that need a test's setup are tests in category `Capture` (e.g.
   `FrameworkUI.Tests --filter "TestCategory=Capture"` for the docking chrome), writing to

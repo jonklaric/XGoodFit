@@ -66,10 +66,6 @@ namespace OxyPlot.Wpf
             nameof(NegativeStrokeColor),
             MoreColors.Undefined);
 
-        /// <summary>
-        /// Initializes static members of the <see cref="LinearBarSeries" /> class.
-        /// </summary>
-        /// <remarks>XGoodFit port: registers the property-changed callbacks of the styled properties.</remarks>
         static LinearBarSeries()
         {
             BarWidthProperty.Changed.AddClassHandler<LinearBarSeries>(AppearanceChanged);

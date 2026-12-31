@@ -2,10 +2,7 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 namespace RMC.BestFit.App.Tests.XGoodFit
 {
-    /// <summary>
-    /// XGoodFit addition: the example tour (<see cref="ExampleTour"/>) of the Point Process, Mixture and Composite Analysis (examples/4-univariate-distribution-analysis/3-5) examples: every element of
-    /// each project, through the main window, changes nothing.
-    /// </summary>
+    /// <summary>XGoodFit addition: the <see cref="ExampleTour"/> of examples/4-univariate-distribution-analysis/3-5.</summary>
     [TestClass]
     [DoNotParallelize]
     public sealed class ExampleTourOtherUnivariateTests

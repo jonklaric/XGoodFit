@@ -1,7 +1,3 @@
-// --------------------------------------------------------------------------------------------------------------------
-// XGoodFit addition (see the class remarks).
-// --------------------------------------------------------------------------------------------------------------------
-
 namespace OxyPlot.Wpf
 {
     using System;
@@ -22,14 +18,10 @@ namespace OxyPlot.Wpf
     /// </remarks>
     internal sealed class NotifyingCollectionList : IList, INotifyCollectionChanged
     {
-        /// <summary>The collection.</summary>
         private readonly IEnumerable source;
 
-        /// <summary>The handlers of <see cref="CollectionChanged"/>.</summary>
         private NotifyCollectionChangedEventHandler handlers;
 
-        /// <summary>Initializes a new instance of the <see cref="NotifyingCollectionList"/> class.</summary>
-        /// <param name="source">The collection, which notifies changes.</param>
         internal NotifyingCollectionList(IEnumerable source)
         {
             this.source = source;
@@ -59,38 +51,26 @@ namespace OxyPlot.Wpf
             }
         }
 
-        /// <summary>Gets the collection.</summary>
-        internal IEnumerable Source => this.source;
-
-        /// <inheritdoc/>
         public int Count => this.source.Cast<object>().Count();
 
-        /// <inheritdoc/>
         public bool IsReadOnly => true;
 
-        /// <inheritdoc/>
         public bool IsFixedSize => false;
 
-        /// <inheritdoc/>
         public bool IsSynchronized => false;
 
-        /// <inheritdoc/>
         public object SyncRoot => this;
 
-        /// <inheritdoc/>
         public object this[int index]
         {
             get => this.source.Cast<object>().ElementAt(index);
             set => throw new NotSupportedException("The view is read-only.");
         }
 
-        /// <inheritdoc/>
         public IEnumerator GetEnumerator() => this.source.GetEnumerator();
 
-        /// <inheritdoc/>
         public bool Contains(object value) => this.source.Cast<object>().Contains(value);
 
-        /// <inheritdoc/>
         public int IndexOf(object value)
         {
             int index = 0;
@@ -107,7 +87,6 @@ namespace OxyPlot.Wpf
             return -1;
         }
 
-        /// <inheritdoc/>
         public void CopyTo(Array array, int index)
         {
             foreach (object item in this.source)
@@ -116,24 +95,16 @@ namespace OxyPlot.Wpf
             }
         }
 
-        /// <inheritdoc/>
         public int Add(object value) => throw new NotSupportedException("The view is read-only.");
 
-        /// <inheritdoc/>
         public void Clear() => throw new NotSupportedException("The view is read-only.");
 
-        /// <inheritdoc/>
         public void Insert(int index, object value) => throw new NotSupportedException("The view is read-only.");
 
-        /// <inheritdoc/>
         public void Remove(object value) => throw new NotSupportedException("The view is read-only.");
 
-        /// <inheritdoc/>
         public void RemoveAt(int index) => throw new NotSupportedException("The view is read-only.");
 
-        /// <summary>Passes the collection's notification on.</summary>
-        /// <param name="sender">The collection.</param>
-        /// <param name="e">The notification.</param>
         private void OnSourceChanged(object sender, NotifyCollectionChangedEventArgs e) => this.handlers?.Invoke(this, e);
     }
 }

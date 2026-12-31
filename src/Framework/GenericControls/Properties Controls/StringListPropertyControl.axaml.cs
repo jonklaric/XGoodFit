@@ -90,9 +90,6 @@ namespace GenericControls
             AddRemoveEnabledProperty.Changed.AddClassHandler<StringListPropertyControl>(AddRemoveEnabledChanged_Callback);
         }
 
-        /// <summary>
-        /// The grid's string column (upstream's <c>StringColumn</c>, named in XAML).
-        /// </summary>
         private DataGridColumn StringColumn => StringListDataGrid.Columns[0];
 
         /// <summary>
@@ -163,9 +160,8 @@ namespace GenericControls
         {
             this.StringListDataGrid.SelectedCells.Clear();
             int row = 0;
-            int column = this.StringListDataGrid.Columns.IndexOf(this.StringColumn);
             foreach (var item in this.StringListDataGrid.Items)
-                this.StringListDataGrid.SelectedCells.Add(new DataGridCellInfo(item, this.StringColumn, row++, column));
+                this.StringListDataGrid.SelectedCells.Add(new DataGridCellInfo(item, this.StringColumn, row++, 0));
         }
 
         /// <summary>
@@ -174,30 +170,11 @@ namespace GenericControls
         /// <returns>A list of strings representing the current DataGrid content.</returns>
         private IList<string> GetStringList()
         {
+            // XGoodFit port: the strings come from the items, where upstream reads the cells: ProDataGrid scrolls to a cell
+            // out of view by ending the edit, which raises CellEditEnding again, without end.
             var result = new List<string>();
-            for (int i = 0, loopTo = this.StringListDataGrid.Items.Count - 1; i <= loopTo; i++)
-            {
-                var c = this.StringListDataGrid.GetCell(i, 0);
-                if (c == null)
-                {
-                    result.Add("");
-                }
-                // XGoodFit port: ProDataGrid shows a text cell in a TextBlock subclass
-                // (DataGridSearchTextBlock), so the editor and text block are matched with "is", where
-                // upstream compares exact types.
-                else if (c.Content is TextBox)
-                {
-                    result.Add(((TextBox)c.Content).Text);
-                }
-                else if (c.Content is TextBlock)
-                {
-                    result.Add(((TextBlock)c.Content).Text);
-                }
-                else
-                {
-                    result.Add(c.Content.ToString());
-                }
-            }
+            foreach (StringContainer item in this.StringListDataGrid.Items)
+                result.Add(item.TheString);
             return result;
         }
 
@@ -213,6 +190,7 @@ namespace GenericControls
             // it resets the grid's items, and ProDataGrid commits an edit in progress when its items
             // change, which raises this event again, without end; WPF's grid doesn't.
             IList<string> list = GetStringList();
+            list[e.Row.Index] = ((TextBox)e.EditingElement).Text;
             Dispatcher.UIThread.Post(() => StringList = list);
         }
 

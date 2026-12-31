@@ -1,25 +1,15 @@
 using System;
 using System.Collections.Generic;
-using System.ComponentModel;
-using System.Globalization;
 using System.Linq;
-using System.Text.Json;
-using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Headless;
-using Avalonia.Input;
-using FrameworkInterfaces;
 using FrameworkUI;
-using GenericControls;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Numerics.Distributions;
 using RMC.BestFit.Estimation;
-using RMC.BestFit.Models;
 using RMC.BestFit.UI;
 using RMC_BestFit;
 using static RMC.BestFit.App.Tests.XGoodFit.SharedControlsTesting;
 using static RMC.BestFit.App.Tests.XGoodFit.UnivariateAnalysisTesting;
-using ModelAnalyses = RMC.BestFit.Analyses;
 using Wpf = OxyPlot.Wpf;
 
 namespace RMC.BestFit.App.Tests.XGoodFit
@@ -31,34 +21,16 @@ namespace RMC.BestFit.App.Tests.XGoodFit
     /// <remarks>
     /// The plots are compared with RMC-BestFit's native exports of the examples (the frequency plots and the
     /// parameters' kernel densities) and with the walkthroughs' frequency figures, which record what the desktop
-    /// drew. The tables show upstream's own results, in US formats (plan D8). Editing the properties writes to the
-    /// element, and the element's undo restores it; showing the views changes nothing in the element.
+    /// drew.
     /// </remarks>
     [TestClass]
     [DoNotParallelize]
-    public sealed class B17CAnalysisViewTests
+    public sealed class B17CAnalysisViewTests : AnalysisViewTestBase
     {
         private const string Examples = UnivariateAnalysisTesting.Folder + "2-bulletin-17C-analysis/";
         internal const string Bulletin17C = Examples + "1-bulletin17C-examples/bulletin-17c-examples.bestfit";
         internal const string Blakely = Examples + "2-information-expansion/blakely-mountain-dam-b17c.bestfit";
         internal const string Sinnemahoning = Examples + "3-measurement-errors/sinnemahoning-move3-b17c.bestfit";
-
-        private static readonly CultureInfo Us = CultureInfo.GetCultureInfo("en-US");
-
-        private readonly List<Window> _windows = new List<Window>();
-        private readonly List<BestFitProject> _projects = new List<BestFitProject>();
-
-        /// <summary>Closes the windows and projects a test opened, and removes the application's resources.</summary>
-        [TestCleanup]
-        public void Cleanup()
-        {
-            foreach (var window in _windows) window.Close();
-            _windows.Clear();
-            foreach (var project in _projects) Close(project);
-            _projects.Clear();
-            // ReleaseAppResources collects the closed views; the lists let go of them (MSTest keeps the instance).
-            ReleaseAppResources();
-        }
 
         /// <summary>
         /// Each of an example's fits that RMC-BestFit exported or drew for its walkthrough: the view shows what the
@@ -117,7 +89,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                 }
                 finally
                 {
-                    UnivariateAnalysisViewTests.CloseDocument(window);
+                    CloseDocument(window);
                 }
             }
             Assert.AreEqual(exports.Count + figures.Count, compared);
@@ -128,63 +100,33 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         {
             UseAppResources(ThemeColor.Light);
             var element = Element<B17CAnalysis>(OpenProject(Bulletin17C), "Example #1");
-            CultureInfo culture = CultureInfo.CurrentCulture;
-            string valueFormat = UserSettings.ValueStringFormat;
-            try
-            {
-                UserSettings.DefaultValueDigits = 2;
-                CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("de-DE");
-                var view = Host(new B17CAnalysisControl { Element = element });
-                Select(((TabControl)view.FrequencyResultsTabItem.Parent).Items.Cast<TabItem>().Single(t => (string)t.Header == "Tabular Results"));
+            using var machine = new GermanMachine();
+            var view = Host(new B17CAnalysisControl { Element = element });
+            Select(TabularResults(view.FrequencyResultsTabItem));
 
-                var results = element.AnalysisResults;
-                var table = view.FrequencyCurveTable;
-                string value = "{0:" + UserSettings.ValueStringFormat + "}";
-                Assert.AreEqual(element.ProbabilityOrdinates.Count, table.Items.Count);
-                for (int i = 0; i < element.ProbabilityOrdinates.Count; i++)
-                {
-                    string[] expected =
-                    {
-                        element.ProbabilityOrdinates[i].ToString(Us),
-                        string.Format(Us, value, results.ConfidenceIntervals[i, 1]), string.Format(Us, value, results.ConfidenceIntervals[i, 0]),
-                        string.Format(Us, value, results.MeanCurve[i]), string.Format(Us, value, results.ModeCurve[i]),
-                    };
-                    for (int column = 0; column < expected.Length; column++)
-                        Assert.AreEqual(expected[column], CellText(table, i, column), $"row {i}, column {column}");
-                }
-                UnivariateAnalysisViewTests.AssertIntervalHeaders(table, element.BayesianAnalysis.CredibleIntervalWidth);
-                // Upstream's B17C names: the expected probability curve and the computed (or mean) parameters' curve.
-                Assert.AreEqual("Expected Probability", table.Columns[3].Header);
-                Assert.AreEqual(BayesianAnalysis.PointEstimateType.PosteriorMode, element.BayesianAnalysis.PointEstimator);
-                Assert.AreEqual("Computed", table.Columns[4].Header);
+            var results = element.AnalysisResults;
+            var table = view.FrequencyCurveTable;
+            AssertFrequencyTable(element, table);
+            // Upstream's B17C names: the expected probability curve and the computed (or mean) parameters' curve.
+            Assert.AreEqual("Expected Probability", table.Columns[3].Header);
+            Assert.AreEqual(BayesianAnalysis.PointEstimateType.PosteriorMode, element.BayesianAnalysis.PointEstimator);
+            Assert.AreEqual("Computed", table.Columns[4].Header);
 
-                // The parameters, the distribution's moments and the fit's pseudo criteria, with rules above
-                // Minimum and Pseudo AIC.
-                var statistics = view.SummaryStatisticsTable;
-                var distribution = element.Bulletin17CDistribution;
-                var rows = distribution.Parameters.Select(p => (p.DisplayName, p.Value))
-                    .Concat(new[]
-                    {
-                        ("Minimum", distribution.Distribution.Minimum < -1E12 ? double.NegativeInfinity : distribution.Distribution.Minimum),
-                        ("Maximum", distribution.Distribution.Maximum > 1E12 ? double.PositiveInfinity : distribution.Distribution.Maximum),
-                        ("Mean", distribution.Distribution.Mean), ("Std Dev", distribution.Distribution.StandardDeviation),
-                        ("Skewness", distribution.Distribution.Skewness), ("Kurtosis", distribution.Distribution.Kurtosis),
-                        ("Pseudo AIC", results.AIC), ("Pseudo BIC", results.BIC), ("RMSE", results.RMSE),
-                    }).ToList();
-                Assert.AreEqual(rows.Count, statistics.Items.Count);
-                Assert.AreEqual("Computed", statistics.Columns[1].Header);
-                for (int i = 0; i < rows.Count; i++)
+            // The parameters, the distribution's moments and the fit's pseudo criteria, with rules above
+            // Minimum and Pseudo AIC.
+            var statistics = view.SummaryStatisticsTable;
+            var distribution = element.Bulletin17CDistribution;
+            var rows = distribution.Parameters.Select(p => (p.DisplayName, p.Value))
+                .Concat(new[]
                 {
-                    Assert.AreEqual(rows[i].Item1, CellText(statistics, i, 0));
-                    Assert.AreEqual(UnivariateAnalysisViewTests.Statistic(rows[i].Item2), CellText(statistics, i, 1), rows[i].Item1);
-                    Assert.AreEqual(rows[i].Item1 is "Minimum" or "Pseudo AIC" ? new Thickness(0, 2, 0, 0) : new Thickness(0), statistics.GetRow(i).BorderThickness, rows[i].Item1);
-                }
-            }
-            finally
-            {
-                CultureInfo.CurrentCulture = culture;
-                UserSettings.ValueStringFormat = valueFormat;
-            }
+                    ("Minimum", distribution.Distribution.Minimum < -1E12 ? double.NegativeInfinity : distribution.Distribution.Minimum),
+                    ("Maximum", distribution.Distribution.Maximum > 1E12 ? double.PositiveInfinity : distribution.Distribution.Maximum),
+                    ("Mean", distribution.Distribution.Mean), ("Std Dev", distribution.Distribution.StandardDeviation),
+                    ("Skewness", distribution.Distribution.Skewness), ("Kurtosis", distribution.Distribution.Kurtosis),
+                    ("Pseudo AIC", results.AIC), ("Pseudo BIC", results.BIC), ("RMSE", results.RMSE),
+                }).ToList();
+            Assert.AreEqual("Computed", statistics.Columns[1].Header);
+            AssertStatistics(element.Name, statistics, rows, "Minimum", "Pseudo AIC");
         }
 
         [STATestMethod]
@@ -369,13 +311,10 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             {
                 string name = element.Name;
                 var changes = new List<string>();
-                Watch(element, changes);
-                Watch(element.Bulletin17CDistribution, changes);
-                foreach (var parameter in element.Bulletin17CDistribution.Parameters) Watch(parameter, changes);
-                foreach (var penalty in element.ParameterPenalties) Watch(penalty, changes);
-                foreach (var penalty in element.QuantilePenalties) Watch(penalty, changes);
-                Watch(element.BayesianAnalysis, changes);
-                Watch(element.InputData, changes);
+                Watch(changes, element, element.Bulletin17CDistribution, element.BayesianAnalysis, element.InputData);
+                foreach (var parameter in element.Bulletin17CDistribution.Parameters) Watch(changes, parameter);
+                foreach (var penalty in element.ParameterPenalties) Watch(changes, penalty);
+                foreach (var penalty in element.QuantilePenalties) Watch(changes, penalty);
 
                 // Two documents, the first still holding the element when the second opens: the second takes the plots.
                 var views = new List<B17CAnalysisControl>();
@@ -394,7 +333,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                         Select(view.DistributionResultsTabItem);
                     }
                     Select(view.FrequencyResultsTabItem);
-                    UnivariateAnalysisViewTests.CloseDocument(window);
+                    CloseDocument(window);
                 }
                 var second = views[1];
                 Assert.AreSame(element.FrequencyPlot, second.FrequencyPlotHost.Content, name);
@@ -402,10 +341,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                 Assert.AreSame(element.BayesianPlots.InfluenceDiagnosticsPlot, second.InfluenceDiagnosticsControl.PlotHost.Content, name);
 
                 var properties = new B17CAnalysisPropertiesControl { Element = element };
-                Window panel = Show(properties, 420, 1100);
-                Select(properties.Options_TabItem);
-                Select(properties.General_TabItem);
-                UnivariateAnalysisViewTests.CloseDocument(panel);
+                ShowPanel(properties, properties.Options_TabItem, properties.General_TabItem);
                 properties.Element = null;
 
                 Assert.AreEqual(0, changes.Count, $"{name}: showing the views changed " + string.Join(", ", changes));
@@ -418,27 +354,5 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         // A penalty's number as its cell shows it: through upstream's N/A converter, in en-US.
         private static string Numeric(double value) =>
             double.IsNaN(value) ? "N/A" : double.IsPositiveInfinity(value) ? "+∞" : double.IsNegativeInfinity(value) ? "-∞" : value.ToString(Us);
-
-        private BestFitProject OpenProject(string relative)
-        {
-            var project = Open(relative);
-            _projects.Add(project);
-            return project;
-        }
-
-        private T Host<T>(T control, double width = 1300, double height = 850) where T : Control
-        {
-            _windows.Add(Show(control, width, height));
-            return control;
-        }
-
-        private static void Watch(object source, List<string> changes)
-        {
-            if (source is INotifyPropertyChanged notifier)
-                notifier.PropertyChanged += (sender, e) => changes.Add(sender.GetType().Name + "." + e.PropertyName);
-        }
-
-        private static string CellText(CopyPasteDataGrid grid, int row, int column) =>
-            (grid.GetCell(row, column)?.Content as TextBlock)?.Text;
     }
 }

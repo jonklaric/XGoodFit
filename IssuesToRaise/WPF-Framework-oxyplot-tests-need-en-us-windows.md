@@ -31,7 +31,7 @@ Developers outside the US, and CI on other platforms, get false failures or a si
 
 - Pin the culture for the baseline tests: `PlotModel.Culture = CultureInfo.GetCultureInfo("en-US")` in the tests, or NUnit's `[SetCulture("en-US")]` on the fixture.
 - Use `Path.Combine("baseline", path)`.
-- Drop the assembly-wide STA attribute, or put `[Apartment(ApartmentState.STA)]` only on tests that need it. Consider `--fail-on-no-tests` or a minimum-test-count check in CI.
+- Drop the assembly-wide STA attribute, or put `[Apartment(ApartmentState.STA)]` only on tests that need it. Consider the `RunConfiguration.TreatNoTestsAsError=true` run setting, or a minimum test count, in CI.
 
 ## How XGoodFit handles it
 

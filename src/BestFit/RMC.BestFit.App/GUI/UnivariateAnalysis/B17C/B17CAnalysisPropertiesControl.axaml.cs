@@ -1,9 +1,5 @@
-// XGoodFit port of upstream's GUI/UnivariateAnalysis/B17C/B17CAnalysisPropertiesControl.xaml.cs: the dependency
-// properties are Avalonia styled properties with upstream's callback, and the XAML's PreviewMouseLeftButtonDown
-// handlers are added in the constructor (WpfCompat's mouse events). The input data's sorted, live view is
-// WpfCompat's CollectionViewSource, which its combo box gets keeping the selected input data
-// (SetItemsSourceKeepingSelection), as WPF's does. The dispatcher's Post is WPF's BeginInvoke; the cursors,
-// message box enums, main window, tool tips and Visibility are WpfCompat's.
+// XGoodFit port of upstream's GUI/UnivariateAnalysis/B17C/B17CAnalysisPropertiesControl.xaml.cs. Each change is noted
+// where it's made, except the plain mappings in docs/porting-guide.md.
 using FrameworkInterfaces;
 using GenericControls;
 using RMC.BestFit.Models;
@@ -13,18 +9,15 @@ using System.Collections.ObjectModel;
 using System.ComponentModel;
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Data;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Numerics.Distributions;
 using Numerics.Utilities;
 using System.Collections.Generic;
-using Avalonia.Controls.Primitives;
 using System.Linq;
 using RMC.BestFit.Analyses;
 using RMC.BestFit.Estimation;
 using NumericControls;
-using Avalonia.Media;
 using WpfCompat;
 using WpfCompat.Data;
 using WpfCompat.Input;
@@ -552,6 +545,7 @@ namespace RMC_BestFit
             csv.SortDescriptions.Add(new SortDescription(nameof(IElement.Name), ListSortDirection.Ascending));
             var view = csv.View;
             view.MoveCurrentToPosition(-1);
+            // XGoodFit port: a plain set would first write null through the bound selection into the element.
             cmbo.SetItemsSourceKeepingSelection(view);
         }
 

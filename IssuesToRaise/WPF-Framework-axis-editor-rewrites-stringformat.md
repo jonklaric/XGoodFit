@@ -47,4 +47,4 @@ Also, in `SyncLabelTypeFromStringFormat`, assign `_stringFormatCategory` and `_s
 
 ## How XGoodFit handles it
 
-XGoodFit (a port of RMC-BestFit to Avalonia) keeps the unguarded call in its OxyPlotControls port (branch `t3/port-oxyplot-controls`, not yet on `main`), so it saves what WPF saves.
+XGoodFit (a port of RMC-BestFit to Avalonia) keeps the unguarded call in its OxyPlotControls port, so it saves what WPF saves.

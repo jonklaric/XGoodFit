@@ -1,10 +1,5 @@
-// XGoodFit port of upstream's GUI/RatingCurveAnalysis/RatingCurveAnalysisControl.xaml.cs, as the Univariate view's:
-// the dependency property is an Avalonia styled property with upstream's callback; the XAML's PreviewMouseDown
-// handler and the label's MouseLeftButtonUp handler are added in the constructor (WpfCompat's mouse events), and
-// Avalonia's GetVisualAt is WPF's hit test. The plot hosts take the element's plots with WpfCompat's TakeContent
-// (WPF's Content). Avalonia's XAML can't name grid columns, so upstream's named columns are found by position, and
-// their bindings are Avalonia's reflection bindings. The dispatcher's Post is WPF's BeginInvoke; the annotations'
-// text alignments are Avalonia's; the cursors, colour converter, Point3D and Visibility are WpfCompat's.
+// XGoodFit port of upstream's GUI/RatingCurveAnalysis/RatingCurveAnalysisControl.xaml.cs. Each change is noted where
+// it's made, except the plain mappings in docs/porting-guide.md.
 using Numerics.Sampling;
 using OxyPlot.Wpf;
 using OxyPlot;
@@ -208,35 +203,12 @@ namespace RMC_BestFit
         /// <param name="plot">The plot that was clicked.</param>
         public delegate void PreviewControlClickedEventHandler(bool plotClicked, bool toolbarClicked, Plot plot);
 
-        /// <summary>
-        /// XGoodFit port: upstream's XColumn, the rating curve table's first column (Avalonia's XAML can't name a
-        /// column).
-        /// </summary>
+        // XGoodFit port: upstream's named grid columns that the code uses, which Avalonia's XAML can't name.
         private DataGridTextColumn XColumn => (DataGridTextColumn)RatingCurveTable.Columns[0];
-
-        /// <summary>
-        /// XGoodFit port: upstream's UpperColumn, the rating curve table's second column.
-        /// </summary>
         private DataGridTextColumn UpperColumn => (DataGridTextColumn)RatingCurveTable.Columns[1];
-
-        /// <summary>
-        /// XGoodFit port: upstream's LowerColumn, the rating curve table's third column.
-        /// </summary>
         private DataGridTextColumn LowerColumn => (DataGridTextColumn)RatingCurveTable.Columns[2];
-
-        /// <summary>
-        /// XGoodFit port: upstream's PredictiveColumn, the rating curve table's fourth column.
-        /// </summary>
         private DataGridTextColumn PredictiveColumn => (DataGridTextColumn)RatingCurveTable.Columns[3];
-
-        /// <summary>
-        /// XGoodFit port: upstream's ModeColumn, the rating curve table's fifth column.
-        /// </summary>
         private DataGridTextColumn ModeColumn => (DataGridTextColumn)RatingCurveTable.Columns[4];
-
-        /// <summary>
-        /// XGoodFit port: upstream's StatValueColumn, the summary statistics table's second column.
-        /// </summary>
         private DataGridTextColumn StatValueColumn => (DataGridTextColumn)SummaryStatisticsTable.Columns[1];
 
         /// <summary>
@@ -336,7 +308,6 @@ namespace RMC_BestFit
             // can arrive here on a worker thread.
             if (!Dispatcher.CheckAccess())
             {
-                // XGoodFit port: Avalonia's Post is WPF's BeginInvoke.
                 Dispatcher.Post(new Action(() => Element_PropertyChanged(sender, e)));
                 return;
             }

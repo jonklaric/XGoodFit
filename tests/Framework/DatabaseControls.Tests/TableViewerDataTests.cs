@@ -18,13 +18,6 @@ namespace DatabaseControls.Tests;
 [TestClass]
 public sealed class TableViewerDataTests
 {
-    private static string NewFolder()
-    {
-        string folder = Path.Combine(Path.GetTempPath(), "xgf-dbc-tests", Guid.NewGuid().ToString("N"));
-        Directory.CreateDirectory(folder);
-        return folder;
-    }
-
     private static void CreateSampleDatabase(string path, int rows)
     {
         SQLiteManager.CreateSqLiteFile(path);
@@ -48,19 +41,12 @@ public sealed class TableViewerDataTests
         return cells;
     }
 
-    private static void SetClipboard(Window window, string text)
-    {
-        CommandManager.InvalidateRequerySuggested();
-        window.Activate();
-        Clipboard.SetText(text);
-    }
-
     [TestMethod]
     public void Edits_AreSavedToTheSQLiteTable_AsDatabaseManagerWritesThem()
     {
         HeadlessSession.Run(() =>
         {
-            string folder = NewFolder();
+            string folder = Directory.CreateTempSubdirectory("xgf-dbc-tests-").FullName;
             string viewerDb = Path.Combine(folder, "viewer.sqlite");
             string referenceDb = Path.Combine(folder, "reference.sqlite");
             CreateSampleDatabase(viewerDb, 20);
@@ -78,13 +64,15 @@ public sealed class TableViewerDataTests
             window.Click(viewer.CellCentre(5, 2));
             window.Type("3");
             window.Press(Key.Enter);
-            SetClipboard(window, "8.5\t2\r\n9.75\t1\r\n");
+            CommandManager.InvalidateRequerySuggested();
+            window.Activate();
+            Clipboard.SetText("8.5\t2\r\n9.75\t1\r\n");
             window.Click(viewer.CellCentre(6, 1));
             window.Press(Key.V, RawInputModifiers.Control);
             Assert.AreEqual("9.75", viewer.CellText(7, 1), "the block pastes from the selected cell on");
 
             string[] texts = [];
-            using (TestSupport.WhenOpened<MessageBoxWindow>(box =>
+            using (WhenOpened<MessageBoxWindow>(box =>
             {
                 texts = box.GetVisualDescendants().OfType<TextBlock>().Select(t => t.Text ?? "").ToArray();
                 box.ButtonWithContent("OK").RaiseClick();

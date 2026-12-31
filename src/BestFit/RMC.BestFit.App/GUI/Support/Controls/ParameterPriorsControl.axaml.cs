@@ -1,8 +1,5 @@
-// XGoodFit port of upstream's GUI/Support/Controls/ParameterPriorsControl.xaml.cs: the dependency properties
-// are Avalonia styled properties with upstream's callback (readonly, as Avalonia requires), the XAML's
-// PreviewMouseLeftButtonDown handlers are added in the constructor (WpfCompat's mouse events), and the header
-// styles are ControlThemes. Avalonia's XAML can't name grid columns: upstream's named columns are found by
-// position.
+// XGoodFit port of upstream's GUI/Support/Controls/ParameterPriorsControl.xaml.cs. Each change is noted where it's
+// made, except the plain mappings in docs/porting-guide.md.
 using NumericControls.Distributions.Univariate;
 using Numerics.Distributions;
 using RMC.BestFit.Models;
@@ -214,8 +211,7 @@ namespace RMC_BestFit
             ParameterNameColumn.HeaderTheme = style;
 
             // Distribution Column Header
-            // XGoodFit port: styles are ControlThemes, whose BasedOn is WPF's basedOn (see HeaderThemeOf). A
-            // setter can't hold a control, as WPF's can: the tool tip's text block is a template.
+            // XGoodFit port: as the first column's.
             style = new ControlTheme(typeof(DataGridColumnHeader)) { BasedOn = HeaderThemeOf(ParameterDistributionColumn, "Center_ColumnHeaderStyle") };
             style.Setters.Add(new Setter(ToolTip.TipProperty, new FuncTemplate<TextBlock>(() => new TextBlock() { Text = "Set the prior distributions of the model parameters.", FontWeight = FontWeight.Normal, TextAlignment = TextAlignment.Left, TextWrapping = TextWrapping.Wrap })));
             ParameterDistributionColumn.HeaderTheme = style;
@@ -224,30 +220,17 @@ namespace RMC_BestFit
 
         }
 
-        /// <summary>
-        /// XGoodFit port: upstream's ParameterNameColumn, the grid's first column (Avalonia's XAML can't name a column).
-        /// </summary>
+        // XGoodFit port: upstream's named grid columns that the code uses, which Avalonia's XAML can't name.
         private DataGridColumn ParameterNameColumn => PriorDistributionsDataGrid.Columns[0];
-
-        /// <summary>
-        /// XGoodFit port: upstream's ParameterDistributionColumn, the grid's second column (Avalonia's XAML can't name a column).
-        /// </summary>
         private DataGridColumn ParameterDistributionColumn => PriorDistributionsDataGrid.Columns[1];
 
         /// <summary>
-        /// XGoodFit port: the header theme a column's XAML gives it, as WPF finds it.
+        /// XGoodFit port: the header theme a column's XAML gives it, as WPF finds it. WPF's DynamicResource finds the
+        /// application's resource at once, and a local value replaces it. Avalonia's is a binding, which finds it only
+        /// once the grid is in a window (until then the theme is the application's) and which a local value doesn't
+        /// clear: the next resource change would overwrite the tool tip's theme, so the binding goes.
         /// </summary>
-        /// <param name="column">The column.</param>
-        /// <param name="key">The resource its XAML names.</param>
-        /// <returns>The theme.</returns>
-        /// <remarks>
-        /// WPF's DynamicResource reference finds the application's resource at once, and a local value
-        /// replaces it. Avalonia's is a binding, which reaches the application's resources only once the grid
-        /// is in a window and which a local value doesn't clear: the next resource change would overwrite the
-        /// tool tip's theme. So the theme is the application's while the binding hasn't found it, and the
-        /// binding goes.
-        /// </remarks>
-        private static ControlTheme HeaderThemeOf(DataGridColumn column, string key)
+        internal static ControlTheme HeaderThemeOf(DataGridColumn column, string key)
         {
             var theme = column.HeaderTheme ?? Application.Current?.TryFindResource(key) as ControlTheme;
             BindingOperations.GetBindingExpressionBase(column, DataGridColumn.HeaderThemeProperty)?.Dispose();

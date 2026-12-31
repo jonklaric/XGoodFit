@@ -31,7 +31,7 @@
                 <TextBlock Grid.Row="1" Grid.Column="0" Text="NumericTextBox (Integer):"
                            HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="5"
                            Foreground="{DynamicResource EnvironmentWindowText}"/>
-                <cntrls:NumericTextBox x:Name="IntegerTextBox" Grid.Row="1" Grid.Column="1"
+                <cntrls:NumericTextBox Grid.Row="1" Grid.Column="1"
                                        MinValue="-100" MaxValue="100"
                                        CanBeBlank="False" CanBeNegative="True"
                                        Text="0" Height="22"/>

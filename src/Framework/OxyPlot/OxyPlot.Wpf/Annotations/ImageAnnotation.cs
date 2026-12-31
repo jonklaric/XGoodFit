@@ -101,10 +101,6 @@ namespace OxyPlot.Wpf
             nameof(VerticalAlignment),
             OxyPlot.VerticalAlignment.Middle);
 
-        /// <summary>
-        /// Initializes static members of the <see cref="ImageAnnotation" /> class.
-        /// </summary>
-        /// <remarks>XGoodFit port: registers the property-changed callbacks of the styled properties.</remarks>
         static ImageAnnotation()
         {
             WidthProperty.Changed.AddClassHandler<ImageAnnotation>(AppearanceChanged);

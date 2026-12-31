@@ -15,30 +15,18 @@ namespace WpfCompat.Data;
 /// </summary>
 /// <remarks>
 /// <para>
-/// A WPF binding never updates its source while it transfers a value to its target. An Avalonia
-/// binding does: when the converted value lands in the target, it converts the target's value back and
-/// writes it to the source if it differs. With a converter that shows a default for a missing value
-/// (a NaN font size shown as 12, an automatic colour as the colour it will be, a hidden visibility as
-/// unchecked) merely showing the value replaces it: the editor changes the plot it's opened on, and
-/// an undo system records the change.
+/// XGoodFit addition, for upstream's property editors (OxyPlotControls). An Avalonia binding, unlike WPF's,
+/// converts the value it has just shown back and writes it to the source if it differs. With a converter that
+/// shows a default for a missing value (a NaN font size as 12), merely showing the value would replace it, and
+/// an undo system would record the change. So the value last shown (<see cref="SameValue"/>), or a target's
+/// stand-in for a null (its type's default, or a brush of the default colour), is the binding's own echo and
+/// leaves the source alone; any other value is an edit. A shared instance would mistake one binding's echo for
+/// another's edit, hence <c>x:Shared="False"</c>.
 /// </para>
 /// <para>
-/// This keeps the value its converter last gave the target. While the target is converted back with
-/// that value, it's the binding's own echo, so the source is left alone
-/// (<see cref="BindingOperations.DoNothing"/>); any other value is an edit, converted back as usual. Values
-/// match when they're equal, are brushes or colours of the same colour, are sequences of the same
-/// numbers (dash arrays), are date-times in the same second, or are a value and its text (a text
-/// box's): the forms a target may give back what it was shown in. A target that doesn't keep a null it
-/// was shown gives back its stand-in for none, its type's default or a brush of the default colour (the
-/// colour editors' pickers, shown a plot's missing border brush), which is an echo too. A shared
-/// instance would mistake one binding's echo for another's edit, hence <c>x:Shared="False"</c>.
+/// WPF also ignores a target that changes the value it's given into a different one; here that looks like an
+/// edit, and is written back.
 /// </para>
-/// <para>
-/// WPF ignores every change its binding's target makes while the value is transferred, even to another
-/// value; this tells such a change apart from an edit only by its value, so a target that changes the
-/// value it's given into a different one still writes that back.
-/// </para>
-/// <para>XGoodFit addition, for upstream's property editors (OxyPlotControls).</para>
 /// </remarks>
 public sealed class TwoWayConverter : IValueConverter
 {
@@ -49,10 +37,27 @@ public sealed class TwoWayConverter : IValueConverter
     [Content]
     public IValueConverter? Converter { get; set; }
 
+    /// <summary>
+    /// What's shown for null. Set here instead of on the binding, which would replace the null after this
+    /// converter, so that its echo looked like an edit.
+    /// </summary>
+    public object? TargetNullValue { get; set; }
+
+    /// <summary>The format of the value shown, set here instead of on the binding for the same reason.</summary>
+    public string? StringFormat { get; set; }
+
     /// <inheritdoc/>
     public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
     {
         object? shown = Converter is null ? value : Converter.Convert(value, targetType, parameter, culture);
+        if (shown is null)
+        {
+            shown = TargetNullValue;
+        }
+        else if (StringFormat is not null)
+        {
+            shown = string.Format(culture, StringFormat, shown);
+        }
         _shown = shown;
         _hasShown = true;
         return shown;

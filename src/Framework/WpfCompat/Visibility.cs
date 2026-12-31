@@ -1,6 +1,9 @@
 using System.Runtime.CompilerServices;
 using Avalonia;
+using Avalonia.Controls;
 using Avalonia.Data;
+using Avalonia.Input;
+using Avalonia.VisualTree;
 
 namespace WpfCompat;
 
@@ -32,8 +35,9 @@ public enum Visibility : byte
 /// </summary>
 /// <remarks>
 /// Avalonia has <c>IsVisible</c> (WPF's Visible and Collapsed) but no Hidden, which keeps the
-/// element's space. Hidden makes the element transparent and invisible to the pointer instead, over
-/// any opacity it has, and Visible restores that opacity.
+/// element's space. Hidden makes the element transparent and invisible to the pointer instead, and
+/// takes it and what's in it out of the keyboard's reach, over any values it has; Visible restores
+/// those.
 /// </remarks>
 public static class WpfElement
 {
@@ -90,16 +94,39 @@ public static class WpfElement
         {
             // Animation priority sits above every other value, as Hidden does in WPF.
             var values = new List<IDisposable>();
-            if (visual.SetValue(Visual.OpacityProperty, 0d, BindingPriority.Animation) is { } opacity)
+            Impose(Visual.OpacityProperty, 0d);
+            var element = visual as InputElement;
+            if (element is not null)
             {
-                values.Add(opacity);
-            }
-            if (visual is Avalonia.Input.InputElement element
-                && element.SetValue(Avalonia.Input.InputElement.IsHitTestVisibleProperty, false, BindingPriority.Animation) is { } hitTest)
-            {
-                values.Add(hitTest);
+                Impose(InputElement.IsHitTestVisibleProperty, false);
+                Impose(InputElement.FocusableProperty, false);
+                Impose(KeyboardNavigation.TabNavigationProperty, KeyboardNavigationMode.None);
             }
             HiddenValues.Add(visual, [.. values]);
+            if (element is { IsKeyboardFocusWithin: true })
+            {
+                MoveFocusOut(element);
+            }
+
+            void Impose<T>(StyledProperty<T> property, T value)
+            {
+                if (visual.SetValue(property, value, BindingPriority.Animation) is { } imposed)
+                {
+                    values.Add(imposed);
+                }
+            }
+        }
+    }
+
+    // Where WPF moves the focus of an element that no longer shows: to the nearest element around it that
+    // takes it, or else to the window (whose keys an Avalonia window gets when nothing has the focus).
+    private static void MoveFocusOut(InputElement element)
+    {
+        InputElement? outer = element.GetVisualAncestors().OfType<InputElement>()
+            .FirstOrDefault(e => e.Focusable && e.IsEffectivelyEnabled && e.IsEffectivelyVisible);
+        if (outer?.Focus() != true)
+        {
+            TopLevel.GetTopLevel(element)?.FocusManager?.Focus(null);
         }
     }
 }

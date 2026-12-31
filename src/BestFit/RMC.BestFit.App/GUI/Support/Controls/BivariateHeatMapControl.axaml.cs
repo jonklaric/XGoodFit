@@ -1,7 +1,5 @@
-// XGoodFit port of upstream's GUI/Support/Controls/BivariateHeatMapControl.xaml.cs: the dependency properties
-// are Avalonia styled properties with upstream's callbacks; the XAML's PreviewMouseDown handler is added in
-// the constructor (WpfCompat's mouse and toggle events), and Avalonia's GetVisualAt is WPF's hit test. The
-// wait cursor is WpfCompat's, the gradient stops are Avalonia's, and Point3D is WpfCompat's.
+// XGoodFit port of upstream's GUI/Support/Controls/BivariateHeatMapControl.xaml.cs. Each change is noted where it's
+// made, except the plain mappings in docs/porting-guide.md.
 using Numerics;
 using Numerics.Data.Statistics;
 using OxyPlot;
@@ -22,7 +20,6 @@ using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.VisualTree;
 using WpfCompat.Input;
-using WpfCompat.Media.Media3D;
 using WpfCompat;
 
 namespace RMC_BestFit

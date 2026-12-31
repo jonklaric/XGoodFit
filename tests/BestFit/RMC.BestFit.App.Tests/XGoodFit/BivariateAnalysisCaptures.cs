@@ -1,10 +1,9 @@
-using System.Linq;
 using Avalonia.Controls;
-using FrameworkUI;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using RMC.BestFit.UI;
 using RMC_BestFit;
 using static RMC.BestFit.App.Tests.XGoodFit.SharedControlsTesting;
+using static RMC.BestFit.App.Tests.XGoodFit.UnivariateAnalysisTesting;
 
 namespace RMC.BestFit.App.Tests.XGoodFit
 {
@@ -14,36 +13,20 @@ namespace RMC.BestFit.App.Tests.XGoodFit
     /// </summary>
     /// <remarks>
     /// Compare with RMC-BestFit's native exports of the AMH fit,
-    /// <c>sample-data/RMC-BestFit/examples/5-bivariate-distribution-analysis/1-bivariate-distributions/screenshots/amh-{copula-scatter,dependence-kde,dependence-trace}.png</c>
-    /// (the plot alone, 1000 x 650 on white; the captures show the view, with its tabs, selectors and
-    /// toolbar, and the plot at about that size), and the walkthrough's figures of the Normal fit's contours
-    /// (<c>images/bivariate-distribution-examples-normal-{density,joint-exceedance}.png</c>, drawn from the
-    /// desktop's coordinates). BivariateAnalysisShellTests captures the main window with the analysis open. Run
-    /// them alone with the filter TestCategory=Capture.
+    /// <c>sample-data/RMC-BestFit/examples/5-bivariate-distribution-analysis/1-bivariate-distributions/screenshots/amh-{copula-scatter,dependence-kde,dependence-trace}.png</c>,
+    /// and the walkthrough's figures of the Normal fit's contours,
+    /// <c>images/bivariate-distribution-examples-normal-{density,joint-exceedance}.png</c>, as UnivariateAnalysisCaptures says.
     /// </remarks>
     [TestClass]
     [DoNotParallelize]
-    public sealed class BivariateAnalysisCaptures
+    public sealed class BivariateAnalysisCaptures : AnalysisCaptureBase
     {
-        private static readonly ThemeColor[] Themes = { ThemeColor.Light, ThemeColor.Dark, ThemeColor.Blue };
-
-        /// <summary>Removes the application's resources and sets the Light theme back.</summary>
-        [TestCleanup]
-        public void Cleanup()
-        {
-            ThemeManager.SetTheme(ThemeColor.Light);
-            ReleaseAppResources();
-        }
-
         [STATestMethod]
         [TestCategory("Capture")]
         public void CaptureTheView_InEveryTheme()
         {
-            foreach (ThemeColor theme in Themes)
+            foreach (string suffix in EveryTheme())
             {
-                UseAppResources(theme);
-                OverlayPopups();
-                string suffix = "-" + theme.ToString().ToLowerInvariant();
                 var project = Open(BivariateAnalysisViewTests.Examples);
                 try
                 {
@@ -55,15 +38,15 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                     Settle();
                     Capture(window, "bivariate-xy-scatter-probability" + suffix);
                     view.AxisTypeComboBox.SelectedIndex = 0;
-                    BivariateAnalysisViewTests.Select(BivariateAnalysisViewTests.InnerTab(view, 1));
+                    Select(TabularResults(view.CopulaResultsTabItem));
                     Capture(window, "bivariate-tables" + suffix);
-                    BivariateAnalysisViewTests.Select(view.KernelDensityTabItem);
+                    Select(view.KernelDensityTabItem);
                     Capture(window, "bivariate-kernel-density" + suffix);
-                    BivariateAnalysisViewTests.Select(view.MarkovChainTabItem);
+                    Select(view.MarkovChainTabItem);
                     Capture(window, "bivariate-trace" + suffix);
-                    BivariateAnalysisViewTests.Select(view.ParameterSetsTabItem);
+                    Select(view.ParameterSetsTabItem);
                     Capture(window, "bivariate-parameter-sets" + suffix);
-                    BivariateAnalysisViewTests.Select(view.MCMCReportTabItem);
+                    Select(view.MCMCReportTabItem);
                     Capture(window, "bivariate-mcmc-report" + suffix);
                     window.Close();
 
@@ -80,13 +63,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
 
                     // The properties panel, on each tab, as the shell's properties pane shows it.
                     var properties = new BivariateAnalysisPropertiesControl { Element = amh };
-                    window = Show(properties, 420, 1000);
-                    Capture(window, "bivariate-properties-general" + suffix);
-                    BivariateAnalysisViewTests.Select(properties.Options_TabItem);
-                    Capture(window, "bivariate-properties-options" + suffix);
-                    BivariateAnalysisViewTests.Select(properties.Output_TabItem);
-                    Capture(window, "bivariate-properties-output" + suffix);
-                    window.Close();
+                    CapturePanel(properties, "bivariate-properties", suffix, properties.Options_TabItem, properties.Output_TabItem);
                     properties.Element = null;
                 }
                 finally
