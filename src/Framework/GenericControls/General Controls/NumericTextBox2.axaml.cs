@@ -275,8 +275,7 @@ namespace GenericControls
         private void TextBox_PreviewTextInput(object sender, TextInputEventArgs e)
         {
             var tBox = this.NumericTBox;
-            // XGoodFit port: WPF's SelectionStart is where the selection starts; Avalonia's is where it was
-            // started, which can be its end.
+            // XGoodFit port: WPF's SelectionStart is where the selection starts; Avalonia's can be its end.
             e.Handled = !NumberFormatHelper.IsValidNumericInput(
                 e.Text,
                 tBox.Text,

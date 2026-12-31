@@ -459,8 +459,7 @@ namespace GenericControls
         /// <summary>
         /// The property changed event.
         /// </summary>
-        /// <remarks>XGoodFit port: <c>new</c> hides Avalonia's own PropertyChanged event; this class's
-        /// <see cref="INotifyPropertyChanged"/> implementation raises this one.</remarks>
+        /// <remarks>XGoodFit port: the <see cref="INotifyPropertyChanged"/> event; <c>new</c> hides Avalonia's own.</remarks>
         public new event PropertyChangedEventHandler PropertyChanged;
 
         #endregion
@@ -498,8 +497,7 @@ namespace GenericControls
             if (AllowTextEntry == false)
             {
                 TextBox tBox = (TextBox)sender;
-                // XGoodFit port: WPF's SelectionStart is where the selection starts; Avalonia's is where it
-                // was started, which can be its end.
+                // XGoodFit port: WPF's SelectionStart is where the selection starts; Avalonia's can be its end.
                 e.Handled = !NumberFormatHelper.IsValidNumericInput(
                     e.Text,
                     tBox.Text,

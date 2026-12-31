@@ -256,8 +256,7 @@ namespace GenericControls
         /// <summary>
         /// Occurs when a property value changes, primarily for <see cref="ActualPropertyWidth"/>.
         /// </summary>
-        /// <remarks>XGoodFit port: <c>new</c> hides Avalonia's own PropertyChanged event; this class's
-        /// <see cref="INotifyPropertyChanged"/> implementation raises this one.</remarks>
+        /// <remarks>XGoodFit port: the <see cref="INotifyPropertyChanged"/> event; <c>new</c> hides Avalonia's own.</remarks>
         public new event PropertyChangedEventHandler PropertyChanged;
 
         /// <summary>

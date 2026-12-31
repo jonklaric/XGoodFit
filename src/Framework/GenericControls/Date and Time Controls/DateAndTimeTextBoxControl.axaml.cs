@@ -83,8 +83,7 @@ namespace GenericControls
         /// <summary>
         /// Raised when a property value changes. Used to notify UI bindings.
         /// </summary>
-        /// <remarks>XGoodFit port: <c>new</c> hides Avalonia's own PropertyChanged event; this class's
-        /// <see cref="INotifyPropertyChanged"/> implementation raises this one.</remarks>
+        /// <remarks>XGoodFit port: the <see cref="INotifyPropertyChanged"/> event; <c>new</c> hides Avalonia's own.</remarks>
         public new event PropertyChangedEventHandler PropertyChanged;
         /// <summary>
         /// Notifies listeners that <see cref="SelectedDateTime"/> has changed.
