@@ -32,7 +32,7 @@ The examples are in `sample-data/RMC-BestFit/examples/`, each with its walkthrou
 | 11 | **Display scaling:** run at 150 % and 200 % (Windows' Display settings; a Retina or scaled display on macOS; fractional scaling on GNOME or KDE). | Crisp text and icons, nothing cut off or overlapping, and plots sharp. |
 | 12 | **HEC-DSS import:** open `1-time-series-data/5-hec-dss-import/hec-dss-import-example.bestfit`, and in a time series' properties browse to its `.dss` file and import a path, as its walkthrough says. | The file dialog, the path selector, and the imported series. |
 | 13 | **Downloads (needs the internet):** in a new time series, download from USGS, GHCN, CHMN and ABOM with the sites in `1-time-series-data`'s walkthroughs. | Each downloads and plots. Note any error message. |
-| 14 | **Unsaved changes:** edit something, then close the project or XGoodFit. | The question about saving, which Cancel, Save and Don't Save each answer properly. |
+| 14 | **Unsaved changes:** edit something, then close the project or XGoodFit. | The question about saving, which Cancel, Save and Don't Save each answer properly. Closing XGoodFit with a project that has no file yet, Save asks for one, and cancelling that keeps it open. |
 | 15 | **Save and reopen:** save a changed example under a new name, open it again in XGoodFit, and, on Windows, open it in RMC-BestFit 2.0.1 too. | Both open it with the change. |
 | 16 | **Help:** each Help menu item. | The documents open in the browser. Terms and About show. |
 | 17 | **Batch run:** the explorer's Univariate Distribution Analysis menu, Batch Run, with two analyses. | Progress for each, and Cancel. |

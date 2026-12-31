@@ -92,9 +92,16 @@ public sealed class TestProject : IProject
         IsDirty = false;
     }
 
+    /// <summary>A file that can't be written.</summary>
+    public string? ReadOnlyFile { get; set; }
+
     public void Save()
     {
         Calls.Add(nameof(Save));
+        if (FullFileName == ReadOnlyFile)
+        {
+            throw new IOException("It's read-only.");
+        }
         bool cancel = false;
         PreviewObjectSaved?.Invoke(this, ref cancel);
         foreach (TestElementCollection collection in _file.Keys)

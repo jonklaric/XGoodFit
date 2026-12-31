@@ -146,6 +146,13 @@ public static class Shell
         finally
         {
             ThemeManager.SetTheme(ThemeColor.Light);
+            // A failed test may leave changes, or a project without a file, about which closing would ask.
+            project.FullFileName = Path.Combine(Folder, "closed.test");
+            project.IsDirty = false;
+            foreach (IElement element in project.ElementCollections!.SelectMany(collection => collection))
+            {
+                ((TestElement)element).IsDirty = false;
+            }
             Close(window);
         }
     });

@@ -979,6 +979,19 @@ namespace FrameworkUI
         }
 
         /// <summary>
+        /// Whether changes were saved into a temporary project's file, which the user doesn't know of.
+        /// </summary>
+        /// <remarks>
+        /// XGoodFit fix: the project then counts as saved, and upstream closes it without asking.
+        /// </remarks>
+        private bool _changesInTemporaryFile;
+
+        /// <summary>
+        /// Whether the project has no file of its own yet, only one in the temporary folder.
+        /// </summary>
+        private bool IsTemporaryProject => ProjectNode.Project.FullFileName.StartsWith(Path.GetTempPath(), StringComparison.Ordinal);
+
+        /// <summary>
         /// Captures the current Project Explorer tree state into
         /// <see cref="IProject.ProjectExplorerLayout"/> and triggers an immediate
         /// layout-only save so the change survives an unexpected crash.
@@ -1010,7 +1023,10 @@ namespace FrameworkUI
             {
                 ProjectNode.Project.ProjectExplorerLayout = ProjectNode.SaveToXElement().ToString();
                 if (ProjectNode.Project.LayoutDirty)
+                {
+                    _changesInTemporaryFile |= ProjectNode.Project.IsDirty && IsTemporaryProject;
                     ProjectNode.Project.Save();
+                }
             }
             catch (Exception ex)
             {
@@ -1640,6 +1656,7 @@ namespace FrameworkUI
             // Close and Open project
             ProjectNode.Project.Close();
             ProjectNode.Project.FullFileName = fullFileName;
+            _changesInTemporaryFile = false;
             ProjectNode.Project.Open();
             LoadProjectNode();
             
@@ -1731,13 +1748,13 @@ namespace FrameworkUI
         /// <summary>
         /// Save project.
         /// </summary>
-        public void SaveProject()
+        /// <returns>False if the project needed Save As, and that was cancelled or failed.</returns>
+        public bool SaveProject()
         {
             // If this is a temporary project, then force a Save As...
-            if (ProjectNode.Project.FullFileName.StartsWith(Path.GetTempPath(), StringComparison.Ordinal) == true)
+            if (IsTemporaryProject)
             {
-                SaveProjectAs();
-                return;
+                return SaveProjectAs();
             }
             // Save project
             Mouse.OverrideCursor = Cursors.Wait;
@@ -1767,6 +1784,7 @@ namespace FrameworkUI
             }
 
             Mouse.OverrideCursor = null;
+            return true;
         }
 
         /// <summary>
@@ -1782,7 +1800,8 @@ namespace FrameworkUI
         /// <summary>
         /// Save project as.
         /// </summary>
-        public void SaveProjectAs()
+        /// <returns>False if it was cancelled or failed.</returns>
+        public bool SaveProjectAs()
         {
             var SaveFileDialog = new SaveFileDialog() { Title = "Save Project As...", Filter = ShellPublicVariables.FileDialogFilter };
             if (Directory.Exists(UserSettings.DefaultLocation)) SaveFileDialog.InitialDirectory = UserSettings.DefaultLocation;
@@ -1790,8 +1809,11 @@ namespace FrameworkUI
             {
                 bool cancelSaveAs = false;
                 PreviewSaveAs?.Invoke(ProjectNode.Project, SaveFileDialog.FileName, ref cancelSaveAs);
-                if (cancelSaveAs == true) { return; }
+                if (cancelSaveAs == true) { return false; }
                 Mouse.OverrideCursor = Cursors.Wait;
+                string? previousFile = null;
+                string previousName = ProjectNode.Project.Name;
+                bool saved = false;
                 try
                 {
                     // Save project as
@@ -1800,11 +1822,15 @@ namespace FrameworkUI
                     AutoBackup.DeleteBackupProjectFile();
                     // Save As and change name
                     ProjectNode.Project.ProjectExplorerLayout = ProjectNode.SaveToXElement().ToString();
+                    _changesInTemporaryFile |= ProjectNode.Project.IsDirty && IsTemporaryProject;
                     ProjectNode.Project.Save();
+                    previousFile = ProjectNode.Project.FullFileName;
                     ProjectNode.Project.SaveAs(SaveFileDialog.FileName);
                     ProjectNode.Project.FullFileName = SaveFileDialog.FileName;
                     ProjectNode.Project.Name = Path.GetFileNameWithoutExtension(SaveFileDialog.FileName);
                     ProjectNode.Project.Save();
+                    saved = true;
+                    _changesInTemporaryFile = false;
                     // Add recent file to list
                     RecentFiles.AddItem(SaveFileDialog.FileName);
                     // Cancel and Start AutoBackup
@@ -1817,11 +1843,27 @@ namespace FrameworkUI
                     FrameworkInterfaces.Messaging.Messenger.GetInstance().Add(new BasicMessageItem(MessageType.Event, $"The project was saved as '{ProjectNode.Project.Name}'.", ProjectNode.Project, "Project", ProjectNode.Project.Name, nameof(SaveProjectAs)));
 
                 }
+                // XGoodFit fix: upstream doesn't catch this, so a file that can't be written ends the application.
+                catch (Exception ex)
+                {
+                    Debug.WriteLine(ex.ToString());
+                    if (saved) return true; // only the recent files' list or the backup timer failed
+                    if (previousFile != null)
+                    {
+                        ProjectNode.Project.FullFileName = previousFile;
+                        ProjectNode.Project.Name = previousName;
+                    }
+                    Mouse.OverrideCursor = null;
+                    GenericControls.MessageBox.Show("The project could not be saved. " + ex.Message, "Save Project Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                    return false;
+                }
                 finally
                 {
                     Mouse.OverrideCursor = null;
                 }
+                return true;
             }
+            return false;
         }
 
         /// <summary>
@@ -1952,6 +1994,10 @@ namespace FrameworkUI
         /// <c>true</c> if the caller should proceed (user saved or chose not to save, or
         /// nothing was dirty); <c>false</c> if the user cancelled.
         /// </returns>
+        /// <remarks>
+        /// XGoodFit fix: a project without a file of its own is saved with Save As. Upstream carries on when that's
+        /// cancelled, and the project is lost.
+        /// </remarks>
         private bool TryPromptToSaveDirtyState(out bool userSaved)
         {
             userSaved = false;
@@ -1978,8 +2024,8 @@ namespace FrameworkUI
                 saveElementsDialog.ShowDialog();
                 if (saveElementsDialog.Result == SaveElementsDialog.DialogResultType.YesSave)
                 {
-                    userSaved = true;
-                    SaveProject();
+                    userSaved = SaveProject();
+                    if (!userSaved) return false;
                 }
                 else if (saveElementsDialog.Result == SaveElementsDialog.DialogResultType.NoSave)
                 {
@@ -1994,7 +2040,7 @@ namespace FrameworkUI
             {
                 // Check to see if the Project or Element collections need to be saved
                 bool isDirty = false;
-                if (ProjectNode?.Project is not null && ProjectNode.Project.IsDirty == true)
+                if (ProjectNode?.Project is not null && (ProjectNode.Project.IsDirty == true || (_changesInTemporaryFile && IsTemporaryProject)))
                 {
                     isDirty = true;
                 }
@@ -2016,8 +2062,8 @@ namespace FrameworkUI
                                                                 MessageBoxButton.YesNoCancel, MessageBoxImage.Question);
                     if (result == MessageBoxResult.Yes)
                     {
-                        userSaved = true;
-                        SaveProject();
+                        userSaved = SaveProject();
+                        if (!userSaved) return false;
                     }
                     if (result == MessageBoxResult.No)
                     {
