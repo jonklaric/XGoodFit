@@ -114,7 +114,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                     var element = Example.Element<UnivariateAnalysis>("NSFFA - Cubic Trend");
                     var (view, properties) = Example.Open<UnivariateAnalysisControl, UnivariateAnalysisPropertiesControl>(element);
                     var saved = element.AnalysisResults;
-                    Example.Estimate(view, view.FrequencyCurveTable, properties.EstimateButton, System.TimeSpan.FromMinutes(5));
+                    Example.Estimate(view, view.FrequencyCurveTable, properties.EstimateButton, BestFitShell.RunLimit);
                     Assert.AreNotSame(saved, element.AnalysisResults, "a new run");
                     AssertResult(Parts(view), Parts(properties), Results.Single(r => r.Name == "NSFFA - Cubic Trend"));
                 }

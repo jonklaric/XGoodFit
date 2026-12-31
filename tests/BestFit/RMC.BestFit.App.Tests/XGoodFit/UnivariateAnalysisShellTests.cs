@@ -147,7 +147,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                         Click(properties.EstimateButton);
                         Assert.IsTrue(ShellPublicVariables.SimulationInProgress);
                         Assert.IsFalse(properties.PropertiesExpander.IsEnabled);
-                        BestFitShell.WaitUntil(() => properties.EstimateButton.Visibility == Visibility.Visible, TimeSpan.FromMinutes(3), "the analysis to finish");
+                        BestFitShell.WaitUntil(() => properties.EstimateButton.Visibility == Visibility.Visible, BestFitShell.RunLimit, "the analysis to finish");
                     }
                     CollectionAssert.AreEqual(Array.Empty<string>(), dialogs, "no message");
 
@@ -203,10 +203,10 @@ namespace RMC.BestFit.App.Tests.XGoodFit
 
                     using (BestFitShell.WhenOpened<Window>(dialog => { dialogs.Add(dialog.Title); dialog.Close(); }))
                     {
-                        Click(properties.EstimateButton);
+                        BestFitShell.StartClick(properties.EstimateButton);
                         Assert.AreEqual(Visibility.Visible, properties.CancelButton.Visibility, "the Cancel button replaces Estimate while it runs");
                         Assert.IsFalse(properties.QuantilePriorsExpander.IsEnabled);
-                        BestFitShell.WaitUntil(() => properties.EstimateButton.Visibility == Visibility.Visible, TimeSpan.FromMinutes(3), "the analysis to finish");
+                        BestFitShell.WaitUntil(() => properties.EstimateButton.Visibility == Visibility.Visible, BestFitShell.RunLimit, "the analysis to finish");
                     }
                     CollectionAssert.AreEqual(Array.Empty<string>(), dialogs, "no message");
                     Console.WriteLine("Estimate took " + watch.Elapsed);

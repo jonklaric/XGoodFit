@@ -376,7 +376,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                     Assert.IsTrue(batch.FindControl<Button>("DeselectButton")!.IsEnabled);
                     batch.FindControl<Button>("SimulateButton")!.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
                     var summary = batch.FindControl<TextBlock>("SummaryTextBlock")!;
-                    BestFitShell.WaitUntil(() => summary.Text.StartsWith("Batch run finished", StringComparison.Ordinal), TimeSpan.FromMinutes(3), "the batch run");
+                    BestFitShell.WaitUntil(() => summary.Text.StartsWith("Batch run finished", StringComparison.Ordinal), BestFitShell.RunLimit, "the batch run");
 
                     Assert.AreEqual("Batch run finished: 1 Analysis (1 Succeeded)", summary.Text);
                     Assert.AreEqual(BatchRunStatus.Succeeded, row.Status);

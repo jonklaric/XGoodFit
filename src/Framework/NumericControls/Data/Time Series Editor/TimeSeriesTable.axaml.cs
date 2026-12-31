@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
+using Avalonia.Controls.Templates;
 using Avalonia.Data;
 using Avalonia.Data.Converters;
 using Avalonia.Input;
@@ -233,7 +234,7 @@ namespace NumericControls
 
             thisControl.DateTimeColumn.IsReadOnly = true;
             // XGoodFit port: a column's Visibility is its IsVisible, and its CellStyle its CellTheme.
-            thisControl.DateTimeSelectorColumn.IsVisible = false;
+            thisControl.ShowDateTimeSelectors(false);
             thisControl.DateTimeColumn.CellTheme = (ControlTheme)thisControl.TryFindResource("DateTime_CellStyleDisabled");
             if (e.NewValue == null)
             {
@@ -253,7 +254,7 @@ namespace NumericControls
             if (newSeries.TimeInterval == TimeInterval.Irregular)
             {
                 thisControl.DateTimeColumn.CellTheme = (ControlTheme)thisControl.TryFindResource("DateTime_CellStyle");
-                thisControl.DateTimeSelectorColumn.IsVisible = true;
+                thisControl.ShowDateTimeSelectors(true);
                 thisControl.DateTimeColumn.IsReadOnly = false;
             }
 
@@ -267,6 +268,22 @@ namespace NumericControls
             // Subscribe to CollectionChanged for undo replay sync
             newSeries.CollectionChanged += thisControl.Series_CollectionChanged;
             thisControl._previousSeries = newSeries;
+        }
+
+        // XGoodFit addition: the date selectors' cell template, from XAML, and the one for while they're hidden.
+        private readonly IDataTemplate _dateTimeSelectorTemplate;
+        private static readonly IDataTemplate HiddenCellTemplate = new FuncDataTemplate<object>((_, _) => new Panel());
+
+        /// <summary>
+        /// XGoodFit addition: shows or hides the date selectors' column. ProDataGrid builds a hidden column's
+        /// cells too, so a hidden one gets a template with nothing in it.
+        /// </summary>
+        /// <param name="show">Whether the column shows.</param>
+        private void ShowDateTimeSelectors(bool show)
+        {
+            IDataTemplate template = show ? _dateTimeSelectorTemplate : HiddenCellTemplate;
+            if (DateTimeSelectorColumn.CellTemplate != template) DateTimeSelectorColumn.CellTemplate = template;
+            DateTimeSelectorColumn.IsVisible = show;
         }
 
         /// <summary>
@@ -382,6 +399,8 @@ namespace NumericControls
         public TimeSeriesTable()
         {
             InitializeComponent();
+            _dateTimeSelectorTemplate = DateTimeSelectorColumn.CellTemplate;
+            ShowDateTimeSelectors(false);
             // XGoodFit port: the grid's PreviewKeyDown is its tunnelling KeyDown, and the Click EventSetter of
             // its headers' style is ColumnHeaderClick.
             TimeSeriesDataGrid.AddHandler(KeyDownEvent, TimeSeriesDataGrid_PreviewKeyDown, RoutingStrategies.Tunnel);

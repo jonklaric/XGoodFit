@@ -195,8 +195,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             var watch = System.Diagnostics.Stopwatch.StartNew();
             using (BestFitShell.WhenOpened<Window>(dialog => { dialogs.Add(dialog.Title); dialog.Close(); }))
             {
-                estimate.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
-                BestFitShell.Frame();
+                BestFitShell.StartClick(estimate);
                 Assert.IsTrue(ShellPublicVariables.SimulationInProgress, "the analysis runs");
                 BestFitShell.WaitUntil(() => estimate.Visibility == Visibility.Visible && !ShellPublicVariables.SimulationInProgress, timeout, "the analysis to finish");
             }

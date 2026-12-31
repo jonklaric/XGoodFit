@@ -366,6 +366,12 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             Dispatcher.UIThread.RunJobs();
         }
 
+        /// <summary>
+        /// How long an analysis may run before a test takes it for hung. Not a measure of speed: scripts/run-app-tests.sh
+        /// runs several test processes at once, and an analysis shares the processors with them.
+        /// </summary>
+        public static readonly TimeSpan RunLimit = TimeSpan.FromMinutes(10);
+
         /// <summary>Runs the dispatcher until <paramref name="condition"/> holds, or fails after <paramref name="timeout"/>.</summary>
         public static void WaitUntil(Func<bool> condition, TimeSpan timeout, string what)
         {
@@ -409,6 +415,13 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                 .RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             Dispatcher.UIThread.RunJobs();
         }
+
+        /// <summary>
+        /// Clicks a button and returns before the dispatcher runs, to check what a button that starts work shows
+        /// meanwhile: the work's end comes through the dispatcher, so it can't overtake those checks. After a frame,
+        /// quick work may be over already.
+        /// </summary>
+        public static void StartClick(Button button) => button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
 
         /// <summary>Clicks a menu item, as a user does once its menu is open.</summary>
         public static void Click(MenuItem item)

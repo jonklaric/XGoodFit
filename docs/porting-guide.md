@@ -399,10 +399,14 @@ Watch for others when porting:
   worktree's test executable has the same name. Run tests from a renamed copy of the test executable
   (`cp RMC.BestFit.App.Tests.exe mine-apptests.exe`), which still loads the right assemblies. Close
   windows and projects between tests: a full App run should stay within a few GB.
-- **CI runs the App tests with `scripts/run-app-tests.sh`:** each of XGoodFit's test classes
-  (`XGoodFit/*Tests.cs` and `*Captures.cs`, a class per file of the same name) in its own process, then
-  upstream's tests together; `dotnet test` leaves the project out with `-p:XGoodFitAppTestsInScript=true`.
-  Run a class as CI does with `bash scripts/run-app-tests.sh Release <Class>`.
+- **CI runs the App tests with `scripts/run-app-tests.sh`:** XGoodFit's test classes
+  (`XGoodFit/*Tests.cs` and `*Captures.cs`, a class per file of the same name) in batches of four to a
+  process, a few processes at a time (`XGF_TEST_JOBS`), and upstream's tests together; `dotnet test`
+  leaves the project out with `-p:XGoodFitAppTestsInScript=true`. While you work on an area, run its class
+  alone: `bash scripts/run-app-tests.sh Release <Class>`. So a class shares its process with others in CI:
+  it must close what it opens, and leave the application's state as it found it.
+  The captures (category Capture, which render views to `artifacts/screenshots`) run on Windows in CI,
+  with a class you name, and with `XGF_TEST_CAPTURES=1`.
 - **View tests** merge Themes' `Defaults.axaml` and `Controls/Merged.axaml` as ThemeService does, and
   use the examples' en-US culture.
 - **MSTest runs `[TestCleanup]` on its own thread** for `[TestMethod]` tests (which use
@@ -412,7 +416,7 @@ Watch for others when porting:
   press can land on another button: raise `Click` on shell buttons, test pointer clicks on a view hosted
   directly, and guard dialogs with `BestFitShell.WhenOpened`.
 - **Memory:** close what a test opens through the helpers, in `finally` or `[TestCleanup]`. The whole App
-  project in one process peaks around 1.7 GB, and each class (CI's unit) well under that.
+  project in one process peaks around 1.7 GB, and a batch of four classes (CI's unit) under that.
   - `BestFitShell.Close(window)` releases the main window (`BestFitShell.Release`: the window, its explorer,
     its menus and any control still listening to the singleton project) and collects. To open several
     examples in one window, use `BestFitShell.OpenExample(window, example)`.

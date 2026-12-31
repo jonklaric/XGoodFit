@@ -161,13 +161,13 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                     // An error message would wait for an answer: close it and fail.
                     using (BestFitShell.WhenOpened<Window>(dialog => { dialogs.Add(dialog.Title); dialog.Close(); }))
                     {
-                        Click(properties.EstimateButton);
+                        BestFitShell.StartClick(properties.EstimateButton);
                         Assert.AreEqual(Visibility.Visible, properties.CancelButton.Visibility, "the Cancel button replaces Estimate while it runs");
                         Assert.AreEqual(Visibility.Hidden, properties.EstimateButton.Visibility);
                         Assert.IsFalse(properties.PropertiesExpander.IsEnabled);
                         Assert.IsFalse(properties.XOrdinatesExpander.IsEnabled);
                         Assert.IsTrue(ShellPublicVariables.SimulationInProgress);
-                        BestFitShell.WaitUntil(() => properties.EstimateButton.Visibility == Visibility.Visible, TimeSpan.FromMinutes(3), "the analysis to finish");
+                        BestFitShell.WaitUntil(() => properties.EstimateButton.Visibility == Visibility.Visible, BestFitShell.RunLimit, "the analysis to finish");
                     }
                     CollectionAssert.AreEqual(Array.Empty<string>(), dialogs, "no message");
                     Console.WriteLine("Estimate took " + watch.Elapsed);

@@ -23,9 +23,8 @@ jobs:
   portable:
     name: Portable layer (${{ matrix.name }})
     runs-on: ${{ matrix.os }}
-    # The App tests (tests/BestFit/RMC.BestFit.App.Tests) take most of this, the macOS runner longest:
-    # 120 minutes until they're made lighter.
-    timeout-minutes: 120
+    # About three times what it takes: a hung job shouldn't hold a runner for long.
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
@@ -50,18 +49,39 @@ jobs:
         run: bash native/build-hecdss.sh --test ${{ matrix.rids }}
 
       # Everything needed to build is in the repository: no downloads besides NuGet packages.
+      # All of it in Release: a Debug build of upstream's maths libraries takes 20 to 30 % more CPU time in
+      # the tests that estimate (Directory.Build.rsp keeps the solution build from making one).
       - name: Build from a fresh checkout
-        run: dotnet build XGoodFit.slnx -c Release
+        shell: bash
+        run: |
+          dotnet build XGoodFit.slnx -c Release
+          debug="$(find src tests tools upstream -type d -path '*/bin/Debug')"
+          if [ -n "$debug" ]; then
+            echo "::error::The Release build compiled these projects in Debug:" $debug
+            exit 1
+          fi
 
       - name: XGoodFit tests
         run: dotnet test XGoodFit.slnx -c Release --no-build -p:XGoodFitAppTestsInScript=true
 
-      # The application's view tests (RMC.BestFit.App.Tests), each of XGoodFit's test classes in its
-      # own process: in one process they need more memory than the runners have.
+      # The application's view tests (RMC.BestFit.App.Tests), in batches of a few test classes, as many at
+      # once as the runner has processors and memory for.
       - name: App tests
         if: ${{ !cancelled() }}
         shell: bash
+        env:
+          # The captures of every view in the three themes, on one OS: they're for people to look at. Windows
+          # has the fonts RMC-BestFit's own screenshots show.
+          XGF_TEST_CAPTURES: ${{ runner.os == 'Windows' && '1' || '0' }}
         run: bash scripts/run-app-tests.sh Release
+
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() && runner.os == 'Windows' }}
+        with:
+          name: view-captures
+          path: artifacts/screenshots/
+          retention-days: 14
+          if-no-files-found: ignore
 
       # What the file-compatibility suite found here, with the platform differences it accepts outside Windows.
       - name: File-compatibility summary

@@ -6,3 +6,8 @@
 # -p values, and would restore RMC-BestFit against the NuGet package while the build then compiles
 # against the source, which a fresh checkout hasn't restored.
 -restoreProperty:UseLocalRmcNumerics=true
+# Build every project in the configuration asked for. RMC.BestFit and Numerics aren't in XGoodFit.slnx, and by
+# default a solution build drops the configuration for a referenced project it doesn't list, which then builds
+# in Debug: `dotnet build XGoodFit.slnx -c Release` compiled the model's maths unoptimized, and everything run
+# from it (the application, its tests) used that.
+-p:ShouldUnsetParentConfigurationAndPlatform=false
