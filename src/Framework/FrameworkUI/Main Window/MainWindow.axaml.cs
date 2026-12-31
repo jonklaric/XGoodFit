@@ -863,14 +863,6 @@ namespace FrameworkUI
         /// </summary>
         private void SaveLayout()
         {
-
-
-            // Create the layout directory if it doesn't already exist.
-            if (Directory.Exists(ShellPublicVariables.AvalonDockLayoutFolderPath) == false)
-            {
-                Directory.CreateDirectory(ShellPublicVariables.AvalonDockLayoutFolderPath);
-            }
-            // 
             // Serialize the Default AvalonDock layout. Only update the project's cached
             // layout if the serialize-and-read round-trip succeeds. Previously a mid-write
             // failure (disk full, permissions) left a partial/corrupted file on disk which
@@ -879,6 +871,8 @@ namespace FrameworkUI
             var layoutSerializer = new XmlLayoutSerializer(MainDock);
             try
             {
+                // XGoodFit fix: creating the directory can fail for the same reasons as writing the file.
+                Directory.CreateDirectory(ShellPublicVariables.AvalonDockLayoutFolderPath);
                 layoutSerializer.Serialize(ShellPublicVariables.DefaultAvalonDockLayoutFilePath);
                 ProjectNode.Project.AvalonDockLayout = UtilityFunctions.UTF8BytesToString(File.ReadAllBytes(ShellPublicVariables.DefaultAvalonDockLayoutFilePath));
             }
@@ -1738,7 +1732,16 @@ namespace FrameworkUI
             // actually needs to be persisted — a clean close should not stamp LastModified.
             ProjectNode.Project.ProjectExplorerLayout = ProjectNode.SaveToXElement().ToString();
             if (!discardChanges && (ProjectNode.Project.IsDirty || ProjectNode.Project.LayoutDirty))
-                ProjectNode.Project.Save();
+            {
+                // XGoodFit fix: a read-only project can still be closed. Only the automatic layout
+                // write is optional. A failed save of edits stops the close before we get here.
+                bool layoutOnly = !ProjectNode.Project.IsDirty;
+                try { ProjectNode.Project.Save(); }
+                catch (Exception ex) when (layoutOnly && ex is IOException or UnauthorizedAccessException or System.Data.Common.DbException)
+                {
+                    Debug.WriteLine($"[Closing] Failed to save the project layout: {ex.Message}");
+                }
+            }
             ProjectNode.Project.Close();
 
             _closingProject = false;

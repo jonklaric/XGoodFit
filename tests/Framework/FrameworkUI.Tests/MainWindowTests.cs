@@ -421,6 +421,33 @@ public sealed class MainWindowTests
     }
 
     [TestMethod]
+    public void Save_WhenOnlyTheLayoutCantBeWritten_ReportsItButAllowsClosing()
+    {
+        Shell.Run((window, _, project) =>
+        {
+            project.ReadOnlyFile = project.FullFileName;
+            project.LayoutDirty = true;
+            Assert.IsFalse(project.IsDirty);
+            string? error = null;
+            using (WhenOpened<MessageBoxWindow>(box =>
+            {
+                error = Dialogs.Text(box);
+                Dialogs.Click(box, "OK");
+            }))
+            {
+                Assert.IsFalse(window.SaveProject());
+            }
+            StringAssert.Contains(error, "It's read-only.");
+            Assert.IsTrue(project.LayoutDirty);
+
+            window.Close();
+            Assert.IsFalse(window.IsVisible);
+            Assert.IsNull(WpfCompat.Input.Mouse.OverrideCursor);
+            CollectionAssert.Contains(project.Calls, "Close");
+        });
+    }
+
+    [TestMethod]
     public void SaveAs_IntoAFileThatCantBeWritten_SaysSo_AndLeavesTheProjectInItsOwnFile()
     {
         FakeFilePicker picker = FakeFilePicker.Instance;
