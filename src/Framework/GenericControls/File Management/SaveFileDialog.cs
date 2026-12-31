@@ -9,6 +9,7 @@ namespace WpfCompat;
 /// A dialog to choose where to save a file: WPF's <c>Microsoft.Win32.SaveFileDialog</c>. It's here, not beside
 /// WpfCompat's other file dialogs, because it asks with <see cref="MessageBox"/>.
 /// </summary>
+/// <remarks>XGoodFit addition.</remarks>
 public sealed class SaveFileDialog : FileDialog
 {
     /// <summary>Whether to ask before overwriting an existing file.</summary>
