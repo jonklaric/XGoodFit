@@ -1,3 +1,4 @@
+using GenericControls.Tests;
 using OxyPlot;
 using Themes;
 using static OxyPlotControls.Tests.PlotTesting;

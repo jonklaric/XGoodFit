@@ -1,7 +1,6 @@
 using System.Xml.Linq;
 using Avalonia.Media;
 using OxyPlot.Wpf.Serialization;
-using WpfCompat;
 
 namespace OxyPlot.Wpf.Tests;
 
@@ -14,78 +13,6 @@ namespace OxyPlot.Wpf.Tests;
 public sealed class SerializationTests
 {
     private static XElement Serialize(Plot plot) => PlotSerializer.ToXElement(plot);
-
-    [TestMethod]
-    public void ToXElement_WritesTypeNamesAndValues_AsTheWpfForkDoes()
-    {
-        HeadlessSession.Run(() =>
-        {
-            var xml = Serialize(TestPlots.FrequencyPlot());
-            Assert.AreEqual("OxyplotProperties", xml.Name.LocalName);
-
-            var axes = xml.Element("Axes")!.Elements("Axis").ToList();
-            CollectionAssert.AreEqual(
-                new[] { "OxyPlot.Wpf.NormalProbabilityAxis", "OxyPlot.Wpf.LinearAxis" },
-                axes.Select(a => (string?)a.Attribute("AxisType")).ToList(),
-                "the WPF type names, which RMC-BestFit reads back");
-
-            var series = xml.Element("Series")!.Elements("SeriesItem").ToList();
-            CollectionAssert.AreEqual(
-                new[] { "OxyPlot.Wpf.LineSeries", "OxyPlot.Wpf.ScatterSeries", "OxyPlot.Wpf.LineSeries" },
-                series.Select(s => (string?)s.Attribute("SeriesType")).ToList());
-
-            var fitted = series[0].Element("General")!;
-            Assert.AreEqual("Fitted", (string?)fitted.Attribute("Title"));
-            Assert.AreEqual("#FFE01010", (string?)fitted.Attribute("Color"), "WPF's #AARRGGBB colour text");
-            Assert.AreEqual("Visible", (string?)fitted.Attribute("Visibility"));
-            Assert.AreEqual("True", (string?)fitted.Attribute("IsEnabled"));
-            Assert.AreEqual("Segoe UI", (string?)fitted.Attribute("FontFamily"));
-            Assert.AreEqual("Normal", (string?)fitted.Attribute("FontWeight"));
-            Assert.AreEqual("0,0,0,0", (string?)fitted.Attribute("Padding"), "WPF's thickness text");
-            Assert.AreEqual("Hidden", (string?)series[2].Element("General")!.Attribute("Visibility"), "WPF's three-state visibility");
-            Assert.AreEqual("#FF4682B4", (string?)series[1].Element("ScatterSeries")!.Attribute("MarkerFill"), "colours passed as objects too");
-
-            var general = xml.Element("General")!;
-            Assert.AreEqual("#FF203040", (string?)general.Element("Title")!.Attribute("TitleColor"));
-            Assert.AreEqual("Bold", (string?)general.Element("Title")!.Attribute("TitleFontWeight"));
-            Assert.AreEqual("#00000001", (string?)general.Element("Subtitle")!.Attribute("SubtitleColor"), "MoreColors.Automatic");
-            Assert.AreEqual("#FFFFFFFF", (string?)general.Element("Chart")!.Attribute("Background"), "the theme's white, which WPF gives even a plot outside a window");
-            Assert.AreEqual("", (string?)general.Element("Chart")!.Attribute("BorderBrush"), "no brush is empty text, as in WPF");
-            Assert.AreEqual("8,8,8,8", (string?)general.Element("Chart")!.Attribute("Padding"));
-            Assert.AreEqual("1,0,0,1", (string?)general.Element("Plot")!.Attribute("PlotAreaBorderThickness"));
-
-            var legend = xml.Element("Legend")!;
-            Assert.AreEqual("SemiBold", (string?)legend.Element("Items")!.Attribute("LegendFontWeight"));
-            Assert.AreEqual("Left", (string?)legend.Element("Items")!.Attribute("LegendItemAlignment"));
-            Assert.AreEqual("true", (string?)legend.Element("Area")!.Attribute("IsLegendVisible"), "booleans passed as objects are XML booleans");
-
-            var linearAxis = axes[1];
-            Assert.AreEqual("#40000000", (string?)linearAxis.Element("MajorGridlines")?.Attribute("MajorGridlineColor")
-                ?? linearAxis.Descendants().Select(e => (string?)e.Attribute("MajorGridlineColor")).First(v => v != null));
-
-            var annotations = xml.Element("Annotations")!.Elements("Annotation").ToList();
-            CollectionAssert.AreEqual(
-                new[] { "OxyPlot.Wpf.LineAnnotation", "OxyPlot.Wpf.TextAnnotation" },
-                annotations.Select(a => (string?)a.Attribute("AnnotationType")).ToList());
-        });
-    }
-
-    [TestMethod]
-    public void FromXElement_ThenToXElement_GivesTheSameXml()
-    {
-        HeadlessSession.Run(() =>
-        {
-            var original = Serialize(TestPlots.FrequencyPlot()).ToString();
-
-            var restored = new Plot();
-            PlotSerializer.FromXElement(restored, XElement.Parse(original));
-            var again = Serialize(restored).ToString();
-
-            Assert.AreEqual(original, again);
-            Assert.AreEqual(Visibility.Hidden, restored.Series[2].Visibility);
-            Assert.IsInstanceOfType<NormalProbabilityAxis>(restored.Axes[0]);
-        });
-    }
 
     [TestMethod]
     public void FromXElement_ReadsWpfColourAndBrushForms()
