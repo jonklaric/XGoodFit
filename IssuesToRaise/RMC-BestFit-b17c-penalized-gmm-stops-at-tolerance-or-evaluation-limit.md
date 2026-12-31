@@ -2,7 +2,7 @@
 
 **Target:** [USACE-RMC/RMC-BestFit](https://github.com/USACE-RMC/RMC-BestFit), `RMC.BestFit` (`Estimation/GeneralizedMethodOfMoments.cs`, `Analyses/Univariate/Bulletin17CAnalysis.cs`). Found in 2.0.1 at commit [`bfce2dd`](https://github.com/USACE-RMC/RMC-BestFit/tree/bfce2ddbebb8d75e6cf6e21c4fef8ecfb5058269), still `main` on 2026-10-31.
 
-**Type:** wrong result (machine-dependent) · **Severity:** medium (raised from low on 2026-10-31, when a macOS x64 run found a different solution reported as Success)
+**Type:** wrong result (machine-dependent) · **Severity:** medium
 
 **Verification:** reproduced with upstream's model library built from this commit, on the Blakely Mountain Dam examples, on Windows x64 (RMC-BestFit 2.0.1's own WPF element layer) and Linux x64 (.NET 10), then on GitHub's runners: Windows x64, Linux x64, macOS arm64 and macOS x64 (XGoodFit's reproducibility workflow, [run 41183231534](https://github.com/jonklaric/XGoodFit/actions/runs/41183231534), 2026-10-31).
 

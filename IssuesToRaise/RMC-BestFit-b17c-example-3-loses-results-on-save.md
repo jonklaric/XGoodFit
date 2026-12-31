@@ -26,9 +26,7 @@ One Bulletin 17C analysis in the shipped Bayesian examples, "B17C Example #3", w
    ```sql
    -- B17C Example #3 | 0 | 0 | 1598 | 1205 | ...
    ```
-   The estimation has to be run again, with default settings rather than the ones in the old `UnivariateDistribution` column.
-
-What the reference run recorded for that row after saving (table `<Bulletin 17C>`, columns in table order): `AnalysisResults` `''`, `MCMCResults` a 0-byte blob, `Bulletin17CDistribution` 1,598 bytes, `AnalysisXml` 1,205 bytes. The legacy columns (`UnivariateDistribution`, `GMM`, `UncertaintyAnalysisResults`) are left as they were. Reopening the saved file differs from opening the original in exactly three properties of this analysis: `Bulletin17CDistribution/DataFrame`, `Bulletin17CDistribution/SampleSize` and `IsValid`.
+   The estimation has to be run again, with default settings rather than the ones in the old `UnivariateDistribution` column. The legacy columns (that one, `GMM`, `UncertaintyAnalysisResults`) are left as they were.
 
 ## Why this is an issue and not intended behaviour
 
