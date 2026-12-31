@@ -150,15 +150,18 @@ internal static class PlotTesting
     }
 
     /// <summary>
-    /// Closes any message box that opens, keeping its text: a failed save shows one, which would otherwise
-    /// wait for a click forever.
+    /// Answers any message box that opens with its last button (OK, No or Cancel), keeping its text: a failed save
+    /// shows one, which would otherwise wait for a click forever.
     /// </summary>
     public static IDisposable CloseMessageBoxes(List<string> messages) =>
         Window.WindowOpenedEvent.AddClassHandler<GenericControls.MessageBoxWindow>((window, _) =>
             Dispatcher.UIThread.Post(() =>
             {
                 messages.Add(window.FindControl<TextBlock>("MessageText")?.Text ?? string.Empty);
-                window.Close();
+                if (window.IsVisible) // the test may have answered it first
+                {
+                    RaiseClick(window.FindControl<StackPanel>("ButtonPanel")!.Children.OfType<Button>().Last());
+                }
             }, DispatcherPriority.Background));
 
     /// <summary>Raises a button's or menu item's Click, as a click would.</summary>
