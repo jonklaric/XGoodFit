@@ -1,10 +1,5 @@
-// XGoodFit port of upstream's GUI/TimeSeriesAnalysis/TimeSeriesAnalysisPropertiesControl.xaml.cs, as the
-// Univariate properties panel's: the dependency properties are Avalonia styled properties with upstream's callback,
-// and the XAML's PreviewMouseLeftButtonDown handlers are added in the constructor (WpfCompat's mouse events). The
-// time series' sorted, live view is WpfCompat's CollectionViewSource, which the combo boxes get keeping their
-// selected series (SetItemsSourceKeepingSelection), as WPF's do. NumericUpDown is GenericControls' (Avalonia has
-// one too). The dispatcher's Post is WPF's BeginInvoke; the cursors, message box enums, main window, tool tips and
-// Visibility are WpfCompat's.
+// XGoodFit port of upstream's GUI/TimeSeriesAnalysis/TimeSeriesAnalysisPropertiesControl.xaml.cs. Each change is
+// noted where it's made, except the plain mappings in docs/porting-guide.md.
 using GenericControls;
 using Numerics.Utilities;
 using FrameworkInterfaces;
@@ -782,6 +777,7 @@ namespace RMC_BestFit
             csv.SortDescriptions.Add(new SortDescription(nameof(IElement.Name), ListSortDirection.Ascending));
             var view = csv.View;
             view.MoveCurrentToPosition(-1);
+            // XGoodFit port: a plain set would first write null through the bound selection into the element.
             cmbo.SetItemsSourceKeepingSelection(view);
         }
 

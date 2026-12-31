@@ -1,9 +1,5 @@
-// XGoodFit port: Avalonia's controls, with WpfCompat's Visibility, cursor and mouse and toggle button events.
-// The Element property is a styled property with upstream's callback; the XAML's PreviewMouseDown, Checked and
-// Unchecked handlers are added in the constructor. Grid styles are control themes (the header tool tips are
-// templates), and the grid columns the code uses are found by position; a column's Hidden visibility is
-// IsVisible false (WPF's grid hides Hidden columns as Collapsed ones). WPF's VisualTreeHelper.HitTest is
-// Avalonia's GetVisualAt, and ColorConverter is WpfCompat's.
+// XGoodFit port of upstream's GUI/FittingAnalysis/FittingAnalysisControl.xaml.cs. Each change is noted where it's
+// made, except the plain mappings in docs/porting-guide.md.
 using FrameworkInterfaces;
 using FrameworkUI;
 using RMC.BestFit.Models;
@@ -825,6 +821,7 @@ namespace RMC_BestFit
                 }
                 else
                 {
+                    // XGoodFit port: upstream's Hidden, which hides a WPF grid's column as Collapsed does.
                     _columns[i].IsVisible = false;
                 }
             }

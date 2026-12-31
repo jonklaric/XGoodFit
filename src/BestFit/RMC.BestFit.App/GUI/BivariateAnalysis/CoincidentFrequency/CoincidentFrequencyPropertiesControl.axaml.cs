@@ -1,9 +1,5 @@
-// XGoodFit port of upstream's GUI/BivariateAnalysis/CoincidentFrequency/CoincidentFrequencyPropertiesControl.xaml.cs,
-// as the Bivariate and Composite properties panels': the dependency property is an Avalonia styled property with
-// upstream's callback, and the XAML's PreviewMouseLeftButtonDown handlers are added in the constructor (WpfCompat's
-// mouse events). The combo boxes get their items keeping their selection (WpfCompat's
-// SetItemsSourceKeepingSelection), as WPF's do. The dispatcher's Post is WPF's BeginInvoke; the cursors, message box
-// enums, main window, tool tips and Visibility are WpfCompat's.
+// XGoodFit port of upstream's GUI/BivariateAnalysis/CoincidentFrequency/CoincidentFrequencyPropertiesControl.xaml.cs.
+// Each change is noted where it's made, except the plain mappings in docs/porting-guide.md.
 using FrameworkInterfaces;
 using Numerics.Utilities;
 using RMC.BestFit.Estimation;
@@ -609,6 +605,7 @@ namespace RMC_BestFit
             if (sender is ComboBox cmbo)
             {
                 _inputDataInnerComboBox = cmbo;
+                // XGoodFit port: a plain set would first write null through the bound selection into the element.
                 cmbo.SetItemsSourceKeepingSelection(InputDataList);
                 SelectCurrentInputDataItem(cmbo);
             }

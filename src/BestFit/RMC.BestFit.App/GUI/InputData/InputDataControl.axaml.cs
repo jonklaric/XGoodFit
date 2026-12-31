@@ -1,10 +1,5 @@
-// XGoodFit port: Avalonia's controls, with WpfCompat's Visibility, cursor, mouse and toggle button events,
-// focus navigation and read-only rich text. The Element property is a styled property with upstream's
-// callback; the XAML's Preview, MouseDown, Checked and Unchecked handlers are added in the constructor. Grid
-// styles are control themes (cell and header tool tips are templates), generated columns' bindings are
-// reflection bindings, the sort order of a grid's rows is its Items (WPF's default view), and the grid
-// columns the code uses are found by position. WPF's VisualTreeHelper.HitTest is Avalonia's GetVisualAt,
-// Dispatcher.BeginInvoke is Post, and Point3D is WpfCompat's.
+// XGoodFit port of upstream's GUI/InputData/InputDataControl.xaml.cs. Each change is noted where it's made, except
+// the plain mappings in docs/porting-guide.md.
 using FrameworkInterfaces;
 using FrameworkUI;
 using RMC.BestFit.Models;

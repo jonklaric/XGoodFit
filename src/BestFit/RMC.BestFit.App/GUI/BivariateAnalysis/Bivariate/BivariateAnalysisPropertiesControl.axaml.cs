@@ -1,9 +1,5 @@
-// XGoodFit port of upstream's GUI/BivariateAnalysis/Bivariate/BivariateAnalysisPropertiesControl.xaml.cs: the
-// dependency properties are Avalonia styled properties with upstream's callback, and the XAML's
-// PreviewMouseLeftButtonDown handlers are added in the constructor (WpfCompat's mouse events). The marginals'
-// sorted, live views are WpfCompat's CollectionViewSource, which their combo boxes get keeping the selected
-// marginal (SetItemsSourceKeepingSelection), as WPF's do. The cursors, message box enums, main window and
-// Visibility are WpfCompat's. The ordinates editor's generated columns have Avalonia's reflection bindings.
+// XGoodFit port of upstream's GUI/BivariateAnalysis/Bivariate/BivariateAnalysisPropertiesControl.xaml.cs. Each change
+// is noted where it's made, except the plain mappings in docs/porting-guide.md.
 using FrameworkInterfaces;
 using GenericControls;
 using RMC.BestFit.Models;
@@ -547,6 +543,7 @@ namespace RMC_BestFit
             csv.SortDescriptions.Add(new SortDescription(nameof(IElement.Name), ListSortDirection.Ascending));
             var view = csv.View;
             view.MoveCurrentToPosition(-1);
+            // XGoodFit port: a plain set would first write null through the bound selection into the element.
             cmbo.SetItemsSourceKeepingSelection(view);
         }
 

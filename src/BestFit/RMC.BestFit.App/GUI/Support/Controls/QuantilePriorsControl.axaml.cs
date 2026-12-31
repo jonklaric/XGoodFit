@@ -1,8 +1,5 @@
-// XGoodFit port of upstream's GUI/Support/Controls/QuantilePriorsControl.xaml.cs: the dependency properties
-// are Avalonia styled properties with upstream's callback (readonly, as Avalonia requires), the XAML's
-// PreviewMouseLeftButtonDown handlers are added in the constructor (WpfCompat's mouse events), and the header
-// styles are ControlThemes. Avalonia's XAML can't name grid columns: upstream's named columns are found by
-// position.
+// XGoodFit port of upstream's GUI/Support/Controls/QuantilePriorsControl.xaml.cs. Each change is noted where it's
+// made, except the plain mappings in docs/porting-guide.md.
 using NumericControls.Distributions.Univariate;
 using Numerics.Distributions;
 using RMC.BestFit.Models;

@@ -46,8 +46,9 @@ compared with its upstream original.
   "fix" upstream code. Behaviour must stay the same, including upstream's quirks: note them, don't
   change them.
 - Keep upstream's comments and doc comments. Explain each change in an `XGoodFit port:` comment, in
-  a `.axaml` header or a `<remarks>` paragraph: what changed and why, briefly. Say what wasn't ported
-  and why, such as WPF pen or touch settings.
+  a `.axaml` header or a `<remarks>` paragraph: what changed and why, briefly. A mapping that sections 3
+  and 4 have needn't be repeated in each file. Say what wasn't ported and why, such as WPF pen or touch
+  settings.
 - XGoodFit's own new files say so (`XGoodFit addition:`), with a summary of why they exist.
 - Build with no warnings. Don't suppress a warning unless there's no better fix, and say why at the
   suppression.
@@ -154,7 +155,7 @@ Templates and themes:
 | `x.Visibility = Visibility.Hidden` | unchanged, with `using WpfCompat;` (an extension property that agrees with `IsVisible`) |
 | `CommandBindings.Add(…)`, `RoutedCommand`, `ApplicationCommands`, `SystemCommands`, `ExecutedRoutedEventArgs` | WpfCompat's (`using WpfCompat.Input;`) |
 | `Window.ResizeMode` | `WpfWindow.ResizeMode` (WpfCompat). Metro windows have it as a property |
-| `Brush`, `Color`, `ImageSource` | `IBrush`, `Color`, `IImage`. Solid colour brushes are `ISolidColorBrush`: `Brushes.*` and brushes parsed from text are immutable ones, not `SolidColorBrush` |
+| `Brush`, `Color`, `ImageSource` | `IBrush`, `Color`, `IImage`. Solid colour brushes are `ISolidColorBrush`: `Brushes.*` and brushes parsed from text are immutable ones, not `SolidColorBrush`. `ColorConverter` is WpfCompat.Media's |
 | `Color.AreClose(a, b)` | `a == b` (the same for colours made of bytes) |
 | `FontFamily.Source` | `WpfCompat.Media.FontFamilyConverter.ToString(family)`, WPF's text form. Not `ToString()`, which adds the font collection's key to some families (`fonts:SystemFonts#Segoe UI`) |
 | `FindResource(k)` / `TryFindResource(k)` | `this.FindResource(k)` (Avalonia's, returns `UnsetValue` where WPF throws) / `this.TryFindResource(k)` (WpfCompat's) |

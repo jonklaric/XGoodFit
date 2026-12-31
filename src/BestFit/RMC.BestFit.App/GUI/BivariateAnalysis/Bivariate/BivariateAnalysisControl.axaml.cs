@@ -1,9 +1,5 @@
-// XGoodFit port of upstream's GUI/BivariateAnalysis/Bivariate/BivariateAnalysisControl.xaml.cs: the dependency
-// property is an Avalonia styled property with upstream's callback; the XAML's PreviewMouseDown handler is
-// added in the constructor (WpfCompat's mouse events), and Avalonia's GetVisualAt is WPF's hit test. Avalonia's
-// XAML can't name grid columns, so upstream's named columns are found by position. The dispatcher's Post is
-// WPF's BeginInvoke, the cursors are WpfCompat's, and the plot area's background may be any solid colour brush.
-// The plot host takes the element's plot with WpfCompat's TakeContent (WPF's Content).
+// XGoodFit port of upstream's GUI/BivariateAnalysis/Bivariate/BivariateAnalysisControl.xaml.cs. Each change is noted
+// where it's made, except the plain mappings in docs/porting-guide.md.
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;

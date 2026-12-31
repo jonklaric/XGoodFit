@@ -1,10 +1,5 @@
-// XGoodFit port of upstream's GUI/UnivariateAnalysis/Univariate/UnivariateAnalysisControl.xaml.cs: the dependency
-// property is an Avalonia styled property with upstream's callback; the XAML's PreviewMouseDown handler and the
-// label's MouseLeftButtonUp handler are added in the constructor (WpfCompat's mouse events), and Avalonia's
-// GetVisualAt is WPF's hit test. The plot hosts take the element's plots with WpfCompat's TakeContent (WPF's
-// Content). Avalonia's XAML can't name grid columns, so upstream's named columns are found by position, and
-// their bindings are Avalonia's reflection bindings. The dispatcher's Post is WPF's BeginInvoke; the cursors,
-// colour converter, Point3D and Visibility are WpfCompat's.
+// XGoodFit port of upstream's GUI/UnivariateAnalysis/Univariate/UnivariateAnalysisControl.xaml.cs. Each change is
+// noted where it's made, except the plain mappings in docs/porting-guide.md.
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;

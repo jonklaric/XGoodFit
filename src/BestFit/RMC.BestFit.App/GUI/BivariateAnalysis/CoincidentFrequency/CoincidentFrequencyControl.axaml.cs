@@ -1,13 +1,5 @@
-// XGoodFit port of upstream's GUI/BivariateAnalysis/CoincidentFrequency/CoincidentFrequencyControl.xaml.cs, as the
-// Composite view's: the dependency property is an Avalonia styled property with upstream's callback; the XAML's
-// PreviewMouseDown handler and the label's MouseLeftButtonUp handler are added in the constructor (WpfCompat's mouse
-// events), and Avalonia's GetVisualAt is WPF's hit test. The plot host takes the element's plot with WpfCompat's
-// TakeContent (WPF's Content). Avalonia's XAML can't name grid columns, so upstream's named columns are found by
-// position, and their bindings are Avalonia's reflection bindings; the response grid's columns bind the row views'
-// values with compiled bindings, in WPF's binding culture. The response cells are found among the realized rows
-// (ProDataGrid has no item container generator), and their error look is taken off with the resource references
-// that set it. The dispatcher's Post is WPF's BeginInvoke; the cursors, colour converter, Point3D and tool tips are
-// WpfCompat's.
+// XGoodFit port of upstream's GUI/BivariateAnalysis/CoincidentFrequency/CoincidentFrequencyControl.xaml.cs. Each
+// change is noted where it's made, except the plain mappings in docs/porting-guide.md.
 using OxyPlot;
 using OxyPlot.Wpf;
 using OxyPlotControls;
