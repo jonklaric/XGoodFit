@@ -265,8 +265,8 @@ namespace NumericControls.Distributions.Univariate
                         if (thisControl.Distributions[i].Equals(newDistribution) == false)
                         {
                             thisControl.Distributions[i] = newDistribution;
-                            // XGoodFit port: WPF's Items.Refresh() (see RefreshDistributionCombobox).
-                            thisControl.RefreshDistributionCombobox(i);
+                            // XGoodFit port: WPF's Items.Refresh() clears the selection of an item that has left the list.
+                            if (thisControl.DistributionCombobox.SelectedIndex == i) thisControl.DistributionCombobox.SelectedIndex = -1;
                         }
                         //
                         thisControl._propertyChanging = true;
@@ -766,25 +766,6 @@ namespace NumericControls.Distributions.Univariate
             UpdateDistributionStats();
         }
         private bool _distributionChanging = false;
-
-        /// <summary>
-        /// Refreshes the distribution combo box after the distribution at <paramref name="replacedIndex"/> has
-        /// been replaced in its list: WPF's <c>DistributionCombobox.Items.Refresh()</c>.
-        /// </summary>
-        /// <param name="replacedIndex">The index of the replaced distribution.</param>
-        /// <remarks>
-        /// XGoodFit addition. WPF's refresh reads the plain list again, and clears the selection (raising
-        /// SelectionChanged) when the selected item has left the list, as the replaced distribution has.
-        /// Avalonia's items read the list as they go, so what the refresh changes is that selection: the
-        /// combo box's selection is cleared if the replaced distribution was the selected one.
-        /// </remarks>
-        private void RefreshDistributionCombobox(int replacedIndex)
-        {
-            if (DistributionCombobox.SelectedIndex == replacedIndex)
-            {
-                DistributionCombobox.SelectedIndex = -1;
-            }
-        }
 
         /// <summary>
         /// Clears validation errors from all parameters in the parameter list.

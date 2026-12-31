@@ -90,9 +90,6 @@ namespace GenericControls
             AddRemoveEnabledProperty.Changed.AddClassHandler<StringListPropertyControl>(AddRemoveEnabledChanged_Callback);
         }
 
-        /// <summary>
-        /// The grid's string column (upstream's <c>StringColumn</c>, named in XAML).
-        /// </summary>
         private DataGridColumn StringColumn => StringListDataGrid.Columns[0];
 
         /// <summary>
@@ -163,9 +160,8 @@ namespace GenericControls
         {
             this.StringListDataGrid.SelectedCells.Clear();
             int row = 0;
-            int column = this.StringListDataGrid.Columns.IndexOf(this.StringColumn);
             foreach (var item in this.StringListDataGrid.Items)
-                this.StringListDataGrid.SelectedCells.Add(new DataGridCellInfo(item, this.StringColumn, row++, column));
+                this.StringListDataGrid.SelectedCells.Add(new DataGridCellInfo(item, this.StringColumn, row++, 0));
         }
 
         /// <summary>
