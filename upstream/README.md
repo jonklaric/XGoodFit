@@ -49,9 +49,9 @@ Please cite the original projects when you use or describe this work:
   2.0.1 uses; the package records this commit. XGoodFit builds it from source instead of downloading
   the package (`Directory.Build.rsp` sets RMC-BestFit's own `UseLocalRmcNumerics` switch).
 - **HEC-DSS 7-JA-7** is the newest release. It builds with CMake and needs no Fortran. The .NET
-  wrapper (2.0.3) was written for the older 7-IU-6 library, and five of its native declarations no
-  longer match, so XGoodFit will compile the wrapper with a corrected copy of that one file. See the
-  Phase 0 findings in the [migration plan](../docs/migration-plan.md).
+  wrapper (2.0.3) was written for the older 7-IU-6 library, and six of its native declarations no
+  longer match, so XGoodFit compiles the wrapper with a corrected copy of that one file,
+  [`src/Hec.Dss/DssNative.cs`](../src/Hec.Dss/DssNative.cs).
 
 ## Not vendored
 
