@@ -30,11 +30,6 @@ namespace FrameworkUI
     /// <item><description>WPF's menus give every Separator item their separator style, subclasses too.
     /// Avalonia's type selectors match the exact type, so this is styled as a Separator
     /// (<see cref="StyleKeyOverride"/>).</description></item>
-    /// <item><description>Avalonia has no jump lists (WPF's Windows task bar lists): the jump list
-    /// methods are kept and do nothing.</description></item>
-    /// <item><description>The shell's file icon (shell32's SHGetFileInfo) is Windows-only, so the recent
-    /// files dialog shows the ApplicationImage resource, upstream's own fallback (migration plan
-    /// §2.3).</description></item>
     /// </list>
     /// </para>
     /// </remarks>

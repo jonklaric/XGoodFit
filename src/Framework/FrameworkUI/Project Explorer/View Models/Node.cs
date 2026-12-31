@@ -64,9 +64,7 @@ namespace FrameworkUI.ProjectExplorer
         /// </summary>
         /// <returns>The double-click time in milliseconds.</returns>
         /// <remarks>
-        /// XGoodFit port: the platform's double-click time, from Avalonia's platform settings, rather
-        /// than user32's GetDoubleClickTime, which is Windows-only. Without settings it is Windows'
-        /// default, 500 milliseconds.
+        /// XGoodFit port: from Avalonia's platform settings; without them, Windows' default of 500.
         /// </remarks>
         private static uint GetDoubleClickTime() =>
             (uint)(Application.Current?.PlatformSettings?.GetDoubleTapTime(PointerType.Mouse).TotalMilliseconds ?? 500d);
@@ -78,7 +76,6 @@ namespace FrameworkUI.ProjectExplorer
         /// <summary>
         /// Result of the last hit test operation.
         /// </summary>
-        /// <remarks>XGoodFit port: the visual hit (WPF's <c>HitTestResult.VisualHit</c>).</remarks>
         protected Visual? _hitTestResult;
 
         /// <summary>
@@ -158,8 +155,6 @@ namespace FrameworkUI.ProjectExplorer
 
             //{ StaticResource TreeViewItemStyle}
 
-            // XGoodFit port: WPF's Selected event is Avalonia's IsSelectedChanged for an item that became
-            // selected; both bubble from the item.
             AddHandler(SelectingItemsControl.IsSelectedChangedEvent, (sender, e) =>
             {
                 if (e.Source is TreeViewItem { IsSelected: true }) Me_Selected(sender!, e);
@@ -168,7 +163,6 @@ namespace FrameworkUI.ProjectExplorer
             this.AddPreviewMouseDoubleClickHandler(Me_PreviewMouseDoubleClick);
             this.AddPreviewMouseLeftButtonDownHandler(Me_PreviewMouseLeftButtonDown);
             this.AddPreviewMouseRightButtonDownHandler(Me_PreviewMouseRightButtonDown);
-            // XGoodFit port: also when handled; Avalonia handles the release when the context menu opens.
             AddHandler(PointerReleasedEvent, (sender, e) =>
             {
                 if (e.InitialPressMouseButton == MouseButton.Right) Me_MouseRightButtonUp(sender, e);
@@ -592,7 +586,6 @@ namespace FrameworkUI.ProjectExplorer
                 if (currentIndex != i)
                     ChildNodes.Move(currentIndex, i);
             }
-            // XGoodFit port: no Items.Refresh(); the items follow ChildNodes' moves.
             NodeSorted?.Invoke(this);
         }
 
@@ -910,8 +903,7 @@ namespace FrameworkUI.ProjectExplorer
                 ParentTreeView?.UpdateLayout();
 
                 // Next, simulate a key stroke to bring text box into focus.
-                // XGoodFit port: rather than simulating a key press through WPF's input manager, focus
-                // the rename text box's editor, which the key press did.
+                // XGoodFit port: focus the rename text box's editor directly, which the key press did.
                 _nodeHeader.RenameTextBox.GetLogicalDescendants().OfType<TextBox>().FirstOrDefault()?.Focus();
             }
             else

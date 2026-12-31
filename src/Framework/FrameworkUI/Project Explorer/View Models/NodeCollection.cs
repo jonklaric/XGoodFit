@@ -184,7 +184,6 @@ namespace FrameworkUI.ProjectExplorer
             {
                 Sort(ListSortDirection.Descending);
             }
-            // XGoodFit port: no Items.Refresh(); the items follow ChildNodes.
             RaiseNodeSorted(this);
             e.Handled = true;
         }
@@ -245,7 +244,6 @@ namespace FrameworkUI.ProjectExplorer
             node.ParentTreeView = ParentTreeView;
             if (index >= ChildNodes.Count) index = ChildNodes.Count;
             ChildNodes.Insert(index, node);
-            // XGoodFit port: no Items.Refresh(); the items follow ChildNodes.
             (ParentTreeView as ExplorerTreeView)?.ClearSelection();
             node.IsSelected = true;
             NodeAdded?.Invoke(node);
@@ -259,7 +257,6 @@ namespace FrameworkUI.ProjectExplorer
         {
             int index = ChildNodes.IndexOf(node);
             ChildNodes.Remove(node);
-            // XGoodFit port: no Items.Refresh(); the items follow ChildNodes.
             if (ChildNodes.Count > 0)
             {
                 if (ChildNodes.Count - 1 >= index)

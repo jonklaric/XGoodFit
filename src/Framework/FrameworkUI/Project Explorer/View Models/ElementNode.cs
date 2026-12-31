@@ -79,8 +79,6 @@ namespace FrameworkUI.ProjectExplorer
             _customContextItems.Add(_deleteMenuItem);
 
             this.AddPreviewMouseRightButtonDownHandler(Me_PreviewMouseRightButtonDown);
-            // XGoodFit port: WpfCompat's MouseDoubleClick, which also sees the presses the tree view item
-            // handles, as WPF's does.
             this.AddMouseDoubleClickHandler(Me_MouseDoubleClick);
             KeyDown += Me_KeyDown;
 
