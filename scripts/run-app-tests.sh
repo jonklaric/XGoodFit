@@ -90,12 +90,8 @@ for file in "$project"/XGoodFit/*Tests.cs "$project"/XGoodFit/*Captures.cs; do
 done
 
 # Upstream classes that need a process of their own:
-#  - PointEstimatorControlContractTests: its Bivariate row hits an upstream race. Switching the point
-#    estimator starts the reprocess on a worker, which enumerates the marginals' exact series, while the
-#    element's validation sorts those series in place on the UI thread (BivariateDistribution's
-#    GetEligibleExactData); the reprocess then throws and clears IsEstimated. After the other classes
-#    ran in the same process it failed in about a third of runs on two cores; on its own it passed 22 of
-#    22 here (with the thread pool capped at three workers, it still failed once in 10), but on Windows
+#  - PointEstimatorControlContractTests: its Bivariate row hits an upstream race between a reprocess on a worker
+#    and the element's validation. It fails most often after other classes in the same process, but on Windows
 #    CI's runner it failed in its own process too (2 of 2). Until the race is fixed it gets three
 #    attempts, and the summary names it when it passed only on a retry.
 #    See IssuesToRaise/RMC-BestFit-bivariate-point-estimator-race-clears-isestimated.md.
