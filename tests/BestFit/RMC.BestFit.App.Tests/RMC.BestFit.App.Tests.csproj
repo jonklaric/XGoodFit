@@ -41,6 +41,7 @@
     <Compile Include="$(RepositoryRoot)tests/Shared/CultureScope.cs" LinkBase="Shared" />
     <Compile Include="$(RepositoryRoot)tests/Shared/Screenshots.cs" LinkBase="Shared" />
     <Compile Include="$(RepositoryRoot)tests/Shared/WindowAnswers.cs" LinkBase="Shared" />
+    <Compile Include="$(RepositoryRoot)tests/Framework/OxyPlotControls.Tests/FakeFilePicker.cs" LinkBase="Shared" />
     <Using Include="XGoodFit.Testing" />
   </ItemGroup>
 

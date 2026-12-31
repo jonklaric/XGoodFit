@@ -7,8 +7,9 @@ Which test checks each checkable claim of the thirteen walkthroughs under
 **How the walkthrough tests work:** see the [porting guide, section 7](../porting-guide.md#7-tests-and-checks). Each
 walkthrough has a class, `tests/BestFit/RMC.BestFit.App.Tests/XGoodFit/Walkthrough<Name>Tests.cs`. The helpers are
 `WalkthroughTesting.cs` (the session, the explorer and panel captures, grids, rounding, figure data),
-`WalkthroughTimeSeriesTesting.cs`, `WalkthroughInputDataTesting.cs`, `WalkthroughBayesianTesting.cs` (MCMC reports,
-summary statistics, the "Saved diagnostics" tables) and `WalkthroughFilePicker.cs` (answers the open-file picker).
+`WalkthroughTimeSeriesTesting.cs`, `WalkthroughDownloadTestBase.cs` (the four download walkthroughs' common tests),
+`WalkthroughInputDataTesting.cs`, `WalkthroughBayesianTesting.cs` (MCMC reports, summary statistics, the "Saved
+diagnostics" tables) and OxyPlotControls.Tests' `FakeFilePicker.cs` (answers the open-file picker).
 
 **Categories.** `External` tests download from the live services and are left out of every run by default. On 2026-10-31
 they passed for USGS, NOAA and the Water Survey of Canada; the Bureau of Meteorology's API answered HTTP 500. `Large`

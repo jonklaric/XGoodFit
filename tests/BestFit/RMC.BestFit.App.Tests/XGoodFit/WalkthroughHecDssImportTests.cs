@@ -7,6 +7,7 @@ using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.VisualTree;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using OxyPlotControls.Tests;
 using RMC.BestFit.UI;
 using RMC_BestFit;
 using static RMC.BestFit.App.Tests.XGoodFit.WalkthroughTesting;
@@ -42,7 +43,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         // The main window keeps the storage provider it gets first: the picker goes in before it opens.
         private static WalkthroughSession Open()
         {
-            _ = WalkthroughFilePicker.Instance;
+            _ = FakeFilePicker.Instance;
             return Session.Open();
         }
 
@@ -125,7 +126,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                         Assert.AreEqual(0, session.Dialogs.Count, "no selector without a file");
 
                         // Step 3: browse to the supplied file.
-                        WalkthroughFilePicker.Instance.OpenPath = dss;
+                        FakeFilePicker.Instance.OpenPath = dss;
                         Click(Browse(properties.HECDSSFilename));
                         Assert.AreEqual(dss, Property(properties, "DSS Filename"), record.Element + ": the local file replaces the author's path");
 

@@ -1,4 +1,9 @@
+#nullable enable
+using System;
+using System.Collections.Generic;
+using System.IO;
 using System.Reflection;
+using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Platform;
@@ -8,8 +13,9 @@ namespace OxyPlotControls.Tests;
 
 /// <summary>
 /// Answers the file pickers behind WpfCompat's file dialogs, as a user would: in the save picker, types
-/// <see cref="SavePath"/> (or cancels when it's null) and picks <see cref="SaveType"/>. It records the options
-/// it was shown with, and returns what Avalonia's Linux pickers make of the name.
+/// <see cref="SavePath"/> (or cancels when it's null) and picks <see cref="SaveType"/>; in the open picker, browses
+/// to <see cref="OpenPath"/>. It records the options the save picker was shown with, and returns what Avalonia's
+/// Linux pickers make of the name.
 /// </summary>
 /// <remarks>
 /// A window's <c>StorageProvider</c> asks Avalonia's locator for an <see cref="IStorageProviderFactory"/>
@@ -51,6 +57,9 @@ internal sealed class FakeFilePicker : IStorageProviderFactory
     /// <summary>The file type picked in the next save picker, counting from 0.</summary>
     public int SaveType { get; set; }
 
+    /// <summary>The file the open pickers return; null cancels them.</summary>
+    public string? OpenPath { get; set; }
+
     /// <summary>The options the last save picker was shown with.</summary>
     public FilePickerSaveOptions? LastSaveOptions { get; private set; }
 
@@ -71,6 +80,9 @@ internal sealed class FakeFilePicker : IStorageProviderFactory
                 IStorageFile? file = SavePath == null ? null : File(WithExtension(SavePath, LastSaveOptions.DefaultExtension, type));
                 SavePath = null;
                 return Task.FromResult(new SaveFilePickerResult { File = file, SelectedFileType = type });
+            case "OpenFilePickerAsync":
+                IReadOnlyList<IStorageFile> files = OpenPath == null ? [] : [File(OpenPath)];
+                return Task.FromResult(files);
             case "TryGetFolderFromPathAsync":
             case "TryGetWellKnownFolderAsync":
                 return Task.FromResult<IStorageFolder?>(null);
@@ -87,7 +99,7 @@ internal sealed class FakeFilePicker : IStorageProviderFactory
             .GetMethod("NameWithExtension", BindingFlags.Static | BindingFlags.Public)!.Invoke(null, [path, defaultExtension, type])!;
 
     // A file that is only its path, which WpfCompat's dialogs read (TryGetLocalPath).
-    private static IStorageFile? File(string path)
+    private static IStorageFile File(string path)
     {
         var file = DispatchProxy.Create<IStorageFile, Proxy>();
         ((Proxy)(object)file).Handler = (method, _) => method.Name switch
