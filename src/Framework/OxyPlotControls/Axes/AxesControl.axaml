@@ -2,8 +2,7 @@
     XGoodFit port of upstream's Axes/AxesControl.xaml:
     - The resource dictionary is merged with a ResourceInclude; the Style bindings are Theme bindings
       (Avalonia's styles are ControlThemes).
-    - Avalonia has no DataTemplateSelector: GenericControls' ComboBoxItemTemplateSelector is a data
-      template that picks its template once it's shown, so it's the combo box's ItemTemplate.
+    - GenericControls' ComboBoxItemTemplateSelector is the combo box's ItemTemplate (see the class).
 -->
 <UserControl x:Class="OxyPlotControls.AxesControl" x:Name="Axes"
              xmlns="https://github.com/avaloniaui"

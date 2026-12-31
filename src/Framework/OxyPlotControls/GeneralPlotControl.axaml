@@ -1,12 +1,5 @@
 <!--
-    XGoodFit port of upstream's GeneralPlotControl.xaml:
-    - The resource dictionary is merged with a ResourceInclude; the expanders' Style bindings are Theme
-      bindings (Avalonia's styles are ControlThemes).
-    - The hidden dummy property control, which only measures the property column, is Opacity="0"
-      without hit testing, as WPF's Visibility="Hidden".
-    - Converters of two-way bindings are wrapped in WpfCompat's TwoWayConverter, one per binding
-      (x:Shared="False"): Avalonia's bindings write back the value they show, so a converter that
-      shows a default (a NaN font size as 12, an automatic line style as solid) would change the plot.
+    XGoodFit port of upstream's GeneralPlotControl.xaml, with the changes noted in Series/BarSeriesControl.axaml.
 -->
 <UserControl x:Class="OxyPlotControls.GeneralPlotControl" x:Name="GeneralPlotProperties"
              xmlns="https://github.com/avaloniaui"
