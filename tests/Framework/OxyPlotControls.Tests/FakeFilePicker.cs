@@ -45,7 +45,7 @@ internal sealed class FakeFilePicker : IStorageProviderFactory
         }
     }
 
-    /// <summary>The path typed in the next save picker; null cancels it.</summary>
+    /// <summary>The path typed in the next save picker; null cancels it, and the ones after it are cancelled.</summary>
     public string? SavePath { get; set; }
 
     /// <summary>The file type picked in the next save picker, counting from 0.</summary>
@@ -69,6 +69,7 @@ internal sealed class FakeFilePicker : IStorageProviderFactory
                 LastSaveOptions = (FilePickerSaveOptions)args[0]!;
                 FilePickerFileType type = LastSaveOptions.FileTypeChoices![SaveType];
                 IStorageFile? file = SavePath == null ? null : File(WithExtension(SavePath, LastSaveOptions.DefaultExtension, type));
+                SavePath = null;
                 return Task.FromResult(new SaveFilePickerResult { File = file, SelectedFileType = type });
             case "TryGetFolderFromPathAsync":
             case "TryGetWellKnownFolderAsync":

@@ -97,7 +97,7 @@ public sealed class WindowingTests
 
         public string? Extension => DefaultExtension();
 
-        protected override Task<string[]> PickAsync(IStorageProvider storage) => Task.FromResult(Array.Empty<string>());
+        protected override Task<string[]> PickAsync(Window owner) => Task.FromResult(Array.Empty<string>());
     }
 
     [TestMethod]

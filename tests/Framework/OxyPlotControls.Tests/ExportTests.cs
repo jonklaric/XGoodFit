@@ -38,6 +38,7 @@ public sealed class ExportTests
             Button saveAs = dialog.FindControl<Button>("SaveAsButton")!;
             saveAs.Focus();
             RaiseClick(saveAs);
+            dialog.Close(); // still open when the picker was cancelled
         });
         Click(window, toolbar.SaveImageButton);
         return (messages, picker.LastSaveOptions?.SuggestedFileName);
@@ -135,6 +136,37 @@ public sealed class ExportTests
 
             Assert.AreEqual(0, messages.Count, string.Join(Environment.NewLine, messages));
             Assert.AreEqual(expected, string.Join(", ", Directory.GetFiles(Path.GetDirectoryName(path)!).Select(Path.GetFileName)));
+            window.Close();
+        });
+    }
+
+    [TestMethod]
+    public void SaveImage_AsksBeforeItReplacesAFile_WhoseExtensionWasntTyped()
+    {
+        if (!OperatingSystem.IsLinux())
+        {
+            Assert.Inconclusive("The dialogs of Windows and macOS add the extension, and ask, themselves.");
+        }
+        HeadlessSession.Run(() =>
+        {
+            var (window, _, toolbar, _) = ShowDemo();
+            string other = TempFile("Other.png"), typed = Path.ChangeExtension(other, null);
+            File.WriteAllText(other, "another file");
+
+            var (messages, suggested) = SaveImage(window, toolbar, typed, sizeIndex: 0, reportTheme: false);
+
+            Assert.AreEqual("Other.png already exists.\nDo you want to replace it?", string.Join(" / ", messages));
+            Assert.AreEqual("another file", File.ReadAllText(other), "the answer wasn't Yes");
+            Assert.AreEqual("Other.png", suggested, "the picker opens again, with the whole name");
+
+            using (WhenOpened<GenericControls.MessageBoxWindow>(box => RaiseClick(box.FindControl<StackPanel>("ButtonPanel")!.Children.OfType<Button>().First())))
+            {
+                SaveImage(window, toolbar, typed, sizeIndex: 0, reportTheme: false);
+            }
+            using (new Bitmap(other)) { }
+
+            (messages, _) = SaveImage(window, toolbar, other, sizeIndex: 0, reportTheme: false);
+            Assert.AreEqual(0, messages.Count, "the picker has asked about a name typed with its extension");
             window.Close();
         });
     }
