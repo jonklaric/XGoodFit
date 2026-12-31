@@ -83,7 +83,7 @@ public enum AnalysisStatus
     /// <summary>The project holds it unestimated, so there is nothing to compare: listed, not run.</summary>
     NotEstimated,
 
-    /// <summary>Not run, for the reason given (too long, or not runnable headlessly).</summary>
+    /// <summary>Cancelled: its rerun took longer than the time limit.</summary>
     Skipped,
 
     /// <summary>Its rerun threw, or ended unestimated.</summary>

@@ -133,13 +133,6 @@ public static class Runner
                     Console.WriteLine($"{name} | {element.Name}: not estimated in the project");
                     continue;
                 }
-                if (Skips.Reason(name, element.Name) is string skip)
-                {
-                    records.Add(new AnalysisRecord(name, collection, element.Name, kind, before.Method, AnalysisStatus.Skipped, skip, null,
-                        Values(before, null)));
-                    Console.WriteLine($"{name} | {element.Name}: skipped, {skip}");
-                    continue;
-                }
 
                 var clock = Stopwatch.StartNew();
                 string? problem = await Estimate(element, limit);

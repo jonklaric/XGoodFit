@@ -41,7 +41,7 @@
 
   <ItemGroup>
     <Compile Include="../../tests/BestFit/RMC.BestFit.FileCompat.Tests/Shared/*.cs" LinkBase="Shared" />
-    <Compile Include="../Reproducibility/Records.cs;../Reproducibility/Classes.cs;../Reproducibility/Extract.cs;../Reproducibility/Runner.cs;../Reproducibility/Skips.cs"
+    <Compile Include="../Reproducibility/Records.cs;../Reproducibility/Classes.cs;../Reproducibility/Extract.cs;../Reproducibility/Runner.cs"
              LinkBase="Reproducibility" />
   </ItemGroup>
 

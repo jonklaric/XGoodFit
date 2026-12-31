@@ -223,28 +223,22 @@ public sealed class Report
 
         var all = rows.SelectMany(r => r.All().Select(x => (Row: r, x.What, x.Comparison))).ToList();
 
-        md.AppendLine("### Largest differences in deterministic values");
-        md.AppendLine();
-        md.AppendLine("Values that only rounding should move: closed-form results, and fitting analyses' log-likelihoods (AIC, BIC).");
-        md.AppendLine();
-        var deterministic = all.Where(x => x.Comparison.LargestEstimate != null)
-            .OrderByDescending(x => x.Comparison.MaxEstimateRelative).Take(NotableCount).ToList();
-        if (deterministic.Count == 0) md.AppendLine("None: every deterministic value is identical.");
-        foreach (var (row, what, c) in deterministic)
-            md.AppendLine(Line(row, what, c.LargestEstimate!));
-        md.AppendLine();
-
-        md.AppendLine("### Largest differences in values an optimizer located");
-        md.AppendLine();
-        md.AppendLine("Bulletin 17C's GMM fits, their curves and statistics: within the optimizer's tolerance, they may differ up to " +
-            $"{Classes.OptimizerBound:0e0}.");
-        md.AppendLine();
-        var optimizer = all.Where(x => x.Comparison.LargestOptimizer != null)
-            .OrderByDescending(x => x.Comparison.LargestOptimizer!.Relative).Take(NotableCount).ToList();
-        if (optimizer.Count == 0) md.AppendLine("None: every such value is identical.");
-        foreach (var (row, what, c) in optimizer)
-            md.AppendLine(Line(row, what, c.LargestOptimizer!));
-        md.AppendLine();
+        void AppendLargest(string title, string text, string none, Func<Comparison, Difference?> pick)
+        {
+            md.AppendLine($"### {title}").AppendLine().AppendLine(text).AppendLine();
+            var largest = all.Where(x => pick(x.Comparison) != null)
+                .OrderByDescending(x => pick(x.Comparison)!.Relative).Take(NotableCount).ToList();
+            if (largest.Count == 0) md.AppendLine(none);
+            foreach (var (row, what, c) in largest)
+                md.AppendLine(Line(row, what, pick(c)!));
+            md.AppendLine();
+        }
+        AppendLargest("Largest differences in deterministic values",
+            "Values that only rounding should move: closed-form results, and fitting analyses' log-likelihoods (AIC, BIC).",
+            "None: every deterministic value is identical.", c => c.LargestEstimate);
+        AppendLargest("Largest differences in values an optimizer located",
+            $"Bulletin 17C's GMM fits, their curves and statistics: within the optimizer's tolerance, they may differ up to {Classes.OptimizerBound:0e0}.",
+            "None: every such value is identical.", c => c.LargestOptimizer);
 
         foreach (var (cls, title) in new[]
         {
@@ -387,14 +381,8 @@ public sealed class Report
 
     private static string Minutes(double seconds) => TimeSpan.FromSeconds(seconds).ToString(@"h\:mm\:ss", CultureInfo.InvariantCulture);
 
-    private sealed class AnalysisRow(string key, string example, string name, string kind, string method, Dictionary<string, AnalysisRecord> records)
+    private sealed record AnalysisRow(string Key, string Example, string Name, string Kind, string Method, Dictionary<string, AnalysisRecord> Records)
     {
-        public string Key { get; } = key;
-        public string Example { get; } = example;
-        public string Name { get; } = name;
-        public string Kind { get; } = kind;
-        public string Method { get; } = method;
-        public Dictionary<string, AnalysisRecord> Records { get; } = records;
         public Dictionary<string, Comparison> VsSaved { get; } = new();
         public Dictionary<string, string> Known { get; } = new();
         public Dictionary<string, Comparison> VsBaseline { get; } = new();

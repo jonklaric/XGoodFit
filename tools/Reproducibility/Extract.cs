@@ -61,12 +61,11 @@ public static class Extract
                 B17C(b17c, values);
                 break;
             case IAnalysisElement analysis:
-                bool sampled = Sampled(analysis.BayesianAnalysis);
+                // Every analysis kind but Bulletin 17C and fitting estimates by MCMC.
                 method = Bayesian(analysis.BayesianAnalysis);
-                ValueRole role = sampled ? MC : E;
                 if (analysis is IUnivariate univariate)
-                    PointEstimate(univariate, role, values);
-                Curves(analysis, analysis.AnalysisResults, role, MC, values);
+                    PointEstimate(univariate, MC, values);
+                Curves(analysis, analysis.AnalysisResults, MC, MC, values);
                 Mcmc(analysis.BayesianAnalysis, values);
                 break;
             default:
@@ -75,14 +74,9 @@ public static class Extract
         return new Extracted(method, values);
     }
 
-    // Whether the analysis's results come from its MCMC sampler: every analysis kind but B17C and fitting estimates by MCMC
-    // (RMC.BestFit's model analyses call BayesianAnalysis.Estimate), so this is true unless it holds no sample.
-    private static bool Sampled(BayesianAnalysis? bayesian) => bayesian != null;
-
-    private static string Bayesian(BayesianAnalysis? bayesian) => bayesian == null
-        ? "no sampler"
-        : $"{bayesian.Type}, seed {bayesian.PRNGSeed}, {bayesian.NumberOfChains} chains, {bayesian.WarmupIterations}+{bayesian.Iterations} iterations, " +
-          $"thinning {bayesian.ThinningInterval}, {bayesian.OutputLength} output, {bayesian.PointEstimator}";
+    private static string Bayesian(BayesianAnalysis bayesian) =>
+        $"{bayesian.Type}, seed {bayesian.PRNGSeed}, {bayesian.NumberOfChains} chains, {bayesian.WarmupIterations}+{bayesian.Iterations} iterations, " +
+        $"thinning {bayesian.ThinningInterval}, {bayesian.OutputLength} output, {bayesian.PointEstimator}";
 
     // A fitting analysis maximizes each likelihood by differential evolution (RMC.BestFit's FittingAnalysis), a random
     // search seeded with 12345 that stops once its population's log-likelihoods agree to 1e-8 (Numerics' default

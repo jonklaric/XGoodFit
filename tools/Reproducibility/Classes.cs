@@ -124,17 +124,10 @@ public sealed record Difference(string Name, double? Left, double? Right, double
 /// <param name="Largest">The farthest apart of all its values, or null if all are identical.</param>
 /// <param name="LargestEstimate">The farthest apart of its deterministic values, or null if all are identical (leaving out those since saved).</param>
 /// <param name="LargestOptimizer">The farthest apart of the values an optimizer located, or null if all are identical (leaving out those since saved).</param>
-/// <param name="Counts">How many values fall in each class.</param>
 /// <param name="Unexplained">The values classed unexplained.</param>
 public sealed record Comparison(ValueClass Class, Difference? Worst, Difference? Largest, Difference? LargestEstimate,
-    Difference? LargestOptimizer, IReadOnlyDictionary<ValueClass, int> Counts, IReadOnlyList<Difference> Unexplained)
+    Difference? LargestOptimizer, IReadOnlyList<Difference> Unexplained)
 {
-    /// <summary>The largest relative difference among its values.</summary>
-    public double MaxRelative => Largest?.Relative ?? 0;
-
-    /// <summary>The largest relative difference among its deterministic values (not an optimizer's or Monte Carlo).</summary>
-    public double MaxEstimateRelative => LargestEstimate?.Relative ?? 0;
-
     /// <summary>Compares two sides of the same analysis's values, matched by name.</summary>
     /// <param name="left">One side's values.</param>
     /// <param name="right">The other side's values.</param>
@@ -145,7 +138,6 @@ public sealed record Comparison(ValueClass Class, Difference? Worst, Difference?
         foreach (Value value in right) rightByName[value.Name] = value;
         var leftNames = new HashSet<string>(left.Select(v => v.Name), StringComparer.Ordinal);
 
-        var counts = Enum.GetValues<ValueClass>().ToDictionary(c => c, _ => 0);
         var differences = new List<(Difference Difference, ValueRole Role)>();
         foreach (Value a in left)
             differences.Add(Compare(a.Name, a.Role, a.Number, rightByName.GetValueOrDefault(a.Name)?.Number,
@@ -156,7 +148,6 @@ public sealed record Comparison(ValueClass Class, Difference? Worst, Difference?
             for (int i = 0; i < differences.Count; i++)
                 if (differences[i].Difference.Class == ValueClass.Unexplained && explain(differences[i].Difference) is ValueClass explained)
                     differences[i] = (differences[i].Difference with { Class = explained }, differences[i].Role);
-        foreach (var (difference, _) in differences) counts[difference.Class]++;
 
         ValueClass worst = differences.Select(d => d.Difference.Class).DefaultIfEmpty(ValueClass.Identical).Max();
         Difference? Farthest(IEnumerable<Difference> candidates) =>
@@ -166,7 +157,6 @@ public sealed record Comparison(ValueClass Class, Difference? Worst, Difference?
             Farthest(differences.Select(d => d.Difference)),
             Farthest(differences.Where(d => d.Role == ValueRole.Estimate && d.Difference.Class != ValueClass.SinceSaved).Select(d => d.Difference)),
             Farthest(differences.Where(d => d.Role == ValueRole.Optimizer && d.Difference.Class != ValueClass.SinceSaved).Select(d => d.Difference)),
-            counts,
             differences.Select(d => d.Difference).Where(d => d.Class == ValueClass.Unexplained).OrderByDescending(d => d.Relative).ToList());
     }
 
