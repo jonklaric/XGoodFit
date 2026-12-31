@@ -13,8 +13,6 @@ on:
     inputs:
       only:
         description: 'Re-estimate only the analyses whose "<example path> | <analysis name>" contains this (empty: all)'
-        required: false
-        default: ''
   schedule:
     # Mondays, 04:23 UTC.
     - cron: '23 4 * * 1'
@@ -24,12 +22,10 @@ permissions:
 
 concurrency:
   group: reproducibility-${{ github.ref }}
-  cancel-in-progress: false
 
 env:
   DOTNET_NOLOGO: true
   DOTNET_CLI_TELEMETRY_OPTOUT: true
-  VSTEST_CONNECTION_TIMEOUT: '600'
 
 jobs:
   # Each OS's rerun in two parts of about equal length (on a 16-thread laptop the whole took 12 minutes): the
@@ -54,8 +50,6 @@ jobs:
       - uses: actions/checkout@v7
 
       - uses: actions/setup-dotnet@v6
-        with:
-          dotnet-version: '10.0.x'
 
       # No HEC-DSS natives: estimating never reads a DSS file (only a time series' import does).
       - name: Fetch sample data
@@ -107,8 +101,6 @@ jobs:
       - uses: actions/checkout@v7
 
       - uses: actions/setup-dotnet@v6
-        with:
-          dotnet-version: '10.0.x'
 
       - name: Fetch sample data
         shell: bash
@@ -153,8 +145,6 @@ jobs:
       - uses: actions/checkout@v7
 
       - uses: actions/setup-dotnet@v6
-        with:
-          dotnet-version: '10.0.x'
 
       - uses: actions/download-artifact@v8
         with:
@@ -213,8 +203,6 @@ jobs:
       - uses: actions/checkout@v7
 
       - uses: actions/setup-dotnet@v6
-        with:
-          dotnet-version: '10.0.x'
 
       - name: Upstream verification suite
         shell: bash
