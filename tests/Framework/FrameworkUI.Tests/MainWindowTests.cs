@@ -7,6 +7,7 @@ using Avalonia.Media;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Dock.Avalonia.Controls;
+using FrameworkInterfaces;
 using FrameworkUI.MessageWindow;
 using FrameworkUI.ProjectExplorer;
 using GenericControls;
@@ -456,6 +457,44 @@ public sealed class MainWindowTests
                 Assert.AreEqual(340d, explorerGroup.DockWidth.Value, "and the panes at its sizes");
                 Assert.IsInstanceOfType(Anchorable(window, ShellPublicVariables.ProjectExplorerContentID).Content, typeof(ProjectExplorerTreeView),
                     "the shell's panes keep their content");
+            }
+            finally
+            {
+                Shell.Close(window);
+            }
+        });
+    }
+
+    [TestMethod]
+    public void WindowMenu_ActivatesARestoredDocument()
+    {
+        HeadlessSession.Run(() =>
+        {
+            ThemeManager.SetTheme(ThemeColor.Light);
+            Shell.UseTemporaryFolder();
+            var project = ExplorerTests.SampleProject();
+            var series = project.Collection("Time Series Data");
+            var (window, controller) = Shell.Open(project);
+            window.DoubleClick(ElementNode.FindElementNode(series[0], controller)!.NodeHeader);
+            window.DoubleClick(ElementNode.FindElementNode(series[1], controller)!.NodeHeader);
+            window.Close();
+            Dispatcher.UIThread.RunJobs();
+            (window, controller) = Shell.Open(project);
+            try
+            {
+                var other = Documents(window).Single(d => !d.IsSelected);
+                window.WindowMenuItem.IsSubMenuOpen = true;
+                TestInput.Frame();
+                window.WindowMenuItem.Items.OfType<MenuItem>().Single(m => m.Header is string h && h.EndsWith(" " + other.Title, StringComparison.Ordinal))
+                    .RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+                window.WindowMenuItem.IsSubMenuOpen = false;
+                TestInput.Frame();
+
+                Assert.IsTrue(other.IsSelected, "the Window menu shows the document");
+                Assert.IsTrue(other.IsActive, "and makes it the active one, which Undo acts on");
+                IElement element = ((TestDocument)other.Content!).Element;
+                Assert.AreSame(element, (Anchorable(window, ShellPublicVariables.PropertiesWindowContentID).Content as TestProperties)?.Element, "with its properties");
+                Assert.IsTrue(ElementNode.FindElementNode(element, controller)!.IsSelected, "and its node selected");
             }
             finally
             {

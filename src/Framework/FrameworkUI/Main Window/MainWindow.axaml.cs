@@ -816,6 +816,8 @@ namespace FrameworkUI
                 // 
                 e.Model.IconSource = ResolveElementIcon(element);
                 e.Model.IsActiveChanged += Document_IsActiveChanged;
+                // XGoodFit port: activates the document when it's selected, as WPF AvalonDock's document pane does.
+                e.Model.IsSelectedChanged += Document_IsSelectedChanged;
                 e.Model.Closing += Document_Closing;
                 //
                 if (e.Model.IsSelected == true)
