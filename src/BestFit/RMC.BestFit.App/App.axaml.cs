@@ -158,6 +158,14 @@ namespace RMC_BestFit
         {
             string fullFileName = request.Paths.LastOrDefault(path => path.EndsWith(FrameworkUI.ShellPublicVariables.SoftwareExtension, StringComparison.OrdinalIgnoreCase));
             if (fullFileName == null) return;
+            // macOS opens files in the running application, where Windows starts another copy. A run works on the
+            // open project, and so may what a dialog was opened for.
+            if (FrameworkUI.ShellPublicVariables.SimulationInProgress || FrameworkUI.ShellPublicVariables.CompactionInProgress || Modal.IsWaiting)
+            {
+                GenericControls.MessageBox.Show($"'{Path.GetFileName(fullFileName)}' can't be opened while an analysis is running or a dialog is open.",
+                    "Open Project", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
             mainWindow.OpenRecentProject(fullFileName, request.Source == FileOpenSource.CommandLine);
         }
 

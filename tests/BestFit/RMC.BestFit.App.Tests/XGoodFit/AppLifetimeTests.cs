@@ -3,6 +3,7 @@ using System.Data.SQLite;
 using System.IO;
 using System.Linq;
 using System.Reflection;
+using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
@@ -11,6 +12,7 @@ using FrameworkUI;
 using GenericControls;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using RMC.BestFit.UI;
+using WpfCompat;
 using XGoodFit.Platform;
 
 namespace RMC.BestFit.App.Tests.XGoodFit
@@ -95,6 +97,59 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             BestFitProject project = BestFitProject.GetInstance();
             Assert.AreEqual(file, project.FullFileName);
             Assert.AreNotEqual(0, project.ElementCollections.Sum(collection => collection.Count));
+        });
+
+        [TestMethod]
+        public void AFileFromFinder_DuringARunOrADialog_LeavesTheProjectOpen() => Run(lifetime =>
+        {
+            var (window, _, project) = BestFitShell.Open(BestFitShell.Example("manual-entry-example"));
+            lifetime.MainWindow = window;
+            string open = project.FullFileName;
+            var finder = new FileOpenEventArgs([Copy("usgs-peak-download-example")], FileOpenSource.Activation);
+            int told = 0;
+            void Refused(string during)
+            {
+                using (BestFitShell.WhenOpened<MessageBoxWindow>(message =>
+                {
+                    told++;
+                    BestFitShell.ClickButton(message, "OK");
+                }))
+                {
+                    RMC_BestFit.App.OpenFiles(window, finder);
+                }
+                Assert.AreEqual(open, project.FullFileName, during);
+            }
+
+            ShellPublicVariables.SimulationInProgress = true;
+            try
+            {
+                Refused("a run");
+            }
+            finally
+            {
+                ShellPublicVariables.SimulationInProgress = false;
+            }
+
+            var dialog = new Window();
+            Dispatcher.UIThread.Post(() =>
+            {
+                Refused("a dialog");
+                dialog.Close();
+            }, DispatcherPriority.Background);
+            dialog.ShowDialog();
+
+            // The operating system's file dialog isn't one of the application's windows.
+            var fileDialog = new TaskCompletionSource<string[]>();
+            Dispatcher.UIThread.Post(() =>
+            {
+                Refused("a file dialog");
+                fileDialog.SetResult([]);
+            }, DispatcherPriority.Background);
+            Modal.Wait(fileDialog.Task);
+
+            Assert.AreEqual(3, told);
+            RMC_BestFit.App.OpenFiles(window, finder);
+            Assert.AreEqual(finder.Paths[0], project.FullFileName, "it opens once nothing else goes on");
         });
 
         private static string Copy(string example)

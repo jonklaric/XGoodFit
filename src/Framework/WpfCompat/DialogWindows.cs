@@ -108,7 +108,7 @@ public static class DialogWindows
             {
                 window.Show();
             }
-            Dispatcher.UIThread.PushFrame(frame);
+            Modal.PushFrame(frame);
         }
         finally
         {

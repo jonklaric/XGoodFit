@@ -17,6 +17,11 @@ namespace WpfCompat;
 /// </remarks>
 public static class Modal
 {
+    private static int s_waiting;
+
+    /// <summary>Whether something waits for the user: a dialog, a message box or a file dialog is open.</summary>
+    public static bool IsWaiting => s_waiting > 0;
+
     /// <summary>
     /// Waits for <paramref name="task"/>, keeping the user interface responsive, and returns its result, or the
     /// default if the application ends first: its shutdown ends the frame, and the task may never finish.
@@ -60,6 +65,20 @@ public static class Modal
         }
         var frame = new DispatcherFrame();
         task.ContinueWith(_ => Dispatcher.UIThread.Post(() => frame.Continue = false), TaskScheduler.Default);
-        Dispatcher.UIThread.PushFrame(frame);
+        PushFrame(frame);
+    }
+
+    /// <summary>Runs <paramref name="frame"/> while something waits for the user (<see cref="IsWaiting"/>).</summary>
+    internal static void PushFrame(DispatcherFrame frame)
+    {
+        s_waiting++;
+        try
+        {
+            Dispatcher.UIThread.PushFrame(frame);
+        }
+        finally
+        {
+            s_waiting--;
+        }
     }
 }
