@@ -100,13 +100,10 @@ The third-party issue was checked against [wieslawsoltes/Dock](https://github.co
 | TabControl Bottom/Right placement overlaps the content | [WPF-Framework-tabcontrol-bottom-right-placement-overlaps-content.md](WPF-Framework-tabcontrol-bottom-right-placement-overlaps-content.md) | user interface | low | Read |
 | Axis Minimum/Maximum raise no PropertyChanged (no undo) | [WPF-Framework-axis-minimum-maximum-raise-no-propertychanged.md](WPF-Framework-axis-minimum-maximum-raise-no-propertychanged.md) | bug | low | Read |
 | Annotation selector never shows its "Add … Annotation" options | [WPF-Framework-annotation-selector-add-options-never-shown.md](WPF-Framework-annotation-selector-add-options-never-shown.md) | bug | low | Read |
-| Bar series settings don't restore the label font | [WPF-Framework-bar-series-font-not-restored.md](WPF-Framework-bar-series-font-not-restored.md) | bug | low | Read |
 | Opening a project saved with both explorer layouts leaks the layout that isn't shown (also affects RMC-BestFit) | [WPF-Framework-explorer-keeps-unshown-layout-subscribed.md](WPF-Framework-explorer-keeps-unshown-layout-subscribed.md) | bug (memory leak) | low | Read; fixed and tested in XGoodFit's port |
 | OxyPlotToolbar never detaches its annotation handlers, so a plot keeps every toolbar (and view) that showed it alive (also affects RMC-BestFit) | [WPF-Framework-oxyplottoolbar-annotation-handlers-keep-views-alive.md](WPF-Framework-oxyplottoolbar-annotation-handlers-keep-views-alive.md) | bug (memory leak) | low | Read; seen in XGoodFit's memory checks |
 | OxyPlot.Tests pass only on en-US Windows | [WPF-Framework-oxyplot-tests-need-en-us-windows.md](WPF-Framework-oxyplot-tests-need-en-us-windows.md) | test reliability | low | Read; failures seen on en-AU |
-| Cleanup checklist: unused code, styles that never apply, dangling resources (13 items) | [WPF-Framework-cleanup-unused-code-and-dangling-resources.md](WPF-Framework-cleanup-unused-code-and-dangling-resources.md) | bug (cleanup) | low | Read |
-
-The cleanup checklist covers: implicit NameDialog/MessageBoxWindow styles that never apply; the `PDF` image and `RecentProjects` icon that resolve to nothing; three icons missing `x:Shared="False"`; `BooleanToBrushConverter.ConvertBack`; StringListPropertyControl's `// Exit Sub`; the unused italic-for-NaN converter; the uncertain table's bindings to missing columns; UtilityFunctions' unused MenuItem helpers; `OptionsDialog_Closing`; GenericSeriesControl's dead `PlotChanged`; the demo's `ExportMenuItem_Click`; and 35 unused DatabaseControls images.
+| Cleanup checklist: unused code, styles that never apply, dangling resources (14 items) | [WPF-Framework-cleanup-unused-code-and-dangling-resources.md](WPF-Framework-cleanup-unused-code-and-dangling-resources.md) | bug (cleanup) | low | Read |
 
 ### USACE-RMC/Numerics
 
