@@ -2,9 +2,15 @@ using System.Collections.Generic;
 using System.Linq;
 using FrameworkInterfaces;
 using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Headless;
+using Avalonia.Input;
+using Avalonia.VisualTree;
 using FrameworkUI;
 using FrameworkUI.ProjectExplorer;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using OxyPlot.Wpf;
+using OxyPlotControls;
 using RMC.BestFit.UI;
 using RMC_BestFit;
 using WpfCompat;
@@ -33,6 +39,20 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                 for (int opened = 0; opened < 2; opened++)
                     ShowAndClose(window, node, element);
             Assert.IsFalse(project.IsDirty, "the project is unchanged");
+
+            // Format Axis shows a diagnostic plot's properties too, once its menu has closed. (As upstream, showing an
+            // axis without a number format gives it an empty one, a change.)
+            window.DoubleClick(ElementNode.FindElementNode(univariate, node).NodeHeader);
+            UnivariateAnalysisTesting.Select(Shown<UnivariateAnalysisControl>(window).KernelDensityTabItem);
+            Plot density = univariate.BayesianPlots.KernelDensityPlot;
+            OxyPlot.OxyRect area = density.ActualModel.PlotArea;
+            Point leftAxis = density.TranslatePoint(new Point(area.Left - 12, area.Center.Y), window).Value;
+            window.MouseDown(leftAxis, MouseButton.Right);
+            window.MouseUp(leftAxis, MouseButton.Right);
+            BestFitShell.Frame();
+            ContextMenu menu = window.GetVisualDescendants().OfType<ContextMenu>().Single(m => m.IsOpen);
+            window.Click(menu.Items.OfType<MenuItem>().Single(m => (string)m.Header == "Format Axis: Density"));
+            Assert.AreSame(density, Shown<OxyPlotPropertiesControl>(window).Plot);
         });
 
         [TestMethod]
