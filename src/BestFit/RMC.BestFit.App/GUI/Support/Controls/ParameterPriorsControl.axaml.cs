@@ -224,14 +224,8 @@ namespace RMC_BestFit
 
         }
 
-        /// <summary>
-        /// XGoodFit port: upstream's ParameterNameColumn, the grid's first column (Avalonia's XAML can't name a column).
-        /// </summary>
+        // XGoodFit port: upstream's named grid columns that the code uses, which Avalonia's XAML can't name.
         private DataGridColumn ParameterNameColumn => PriorDistributionsDataGrid.Columns[0];
-
-        /// <summary>
-        /// XGoodFit port: upstream's ParameterDistributionColumn, the grid's second column (Avalonia's XAML can't name a column).
-        /// </summary>
         private DataGridColumn ParameterDistributionColumn => PriorDistributionsDataGrid.Columns[1];
 
         /// <summary>

@@ -829,10 +829,7 @@ namespace RMC_BestFit
             WeightColumn.CellTheme = weightStyle;
         }
 
-        /// <summary>
-        /// XGoodFit port: upstream's WeightColumn, the analyses grid's second column (Avalonia's XAML can't name a
-        /// column).
-        /// </summary>
+        // XGoodFit port: upstream's named grid column, which Avalonia's XAML can't name.
         private DataGridTextColumn WeightColumn => (DataGridTextColumn)CompositeFunctionDataGrid.Columns[1];
 
         /// <summary>

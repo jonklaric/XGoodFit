@@ -98,25 +98,10 @@ namespace RMC_BestFit
         /// </summary>
         public bool SimpleView { get; set; } = false;
 
-        /// <summary>
-        /// XGoodFit port: upstream's GelmanRubinColumn, the statistics grid's first column (Avalonia's XAML
-        /// can't name a column).
-        /// </summary>
+        // XGoodFit port: upstream's named grid columns that the code uses, which Avalonia's XAML can't name.
         private DataGridColumn GelmanRubinColumn => KDEDataGrid.Columns[0];
-
-        /// <summary>
-        /// XGoodFit port: upstream's ESSColumn, the statistics grid's second column.
-        /// </summary>
         private DataGridColumn ESSColumn => KDEDataGrid.Columns[1];
-
-        /// <summary>
-        /// XGoodFit port: upstream's Percentile1Column, the statistics grid's fifth column.
-        /// </summary>
         private DataGridColumn Percentile1Column => KDEDataGrid.Columns[4];
-
-        /// <summary>
-        /// XGoodFit port: upstream's Percentile3Column, the statistics grid's seventh column.
-        /// </summary>
         private DataGridColumn Percentile3Column => KDEDataGrid.Columns[6];
 
         /// <summary>

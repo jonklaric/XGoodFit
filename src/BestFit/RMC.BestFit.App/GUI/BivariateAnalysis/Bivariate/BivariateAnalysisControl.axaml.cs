@@ -146,40 +146,13 @@ namespace RMC_BestFit
         /// </summary>
         private Plot CopulaPlot => Element?.CopulaPlot;
 
-        /// <summary>
-        /// XGoodFit port: upstream's XColumn, the frequency curve table's first column (Avalonia's XAML can't
-        /// name a column).
-        /// </summary>
+        // XGoodFit port: upstream's named grid columns that the code uses, which Avalonia's XAML can't name.
         private DataGridTextColumn XColumn => (DataGridTextColumn)FrequencyCurveTable.Columns[0];
-
-        /// <summary>
-        /// XGoodFit port: upstream's YColumn, the frequency curve table's second column.
-        /// </summary>
         private DataGridTextColumn YColumn => (DataGridTextColumn)FrequencyCurveTable.Columns[1];
-
-        /// <summary>
-        /// XGoodFit port: upstream's UpperColumn, the frequency curve table's third column.
-        /// </summary>
         private DataGridTextColumn UpperColumn => (DataGridTextColumn)FrequencyCurveTable.Columns[2];
-
-        /// <summary>
-        /// XGoodFit port: upstream's LowerColumn, the frequency curve table's fourth column.
-        /// </summary>
         private DataGridTextColumn LowerColumn => (DataGridTextColumn)FrequencyCurveTable.Columns[3];
-
-        /// <summary>
-        /// XGoodFit port: upstream's PredictiveColumn, the frequency curve table's fifth column.
-        /// </summary>
         private DataGridTextColumn PredictiveColumn => (DataGridTextColumn)FrequencyCurveTable.Columns[4];
-
-        /// <summary>
-        /// XGoodFit port: upstream's ModeColumn, the frequency curve table's sixth column.
-        /// </summary>
         private DataGridTextColumn ModeColumn => (DataGridTextColumn)FrequencyCurveTable.Columns[5];
-
-        /// <summary>
-        /// XGoodFit port: upstream's StatValueColumn, the summary statistics table's second column.
-        /// </summary>
         private DataGridTextColumn StatValueColumn => (DataGridTextColumn)SummaryStatisticsTable.Columns[1];
 
         /// <summary>

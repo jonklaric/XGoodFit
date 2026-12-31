@@ -208,35 +208,12 @@ namespace RMC_BestFit
         /// <param name="plot">The plot that was clicked.</param>
         public delegate void PreviewControlClickedEventHandler(bool plotClicked, bool toolbarClicked, Plot plot);
 
-        /// <summary>
-        /// XGoodFit port: upstream's XColumn, the rating curve table's first column (Avalonia's XAML can't name a
-        /// column).
-        /// </summary>
+        // XGoodFit port: upstream's named grid columns that the code uses, which Avalonia's XAML can't name.
         private DataGridTextColumn XColumn => (DataGridTextColumn)RatingCurveTable.Columns[0];
-
-        /// <summary>
-        /// XGoodFit port: upstream's UpperColumn, the rating curve table's second column.
-        /// </summary>
         private DataGridTextColumn UpperColumn => (DataGridTextColumn)RatingCurveTable.Columns[1];
-
-        /// <summary>
-        /// XGoodFit port: upstream's LowerColumn, the rating curve table's third column.
-        /// </summary>
         private DataGridTextColumn LowerColumn => (DataGridTextColumn)RatingCurveTable.Columns[2];
-
-        /// <summary>
-        /// XGoodFit port: upstream's PredictiveColumn, the rating curve table's fourth column.
-        /// </summary>
         private DataGridTextColumn PredictiveColumn => (DataGridTextColumn)RatingCurveTable.Columns[3];
-
-        /// <summary>
-        /// XGoodFit port: upstream's ModeColumn, the rating curve table's fifth column.
-        /// </summary>
         private DataGridTextColumn ModeColumn => (DataGridTextColumn)RatingCurveTable.Columns[4];
-
-        /// <summary>
-        /// XGoodFit port: upstream's StatValueColumn, the summary statistics table's second column.
-        /// </summary>
         private DataGridTextColumn StatValueColumn => (DataGridTextColumn)SummaryStatisticsTable.Columns[1];
 
         /// <summary>

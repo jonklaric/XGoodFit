@@ -228,14 +228,8 @@ namespace RMC_BestFit
             PriorDistributionsDataGrid.Items.Refresh();
         }
 
-        /// <summary>
-        /// XGoodFit port: upstream's QuantileColumn, the grid's first column (Avalonia's XAML can't name a column).
-        /// </summary>
+        // XGoodFit port: upstream's named grid columns that the code uses, which Avalonia's XAML can't name.
         private DataGridColumn QuantileColumn => PriorDistributionsDataGrid.Columns[0];
-
-        /// <summary>
-        /// XGoodFit port: upstream's QuantileDistributionColumn, the grid's second column (Avalonia's XAML can't name a column).
-        /// </summary>
         private DataGridColumn QuantileDistributionColumn => PriorDistributionsDataGrid.Columns[1];
 
         /// <summary>

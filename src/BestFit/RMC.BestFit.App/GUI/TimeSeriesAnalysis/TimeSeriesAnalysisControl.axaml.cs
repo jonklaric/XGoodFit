@@ -268,30 +268,11 @@ namespace RMC_BestFit
         /// </summary>
         private bool _isLoaded = false;
 
-        /// <summary>
-        /// XGoodFit port: upstream's UpperColumn, the time series table's second column (Avalonia's XAML can't name
-        /// a column).
-        /// </summary>
+        // XGoodFit port: upstream's named grid columns that the code uses, which Avalonia's XAML can't name.
         private DataGridTextColumn UpperColumn => (DataGridTextColumn)TimeSeriesTable.Columns[1];
-
-        /// <summary>
-        /// XGoodFit port: upstream's LowerColumn, the time series table's third column.
-        /// </summary>
         private DataGridTextColumn LowerColumn => (DataGridTextColumn)TimeSeriesTable.Columns[2];
-
-        /// <summary>
-        /// XGoodFit port: upstream's PredictiveColumn, the time series table's fourth column.
-        /// </summary>
         private DataGridTextColumn PredictiveColumn => (DataGridTextColumn)TimeSeriesTable.Columns[3];
-
-        /// <summary>
-        /// XGoodFit port: upstream's ModeColumn, the time series table's fifth column.
-        /// </summary>
         private DataGridTextColumn ModeColumn => (DataGridTextColumn)TimeSeriesTable.Columns[4];
-
-        /// <summary>
-        /// XGoodFit port: upstream's StatValueColumn, the summary statistics table's second column.
-        /// </summary>
         private DataGridTextColumn StatValueColumn => (DataGridTextColumn)SummaryStatisticsTable.Columns[1];
 
         /// <summary>

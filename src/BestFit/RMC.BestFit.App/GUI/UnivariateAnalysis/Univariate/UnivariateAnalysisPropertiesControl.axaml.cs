@@ -794,15 +794,8 @@ namespace RMC_BestFit
             }
         }
 
-        /// <summary>
-        /// XGoodFit port: upstream's ParameterNameColumn, the trend model grid's first column (Avalonia's XAML
-        /// can't name a column).
-        /// </summary>
+        // XGoodFit port: upstream's named grid columns that the code uses, which Avalonia's XAML can't name.
         private DataGridTextColumn ParameterNameColumn => (DataGridTextColumn)TrendModelDataGrid.Columns[0];
-
-        /// <summary>
-        /// XGoodFit port: upstream's TrendModelColumn, the trend model grid's second column.
-        /// </summary>
         private DataGridTemplateColumn TrendModelColumn => (DataGridTemplateColumn)TrendModelDataGrid.Columns[1];
 
         /// <summary>
