@@ -55,7 +55,7 @@ public sealed record EnvironmentInfo(string Application, string Platform, string
 {
     /// <summary>What the report groups runs by: the platform, and the application if it isn't XGoodFit.</summary>
     [JsonIgnore]
-    public string Label => Application is null or "XGoodFit" ? Platform : $"{Platform} {Application}";
+    public string Label => Application == "XGoodFit" ? Platform : $"{Platform} {Application}";
 
     public static EnvironmentInfo Current(string application) => new(
         application,

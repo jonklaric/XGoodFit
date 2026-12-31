@@ -86,7 +86,7 @@ public sealed class Report
         md.AppendLine("|---|---|---|---|---|---|---|---|");
         foreach (string platform in _platforms)
             foreach (RunFile run in _runs[platform])
-                md.AppendLine($"| {platform} | {run.Environment.Application ?? Runner.XGoodFit} | {run.Environment.OsDescription} " +
+                md.AppendLine($"| {platform} | {run.Environment.Application} | {run.Environment.OsDescription} " +
                     $"({run.Environment.Architecture}) | {run.Environment.Framework} | {run.Environment.ProcessorCount} | {run.Environment.Machine} | " +
                     $"{run.Environment.Started} | {Minutes(run.Seconds)}" +
                     (run.Only.Length > 0 ? $" (only {string.Join(", ", run.Only.Select(o => "`" + Escape(o) + "`"))})" : "") + " |");
@@ -155,8 +155,7 @@ public sealed class Report
 
     private static string SummaryRow(string label, IReadOnlyList<Comparison?> comparisons)
     {
-        var counts = Enum.GetValues<ValueClass>().ToDictionary(c => c, c => comparisons.Count(x => x?.Class == c));
-        return $"| {label} | " + string.Join(" | ", Enum.GetValues<ValueClass>().Select(c => counts[c].ToString(CultureInfo.InvariantCulture))) +
+        return $"| {label} | " + string.Join(" | ", Enum.GetValues<ValueClass>().Select(c => comparisons.Count(x => x?.Class == c).ToString(CultureInfo.InvariantCulture))) +
             $" | {comparisons.Count(c => c == null)} |";
     }
 

@@ -15,8 +15,7 @@ public static class Rerun
 {
     public static int Run(string examplesFolder, string output, string[] only, TimeSpan limit)
     {
-        Version version = typeof(BestFitProject).Assembly.GetName().Version!;
-        string application = $"RMC-BestFit {version.Major}.{version.Minor}.{version.Build}";
+        string application = "RMC-BestFit " + typeof(BestFitProject).Assembly.GetName().Version!.ToString(3);
         return Runner.Run(examplesFolder, output, only, limit, new WpfUiThread(), application);
     }
 

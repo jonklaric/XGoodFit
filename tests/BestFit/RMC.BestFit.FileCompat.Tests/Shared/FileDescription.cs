@@ -1,4 +1,3 @@
-#nullable enable
 using System;
 using System.Collections.Generic;
 using System.Data.SQLite;
@@ -337,9 +336,10 @@ public sealed class FileDescription
 
     private static string QuoteIdentifier(string identifier) => "\"" + identifier.Replace("\"", "\"\"", StringComparison.Ordinal) + "\"";
 
-    /// <summary>Writes the description in its text form (see the class remarks).</summary>
-    public void Write(TextWriter writer)
+    /// <summary>The description in its text form (see the class remarks).</summary>
+    public override string ToString()
     {
+        using var writer = new StringWriter(CultureInfo.InvariantCulture);
         writer.Write(Header + "\n");
         writer.Write($"file\t{Escape(Name)}\tsha={Fingerprint}\ttables={Tables.Count}\tcells={CellCount}\n");
         foreach (KeyValuePair<string, string> pragma in Pragmas)
@@ -361,17 +361,10 @@ public sealed class FileDescription
         foreach (string[] state in ReopenedStates)
             writer.Write($"reopened\t{Escape(state[0])}\t{state[1]}\t{state[2]}\n");
         writer.Write("end\n");
-    }
-
-    /// <summary>The description in its text form.</summary>
-    public override string ToString()
-    {
-        using var writer = new StringWriter(CultureInfo.InvariantCulture);
-        Write(writer);
         return writer.ToString();
     }
 
-    /// <summary>Reads a description written by <see cref="Write"/>.</summary>
+    /// <summary>Reads a description written by <see cref="ToString"/>.</summary>
     public static FileDescription Parse(string text)
     {
         string[] lines = text.Replace("\r\n", "\n", StringComparison.Ordinal).Split('\n');

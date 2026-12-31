@@ -1,4 +1,3 @@
-#nullable enable
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -106,10 +105,8 @@ public static class DescriptionComparison
                 differences.Add(new Difference(DifferenceKind.Mismatch, expected.Name, "rowid", e.RowId, e.RowId.ToString(CultureInfo.InvariantCulture), a.RowId.ToString(CultureInfo.InvariantCulture), $"row {r}"));
             for (int c = 0; c < expected.Columns.Count; c++)
             {
-                Difference? difference = CompareCell(e.Cells[c], a.Cells[c]) is (DifferenceKind kind, string detail)
-                    ? new Difference(kind, expected.Name, expected.Columns[c].Name, e.RowId, e.Cells[c], a.Cells[c], detail)
-                    : null;
-                if (difference != null) differences.Add(difference);
+                if (CompareCell(e.Cells[c], a.Cells[c]) is (DifferenceKind kind, string detail))
+                    differences.Add(new Difference(kind, expected.Name, expected.Columns[c].Name, e.RowId, e.Cells[c], a.Cells[c], detail));
             }
         }
     }
