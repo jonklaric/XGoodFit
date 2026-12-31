@@ -13,7 +13,6 @@ namespace OxyPlot.Wpf
     using Avalonia;
     using Avalonia.Controls;
     using Avalonia.Input.Platform;
-    using Avalonia.Media;
     using Avalonia.Threading;
     using Avalonia.VisualTree;
     using WpfCompat;

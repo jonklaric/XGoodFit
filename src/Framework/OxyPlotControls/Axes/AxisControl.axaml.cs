@@ -10,7 +10,6 @@ using Avalonia.Styling;
 using Avalonia.Threading;
 using OxyPlot;
 using WpfCompat;
-using WpfCompat.Data;
 using WpfCompat.Media;
 using IMultiValueConverter = WpfCompat.Data.IMultiValueConverter;
 using Wpf = OxyPlot.Wpf;

@@ -15,12 +15,8 @@ namespace OxyPlot.Wpf.Serialization
     using System;
     using System.Collections.Generic;
     using System.Globalization;
-    using Avalonia;
-    using Avalonia.Controls;
-    using Avalonia.Media;
     using WpfCompat;
     using WpfCompat.Media;
-    using BrushConverter = WpfCompat.Media.BrushConverter;
     using System.Xml.Linq;
     using static PlotSerializer;
 

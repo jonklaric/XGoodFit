@@ -15,9 +15,7 @@ namespace OxyPlot.Wpf.Serialization
     using System;
     using System.Collections.Generic;
     using System.Globalization;
-    using Avalonia;
     using WpfCompat;
-    using Avalonia.Media;
     using WpfCompat.Media;
     using System.Xml.Linq;
     using OxyPlot;

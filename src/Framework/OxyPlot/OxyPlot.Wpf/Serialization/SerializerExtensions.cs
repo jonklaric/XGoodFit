@@ -13,7 +13,6 @@ namespace OxyPlot.Wpf.Serialization
     using System.Collections.Generic;
     using System.Globalization;
     using Avalonia;
-    using WpfCompat;
     using System.Xml.Linq;
     using OxyPlot;
 

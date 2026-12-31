@@ -10,7 +10,6 @@
 namespace OxyPlot.Wpf
 {
     using Avalonia;
-    using Avalonia.Media;
 
     using OxyPlot.Series;
 
