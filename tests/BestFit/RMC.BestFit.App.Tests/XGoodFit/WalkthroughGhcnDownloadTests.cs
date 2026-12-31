@@ -10,10 +10,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
 {
     /// <summary>
     /// XGoodFit addition: the GHCN daily climate records walkthrough
-    /// (examples/1-time-series-data/2-ghcn-download/ghcn-download-example.md) followed through the main window: the explorer
-    /// and properties, the two records' inventory, the steps (zeros and missing values, the snowfall's source-unit finding),
-    /// the figures, and a new GHCN source set up for a download (the download itself is External). The native plot exports
-    /// are TimeSeriesDataTests'. See docs/walkthrough-coverage/time-series-input-bivariate.md.
+    /// (examples/1-time-series-data/2-ghcn-download/ghcn-download-example.md), followed through the main window. See
+    /// docs/walkthrough-coverage/time-series-input-bivariate.md.
     /// </summary>
     [TestClass]
     [DoNotParallelize]
@@ -34,9 +32,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         public static void CloseExample() => Session.Close();
 
         /// <summary>
-        /// "Find the controls" and step 1: the explorer (the walkthrough's capture), and the precipitation's properties (the
-        /// capture of the panel): Data Entry Method = GHCN, Data Type = Daily Precipitation, Site Number = USC00040741,
-        /// Depth Unit = Inches; the document's tabs.
+        /// "Find the controls" and step 1: the explorer and the properties panel, as the walkthrough's captures show
+        /// them.
         /// </summary>
         [TestMethod]
         public void FindTheControls_TheExplorerPropertiesAndTabsAreTheWalkthroughs()
@@ -66,9 +63,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         }
 
         /// <summary>
-        /// Step 2: a zero is a stored zero and a missing value is unavailable, and the table keeps them apart (0 and N/A);
-        /// the seasonality groups the days by month. Step 3 and the source-unit finding: the snowfall's 38 nonzero values are
-        /// NOAA's millimetres divided by 254, so 445 mm on 29 January 1975 shows as 1.752 inches where 17.52 is right.
+        /// Steps 2-3 and the source-unit finding: the snowfall's nonzero values are NOAA's millimetres divided by 254,
+        /// so 445 mm on 29 January 1975 shows as 1.752 inches where 17.52 is right.
         /// </summary>
         [TestMethod]
         public void WorkThroughTheExample_ZerosMissingValuesAndTheSnowfallsUnits()

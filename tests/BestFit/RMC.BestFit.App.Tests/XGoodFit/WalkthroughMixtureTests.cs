@@ -9,14 +9,9 @@ namespace RMC.BestFit.App.Tests.XGoodFit
 {
     /// <summary>
     /// XGoodFit addition: RMC-BestFit's walkthrough "Mixture distributions: latent components and exact zeros"
-    /// (examples/4-univariate-distribution-analysis/4-mixture-analysis/mixture-distribution-examples.md), followed through
-    /// the main window.
+    /// (examples/4-univariate-distribution-analysis/4-mixture-analysis/mixture-distribution-examples.md), followed
+    /// through the main window. docs/walkthrough-coverage/univariate.md maps each claim to its test.
     /// </summary>
-    /// <remarks>
-    /// The frequency figures, the three-Normal fit's trace and the native exports are compared, point for point, by
-    /// <see cref="MixtureAnalysisViewTests.Plots_EqualRmcBestFitsExports_AndTheWalkthroughsFigures"/>.
-    /// docs/walkthrough-coverage/univariate.md maps each claim to its test.
-    /// </remarks>
     [TestClass]
     [DoNotParallelize]
     public sealed class WalkthroughMixtureTests
@@ -52,11 +47,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         }
 
         /// <summary>
-        /// Steps 1, 2 and 4, the component table and the priors: each fit's components in their saved order (means and
-        /// standard deviations) and masses (the last one the rest of the continuous mass); 5, 8 and 5 free parameters (the
-        /// weights constrained); the zero-inflated fit's zero mass fixed at the data's 0.10, the continuous masses summing to
-        /// 0.90; default flat priors, Jeffreys' rule and no quantile priors; and Select Parameter choosing Weight (w₁) for the
-        /// two-Normal fit.
+        /// Steps 1, 2 and 4, the component table and the priors: each fit's components, weights and free parameters,
+        /// the zero-inflated fit's fixed zero mass, and Select Parameter for the two-Normal fit.
         /// </summary>
         [TestMethod]
         public void Analyses_HaveTheWalkthroughsComponents()
@@ -105,9 +97,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         }
 
         /// <summary>
-        /// "Saved component values"' settings and results tables: each fit's chains and thinning, posterior mean parameters,
-        /// DIC, R-hat and ESS, 1% AEP and 90% bounds, with DE-MCzs, seed 12345, 1,750 warmup and 3,500 iterations and 10,000
-        /// draws.
+        /// "Saved component values"' settings and results tables.
         /// </summary>
         [TestMethod]
         public void Analyses_ShowTheSavedResults()

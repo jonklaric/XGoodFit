@@ -10,13 +10,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
     /// <summary>
     /// XGoodFit addition: RMC-BestFit's walkthrough "Bulletin 17C datasets: GMM fits and uncertainty methods"
     /// (examples/4-univariate-distribution-analysis/2-bulletin-17C-analysis/1-bulletin17C-examples/bulletin-17c-examples.md),
-    /// followed through the main window.
+    /// followed through the main window. docs/walkthrough-coverage/univariate.md maps each claim to its test.
     /// </summary>
-    /// <remarks>
-    /// The frequency figures and the native exports are compared, point for point, by
-    /// <see cref="B17CAnalysisViewTests.Plots_EqualRmcBestFitsExports_AndTheWalkthroughsFigures"/>.
-    /// docs/walkthrough-coverage/univariate.md maps each claim to its test.
-    /// </remarks>
     [TestClass]
     [DoNotParallelize]
     public sealed class WalkthroughBulletin17CTests
@@ -39,10 +34,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         }
 
         /// <summary>
-        /// "Saved configuration and results" and steps 1, 3 and 4: each parent fit's uncertainty method, draws, optimizer
-        /// status, 1% AEP and confidence limits (the BCB copies' computed curves are their parents'), seed 12345 and 90%
-        /// interval, with iterative GMM and, as the model holds them (the app doesn't show them), BFGS, at most 100 GMM
-        /// iterations and tolerances of 1e-8. Example #2 - BCB, which the walkthrough lists too, has no saved result: see
+        /// "Saved configuration and results" and steps 1, 3 and 4: each fit's settings and results, with the GMM
+        /// settings the app doesn't show read from the model. Example #2 - BCB has no saved result: see
         /// <see cref="Example2Bcb_HasNoSavedResult_AndItsEstimateIsntTheWalkthroughs"/>.
         /// </summary>
         [TestMethod]
@@ -99,9 +92,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         }
 
         /// <summary>
-        /// Step 5 and the BCB table: each estimated BCB report's 1,000 of 1,000 replicates, no parent-fit substitutions or
-        /// retries, and its optimizer fallbacks, candidate evaluation-limit statuses (the report's GMM status count Maximum
-        /// Evaluations) and pivot z-limit clips (not reported for Examples 1 and 4).
+        /// Step 5 and the BCB table: each estimated BCB report's replicates and its counters (Examples 1 and 4 report
+        /// no pivot clips).
         /// </summary>
         [TestMethod]
         public void BootstrapReports_ShowTheWalkthroughsDiagnostics()

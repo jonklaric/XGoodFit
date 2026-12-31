@@ -8,14 +8,9 @@ namespace RMC.BestFit.App.Tests.XGoodFit
 {
     /// <summary>
     /// XGoodFit addition: RMC-BestFit's walkthrough "Bulletin 17C datasets: Bayesian fits and a GMM comparison"
-    /// (examples/4-univariate-distribution-analysis/1-univariate-analysis/3-bulletin17C-examples/
-    /// bulletin-17c-bayesian-examples.md), followed through the main window.
+    /// (examples/4-univariate-distribution-analysis/1-univariate-analysis/3-bulletin17C-examples/bulletin-17c-bayesian-examples.md),
+    /// followed through the main window. docs/walkthrough-coverage/univariate.md maps each claim to its test.
     /// </summary>
-    /// <remarks>
-    /// The frequency figures (but the Moose River one, which doesn't show the saved results) and the native exports are
-    /// compared, point for point, by <see cref="UnivariateAnalysisViewTests.Plots_EqualRmcBestFitsExports_AndTheWalkthroughsFigures"/>.
-    /// docs/walkthrough-coverage/univariate.md maps each claim to its test.
-    /// </remarks>
     [TestClass]
     [DoNotParallelize]
     public sealed class WalkthroughBulletin17CBayesianTests

@@ -13,10 +13,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
 {
     /// <summary>
     /// XGoodFit addition: the USGS annual peaks walkthrough
-    /// (examples/2-input-data/2-usgs-peak-discharge/usgs-peak-download-example.md) followed through the main window: the
-    /// explorer and properties, the two saved peak records (79 and 94 rows; 0 and 47 low-outlier flags at 0 and 1,270 cfs),
-    /// their chronology and frequency, the figures, and a new peak download set up (the download itself is External).
-    /// InputDataViewTests compares the native exports. See docs/walkthrough-coverage/time-series-input-bivariate.md.
+    /// (examples/2-input-data/2-usgs-peak-discharge/usgs-peak-download-example.md), followed through the main window.
+    /// See docs/walkthrough-coverage/time-series-input-bivariate.md.
     /// </summary>
     [TestClass]
     [DoNotParallelize]
@@ -31,9 +29,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         public static void CloseExample() => Session.Close();
 
         /// <summary>
-        /// "Find the controls" and steps 1-2: the explorer (the walkthrough's capture: two direct peak inputs and no time
-        /// series), and the Moose River input's properties (the capture of the panel): Data Entry Method = USGS Peak
-        /// Discharge, Site Number = 01134500, the Multiple Grubbs-Beck Test on; the generic Value label on its plots.
+        /// "Find the controls" and steps 1-2: the explorer and the properties panel, as the walkthrough's captures show
+        /// them, and the plots' generic Value label.
         /// </summary>
         [TestMethod]
         public void FindTheControls_TheExplorerAndPropertiesAreTheWalkthroughs()
@@ -55,10 +52,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         }
 
         /// <summary>
-        /// "Saved configuration and sample" and steps 3-5: Moose River's 79 rows indexed 1947-2025 with no flags and a zero
-        /// threshold; Orestimba Creek's 94 rows indexed 1932-2025, 47 of them low-outlier flags, at a 1,270 cfs screening
-        /// threshold, all kept in the exact data (the Threshold Data grid is empty). Thirteen of the flagged years are zeros,
-        /// which the log-magnitude frequency plot can't show.
+        /// "Saved configuration and sample" and steps 3-5: both inputs' rows, low-outlier flags and thresholds. The
+        /// flags stay in the exact data; the log-magnitude frequency plot can't show the zeros.
         /// </summary>
         [TestMethod]
         public void SavedSamples_AreTheWalkthroughs()

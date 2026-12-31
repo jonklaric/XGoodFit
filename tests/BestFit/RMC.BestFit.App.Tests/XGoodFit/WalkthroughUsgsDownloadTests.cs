@@ -9,11 +9,9 @@ using static RMC.BestFit.App.Tests.XGoodFit.WalkthroughTimeSeriesTesting;
 namespace RMC.BestFit.App.Tests.XGoodFit
 {
     /// <summary>
-    /// XGoodFit addition: the USGS records walkthrough (examples/1-time-series-data/1-usgs-download/usgs-download-example.md)
-    /// followed through the main window: the explorer and properties it shows, its inventory of the eight saved records, its
-    /// steps, its figures, and a new USGS source set up for a download (the download itself is External). The native plot
-    /// exports are TimeSeriesDataTests' (Plots_DrawTheStoredSeries_AsRmcBestFitDid, and the Large test for the instantaneous
-    /// records). See docs/walkthrough-coverage/time-series-input-bivariate.md.
+    /// XGoodFit addition: the USGS records walkthrough
+    /// (examples/1-time-series-data/1-usgs-download/usgs-download-example.md), followed through the main window. See
+    /// docs/walkthrough-coverage/time-series-input-bivariate.md.
     /// </summary>
     [TestClass]
     [DoNotParallelize]
@@ -40,10 +38,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         public static void CloseExample() => Session.Close();
 
         /// <summary>
-        /// "Find the controls": the explorer lists the eight records (the walkthrough's capture of it), and the daily
-        /// discharge's properties show its source (Data Entry Method = USGS, Data Type = Daily Discharge, Site Number =
-        /// 01134500; the capture of the panel); its document has the Time Series tab, with the Time Series Data table and
-        /// Summary Statistics beside it, and the Seasonality, ACF and PACF plots' tabs on the left.
+        /// "Find the controls": the explorer and the properties panel, as the walkthrough's captures show them.
         /// </summary>
         [TestMethod]
         public void FindTheControls_TheExplorerPropertiesAndTabsAreTheWalkthroughs()

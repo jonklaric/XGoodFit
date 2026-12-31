@@ -16,11 +16,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
 {
     /// <summary>
     /// XGoodFit addition: the Waimea and Makaweli walkthrough
-    /// (examples/5-bivariate-distribution-analysis/2-coincident-frequency/waimea-river-stage-frequency.md) followed through the
-    /// main window: the four inputs (counts, flags, perception windows), the seven LP3 alternatives and their priors, the
-    /// copulas and their eligible pairs, the conditional CFA, the saved diagnostics and 1% AEP quantiles, the retained legacy
-    /// material, and the figures. CoincidentFrequencyViewTests compares the CFA's frequency figure and export. See
-    /// docs/walkthrough-coverage/time-series-input-bivariate.md.
+    /// (examples/5-bivariate-distribution-analysis/2-coincident-frequency/waimea-river-stage-frequency.md), followed
+    /// through the main window. See docs/walkthrough-coverage/time-series-input-bivariate.md.
     /// </summary>
     [TestClass]
     [DoNotParallelize]
@@ -87,10 +84,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         public static void CloseExample() => Session.Close();
 
         /// <summary>
-        /// "Inspect the four inputs": Waimea's 64 exact peaks (1914-2023, cfs) with three low flags (1973, 1984, 1987) and
-        /// two perception windows (1919-1943 and 1997-2016) at 37,100 cfs, 25 and 20 below and none above; Makaweli's 75
-        /// (1945-2019) and the conditional 54 (1946-2019) in Value units, without flags or windows; Simulated Proof's 10,000
-        /// indexed 1-10,000. None has uncertain or interval data.
+        /// "Inspect the four inputs": their records, low flags and perception windows.
         /// </summary>
         [TestMethod]
         public void Inputs_AreTheWalkthroughs()
@@ -137,10 +131,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         }
 
         /// <summary>
-        /// "Trace the marginal information": seven LP3 alternatives; the RR alternatives enable three LogNormal quantile priors
-        /// (base-10 log means and SDs at AEP 0.1, 0.01 and 0.002); the two RSkew alternatives disable the default flat priors
-        /// and put a Normal prior (mean -0.157, SD 0.46) on the log skew, with Uniform bounds on the mean of log flow (0-6)
-        /// and the scale (positive-2), and Jeffreys' rule for the scale. The MCMC Reports show the parameter priors.
+        /// "Trace the marginal information": the seven LP3 alternatives and their priors. The quantile priors' means
+        /// and SDs are of base-10 logs, and the MCMC Reports show the parameter priors.
         /// </summary>
         [TestMethod]
         public void MarginalAlternatives_AndTheirPriors_AreTheWalkthroughs()
@@ -200,9 +192,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         }
 
         /// <summary>
-        /// "Follow the analysis connections" and the copula table: every copula's family, saved dependence parameter (AMH's
-        /// near its upper bound of 1) and marginals; the ordinary copulas' 52 eligible pairs and the conditional one's 51; the
-        /// saved query at (0, 0) returns probability one.
+        /// "Follow the analysis connections" and the copula table: each copula's family, dependence, marginals and
+        /// eligible pairs, and the saved query at (0, 0).
         /// </summary>
         [TestMethod]
         public void Copulas_HaveTheirFamiliesMarginalsParametersAndPairs()
@@ -239,9 +230,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         }
 
         /// <summary>
-        /// "Follow the analysis connections", step 5, and the CFA rows: CFA - Normal - Conditional uses Normal Copula -
-        /// Conditional, with an empty Input Data binding; its 10x5 response grid spans 7.14-28.15; its 50 response outputs
-        /// carry 90% bounds from 10,000 draws; the walkthrough's rows are an AEP and bounds at a fixed response.
+        /// "Follow the analysis connections", step 5, and the CFA rows: its empty Input Data binding, response grid,
+        /// bins and saved rows.
         /// </summary>
         [TestMethod]
         public void ConditionalCfa_IsTheWalkthroughs()
@@ -320,9 +310,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         }
 
         /// <summary>
-        /// "Retained legacy material": the database keeps ten legacy Bayesian Estimation Analysis records (which the
-        /// application doesn't list), and the fitting analysis 16031000_WaimeaPk binds the Waimea input with 15 successful,
-        /// visible fits.
+        /// "Retained legacy material": the legacy records, which the application doesn't list, and the fitting
+        /// analysis's 15 fits.
         /// </summary>
         [TestMethod]
         public void LegacyMaterial_IsRetained()
@@ -350,10 +339,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         }
 
         /// <summary>
-        /// "Read the current figures": Waimea's chronology, the RR-prior/RSkew Waimea marginal's frequency curve, the
-        /// conditional Makaweli marginal's, and the conditional pairs in marginal-CDF space are what the views show; the
-        /// conditional copula's Value-space scatter is RMC-BestFit's export of it. The conditional joint-exceedance contours
-        /// and the CFA's figure and export are BivariateAnalysisViewTests' kind of check and CoincidentFrequencyViewTests'.
+        /// "Read the current figures", but not the joint-exceedance contours (BivariateAnalysisViewTests checks
+        /// contours) or the CFA's figure and export (CoincidentFrequencyViewTests does).
         /// </summary>
         [TestMethod]
         public void Figures_AreWhatTheViewsShow()

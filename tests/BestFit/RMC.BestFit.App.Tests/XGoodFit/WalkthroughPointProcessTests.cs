@@ -12,14 +12,9 @@ namespace RMC.BestFit.App.Tests.XGoodFit
 {
     /// <summary>
     /// XGoodFit addition: RMC-BestFit's walkthrough "Precipitation frequency: annual maxima and point-process models"
-    /// (examples/4-univariate-distribution-analysis/3-point-process-analysis/point-process-examples.md), followed through
-    /// the main window.
+    /// (examples/4-univariate-distribution-analysis/3-point-process-analysis/point-process-examples.md), followed
+    /// through the main window. docs/walkthrough-coverage/univariate.md maps each claim to its test.
     /// </summary>
-    /// <remarks>
-    /// The frequency figures and the native exports are compared, point for point, by
-    /// <see cref="PointProcessAnalysisViewTests.Plots_EqualRmcBestFitsExports_AndTheWalkthroughsFigures"/>.
-    /// docs/walkthrough-coverage/univariate.md maps each claim to its test.
-    /// </remarks>
     [TestClass]
     [DoNotParallelize]
     public sealed class WalkthroughPointProcessTests
@@ -67,9 +62,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         private static DateTime Date(string shown) => DateTime.Parse(shown.Replace((char)0x202F, ' '), Us);
 
         /// <summary>
-        /// The input table and steps 2 and the block-year notes: the POT samples' 253 and 439 events (above 1 and 2.5 in,
-        /// one step apart, no smoothing; 3.776 and 3.658 events a year), and the annual maxima's 67 and 120 values (water
-        /// years starting in October and September).
+        /// The input table, step 2 and the block-year notes: the POT samples' settings and events, and the annual
+        /// maxima.
         /// </summary>
         [TestMethod]
         public void Inputs_HoldTheWalkthroughsRecords()
@@ -108,10 +102,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         }
 
         /// <summary>
-        /// Step 3 and the block-year notes: each point-process analysis's input, threshold and inferred exposure (67 and 120
-        /// years); the stationary models' October start (a setting the panel shows only for seasonal models) and the seasonal
-        /// model's August start; and the seasonal point estimate's change points 99.53338 and 246.45066 followed by two GEV
-        /// parameter triples (eight parameters).
+        /// Step 3 and the block-year notes: each analysis's input, threshold, exposure and start month (which the panel
+        /// shows only for seasonal models), and the seasonal point estimate.
         /// </summary>
         [TestMethod]
         public void PointProcesses_HaveTheWalkthroughsSettings()
@@ -148,9 +140,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         }
 
         /// <summary>
-        /// "Saved frequency results": each fit's chains, thinning and draws, DIC, 1% AEP and limits, R-hat and ESS, with
-        /// DE-MCzs, seed 12345, posterior mean parameters and 90% intervals; and Select Parameter choosing Location (ξ) for
-        /// USC00040741 - Point Process.
+        /// "Saved frequency results": each fit's settings and results, and Select Parameter for USC00040741 - Point
+        /// Process.
         /// </summary>
         [TestMethod]
         public void Analyses_ShowTheSavedResults()

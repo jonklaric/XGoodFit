@@ -14,10 +14,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
 {
     /// <summary>
     /// XGoodFit addition: the sum of two Normals walkthrough
-    /// (examples/5-bivariate-distribution-analysis/2-coincident-frequency/sum-two-normals.md) followed through the main window:
-    /// the three scenarios' inputs, marginals, copulas and coincident frequency analyses (their grids, bins, intervals and
-    /// saved rows), the saved diagnostics, the copula scatter, and the figures. CoincidentFrequencyViewTests compares the
-    /// response figures and export. See docs/walkthrough-coverage/time-series-input-bivariate.md.
+    /// (examples/5-bivariate-distribution-analysis/2-coincident-frequency/sum-two-normals.md), followed through the
+    /// main window. See docs/walkthrough-coverage/time-series-input-bivariate.md.
     /// </summary>
     [TestClass]
     [DoNotParallelize]
@@ -120,10 +118,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         }
 
         /// <summary>
-        /// Steps 2-5: each CFA's tabs (Bivariate Response, Frequency Plot, Tabular Results, and no MCMC run of its own); its
-        /// General properties (its Bivariate Analysis and X+Y Input Data, the PRIMARY (X) and SECONDARY (Y) ORDINATES) and
-        /// Output properties (20 or 50 Z Bins, the 95% or 90% interval); the 7x7 grid of X+Y on X 65-135 and Y 22-138, its
-        /// responses spanning 87-273; and the walkthrough's saved rows, each an AEP and bounds at a fixed response.
+        /// Steps 2-5: each CFA's tabs, General and Output properties, response grid, and the walkthrough's saved rows.
         /// </summary>
         [TestMethod]
         public void CoincidentFrequencyAnalyses_AreTheWalkthroughs()

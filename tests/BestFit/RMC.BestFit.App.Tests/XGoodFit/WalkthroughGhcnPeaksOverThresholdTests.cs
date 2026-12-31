@@ -12,10 +12,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
 {
     /// <summary>
     /// XGoodFit addition: the Big Bear precipitation POT walkthrough
-    /// (examples/2-input-data/3-peaks-over-threshold/ghcn-peaks-over-threshold-example.md) followed through the main window:
-    /// the explorer and properties, the precipitation source, the saved settings and sample (233 events, λ = 233 / 67), the
-    /// chronology, frequency and POT diagnostics, and the figures. InputDataViewTests compares the native exports of the
-    /// input's plots; the source's export is here. See docs/walkthrough-coverage/time-series-input-bivariate.md.
+    /// (examples/2-input-data/3-peaks-over-threshold/ghcn-peaks-over-threshold-example.md), followed through the main
+    /// window. See docs/walkthrough-coverage/time-series-input-bivariate.md.
     /// </summary>
     [TestClass]
     [DoNotParallelize]
@@ -30,9 +28,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         public static void CloseExample() => Session.Close();
 
         /// <summary>
-        /// "Find the controls" and step 2: the explorer (the walkthrough's capture), and the input's properties (the capture
-        /// of the panel): Data Entry Method = Peaks-Over-Threshold Series, Time Series = GHCN-USC00040741-Precipitation, the
-        /// 1.0 inch Threshold, 5 Minimum Steps and Smoothing = None (its retained Period of 2 is inactive: no Period row).
+        /// "Find the controls" and step 2: the explorer and the properties panel, as the walkthrough's captures show
+        /// them; Smoothing = None hides the retained Period.
         /// </summary>
         [TestMethod]
         public void FindTheControls_TheExplorerAndPropertiesAreTheWalkthroughs()
@@ -69,9 +66,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         }
 
         /// <summary>
-        /// "Saved configuration and sample" and steps 3-6: 233 event rows indexed 1960-2026, several in one year; the saved
-        /// λ of 3.4776119403 events a year is 233 / 67, the stored exposure of 67 inclusive calendar years (which the input's
-        /// views don't show); the POT Diagnostics offer Mean Residual Life, Modified Scale and Shape below the plot.
+        /// "Saved configuration and sample" and steps 3-6: the event rows, λ, and the POT Diagnostics. The input's
+        /// views don't show the stored exposure of 67 years.
         /// </summary>
         [TestMethod]
         public void SavedSample_AndItsDiagnostics_AreTheWalkthroughs()

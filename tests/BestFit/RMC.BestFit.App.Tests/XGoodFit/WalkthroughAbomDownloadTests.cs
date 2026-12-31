@@ -9,10 +9,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
 {
     /// <summary>
     /// XGoodFit addition: the Australian Water Data Online walkthrough
-    /// (examples/1-time-series-data/4-abom-download/abom-download-example.md) followed through the main window: the explorer
-    /// and properties, the six records' inventory, the steps (rainfall depth, discharge and stage, missing values), the
-    /// figures, and a new ABOM source set up for a download (the download itself is External). The native plot exports are
-    /// TimeSeriesDataTests'. See docs/walkthrough-coverage/time-series-input-bivariate.md.
+    /// (examples/1-time-series-data/4-abom-download/abom-download-example.md), followed through the main window. See
+    /// docs/walkthrough-coverage/time-series-input-bivariate.md.
     /// </summary>
     [TestClass]
     [DoNotParallelize]
@@ -37,9 +35,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         public static void CloseExample() => Session.Close();
 
         /// <summary>
-        /// "Find the controls": the explorer (the walkthrough's capture: the six records, without the removed manual test
-        /// element), and the precipitation's properties (the capture of the panel): Data Entry Method = ABOM, Data Type =
-        /// Daily Precipitation, Site Number = 410730, Depth Unit = Millimeters; the document's tabs.
+        /// "Find the controls": the explorer and the properties panel, as the walkthrough's captures show them.
         /// </summary>
         [TestMethod]
         public void FindTheControls_TheExplorerPropertiesAndTabsAreTheWalkthroughs()

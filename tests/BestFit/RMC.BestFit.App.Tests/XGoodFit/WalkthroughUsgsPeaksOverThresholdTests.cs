@@ -12,11 +12,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
 {
     /// <summary>
     /// XGoodFit addition: the Orestimba peaks-over-threshold walkthrough
-    /// (examples/2-input-data/3-peaks-over-threshold/usgs-peaks-over-threshold-example.md) followed through the main window:
-    /// the explorer and properties, the daily source, the saved settings and sample (78 events; the shipped file's λ is 78 / 95,
-    /// see below), the chronology, frequency and POT diagnostics, and the figures. InputDataViewTests compares
-    /// the native exports of the input's plots; the source's export is here. See
-    /// docs/walkthrough-coverage/time-series-input-bivariate.md.
+    /// (examples/2-input-data/3-peaks-over-threshold/usgs-peaks-over-threshold-example.md), followed through the main
+    /// window. The shipped file's λ is 78 / 95. See docs/walkthrough-coverage/time-series-input-bivariate.md.
     /// </summary>
     [TestClass]
     [DoNotParallelize]
@@ -31,9 +28,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         public static void CloseExample() => Session.Close();
 
         /// <summary>
-        /// "Find the controls" and step 2: the explorer (the walkthrough's capture), and the input's properties (the capture
-        /// of the panel): Data Entry Method = Peaks-Over-Threshold Series, the daily source, the 650 cfs Threshold, 5 Minimum
-        /// Steps and Smoothing = None (the retained Period of 1 has no row).
+        /// "Find the controls" and step 2: the explorer and the properties panel, as the walkthrough's captures show
+        /// them; Smoothing = None hides the retained Period.
         /// </summary>
         [TestMethod]
         public void FindTheControls_TheExplorerAndPropertiesAreTheWalkthroughs()

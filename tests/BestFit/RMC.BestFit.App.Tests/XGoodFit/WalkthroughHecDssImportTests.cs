@@ -14,10 +14,9 @@ using static RMC.BestFit.App.Tests.XGoodFit.WalkthroughTimeSeriesTesting;
 namespace RMC.BestFit.App.Tests.XGoodFit
 {
     /// <summary>
-    /// XGoodFit addition: the HEC-DSS import walkthrough (examples/1-time-series-data/5-hec-dss-import/hec-dss-import-example.md)
-    /// followed through the main window: the explorer and properties, the two hydrographs' inventory and steps, the import
-    /// from the supplied DSS file (browse to it, the HEC-DSS Pathname Selector, Set Path, Import), the figures and the
-    /// maxima. The native plot exports are TimeSeriesDataTests'. See docs/walkthrough-coverage/time-series-input-bivariate.md.
+    /// XGoodFit addition: the HEC-DSS import walkthrough
+    /// (examples/1-time-series-data/5-hec-dss-import/hec-dss-import-example.md), followed through the main window. See
+    /// docs/walkthrough-coverage/time-series-input-bivariate.md.
     /// </summary>
     [TestClass]
     [DoNotParallelize]
@@ -47,8 +46,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         }
 
         /// <summary>
-        /// "Find the controls": the explorer (the walkthrough's capture), and the inflow's properties (the capture of the
-        /// panel): Data Entry Method = HEC-DSS, DSS Filename and DSS Pathname, with their ... buttons; the document's tabs.
+        /// "Find the controls": the explorer and the properties panel, as the walkthrough's captures show them.
         /// </summary>
         [TestMethod]
         public void FindTheControls_TheExplorerPropertiesAndTabsAreTheWalkthroughs()
@@ -65,9 +63,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         }
 
         /// <summary>
-        /// The inventory, and steps 1-2: hourly values; the outflow's 2,785 timestamps and CFS units are the inflow's. "Check
-        /// your understanding": both pathnames are FLOW at a one-hour interval. And the limits: the inflow's maximum is about
-        /// 34,118 cfs and the release's 1,382 cfs.
+        /// The inventory, steps 1-2, "Check your understanding" (the pathnames) and the limits (the maxima).
         /// </summary>
         [TestMethod]
         public void SavedRecords_AreTheInventorys_AndShareTheirHourlyClock()
@@ -102,10 +98,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         }
 
         /// <summary>
-        /// Steps 3-5 on a working copy: browse (DSS Filename's ...) to the supplied file in place of the author's path; open
-        /// the HEC-DSS Pathname Selector (DSS Pathname's ...), select the element's record and Set Path; Import; then the
-        /// first and last dates, hourly spacing, units and ordinates are the inventory's. The selector is the walkthrough's
-        /// capture of it: its title, the file's 199 records, and the inflow record's pathname with its dates.
+        /// Steps 3-5 on a working copy: browse to the supplied file in place of the author's path, choose the record in
+        /// the HEC-DSS Pathname Selector (the walkthrough's capture), and import it.
         /// </summary>
         [TestMethod]
         public void Import_FromTheSuppliedFile_GivesTheSavedRecords()

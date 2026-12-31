@@ -9,15 +9,10 @@ namespace RMC.BestFit.App.Tests.XGoodFit
 {
     /// <summary>
     /// XGoodFit addition: RMC-BestFit's walkthrough "Blakely Mountain Dam: one-day inflows and information expansion"
-    /// (examples/4-univariate-distribution-analysis/2-bulletin-17C-analysis/2-information-expansion/
-    /// blakely-mountain-dam-b17c.md), followed through the main window in both of its projects, the imperial one and the
-    /// metric Case Study one.
-    /// </summary>
-    /// <remarks>
-    /// The imperial project's frequency figures and native exports are compared, point for point, by
-    /// <see cref="B17CAnalysisViewTests.Plots_EqualRmcBestFitsExports_AndTheWalkthroughsFigures"/>.
+    /// (examples/4-univariate-distribution-analysis/2-bulletin-17C-analysis/2-information-expansion/blakely-mountain-dam-b17c.md),
+    /// followed through the main window in both of its projects, the imperial one and the metric Case Study one.
     /// docs/walkthrough-coverage/univariate.md maps each claim to its test.
-    /// </remarks>
+    /// </summary>
     [TestClass]
     [DoNotParallelize]
     public sealed class WalkthroughBlakelyB17CTests
@@ -36,10 +31,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         }
 
         /// <summary>
-        /// "Source evidence" and steps 1-3: three inputs of 91 exact peaks during 1923-2018 in cfs, each with the 1931-1935
-        /// gap below 110,000 cfs; the historical input's 1882 interval (115,000-150,000, shown at 132,500) and 1870-1922
-        /// window; and the paleo input's 1020 event (181,000-194,000, shown at 187,000) and its four windows with the years
-        /// below each threshold (3,999, 850, 52 and 5) and no unentered events above.
+        /// "Source evidence" and steps 1-3: the three inputs' records and windows, in cfs.
         /// </summary>
         [TestMethod]
         public void ImperialInputs_HoldTheWalkthroughsRecords()
@@ -105,10 +97,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         }
 
         /// <summary>
-        /// "Saved imperial results" and steps 4-6: the seven alternatives' linked-MVN uncertainty, draws, optimizer status (one
-        /// MaximumFunctionEvaluationsReached), 1% AEP and limits, seed 12345 and 90% limits; the Reg Skew alternatives' skew
-        /// penalty (mean -0.17, MSE 0.12) and the QPen alternative's quantile penalty (AEP 0.0001, log10 mean 5.4689, MSE
-        /// 0.016); and Select Parameter choosing B17C Mean (of log) (µ) for Systematic.
+        /// "Saved imperial results" and steps 4-6: the seven alternatives' results, their skew and quantile penalties,
+        /// and Select Parameter for Systematic.
         /// </summary>
         [TestMethod]
         public void ImperialAnalyses_ShowTheSavedResultsAndPenalties()
@@ -117,8 +107,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         }
 
         /// <summary>
-        /// "Saved metric results": the twelve alternatives' linked-MVN uncertainty with 10,000 draws, Success, 1% AEP and
-        /// limits; the same skew penalty, and the quantile penalty's log10 mean 3.920947241 (MSE 0.016 at AEP 0.0001).
+        /// "Saved metric results": the twelve alternatives' results, with their skew and quantile penalties.
         /// </summary>
         [TestMethod]
         public void MetricAnalyses_ShowTheSavedResultsAndPenalties()

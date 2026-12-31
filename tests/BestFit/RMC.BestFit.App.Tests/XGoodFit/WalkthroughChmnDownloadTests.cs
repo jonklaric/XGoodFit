@@ -11,10 +11,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
 {
     /// <summary>
     /// XGoodFit addition: the Canadian hydrometric records walkthrough
-    /// (examples/1-time-series-data/3-chmn-download/chmn-download-example.md) followed through the main window: the explorer
-    /// and properties, the six records' inventory, the steps (units, the five-minute records, the peak counts, seasonality),
-    /// the figures, and a new CHMN source set up for a download (the download itself is External). The native plot exports
-    /// are TimeSeriesDataTests'. See docs/walkthrough-coverage/time-series-input-bivariate.md.
+    /// (examples/1-time-series-data/3-chmn-download/chmn-download-example.md), followed through the main window. See
+    /// docs/walkthrough-coverage/time-series-input-bivariate.md.
     /// </summary>
     [TestClass]
     [DoNotParallelize]
@@ -38,8 +36,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         public static void CloseExample() => Session.Close();
 
         /// <summary>
-        /// "Find the controls": the explorer (the walkthrough's capture), and the daily discharge's properties (the capture
-        /// of the panel): Data Entry Method = CHMN, Data Type = Daily Discharge, Site Number = 08MG005; the document's tabs.
+        /// "Find the controls": the explorer and the properties panel, as the walkthrough's captures show them.
         /// </summary>
         [TestMethod]
         public void FindTheControls_TheExplorerPropertiesAndTabsAreTheWalkthroughs()
@@ -69,9 +66,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         }
 
         /// <summary>
-        /// Step 3: the instantaneous records' saved interval is five minutes, and their timestamps are five minutes apart, but
-        /// they have gaps: fewer ordinates than a full five-minute grid from the first date to the last. Step 4: 64 discharge
-        /// peaks but 13 stage peaks. Step 5: the daily discharge's seasonality by month.
+        /// Steps 3-5: the instantaneous records' five-minute interval and its gaps, the peak counts, and the daily
+        /// discharge's seasonality.
         /// </summary>
         [TestMethod]
         public void WorkThroughTheExample_IntervalsPeaksAndSeasonality()

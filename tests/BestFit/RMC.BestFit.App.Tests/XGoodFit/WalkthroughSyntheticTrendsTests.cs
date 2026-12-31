@@ -9,13 +9,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
     /// <summary>
     /// XGoodFit addition: RMC-BestFit's walkthrough "Synthetic data: recognizing nonstationary trend shapes"
     /// (examples/4-univariate-distribution-analysis/1-univariate-analysis/5-nonstationary-ffa/nsffa-synthetic-data.md),
-    /// followed through the main window.
+    /// followed through the main window. docs/walkthrough-coverage/univariate.md maps each claim to its test.
     /// </summary>
-    /// <remarks>
-    /// The nine chronology figures, the index-51 frequency figure and the native exports are compared, point for point,
-    /// by <see cref="UnivariateAnalysisViewTests.Plots_EqualRmcBestFitsExports_AndTheWalkthroughsFigures"/>.
-    /// docs/walkthrough-coverage/univariate.md maps each claim to its test.
-    /// </remarks>
     [TestClass]
     [DoNotParallelize]
     public sealed class WalkthroughSyntheticTrendsTests
@@ -48,9 +43,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         }
 
         /// <summary>
-        /// Steps 1-2 and 5 and the trend table: each Normal fit uses its own dataset, varies the mean with its named trend and
-        /// keeps the standard deviation constant, from start index 1, evaluated at index 51 with alpha 0.5; no quantile
-        /// priors; and no model-average element.
+        /// Steps 1-2 and 5 and the trend table: each fit's input, trend and trend settings; and no model-average
+        /// element.
         /// </summary>
         [TestMethod]
         public void Analyses_HaveTheWalkthroughsTrendModels()
@@ -72,9 +66,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         }
 
         /// <summary>
-        /// "Saved conditional results" and step 3: each fit's chains, thinning and draws, DIC, 1% AEP at index 51 and limits,
-        /// R-hat and ESS, with DE-MCzs, seed 12345, posterior mean parameters and 90% intervals; the sinusoidal fit's
-        /// frequency of about 0.0140238 cycles per index; and Select Parameter choosing Mean (µ) (α) for the constant trend.
+        /// "Saved conditional results" and step 3: each fit's settings and results at index 51, the sinusoidal fit's
+        /// frequency, and Select Parameter for the constant trend.
         /// </summary>
         [TestMethod]
         public void Analyses_ShowTheSavedResults()

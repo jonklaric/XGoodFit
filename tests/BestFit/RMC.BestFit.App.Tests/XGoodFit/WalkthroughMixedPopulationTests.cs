@@ -10,14 +10,9 @@ namespace RMC.BestFit.App.Tests.XGoodFit
 {
     /// <summary>
     /// XGoodFit addition: RMC-BestFit's walkthrough "Mixed flood populations: a maximum and a mixture"
-    /// (examples/4-univariate-distribution-analysis/5-composite-analysis/mixed-population-examples.md), followed through the
-    /// main window.
+    /// (examples/4-univariate-distribution-analysis/5-composite-analysis/mixed-population-examples.md), followed
+    /// through the main window. docs/walkthrough-coverage/univariate.md maps each claim to its test.
     /// </summary>
-    /// <remarks>
-    /// The composites' frequency figures and native export are compared, point for point, by
-    /// <see cref="CompositeAnalysisViewTests.FrequencyPlot_EqualsRmcBestFitsExport_AndTheWalkthroughsFigures"/>.
-    /// docs/walkthrough-coverage/univariate.md maps each claim to its test.
-    /// </remarks>
     [TestClass]
     [DoNotParallelize]
     public sealed class WalkthroughMixedPopulationTests
@@ -30,9 +25,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         public static void CloseExample() => Example.Close();
 
         /// <summary>
-        /// The input table, the note under it and step 1: the six inputs' records and units; the full annual-maximum series
-        /// is the index-wise maximum of the full snow and rain series at all 100 indexes; the pooled mixture is exactly the
-        /// union of the 74 snow and 26 rain sub-sample records, and differs from the full annual maxima at every index.
+        /// The input table, the note under it and step 1: the six inputs' records, the index-wise maximum of snow and
+        /// rain, and the pooled mixture.
         /// </summary>
         [TestMethod]
         public void Inputs_HoldTheWalkthroughsRecords()
@@ -67,9 +61,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         }
 
         /// <summary>
-        /// Steps 2 and 4 and the marginal table: the four component fits are LogNormal, with their mean and standard
-        /// deviation parameters (log10 space) as saved; their chains and thinning, posterior mean parameters, DIC, R-hat, ESS
-        /// and 1% AEP with 90% bounds, with DE-MCzs, seed 12345, 1,750 warmup and 3,500 iterations and 10,000 draws.
+        /// Steps 2 and 4 and the marginal table: the four component fits' parameters, settings and results.
         /// </summary>
         [TestMethod]
         public void ComponentFits_ShowTheSavedResults()
@@ -95,9 +87,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         }
 
         /// <summary>
-        /// Steps 3-5 and the composites' results: Competing Flood Types combines the full-record fits as an independent maximum;
-        /// Mixture of Flood Types weights the sub-sample fits 0.75 and 0.25; the model-average method is inactive (not shown)
-        /// for both; each has its saved curve, 1% AEP and 90% bounds, and no MCMC Report of its own.
+        /// Steps 3-5 and the composites' results: their components, methods, weights and saved curves. Neither shows
+        /// the inactive model-average method.
         /// </summary>
         [TestMethod]
         public void Composites_CombineTheirComponents()

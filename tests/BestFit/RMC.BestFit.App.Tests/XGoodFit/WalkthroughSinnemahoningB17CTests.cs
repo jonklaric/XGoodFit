@@ -9,13 +9,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
     /// <summary>
     /// XGoodFit addition: RMC-BestFit's walkthrough "Sinnemahoning Creek: GMM with an uncertain MOVE.3 extension"
     /// (examples/4-univariate-distribution-analysis/2-bulletin-17C-analysis/3-measurement-errors/sinnemahoning-move3-b17c.md),
-    /// followed through the main window.
+    /// followed through the main window. docs/walkthrough-coverage/univariate.md maps each claim to its test.
     /// </summary>
-    /// <remarks>
-    /// The frequency figures and the native exports are compared, point for point, by
-    /// <see cref="B17CAnalysisViewTests.Plots_EqualRmcBestFitsExports_AndTheWalkthroughsFigures"/>.
-    /// docs/walkthrough-coverage/univariate.md maps each claim to its test.
-    /// </remarks>
     [TestClass]
     [DoNotParallelize]
     public sealed class WalkthroughSinnemahoningB17CTests
@@ -38,10 +33,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         }
 
         /// <summary>
-        /// "Saved results" and steps 3-4: the three fits' linked-MVN uncertainty, 10,000 draws, Success (converged within
-        /// tolerance), 1% AEP and 90% limits, seed 12345; and Select Parameter choosing B17C Mean (of log) (µ) for No
-        /// Extension. The With Errors fit, on No Extension's 79 exact peaks and the 25 uncertain years, isn't No Extension's:
-        /// the GMM uses the uncertain series.
+        /// "Saved results" and steps 3-4: the three fits' results, and Select Parameter for No Extension.
         /// </summary>
         [TestMethod]
         public void Analyses_ShowTheSavedResults()

@@ -12,11 +12,9 @@ using static RMC.BestFit.App.Tests.XGoodFit.WalkthroughTesting;
 namespace RMC.BestFit.App.Tests.XGoodFit
 {
     /// <summary>
-    /// XGoodFit addition: the annual maxima walkthrough (examples/2-input-data/1-block-maximum/usgs-block-max-example.md)
-    /// followed through the main window: the explorer and properties, the daily source, the saved calendar- and water-year
-    /// samples (80 maxima each, 16 different), their chronology and frequency, the figures, and the extraction repeated on a
-    /// new input. InputDataViewTests compares the native exports of the inputs' plots; the daily source's export is here.
-    /// See docs/walkthrough-coverage/time-series-input-bivariate.md.
+    /// XGoodFit addition: the annual maxima walkthrough
+    /// (examples/2-input-data/1-block-maximum/usgs-block-max-example.md), followed through the main window. See
+    /// docs/walkthrough-coverage/time-series-input-bivariate.md.
     /// </summary>
     [TestClass]
     [DoNotParallelize]
@@ -32,10 +30,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         public static void CloseExample() => Session.Close();
 
         /// <summary>
-        /// "Find the controls" and step 2: the explorer (the walkthrough's capture), and the calendar-year input's properties
-        /// (the capture of the panel): Data Entry Method = Block Series, the Moose River source, Block Function = Maximum, Time
-        /// Block = Calendar Year; Data Frame on the left, Exact Data above the grid, and the Chronology Plot and Frequency Plot
-        /// selectors below the plot.
+        /// "Find the controls" and step 2: the explorer and the properties panel, as the walkthrough's captures show
+        /// them, and the view's tabs and plot selectors.
         /// </summary>
         [TestMethod]
         public void FindTheControls_TheExplorerPropertiesAndViewAreTheWalkthroughs()
