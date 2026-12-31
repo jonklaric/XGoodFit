@@ -42,8 +42,7 @@ jobs:
         shell: bash
         run: bash scripts/fetch-sample-data.sh RMC-BestFit dss-test-data
 
-      # The native hecdss library from upstream/hec-dss (CMake, C only, no downloads), then HEC's C
-      # tests with CTest. The osx-x64 tests run under Rosetta 2 when the runner has it.
+      # The osx-x64 tests run under Rosetta 2 when the runner has it.
       - name: Build HEC-DSS natives and run HEC's C tests
         shell: bash
         run: bash native/build-hecdss.sh --test ${{ matrix.rids }}
@@ -52,8 +51,7 @@ jobs:
       - name: Build from a fresh checkout
         run: dotnet build XGoodFit.slnx -c Release
 
-      # The ported UI's own tests, run headlessly, and the HEC-DSS wrapper's tests, which must find
-      # the natives and the sample data here. The application's view tests run in the next step.
+      # XGOODFIT_REQUIRE_HECDSS makes missing natives or sample data a failure of the HEC-DSS tests, not a skip.
       - name: XGoodFit tests
         run: dotnet test XGoodFit.slnx -c Release --no-build -p:XGoodFitAppTestsInScript=true
         env:
@@ -66,17 +64,13 @@ jobs:
         shell: bash
         run: bash scripts/run-app-tests.sh Release
 
-      # The tests above include the file-compatibility suite (tests/BestFit/RMC.BestFit.FileCompat.Tests):
-      # every example opened and saved by the port, compared with what upstream's WPF RMC-BestFit saves.
-      # This shows what it found here, including the platform differences it accepts outside Windows.
+      # What the file-compatibility suite found here, with the platform differences it accepts outside Windows.
       - name: File-compatibility summary
         if: always()
         shell: bash
         run: cat artifacts/filecompat/*/summary.txt 2>/dev/null || echo "No file-compatibility summary was written."
 
-      # The files the suite saved with the port, beside their descriptions: the examples it opened and
-      # saved, and under changed/ the few it changed first. The file-matrix job below opens them with
-      # upstream's own WPF RMC-BestFit. About 380 MB, so they are kept for a week only.
+      # The files the suite saved, for the file-matrix job below. About 380 MB, so they are kept for a week only.
       - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
         with:
@@ -85,8 +79,7 @@ jobs:
           retention-days: 7
           if-no-files-found: ignore
 
-      # Windows only: upstream's own WPF RMC-BestFit opens and saves the examples again, and must write
-      # exactly the golden data the suite compares the port with (Golden/README.md in its tests).
+      # Upstream's own WPF RMC-BestFit must still write exactly the golden data (Golden/README.md in the suite).
       - name: WPF reference matches the golden data
         if: runner.os == 'Windows'
         shell: bash
@@ -128,10 +121,8 @@ jobs:
           path: artifacts/logs/
           if-no-files-found: ignore
 
-  # The end-to-end tests: the example tour (XGoodFit/ExampleTour*Tests.cs, every element of each of
-  # RMC-BestFit's 32 example projects opened through the main window, changing nothing) and the
-  # walkthroughs (XGoodFit/Walkthrough*Tests.cs, each example's walkthrough followed step by step). A job
-  # of its own, so it runs beside the portable layer. Its screenshots show each OS's rendering of every view.
+  # The end-to-end tests (scripts/run-app-tests.sh says what they are), in a job of their own beside the portable
+  # layer. The screenshots show each OS's rendering of every view.
   example-tour:
     name: Examples end to end (${{ matrix.name }})
     runs-on: ${{ matrix.os }}
@@ -173,12 +164,8 @@ jobs:
             artifacts/logs/app-tests/
           if-no-files-found: ignore
 
-  # The bidirectional file matrix (docs/migration-plan.md, Phase 9): upstream's own WPF RMC-BestFit opens
-  # the files the port saved on each OS, saves them again and opens that save, and each step must give
-  # what it gives with its own saves of the examples (the golden data) or, for the files the port changed
-  # first, the state the port opens them to. Files from Windows must match exactly; from macOS and Linux
-  # the platform differences are accepted and reported, among them whether RMC-BestFit writes them back.
-  # tools/BestFitFileCompat.Wpf's open-saved command; Golden/README.md in the file-compatibility tests.
+  # Upstream's own WPF RMC-BestFit opens the files the port saved on each OS (Golden/README.md in the
+  # file-compatibility tests).
   file-matrix:
     name: RMC-BestFit opens the port's files from every OS
     needs: portable

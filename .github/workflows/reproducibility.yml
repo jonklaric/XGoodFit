@@ -1,9 +1,7 @@
 name: Reproducibility
 
-# Phase 9's numerical reproducibility check (docs/reproducibility.md). On each OS, XGoodFit estimates again every
-# analysis that RMC-BestFit's example projects hold as estimated, with its saved settings and seed
-# (tools/Reproducibility); on Windows, upstream's own WPF RMC-BestFit 2.0.1 does the same (tools/BestFitFileCompat.Wpf
-# rerun). A last job compares every run with the saved results (RMC-BestFit 2.0.x, Windows), with XGoodFit's Windows
+# The numerical reproducibility check (docs/reproducibility.md): each OS estimates the example projects' analyses again.
+# A last job compares each run, upstream's own on Windows too, with the saved results, with XGoodFit's Windows
 # run, and XGoodFit with RMC-BestFit on Windows, and writes the report to the job summary and an artifact; it fails if
 # any difference is unexplained. Upstream's long verification suite runs beside them on each OS. Long, so weekly and by
 # hand, not on every push.
@@ -181,9 +179,7 @@ jobs:
             artifacts/reproducibility/
           if-no-files-found: ignore
 
-  # Upstream's verification suite (RMC.BestFit.Verification: the model against published results, R and Python
-  # packages, and Bulletin 17C's reference data), which takes too long for every push: in two parts, the Univariate
-  # tests (half its time) and the rest. Exclusions, if any, are documented in the script.
+  # Too long for every push, so in two parts here: the Univariate tests (half its time) and the rest.
   verification:
     name: Upstream verification suite (${{ matrix.platform.name }}, ${{ matrix.part.name }})
     runs-on: ${{ matrix.platform.os }}
