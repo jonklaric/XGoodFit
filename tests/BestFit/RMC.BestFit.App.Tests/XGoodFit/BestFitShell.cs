@@ -73,14 +73,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
 
             Folder = Path.Combine(AppContext.BaseDirectory, "BestFitShell", Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(Folder);
-            ShellPublicVariables.UserSettingsFolderPath = Path.Combine(Folder, "UserSettings") + Path.DirectorySeparatorChar;
-            ShellPublicVariables.UserSettingsFilePath = ShellPublicVariables.UserSettingsFolderPath + "UserSettings.xml";
-            ShellPublicVariables.AvalonDockLayoutFolderPath = Path.Combine(Folder, "Layout") + Path.DirectorySeparatorChar;
-            ShellPublicVariables.DefaultAvalonDockLayoutFilePath = ShellPublicVariables.AvalonDockLayoutFolderPath + "AvalonDock.xml";
-            ShellPublicVariables.RecentFileListFolderPath = Path.Combine(Folder, "RecentFiles") + Path.DirectorySeparatorChar;
-            ShellPublicVariables.RecentFileListFilePath = ShellPublicVariables.RecentFileListFolderPath + "RecentFileList.xml";
-            ShellPublicVariables.MessageLogFolderPath = Path.Combine(Folder, "MessageLog") + Path.DirectorySeparatorChar;
-            ShellPublicVariables.MessageLogFilePath = ShellPublicVariables.MessageLogFolderPath + "MessageLog.txt";
+            ShellPublicVariables.UseFolder(Folder);
             UserSettings.RestoreDefaults();
             UserSettings.CreateAutoRecoverBackup = false;
             Directory.CreateDirectory(ShellPublicVariables.UserSettingsFolderPath);

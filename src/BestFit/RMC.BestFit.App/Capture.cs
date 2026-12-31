@@ -58,7 +58,7 @@ namespace RMC_BestFit
             });
 
             string state = Path.Combine(Path.GetTempPath(), "XGoodFit-capture-" + Guid.NewGuid().ToString("N"));
-            UseFolder(state);
+            ShellPublicVariables.UseFolder(state);
             Directory.CreateDirectory(folder);
             try
             {
@@ -128,20 +128,6 @@ namespace RMC_BestFit
                 {
                 }
             }
-        }
-
-        /// <summary>Points the shell's files at a folder.</summary>
-        /// <param name="folder">The folder.</param>
-        private static void UseFolder(string folder)
-        {
-            ShellPublicVariables.UserSettingsFolderPath = Path.Combine(folder, "UserSettings") + Path.DirectorySeparatorChar;
-            ShellPublicVariables.UserSettingsFilePath = ShellPublicVariables.UserSettingsFolderPath + "UserSettings.xml";
-            ShellPublicVariables.AvalonDockLayoutFolderPath = Path.Combine(folder, "Layout") + Path.DirectorySeparatorChar;
-            ShellPublicVariables.DefaultAvalonDockLayoutFilePath = ShellPublicVariables.AvalonDockLayoutFolderPath + "AvalonDock.xml";
-            ShellPublicVariables.RecentFileListFolderPath = Path.Combine(folder, "RecentFiles") + Path.DirectorySeparatorChar;
-            ShellPublicVariables.RecentFileListFilePath = ShellPublicVariables.RecentFileListFolderPath + "RecentFileList.xml";
-            ShellPublicVariables.MessageLogFolderPath = Path.Combine(folder, "MessageLog") + Path.DirectorySeparatorChar;
-            ShellPublicVariables.MessageLogFilePath = ShellPublicVariables.MessageLogFolderPath + "MessageLog.txt";
         }
 
         /// <summary>Reports whether the HEC-DSS native library loads, which shows that a package ships it.</summary>
