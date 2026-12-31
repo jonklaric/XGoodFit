@@ -11,9 +11,8 @@
 
     The natives come from native/build-hecdss.sh, which puts them in
     artifacts/native/runtimes/<rid>/native. Every one found there ships as a runtimes/<rid>/native asset:
-    copied to the output of each project that references this one, and packed at the same path, so
-    DssNative finds the right one for the running process. Without them the wrapper builds, and DSS
-    calls throw DllNotFoundException.
+    copied to the output of each project that references this one, so DssNative finds the right one for
+    the running process. Without them the wrapper builds, and DSS calls throw DllNotFoundException.
   -->
   <PropertyGroup>
     <UpstreamProjectDir>$(UpstreamRoot)hec-dss-dotnet/dotnet/Hec.Dss/</UpstreamProjectDir>
@@ -27,21 +26,18 @@
     <NoWarn>$(NoWarn);CS0162</NoWarn>
   </PropertyGroup>
 
-  <!-- Upstream's package metadata, for packing with the natives (plan §7, Phase 0). -->
+  <!-- Upstream's package metadata. PackageVersion is how XGoodFit.deps.json names the HEC-DSS release. -->
   <PropertyGroup>
     <Authors>Karl Tarbet, Anton Rotter-Sieren, Neema Nejad, Chris Havens</Authors>
     <Title>Hec.Dss</Title>
     <Product>Hec.Dss</Product>
-    <Description>Hec.Dss is a .net API for HEC-DSS https://www.hec.usace.army.mil/software/hec-dss/documentation.aspx. XGoodFit's build: HEC-DSS 7-JA-7 natives for win-x64, linux-x64, osx-arm64 and osx-x64.</Description>
     <PackageVersion>2.0.3-xgoodfit.7-JA-7</PackageVersion>
   </PropertyGroup>
 
   <ItemGroup>
     <None Include="$(HecDssNativeRoot)runtimes/**/*"
           Link="runtimes/%(RecursiveDir)%(Filename)%(Extension)"
-          CopyToOutputDirectory="PreserveNewest"
-          Pack="true"
-          PackagePath="runtimes/%(RecursiveDir)%(Filename)%(Extension)" />
+          CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <Target Name="ReportMissingHecDssNatives" BeforeTargets="Build" Condition="!Exists('$(HecDssNativeRoot)runtimes')">

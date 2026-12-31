@@ -210,7 +210,7 @@ For 1.0, every OS gets the same VS2013 look, including the in-window menu bar (D
 The sizes are relative, for one developer with AI-assisted porting: S ≈ ≤2 wk, M ≈ 2–4 wk, L ≈ 4–8 wk, XL ≈ 8+ wk.
 
 ### Phase 0: Groundwork & de-risking spikes (M)
-**Done (2026-10-30).** CI builds and tests on Windows, macOS and Linux. Upstream's portable suites pass there, but for the tests `scripts/run-upstream-tests.sh` leaves out, with its reasons. All 32 example projects read identically on every OS (`tools/ProjectProbe`). HEC-DSS is built from source for all four RIDs ([`native/README.md`](../native/README.md)), and `src/Hec.Dss` ships and packs it. The spikes settled the libraries (§4.2, §4.3), dialogs (§5.3), culture (§5.2) and fonts (§6).
+**Done (2026-10-30).** CI builds and tests on Windows, macOS and Linux. Upstream's portable suites pass there, but for the tests `scripts/run-upstream-tests.sh` leaves out, with its reasons. All 32 example projects read identically on every OS (`tools/ProjectProbe`). HEC-DSS is built from source for all four RIDs ([`native/README.md`](../native/README.md)), and `src/Hec.Dss` ships it. The spikes settled the libraries (§4.2, §4.3), dialogs (§5.3), culture (§5.2) and fonts (§6).
 
 - Don't register personal machines as self-hosted runners for a public repo: pull requests from forks could run code on them.
 
