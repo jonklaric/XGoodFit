@@ -22,14 +22,9 @@ namespace OxyPlotControls
     /// Provides UI elements for configuring axis type, range, labels, gridlines, and tick marks.
     /// </summary>
     /// <remarks>
-    /// <para>
-    /// XGoodFit port: the dependency properties are Avalonia styled properties and their change
-    /// callbacks class handlers. The style properties are <see cref="ControlTheme"/>s, null by default:
-    /// upstream's defaults are empty styles, which leave WPF's default look, where an empty Avalonia
-    /// theme would leave the tab items and expanders without a template. Bindings are set with Avalonia's
-    /// <c>Bind</c> and cleared by disposing their expressions; Visibility is WpfCompat's, the line styles
-    /// WpfCompat's dash arrays, and the dispatcher Avalonia's.
-    /// </para>
+    /// XGoodFit port: the style properties are <see cref="ControlTheme"/>s, null by default: upstream's
+    /// defaults are empty styles, which leave WPF's default look, where an empty Avalonia theme would leave
+    /// the tab items and expanders without a template.
     /// </remarks>
     public partial class AxisControl : UserControl
     {

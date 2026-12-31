@@ -17,17 +17,10 @@ namespace OxyPlotControls
     /// Allows users to select an annotation from a dropdown, add new annotations, and edit their properties.
     /// </summary>
     /// <remarks>
-    /// <para>
     /// XGoodFit port: the dependency properties are Avalonia styled properties and their change callbacks
     /// class handlers; the style properties are <see cref="ControlTheme"/>s. The add items' Preview mouse
     /// handlers are WpfCompat's, their italic style Avalonia's <see cref="FontStyle"/>, and the visual tree
     /// Avalonia's.
-    /// </para>
-    /// <para>
-    /// Avalonia's ComboBox has no IsSynchronizedWithCurrentItem, with which WPF's selects the
-    /// collection's current item, the first annotation, when the plot's annotations become its items:
-    /// <see cref="InitializePlot"/> selects it.
-    /// </para>
     /// </remarks>
     public partial class AnnotationSelectorControl : UserControl
     {
@@ -136,7 +129,7 @@ namespace OxyPlotControls
             thisControl.AnnotationPropertyControlComboBox.ItemsSource = newPlot.Annotations;
             // XGoodFit port: after ItemsSource, so the box has seen a removal before the handler selects.
             thisControl.AddHandlers();
-            // XGoodFit port: WPF's IsSynchronizedWithCurrentItem selects the current (first) item.
+            // XGoodFit port: WPF's IsSynchronizedWithCurrentItem, which Avalonia lacks, selects the first item.
             if (newPlot.Annotations.Count > 0) thisControl.AnnotationPropertyControlComboBox.SelectedIndex = 0;
 
             thisControl.AnnotationPropertyControlComboBox.ApplyTemplate();

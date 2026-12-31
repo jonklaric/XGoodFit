@@ -25,17 +25,9 @@ namespace OxyPlot.Wpf
     /// The tracker control.
     /// </summary>
     /// <remarks>
-    /// XGoodFit port:
-    /// <list type="bullet">
-    /// <item>Its dependency properties are styled properties. <see cref="LineDashArray"/> is Avalonia's
-    /// dash list type. The line visibilities stay WPF's <see cref="Visibility"/> (WpfCompat), and this
-    /// control shows or hides the template's lines, as Avalonia can't bind the enum to IsVisible.</item>
-    /// <item>Its theme is in Themes/Generic.axaml, which <see cref="GenericTheme"/> loads (WPF applied
-    /// generic.xaml by itself). Template parts are found by name, as in WPF.</item>
-    /// <item>Avalonia's lines have start and end points rather than X1, Y1, X2 and Y2.</item>
-    /// <item>Avalonia can't bind an edge mode, so this control sets the border path's from
-    /// <see cref="BorderEdgeMode"/>.</item>
-    /// </list>
+    /// XGoodFit port: its dependency properties are styled properties. The line visibilities stay WPF's
+    /// <see cref="Visibility"/> (WpfCompat), and Avalonia's lines have start and end points rather than X1,
+    /// Y1, X2 and Y2.
     /// </remarks>
     public class TrackerControl : ContentControl
     {

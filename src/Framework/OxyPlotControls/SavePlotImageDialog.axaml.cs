@@ -22,12 +22,7 @@ namespace OxyPlotControls
     /// </summary>
     /// <remarks>
     /// XGoodFit port: the Save As dialog and the message boxes are WpfCompat's and GenericControls',
-    /// which wait as WPF's do; ContentRendered is Opened; the timer and dispatcher are Avalonia's. WPF's
-    /// window Left and Top, ActualWidth and SystemParameters.WorkArea are read from Avalonia's window
-    /// position, bounds and primary screen (<see cref="WorkArea"/>, <see cref="GetLeft"/>,
-    /// <see cref="GetTop"/>, <see cref="SetLeftTop"/>). The window icon is a <see cref="WindowIcon"/>,
-    /// so the vector icon is drawn into a bitmap. Each preview replaces the bitmap shown before, which
-    /// is disposed (Avalonia bitmaps hold native memory).
+    /// which wait as WPF's do. The other changes are noted at the code.
     /// </remarks>
     public partial class SavePlotImageDialog : MetroDialogWindow
     {

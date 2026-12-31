@@ -5,7 +5,7 @@
     - Avalonia has no DataTemplateSelector: GenericControls' ComboBoxItemTemplateSelector is a data
       template that picks its template once it's shown, so it's the combo box's ItemTemplate.
     - Avalonia's ComboBox has no IsSynchronizedWithCurrentItem: the code-behind selects the first item,
-      as WPF's does (see AnnotationSelectorControl).
+      as WPF's does (InitializePlot).
     - Not ported: SnapsToDevicePixels.
 -->
 <UserControl x:Class="OxyPlotControls.AnnotationSelectorControl" x:Name="AnnotationsControl"
