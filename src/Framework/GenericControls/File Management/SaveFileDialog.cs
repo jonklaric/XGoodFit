@@ -14,9 +14,6 @@ public sealed class SaveFileDialog : FileDialog
     /// <summary>Whether to ask before overwriting an existing file.</summary>
     public bool OverwritePrompt { get; set; } = true;
 
-    /// <summary>Kept for source compatibility: whether to ask before creating a new file.</summary>
-    public bool CreatePrompt { get; set; }
-
     /// <inheritdoc/>
     protected override async Task<string[]> PickAsync(Window owner)
     {

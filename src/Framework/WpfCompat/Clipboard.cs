@@ -1,4 +1,3 @@
-using Avalonia.Controls;
 using Avalonia.Input.Platform;
 using Avalonia.Media.Imaging;
 
@@ -22,12 +21,6 @@ public static class Clipboard
     /// <summary>Puts <paramref name="image"/> on the clipboard.</summary>
     public static void SetImage(Bitmap image) => Modal.Wait(Current().SetBitmapAndFlushAsync(image));
 
-    /// <summary>The image on the clipboard, or null.</summary>
-    public static Bitmap? GetImage() => Modal.Wait(Current().TryGetBitmapAsync());
-
-    /// <summary>Whether the clipboard holds an image.</summary>
-    public static bool ContainsImage() => GetImage() is not null;
-
     /// <summary>Empties the clipboard.</summary>
     public static void Clear() => Modal.Wait(Current().ClearAsync());
 
@@ -49,6 +42,6 @@ public static class Clipboard
     }
 
     private static IClipboard Current() =>
-        (Modal.ActiveWindow() as TopLevel)?.Clipboard
+        Modal.ActiveWindow()?.Clipboard
         ?? throw new InvalidOperationException("The clipboard needs a window.");
 }

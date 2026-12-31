@@ -48,12 +48,6 @@ public static class DialogWindows
         });
     }
 
-    /// <summary>Gets the window's dialog result.</summary>
-    public static bool? GetDialogResult(Window window) => window.GetValue(DialogResultProperty);
-
-    /// <summary>Sets the window's dialog result, closing it if it's an open dialog.</summary>
-    public static void SetDialogResult(Window window, bool? value) => window.SetValue(DialogResultProperty, value);
-
     /// <summary>
     /// Marks <paramref name="window"/> as closing until the result is disposed: call it around the
     /// Closing event (in <c>OnClosing</c>), so that setting <c>DialogResult</c> there doesn't close the
@@ -114,7 +108,7 @@ public static class DialogWindows
         {
             window.Closed -= OnClosed;
         }
-        return GetDialogResult(window) ?? false;
+        return window.GetValue(DialogResultProperty) ?? false;
     }
 
     extension(Window window)
@@ -122,8 +116,8 @@ public static class DialogWindows
         /// <summary>The window's dialog result, as WPF's <c>Window.DialogResult</c>. Setting it closes an open dialog.</summary>
         public bool? DialogResult
         {
-            get => GetDialogResult(window);
-            set => SetDialogResult(window, value);
+            get => window.GetValue(DialogResultProperty);
+            set => window.SetValue(DialogResultProperty, value);
         }
     }
 }
