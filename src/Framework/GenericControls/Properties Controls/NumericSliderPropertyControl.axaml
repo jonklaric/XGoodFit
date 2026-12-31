@@ -1,8 +1,6 @@
 <!--
     XGoodFit port of upstream's Properties Controls/NumericSliderPropertyControl.xaml:
-    - The resource dictionary is included as an Avalonia resource; the title and dot leader styles
-      are ControlThemes, applied as dynamic resources. The dot leader is WpfCompat's Line, which
-      stretches as WPF's does, and Visibility bindings are WpfCompat's.
+    - Resources/ResourceDictionary.axaml notes how the styles and the dot leader are ported.
     - The slider template's track is bound to the slider, as WPF does by itself; the thumb's
       mouse-over triggers are nested styles. SnapsToDevicePixels isn't ported.
     - IsMoveToPointEnabled is WpfCompat's WpfSlider.IsMoveToPointEnabled, which moves the thumb to the

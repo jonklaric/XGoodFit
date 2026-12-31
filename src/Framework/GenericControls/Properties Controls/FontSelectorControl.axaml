@@ -1,8 +1,6 @@
 <!--
     XGoodFit port of upstream's Properties Controls/FontSelectorControl.xaml:
-    - The resource dictionary is included as an Avalonia resource; the title and dot leader styles
-      are ControlThemes, applied as dynamic resources. The dot leader is WpfCompat's Line, which
-      stretches as WPF's does, and Visibility bindings are WpfCompat's.
+    - Resources/ResourceDictionary.axaml notes how the styles and the dot leader are ported.
     - Avalonia has no CollectionViewSource: the code-behind adds the system font families, sorted
       by name, as the myFonts resource.
     - The font converter is wrapped in WpfCompat's TwoWayConverter, with the binding's TargetNullValue:

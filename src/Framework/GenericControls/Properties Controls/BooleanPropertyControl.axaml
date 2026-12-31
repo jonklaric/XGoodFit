@@ -1,8 +1,6 @@
 <!--
     XGoodFit port of upstream's Properties Controls/BooleanPropertyControl.xaml:
-    - The resource dictionary is included as an Avalonia resource; the title and dot leader styles
-      are ControlThemes, applied as dynamic resources. The dot leader is WpfCompat's Line, which
-      stretches as WPF's does, and Visibility bindings are WpfCompat's.
+    - Resources/ResourceDictionary.axaml notes how the styles and the dot leader are ported.
     - Avalonia's check box raises IsCheckedChanged where WPF's raises Checked and Unchecked; the
       code-behind passes it on as upstream's Checked and Unchecked events.
 -->
