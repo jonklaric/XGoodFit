@@ -3108,11 +3108,7 @@ namespace FrameworkUI
             else if (change.Property == HelpMenuItemsProperty) _helpMenuItems.Items = HelpMenuItems;
         }
 
-        /// <summary>
-        /// The dropped files' paths: WPF's <c>DataFormats.FileDrop</c> data, or null if no files were dropped.
-        /// </summary>
-        /// <param name="e">The drag event's data.</param>
-        /// <remarks>XGoodFit addition.</remarks>
+        /// <summary>XGoodFit addition: the dropped files' paths (WPF's <c>DataFormats.FileDrop</c>), or null if no files were dropped.</summary>
         private static string[]? DroppedFiles(DragEventArgs e) =>
             e.DataTransfer?.TryGetFiles()?.Select(file => file.TryGetLocalPath()).OfType<string>().ToArray();
 
@@ -3130,7 +3126,6 @@ namespace FrameworkUI
             private readonly List<MenuItem> _inserted = new List<MenuItem>();
             private ObservableCollection<MenuItem>? _items;
 
-            /// <summary>Inserts a collection's items into <paramref name="menu"/> before <paramref name="before"/>, or at the end.</summary>
             public CompositeMenuItems(MenuItem menu, Control? before)
             {
                 _menu = menu;

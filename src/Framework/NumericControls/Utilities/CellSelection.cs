@@ -16,8 +16,6 @@ namespace NumericControls
     internal static class CellSelection
     {
         /// <summary>Selects <paramref name="cells"/> of <paramref name="grid"/>, and only them (each once).</summary>
-        /// <param name="grid">The grid.</param>
-        /// <param name="cells">The cells to select.</param>
         public static void Select(CopyPasteDataGrid grid, IEnumerable<DataGridCellInfo> cells)
         {
             var selection = new List<DataGridCellInfo>();
@@ -39,11 +37,7 @@ namespace NumericControls
             grid.SelectedCells = null;
         }
 
-        /// <summary>A cell of <paramref name="grid"/>: WPF's <c>new DataGridCellInfo(item, column)</c>.</summary>
-        /// <param name="grid">The grid.</param>
-        /// <param name="item">The cell's row item.</param>
-        /// <param name="column">The cell's column.</param>
-        /// <returns>The cell, with the row and column indexes ProDataGrid's cell infos also take.</returns>
+        /// <summary>WPF's <c>new DataGridCellInfo(item, column)</c>, with the row and column indexes ProDataGrid's also take.</summary>
         public static DataGridCellInfo Cell(CopyPasteDataGrid grid, object item, DataGridColumn column) =>
             new DataGridCellInfo(item, column, grid.Items.IndexOf(item), grid.Columns.IndexOf(column));
     }

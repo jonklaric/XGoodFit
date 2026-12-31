@@ -1873,8 +1873,6 @@ namespace GenericControls
         /// Adds <paramref name="setter"/> to <paramref name="style"/>, replacing a setter for the same
         /// property: WPF lets the later of two setters win, where Avalonia rejects the style.
         /// </summary>
-        /// <param name="style">The style.</param>
-        /// <param name="setter">The setter.</param>
         internal static void AddSetter(StyleBase style, Setter setter)
         {
             foreach (Setter existing in style.Setters.OfType<Setter>().Where(s => s.Property == setter.Property).ToList())

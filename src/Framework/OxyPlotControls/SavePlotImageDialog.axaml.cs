@@ -116,7 +116,6 @@ namespace OxyPlotControls
         /// <summary>
         /// XGoodFit port: frees the last preview bitmap once the window has closed.
         /// </summary>
-        /// <param name="e">The event data.</param>
         protected override void OnClosed(EventArgs e)
         {
             base.OnClosed(e);
@@ -383,7 +382,6 @@ namespace OxyPlotControls
         /// XGoodFit port: shows a new preview and disposes the one it replaces (Avalonia bitmaps hold
         /// native memory, which WPF's garbage collection freed).
         /// </summary>
-        /// <param name="preview">The new preview.</param>
         private void SetPreview(Bitmap preview)
         {
             var old = PreviewImage.Source as IDisposable;

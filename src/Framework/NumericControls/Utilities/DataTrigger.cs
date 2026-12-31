@@ -23,12 +23,9 @@ namespace NumericControls
             AvaloniaProperty.RegisterAttached<Control, bool?>("Binding", typeof(DataTrigger));
 
         /// <summary>Gets the value of <paramref name="element"/>'s trigger binding.</summary>
-        /// <param name="element">The element.</param>
         public static bool? GetBinding(Control element) => element.GetValue(BindingProperty);
 
         /// <summary>Sets the value of <paramref name="element"/>'s trigger binding.</summary>
-        /// <param name="element">The element.</param>
-        /// <param name="value">The value.</param>
         public static void SetBinding(Control element, bool? value) => element.SetValue(BindingProperty, value);
     }
 }

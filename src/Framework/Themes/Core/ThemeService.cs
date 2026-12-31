@@ -271,28 +271,16 @@ namespace Themes
 
         #region Avalonia Support
 
-        /// <summary>
-        /// Loads a compiled theme resource dictionary.
-        /// </summary>
-        /// <param name="uri">The <c>avares://</c> URI of the dictionary.</param>
-        /// <returns>The loaded dictionary.</returns>
-        /// <remarks>
-        /// XGoodFit port: replaces WPF's <c>new ResourceDictionary { Source = uri }</c>.
-        /// </remarks>
+        /// <summary>XGoodFit port: replaces WPF's <c>new ResourceDictionary { Source = uri }</c>.</summary>
         private static ResourceDictionary LoadDictionary(string uri)
         {
             return (ResourceDictionary)AvaloniaXamlLoader.Load(new Uri(uri, UriKind.Absolute));
         }
 
         /// <summary>
-        /// Gets the Avalonia theme variant that matches a theme.
-        /// </summary>
-        /// <param name="theme">The theme.</param>
-        /// <returns><see cref="ThemeVariant.Dark"/> for <see cref="Theme.Dark"/>; otherwise <see cref="ThemeVariant.Light"/>.</returns>
-        /// <remarks>
         /// XGoodFit port: WPF has no equivalent. Setting the application's variant keeps the base
         /// templates of any control without a ported theme consistent with the palette.
-        /// </remarks>
+        /// </summary>
         private static ThemeVariant GetThemeVariant(Theme theme)
         {
             return theme == Theme.Dark ? ThemeVariant.Dark : ThemeVariant.Light;

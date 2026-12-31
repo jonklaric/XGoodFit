@@ -320,8 +320,6 @@ namespace OxyPlotControls
         /// XGoodFit port: adds the leader line's canvas to the plot's grid once the plot has its template,
         /// which Avalonia applies when the plot joins a window (WPF when it's made).
         /// </summary>
-        /// <param name="sender">The plot.</param>
-        /// <param name="e">The event data.</param>
         private void PlotTemplateApplied(object? sender, TemplateAppliedEventArgs e)
         {
             if (sender is not Wpf.Plot plot) return;
@@ -1518,7 +1516,6 @@ namespace OxyPlotControls
         /// XGoodFit port: closes a line annotation's tool tip (WPF's <c>ToolTip.IsOpen = false</c>), and
         /// takes its popup out of the plot's grid.
         /// </summary>
-        /// <param name="toolTip">The tool tip.</param>
         private static void CloseToolTipPopup(ToolTip toolTip)
         {
             if (toolTip.Parent is Popup popup)
@@ -1532,9 +1529,6 @@ namespace OxyPlotControls
         /// XGoodFit port: places a line annotation's tool tip, WPF's <c>ToolTip.HorizontalOffset</c> and
         /// <c>VerticalOffset</c> from the canvas's top left.
         /// </summary>
-        /// <param name="toolTip">The tool tip.</param>
-        /// <param name="horizontalOffset">The horizontal offset.</param>
-        /// <param name="verticalOffset">The vertical offset.</param>
         private static void SetToolTipOffset(ToolTip toolTip, double horizontalOffset, double verticalOffset)
         {
             if (toolTip.Parent is Popup popup)
