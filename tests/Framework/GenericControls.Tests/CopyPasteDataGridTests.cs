@@ -5,9 +5,12 @@ using System.Globalization;
 using Avalonia;
 using Avalonia.Collections;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
+using Avalonia.Controls.Templates;
 using Avalonia.Headless;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.Media;
 using Avalonia.VisualTree;
 using WpfCompat;
 using static GenericControls.Tests.GridTesting;
@@ -574,6 +577,54 @@ public sealed class CopyPasteDataGridTests
             window.KeyTextInput("7");
             Assert.AreEqual("0,2", Press(PhysicalKey.Enter, RawInputModifiers.Shift), "Shift+Enter commits an edit, then moves up");
             Assert.AreEqual(7, rows[1].Count);
+            window.Close();
+        });
+    }
+
+    [TestMethod]
+    [DataRow(PhysicalKey.Tab, RawInputModifiers.None, "1,0")]
+    [DataRow(PhysicalKey.Enter, RawInputModifiers.Shift, "0,1")]
+    public void AGridInACellsPopup_IsEditedWithTheMouse_AndTakesItsKeys(PhysicalKey key, RawInputModifiers modifiers, string innerCell)
+    {
+        HeadlessSession.Run(() =>
+        {
+            // As the priors tables' distribution popup, whose table of parameters is a grid too.
+            var rows = Rows(3);
+            var inner = new CopyPasteDataGrid { RowType = typeof(GridRow), ItemsSource = rows };
+            var popup = new Popup { Child = inner };
+            var (window, outer) = ShowGrid(Rows(3), g => g.Columns.Add(new DataGridTemplateColumn
+            {
+                CellTemplate = new FuncDataTemplate<GridRow>((row, _) => row?.Count == 2 ? new Panel { Children = { popup } } : new Panel()),
+            }));
+            static string Current(DataGrid grid) => $"{grid.CurrentCell.RowIndex},{grid.CurrentCell.Column?.DisplayIndex}";
+            outer.CurrentCell = new DataGridCellInfo(outer.Items[1], outer.Columns[0], 1, 0);
+            popup.IsOpen = true;
+            Settle();
+
+            // Shift+Enter moves up, so it starts from the second row.
+            int row = key == PhysicalKey.Tab ? 0 : 1;
+            DataGridCell cell = Cell(inner, row, key == PhysicalKey.Tab ? 2 : 1);
+            cell.Background = Brushes.Transparent; // as the distribution popup's cells
+            Settle();
+            AvaloniaHeadlessPlatform.ForceRenderTimerTick(); // the mouse finds only what has been rendered
+            TopLevel root = TopLevel.GetTopLevel(inner)!;
+            Point at = cell.TranslatePoint(new Point(cell.Bounds.Width / 2, cell.Bounds.Height / 2), root)!.Value;
+            for (int i = 0; i < 2; i++)
+            {
+                root.MouseDown(at, MouseButton.Left);
+                root.MouseUp(at, MouseButton.Left);
+                Settle();
+            }
+            Assert.IsInstanceOfType<TextBox>(cell.Content, "a double click edits the popup's cell");
+
+            ((TextBox)cell.Content!).SelectAll();
+            window.KeyTextInput("12");
+            window.KeyPressQwerty(key, modifiers);
+            Settle();
+            Assert.AreEqual("1,0", Current(outer), "the grid behind the popup keeps its cell");
+            Assert.AreEqual(innerCell, Current(inner), "the popup's grid takes the key");
+            Assert.AreEqual(12, key == PhysicalKey.Tab ? rows[0].Count : rows[1].Value, "and commits the edit");
+            popup.IsOpen = false;
             window.Close();
         });
     }

@@ -13,6 +13,7 @@ using Avalonia.Data;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
+using Avalonia.LogicalTree;
 using Avalonia.Media;
 using Avalonia.Styling;
 using Avalonia.VisualTree;
@@ -1928,6 +1929,9 @@ namespace GenericControls
         private void NavigationKey_Down(object sender, KeyEventArgs e)
         {
             _navigationExtends = null;
+            // The keys of a grid in a cell's popup (a prior's distribution) pass through here, but aren't this grid's.
+            if (!((Visual)e.Source).GetSelfAndVisualAncestors().Contains(this))
+                return;
             switch (e.Key)
             {
                 case Key.Up:
@@ -1969,6 +1973,17 @@ namespace GenericControls
                     }
                     break;
             }
+        }
+
+        // A press in a cell's popup reaches the cell too, and ProDataGrid's cell then focuses the grid, which ends the
+        // edit the press began in the popup. WPF's cell counts the focus in its popup as within it, and leaves it there.
+        /// <inheritdoc/>
+        protected override void OnGettingFocus(FocusChangingEventArgs e)
+        {
+            base.OnGettingFocus(e);
+            if (e.NewFocusedElement == this && e.OldFocusedElement is Control focused
+                && focused.GetLogicalAncestors().OfType<Popup>().Any(p => p.IsOpen && this.IsVisualAncestorOf(p)))
+                e.TryCancel();
         }
 
         // Whether one of the grid's cells is being edited (ProDataGrid marks it :edited).
