@@ -166,7 +166,8 @@ Templates and themes:
 | `comboBoxItem.IsSelected = true` | the combo box's `SelectedItem`: Avalonia drops `IsSelected` on items its drop-down hasn't shown |
 | A binding made in code with `ElementName` | `Source = element`: `ElementName` fails in code |
 | `Cursors.Wait`, `Mouse.OverrideCursor` | WpfCompat.Input's |
-| `Application.Current.MainWindow` / `Windows` / `Shutdown()` | unchanged, with `using WpfCompat;` (the desktop lifetime's) |
+| `Application.Current.MainWindow` / `Windows` | unchanged, with `using WpfCompat;` (the desktop lifetime's) |
+| `Application.Current.Shutdown()` when the main window has closed | nothing: the application ends with its main window, and Avalonia's `Shutdown()` closes that window again |
 | `SystemParameters.VerticalScrollBarWidth`, drag distances | WpfCompat's `SystemParameters` |
 | `BindingOperations.GetBindingExpression` | `BindingOperations.GetBindingExpressionBase` |
 | `BindingOperations.ClearBinding(o, P)` | `BindingOperations.GetBindingExpressionBase(o, P)?.Dispose()`: Avalonia's `ClearValue` leaves a binding in place |

@@ -1987,10 +1987,14 @@ namespace FrameworkUI
         }
 
         /// <summary>
-        /// On close, shutdown application completely.
+        /// On close, let go of what outlives the window.
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The event data.</param>
+        /// <remarks>
+        /// XGoodFit port: without upstream's Application.Shutdown(). The application ends with its main window
+        /// (App.OnFrameworkInitializationCompleted), and Avalonia's Shutdown() closes this closed window again.
+        /// </remarks>
         private void MainWindow_Closed(object? sender, EventArgs e)
         {
             this.RemoveMouseMoveHandler(Me_MouseMove);
@@ -2004,7 +2008,6 @@ namespace FrameworkUI
             FileSizeManager.ReportProgress -= FileSizeManager_ReportProgress;
             AutoBackup.ReportProgress -= AutoBackup_ReportProgress;
             ThemeManager.ThemeChanged -= ThemeChanged;
-            Application.Current!.Shutdown();
         }
 
         #endregion

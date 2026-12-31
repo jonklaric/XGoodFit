@@ -5,8 +5,8 @@ using Avalonia.Controls.ApplicationLifetimes;
 namespace WpfCompat;
 
 /// <summary>
-/// WPF's <c>Application.MainWindow</c>, <c>Windows</c> and <c>Shutdown()</c>, from Avalonia's desktop
-/// lifetime, so ported code can keep writing <c>Application.Current.MainWindow</c>.
+/// WPF's <c>Application.MainWindow</c> and <c>Windows</c>, from Avalonia's desktop lifetime, so ported
+/// code can keep writing <c>Application.Current.MainWindow</c>.
 /// </summary>
 /// <remarks>
 /// WPF makes the first window an application creates its main window; Avalonia needs the main window
@@ -39,9 +39,6 @@ public static class ApplicationExtensions
 
         /// <summary>The application's open windows.</summary>
         public IReadOnlyList<Window> Windows => Desktop(application)?.Windows ?? [];
-
-        /// <summary>Closes the application.</summary>
-        public void Shutdown() => Desktop(application)?.Shutdown();
     }
 
     private static IClassicDesktopStyleApplicationLifetime? Desktop(Application application) =>
