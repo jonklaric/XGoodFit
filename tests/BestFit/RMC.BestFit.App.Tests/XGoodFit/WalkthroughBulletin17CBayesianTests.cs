@@ -18,7 +18,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         private const string Folder = "4-univariate-distribution-analysis/1-univariate-analysis/3-bulletin17C-examples/";
         private static readonly WalkthroughExample Example = new WalkthroughExample("bulletin-17c-bayesian-examples");
 
-        /// <summary>Closes the example.</summary>
         [ClassCleanup(ClassCleanupBehavior.EndOfClass)]
         public static void CloseExample() => Example.Close();
 
@@ -33,7 +32,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         }
 
         /// <summary>Checks the seven Bulletin 17C datasets, which the Bayesian and GMM walkthroughs describe alike.</summary>
-        /// <param name="example">The example.</param>
         /// <param name="suffix">The inputs' names after "Example #n" (the GMM project's are "Example #n - Data").</param>
         /// <param name="thresholds">The examples whose walkthrough says they retain a low outlier threshold.</param>
         internal static void AssertBulletin17CInputs(WalkthroughExample example, string suffix, params int[] thresholds)

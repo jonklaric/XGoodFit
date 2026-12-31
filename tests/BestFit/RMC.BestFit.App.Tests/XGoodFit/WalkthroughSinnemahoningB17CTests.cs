@@ -18,7 +18,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         private const string Folder = "4-univariate-distribution-analysis/2-bulletin-17C-analysis/3-measurement-errors/";
         private static readonly WalkthroughExample Example = new WalkthroughExample("sinnemahoning-move3-b17c");
 
-        /// <summary>Closes the example.</summary>
         [ClassCleanup(ClassCleanupBehavior.EndOfClass)]
         public static void CloseExample() => Example.Close();
 

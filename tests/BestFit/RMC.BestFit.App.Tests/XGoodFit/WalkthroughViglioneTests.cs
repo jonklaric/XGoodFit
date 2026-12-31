@@ -18,7 +18,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         private const string Folder = "4-univariate-distribution-analysis/1-univariate-analysis/1-information-expansion/";
         private static readonly WalkthroughExample Example = new WalkthroughExample("viglione-et-al-2013");
 
-        /// <summary>Closes the example.</summary>
         [ClassCleanup(ClassCleanupBehavior.EndOfClass)]
         public static void CloseExample() => Example.Close();
 

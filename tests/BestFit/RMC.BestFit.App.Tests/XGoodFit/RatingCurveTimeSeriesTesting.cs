@@ -70,9 +70,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         /// Adds a time series to the project's Time Series Data, as opening a project does (nothing is saved), and lets the
         /// views hear of it.
         /// </summary>
-        /// <param name="project">The project.</param>
-        /// <param name="name">The new series' name.</param>
-        /// <returns>The series.</returns>
         internal static TimeSeriesElement AddSeries(BestFitProject project, string name)
         {
             var collection = project.ElementCollections.OfType<TimeSeriesCollection>().Single();
@@ -116,8 +113,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         /// and its vertical lines' positions too (the time series plot's end of training), which that check doesn't read.
         /// </summary>
         /// <param name="plot">The plot, shown and updated.</param>
-        /// <param name="capture">The export's capture data.</param>
-        /// <param name="label">What the assertions say.</param>
         internal static void AssertNativeExport(Wpf.Plot plot, JsonElement capture, string label)
         {
             UnivariateAnalysisTesting.AssertNative(plot, capture, label);

@@ -222,8 +222,6 @@ namespace RMC.BestFit.App.Tests.GUI
         /// <summary>
         /// XGoodFit port: whether the grid's items come from a binding (WPF's BindingOperations.IsDataBound).
         /// </summary>
-        /// <param name="grid">The grid.</param>
-        /// <returns>True if its ItemsSource is bound.</returns>
         private static bool IsItemsSourceBound(CopyPasteDataGrid grid) =>
             BindingOperations.GetBindingExpressionBase(grid, DataGrid.ItemsSourceProperty) != null;
 

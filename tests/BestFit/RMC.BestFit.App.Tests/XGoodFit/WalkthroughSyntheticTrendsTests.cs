@@ -17,7 +17,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
     {
         private static readonly WalkthroughExample Example = new WalkthroughExample("nsffa-synthetic-data");
 
-        /// <summary>Closes the example.</summary>
         [ClassCleanup(ClassCleanupBehavior.EndOfClass)]
         public static void CloseExample() => Example.Close();
 

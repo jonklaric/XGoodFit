@@ -19,7 +19,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         private const string Metric = "USGS 08075000 Brays Bayou - Metric";
         private static readonly WalkthroughExample Example = new WalkthroughExample("nsffa-brays-bayou-texas");
 
-        /// <summary>Closes the example.</summary>
         [ClassCleanup(ClassCleanupBehavior.EndOfClass)]
         public static void CloseExample() => Example.Close();
 

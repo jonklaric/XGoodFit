@@ -39,10 +39,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         /// <param name="example">The example project's file name, without the extension (see <see cref="BestFitShell.Example"/>).</param>
         internal WalkthroughSession(string example) => _example = example;
 
-        /// <summary>The main window.</summary>
         internal MainWindow Window { get; private set; }
 
-        /// <summary>The explorer's project node.</summary>
         internal MainProjectNode Node { get; private set; }
 
         /// <summary>The application's project, the example's copy.</summary>
@@ -204,7 +202,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             }
         }
 
-        /// <summary>The documents open.</summary>
         internal List<LayoutDocument> Documents() => Dock().Layout.Descendents().OfType<LayoutDocument>().ToList();
 
         /// <summary>
@@ -376,7 +373,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             return texts[at + 1];
         }
 
-        /// <summary>The text a grid cell shows.</summary>
         internal static string CellText(CopyPasteDataGrid grid, int row, int column)
         {
             DataGridCell cell = grid.GetCell(row, column);
@@ -404,7 +400,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             BestFitShell.Frame();
         }
 
-        /// <summary>The tab of <paramref name="tabs"/> headed <paramref name="header"/>.</summary>
         internal static TabItem Tab(TabControl tabs, string header) =>
             tabs.Items.OfType<TabItem>().Single(t => t.Header as string == header);
 

@@ -55,7 +55,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         private readonly List<Window> _windows = new List<Window>();
         private readonly List<BestFitProject> _projects = new List<BestFitProject>();
 
-        /// <summary>Closes the windows and projects a test opened, and removes the application's resources.</summary>
         [TestCleanup]
         public void Cleanup()
         {

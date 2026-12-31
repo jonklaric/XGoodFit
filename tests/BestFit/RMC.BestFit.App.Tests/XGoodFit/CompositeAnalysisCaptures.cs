@@ -24,7 +24,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
     {
         private static readonly ThemeColor[] Themes = { ThemeColor.Light, ThemeColor.Dark, ThemeColor.Blue };
 
-        /// <summary>Removes the application's resources and sets the Light theme back.</summary>
         [TestCleanup]
         public void Cleanup()
         {

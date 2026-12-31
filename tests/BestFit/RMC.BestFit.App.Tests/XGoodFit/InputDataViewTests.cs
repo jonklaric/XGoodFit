@@ -44,7 +44,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             "ModifiedScalePlotRadioButton", "ShapePlotRadioButton", "MRLPlotRadioButton",
         };
 
-        /// <summary>Sets up the shared resources and the plot toolbar's theme switch.</summary>
         [TestInitialize]
         public void Initialize()
         {
@@ -56,7 +55,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             _culture = ViewTesting.UseExamplesCulture();
         }
 
-        /// <summary>Releases the shared resources.</summary>
         [TestCleanup]
         public void Cleanup()
         {
@@ -133,8 +131,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         /// screenshots: screenshots/*-native.json.gz). The threshold diagnostics fit distributions, so they compare
         /// with a looser tolerance.
         /// </summary>
-        /// <param name="example">The example.</param>
-        /// <param name="capture">The native screenshot's name.</param>
         [STATestMethod]
         [DataRow(BlockMaximum, "block-max-calendar-chronology-native")]
         [DataRow(BlockMaximum, "block-max-calendar-frequency-native")]

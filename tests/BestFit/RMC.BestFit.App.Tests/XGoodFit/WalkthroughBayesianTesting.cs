@@ -28,13 +28,9 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         };
 
         /// <summary>A row of a walkthrough's "Saved diagnostics" table.</summary>
-        /// <param name="Name">The fit (an analysis).</param>
-        /// <param name="Chains">Its chains.</param>
-        /// <param name="Thinning">Its thinning interval.</param>
         /// <param name="Point">Its point parameters: Mean or Mode.</param>
         /// <param name="Dic">Its DIC, as the walkthrough writes it.</param>
         /// <param name="MaxRhat">Its largest R-hat, as the walkthrough writes it (five decimals).</param>
-        /// <param name="MinEss">Its smallest ESS.</param>
         internal sealed record Fit(string Name, int Chains, int Thinning, string Point, string Dic, string MaxRhat, int MinEss);
 
         /// <summary>Selects a tab of a view or panel by its header, among the tabs it shows.</summary>

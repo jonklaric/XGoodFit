@@ -31,10 +31,8 @@ namespace RMC.BestFit.App.Tests.XGoodFit
     /// </remarks>
     internal static class ExampleTour
     {
-        /// <summary>The test category of the tour's tests.</summary>
         public const string Category = "Examples";
 
-        /// <summary>Tours the example project named <paramref name="example"/>.</summary>
         public static void Run(string example)
         {
             BestFitShell.Start();
@@ -55,7 +53,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             }
         }
 
-        /// <summary>Opens one element's document and properties, shows their tabs, captures them and closes them.</summary>
         private static void Visit(MainWindow window, MainProjectNode node, IElement element, string example, int index)
         {
             string name = example + ": " + element.Name;

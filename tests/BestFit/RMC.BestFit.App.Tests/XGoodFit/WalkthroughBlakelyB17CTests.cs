@@ -22,7 +22,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         private static readonly WalkthroughExample Imperial = new WalkthroughExample("blakely-mountain-dam-b17c");
         private static readonly WalkthroughExample Metric = new WalkthroughExample("blakely-mountain-dam-b17c-metric");
 
-        /// <summary>Closes the examples.</summary>
         [ClassCleanup(ClassCleanupBehavior.EndOfClass)]
         public static void CloseExamples()
         {

@@ -23,7 +23,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         private static readonly CultureInfo Us = CultureInfo.GetCultureInfo("en-US");
         private static readonly WalkthroughExample Example = new WalkthroughExample("point-process-examples");
 
-        /// <summary>Closes the example.</summary>
         [ClassCleanup(ClassCleanupBehavior.EndOfClass)]
         public static void CloseExample() => Example.Close();
 

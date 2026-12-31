@@ -58,7 +58,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
 
         /// <summary>Opens a copy of an example. Dispose the result to close it and delete the copy.</summary>
         /// <param name="relativePath">The example's path under the examples folder.</param>
-        /// <returns>The opened project.</returns>
         internal static OpenedProject Open(string relativePath) => new OpenedProject(Example(relativePath));
 
         /// <summary>Every element of a project, collection by collection.</summary>
@@ -121,9 +120,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         }
 
         /// <summary>Shows a control in a window of the given size, and lets layout, bindings and rendering settle.</summary>
-        /// <param name="content">The control.</param>
-        /// <param name="width">The window's width.</param>
-        /// <param name="height">The window's height.</param>
         /// <returns>The window; close it in a finally block.</returns>
         internal static Window Show(Control content, double width = 1200, double height = 800)
         {
@@ -166,7 +162,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         }
 
         /// <summary>Records the property changes an object raises.</summary>
-        /// <param name="source">The object.</param>
         /// <returns>The names of the changed properties, as they are raised.</returns>
         internal static List<string> RecordChanges(INotifyPropertyChanged source)
         {
@@ -190,18 +185,12 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                 Project.Open();
             }
 
-            /// <summary>The project.</summary>
             internal BestFitProject Project { get; }
 
             /// <summary>The project's elements of a type.</summary>
-            /// <typeparam name="T">The element type.</typeparam>
-            /// <returns>The elements.</returns>
             internal IEnumerable<T> Elements<T>() => ViewTesting.Elements(Project).OfType<T>();
 
             /// <summary>The project's element of a type with a name.</summary>
-            /// <typeparam name="T">The element type.</typeparam>
-            /// <param name="name">The element's name.</param>
-            /// <returns>The element.</returns>
             internal T Element<T>(string name) where T : IElement => Elements<T>().Single(e => e.Name == name);
 
             /// <summary>

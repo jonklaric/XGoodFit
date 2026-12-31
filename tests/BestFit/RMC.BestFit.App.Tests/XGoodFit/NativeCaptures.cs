@@ -39,8 +39,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         /// tolerance, and the capture's annotations, by text and position.
         /// </summary>
         /// <param name="plot">The ported plot, shown and updated.</param>
-        /// <param name="capture">The capture.</param>
-        /// <param name="tolerance">The relative tolerance of a coordinate.</param>
         internal static void AssertPlotMatches(Plot plot, JsonElement capture, double tolerance)
         {
             ((IPlotModel)plot.ActualModel).Update(true);

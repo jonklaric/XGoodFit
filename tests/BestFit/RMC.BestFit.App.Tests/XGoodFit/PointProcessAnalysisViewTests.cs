@@ -38,7 +38,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         private readonly List<Window> _windows = new List<Window>();
         private readonly List<BestFitProject> _projects = new List<BestFitProject>();
 
-        /// <summary>Closes the shared example.</summary>
         [ClassCleanup(ClassCleanupBehavior.EndOfClass)]
         public static void CloseExample() => Shared.Close();
 

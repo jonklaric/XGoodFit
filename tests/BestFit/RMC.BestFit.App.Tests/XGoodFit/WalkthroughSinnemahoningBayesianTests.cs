@@ -20,7 +20,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         private const string WithErrors = "Sinnemahoning - MOVE.3 - With Errors";
         private static readonly WalkthroughExample Example = new WalkthroughExample("sinnemahoning-move3-bayesian");
 
-        /// <summary>Closes the example.</summary>
         [ClassCleanup(ClassCleanupBehavior.EndOfClass)]
         public static void CloseExample() => Example.Close();
 

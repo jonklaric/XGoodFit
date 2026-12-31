@@ -23,7 +23,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         /// <summary>The example with distribution fitting analyses.</summary>
         internal const string Viglione = "4-univariate-distribution-analysis/1-univariate-analysis/1-information-expansion/viglione-et-al-2013.bestfit";
 
-        /// <summary>The radio buttons that choose plots.</summary>
         internal static readonly string[] PlotRadioButtons = { "PDFPlotRadioButton", "CDFPlotRadioButton", "PPPlotRadioButton", "QQPlotRadioButton", "FrequencyPlotRadioButton" };
 
         private IDisposable _themeDefaults;

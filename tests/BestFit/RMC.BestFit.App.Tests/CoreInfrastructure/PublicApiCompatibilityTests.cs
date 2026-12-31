@@ -91,8 +91,6 @@ namespace RMC.BestFit.App.Tests.CoreInfrastructure
         }
 
         /// <summary>XGoodFit port: reads an embedded text resource, with LF line ends.</summary>
-        /// <param name="name">The resource's logical name.</param>
-        /// <returns>The text.</returns>
         private static string ReadResource(string name)
         {
             Assembly testAssembly = typeof(PublicApiCompatibilityTests).Assembly;
@@ -105,8 +103,6 @@ namespace RMC.BestFit.App.Tests.CoreInfrastructure
         /// <summary>
         /// XGoodFit port: a snapshot's lines by type (a type's own line first, then its members, unindented).
         /// </summary>
-        /// <param name="snapshot">A PublicApiContractSnapshot.</param>
-        /// <returns>The lines of each type, by the type's name.</returns>
         private static Dictionary<string, List<string>> Parse(string snapshot)
         {
             var types = new Dictionary<string, List<string>>(StringComparer.Ordinal);
@@ -129,8 +125,6 @@ namespace RMC.BestFit.App.Tests.CoreInfrastructure
         }
 
         /// <summary>XGoodFit port: the lines one snapshot has and the other hasn't, for a failure's message.</summary>
-        /// <param name="expected">The baseline.</param>
-        /// <param name="actual">The current snapshot.</param>
         /// <returns>The differing lines, at most 60 of each.</returns>
         private static string Difference(string expected, string actual)
         {
@@ -157,8 +151,6 @@ namespace RMC.BestFit.App.Tests.CoreInfrastructure
             private readonly string _dependencyPropertyRule;
             private readonly HashSet<string> _used = new HashSet<string>(StringComparer.Ordinal);
 
-            /// <summary>Reads the reviewed entries.</summary>
-            /// <param name="text">PublicApiDifferences.txt.</param>
             public ReviewedDifferences(string text)
             {
                 foreach (string entry in text.Split('\n').Select(line => line.Trim()).Where(line => line.Length > 0 && !line.StartsWith('#')))
@@ -187,7 +179,6 @@ namespace RMC.BestFit.App.Tests.CoreInfrastructure
                 }
             }
 
-            /// <summary>The entries nothing used.</summary>
             public List<string> Unused => _maps.Select(map => map.Entry)
                 .Concat(_rewrites.Select(rewrite => rewrite.Entry))
                 .Concat(_differences.Select(difference => difference.Entry))
@@ -195,8 +186,6 @@ namespace RMC.BestFit.App.Tests.CoreInfrastructure
                 .Where(entry => !_used.Contains(entry)).ToList();
 
             /// <summary>An upstream line with the type maps applied.</summary>
-            /// <param name="line">The line.</param>
-            /// <returns>The line in the port's types.</returns>
             public string Map(string line)
             {
                 foreach ((string entry, Regex pattern, string replacement) in _maps)
@@ -210,9 +199,7 @@ namespace RMC.BestFit.App.Tests.CoreInfrastructure
             }
 
             /// <summary>The port's form of a member that has one (LINE), or null.</summary>
-            /// <param name="type">The member's type.</param>
             /// <param name="line">The member's line, mapped.</param>
-            /// <returns>The port's line, or null.</returns>
             public string Rewrite(string type, string line)
             {
                 foreach ((string entry, string forType, string upstream, string port) in _rewrites)
@@ -233,7 +220,6 @@ namespace RMC.BestFit.App.Tests.CoreInfrastructure
             /// </summary>
             /// <param name="line">The upstream member's line, mapped.</param>
             /// <param name="port">The lines of the port's type.</param>
-            /// <returns>Whether the port has it.</returns>
             public bool IsStyledProperty(string line, HashSet<string> port)
             {
                 Match field = DependencyPropertyField.Match(line);
@@ -249,9 +235,7 @@ namespace RMC.BestFit.App.Tests.CoreInfrastructure
             }
 
             /// <summary>Whether a line is a reviewed difference (DIFF).</summary>
-            /// <param name="type">The member's type.</param>
             /// <param name="line">The member's line, mapped.</param>
-            /// <returns>Whether it is.</returns>
             public bool IsDifference(string type, string line)
             {
                 foreach ((string entry, string forType, string upstream) in _differences)

@@ -507,27 +507,21 @@ namespace RMC.BestFit.App.Tests.XGoodFit
             Assert.AreEqual(lowFlags, shown.LowFlags, label + ": the low outlier flags");
         }
 
-        /// <summary>The parts of a Univariate analysis's document the walkthroughs read.</summary>
         internal static BayesianView Parts(UnivariateAnalysisControl view) => new BayesianView(view, view.FrequencyCurveTable, view.SummaryStatisticsTable,
             view.MCMCReportControl, view.KernelDensityControl, view.MarkovChainTraceControl, view.AutocorrelationControl);
 
-        /// <summary>The parts of a Point Process analysis's document the walkthroughs read.</summary>
         internal static BayesianView Parts(PointProcessAnalysisControl view) => new BayesianView(view, view.FrequencyCurveTable, view.SummaryStatisticsTable,
             view.MCMCReportControl, view.KernelDensityControl, view.MarkovChainTraceControl, view.AutocorrelationControl);
 
-        /// <summary>The parts of a Mixture analysis's document the walkthroughs read.</summary>
         internal static BayesianView Parts(MixtureAnalysisControl view) => new BayesianView(view, view.FrequencyCurveTable, view.SummaryStatisticsTable,
             view.MCMCReportControl, view.KernelDensityControl, view.MarkovChainTraceControl, view.AutocorrelationControl);
 
-        /// <summary>The parts of a Univariate analysis's properties the walkthroughs read.</summary>
         internal static BayesianPanel Parts(UnivariateAnalysisPropertiesControl panel) =>
             new BayesianPanel(panel, panel.BayesianOptionsControl, panel.BayesianOutputControl, panel.UseJeffreysRule, panel.QuantilePriorsControl);
 
-        /// <summary>The parts of a Point Process analysis's properties the walkthroughs read.</summary>
         internal static BayesianPanel Parts(PointProcessAnalysisPropertiesControl panel) =>
             new BayesianPanel(panel, panel.BayesianOptionsControl, panel.BayesianOutputControl, panel.UseJeffreysRule, panel.QuantilePriorsControl);
 
-        /// <summary>The parts of a Mixture analysis's properties the walkthroughs read.</summary>
         internal static BayesianPanel Parts(MixtureAnalysisPropertiesControl panel) =>
             new BayesianPanel(panel, panel.BayesianOptionsControl, panel.BayesianOutputControl, panel.UseJeffreysRule, panel.QuantilePriorsControl);
 
@@ -753,8 +747,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         /// the same title: each bar's centre (the figure's x), width and height.
         /// </summary>
         /// <param name="plot">The plot, shown.</param>
-        /// <param name="figure">The figure's data.</param>
-        /// <param name="label">What the assertions say.</param>
         /// <param name="title">The plot's title for the figure's series, where the figure relabels it.</param>
         internal static void AssertBars(OxyPlot.Wpf.Plot plot, JsonElement figure, string label, string title = null)
         {

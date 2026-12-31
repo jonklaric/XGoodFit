@@ -19,7 +19,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         private const string Input = "OC Fisher Inflows";
         private static readonly WalkthroughExample Example = new WalkthroughExample("nsffa-oc-fisher-dam");
 
-        /// <summary>Closes the example.</summary>
         [ClassCleanup(ClassCleanupBehavior.EndOfClass)]
         public static void CloseExample() => Example.Close();
 

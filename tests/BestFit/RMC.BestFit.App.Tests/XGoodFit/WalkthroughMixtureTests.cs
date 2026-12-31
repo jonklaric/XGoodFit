@@ -20,7 +20,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         private const string ZeroInflatedData = "Mixture of 2 Normals and Zero Inflated - Data";
         private static readonly WalkthroughExample Example = new WalkthroughExample("mixture-distribution-examples");
 
-        /// <summary>Closes the example.</summary>
         [ClassCleanup(ClassCleanupBehavior.EndOfClass)]
         public static void CloseExample() => Example.Close();
 

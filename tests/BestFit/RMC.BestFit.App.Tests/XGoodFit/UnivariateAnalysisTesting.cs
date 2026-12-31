@@ -26,7 +26,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
 
         /// <summary>The native exports of an example project's plots: screenshots/*.json.gz beside it, made from it.</summary>
         /// <param name="example">The example's path under the examples folder.</param>
-        /// <returns>The exports, by file name.</returns>
         internal static IEnumerable<(string Name, JsonElement Capture)> NativeExports(string example)
         {
             string path = SharedControlsTesting.Example(example);
@@ -42,7 +41,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
 
         /// <summary>The walkthrough's figures of an example project's plots: images/*.plotspec.json.gz beside it.</summary>
         /// <param name="example">The example's path under the examples folder.</param>
-        /// <returns>The figures, by file name.</returns>
         internal static IEnumerable<(string Name, JsonElement Figure)> Figures(string example)
         {
             string path = SharedControlsTesting.Example(example);
@@ -69,8 +67,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         /// styling (the plot's and axes' titles, formats and ranges) isn't the saved plots' and isn't compared.
         /// </summary>
         /// <param name="plot">The plot, shown and updated.</param>
-        /// <param name="capture">The export's capture data.</param>
-        /// <param name="label">What the assertions say.</param>
         internal static void AssertNative(Wpf.Plot plot, JsonElement capture, string label)
         {
             ((IPlotModel)plot.ActualModel).Update(true);

@@ -34,13 +34,7 @@ namespace RMC.BestFit.App.Tests.XGoodFit
                 Assert.Inconclusive("Views of the examples' largest records take over a gigabyte: set XGOODFIT_LARGE_TESTS=1 to run this test.");
         }
 
-        /// <summary>A row of a walkthrough's inventory table ("Source and saved records").</summary>
-        /// <param name="Element">The saved element.</param>
-        /// <param name="Units">Its units (its Unit Label).</param>
-        /// <param name="First">The first saved date, yyyy-MM-dd.</param>
-        /// <param name="Last">The last saved date.</param>
-        /// <param name="Ordinates">The number of ordinates.</param>
-        /// <param name="Missing">The number of missing (nonfinite) values.</param>
+        /// <summary>A row of a walkthrough's inventory table: dates are yyyy-MM-dd, and Missing counts the nonfinite values.</summary>
         internal sealed record Record(string Element, string Units, string First, string Last, int Ordinates, int Missing);
 
         /// <summary>The Time Series view's left-hand tabs.</summary>
@@ -130,7 +124,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         /// Each figure of a walkthrough (figures/*.plotspec.json.gz beside the example) is what the view of its element shows
         /// on the figure's tab, series by series and point by point.
         /// </summary>
-        /// <param name="session">The example's session.</param>
         /// <param name="folder">The example's folder under the examples folder, with a trailing slash.</param>
         /// <returns>The figures compared, by file name.</returns>
         internal static List<string> AssertFigures(WalkthroughSession session, string folder)
@@ -181,7 +174,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         /// Adds a time series as the walkthroughs say: right-click Time Series Data in the explorer, choose New Time
         /// Series..., and enter a name. Its document opens, with its properties beside it.
         /// </summary>
-        /// <returns>The new element.</returns>
         internal static TimeSeriesElement NewTimeSeries(WalkthroughSession session, string name)
         {
             ElementNodeCollection collection = session.Node.ChildNodes.OfType<ElementNodeCollection>().Single(c => c.ElementCollection is TimeSeriesCollection);
@@ -234,7 +226,6 @@ namespace RMC.BestFit.App.Tests.XGoodFit
         /// Sets up a new download source as a walkthrough says: a new time series with the source's Data Entry Method, its
         /// site number and data type (and depth unit). The Download button is then ready.
         /// </summary>
-        /// <returns>The new element and its properties.</returns>
         internal static (TimeSeriesElement Element, TimeSeriesPropertiesControl Properties) NewDownload(WalkthroughSession session, string name,
             string method, string site, string dataType, string depthUnit = null)
         {
