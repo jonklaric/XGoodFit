@@ -83,7 +83,6 @@ public sealed class ControlThemeTests
         });
     }
 
-    // A grid's row.
     public sealed record GridRow(string Name, double Value);
 
     [TestMethod]
