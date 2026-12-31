@@ -28,11 +28,8 @@ namespace OxyPlot.Wpf
         private const int HeaderLength = 8 + 4 + 4 + 13 + 4;
 
         /// <summary>
-        /// Writes a PNG file to a stream, with a resolution.
+        /// Writes a PNG file to a stream, with a resolution in dots per inch.
         /// </summary>
-        /// <param name="png">The PNG file.</param>
-        /// <param name="resolution">The resolution in dots per inch.</param>
-        /// <param name="stream">The output stream.</param>
         public static void Write(ReadOnlySpan<byte> png, double resolution, Stream stream)
         {
             if (png.Length <= HeaderLength || !png.Slice(12, 4).SequenceEqual("IHDR"u8) || HasChunk(png, "pHYs"u8))

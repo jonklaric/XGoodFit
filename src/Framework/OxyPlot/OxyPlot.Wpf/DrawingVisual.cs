@@ -34,9 +34,6 @@ namespace OxyPlot.Wpf
     /// </remarks>
     public sealed class DrawingVisual
     {
-        /// <summary>
-        /// The recorded drawing commands.
-        /// </summary>
         private IReadOnlyList<Action<DrawingContext, Stack<DrawingContext.PushedState>>> commands =
             Array.Empty<Action<DrawingContext, Stack<DrawingContext.PushedState>>>();
 
@@ -72,10 +69,6 @@ namespace OxyPlot.Wpf
             }
         }
 
-        /// <summary>
-        /// Keeps a finished recording.
-        /// </summary>
-        /// <param name="recording">The recorded commands.</param>
         internal void Commit(List<Action<DrawingContext, Stack<DrawingContext.PushedState>>> recording)
         {
             this.commands = recording;
@@ -92,14 +85,8 @@ namespace OxyPlot.Wpf
     /// </remarks>
     public sealed class DrawingRecorder : IDisposable
     {
-        /// <summary>
-        /// The visual the recording is for.
-        /// </summary>
         private readonly DrawingVisual visual;
 
-        /// <summary>
-        /// The commands recorded so far.
-        /// </summary>
         private readonly List<Action<DrawingContext, Stack<DrawingContext.PushedState>>> commands =
             new List<Action<DrawingContext, Stack<DrawingContext.PushedState>>>();
 
@@ -108,10 +95,6 @@ namespace OxyPlot.Wpf
         /// </summary>
         private bool closed;
 
-        /// <summary>
-        /// Initializes a new instance of the <see cref="DrawingRecorder"/> class.
-        /// </summary>
-        /// <param name="visual">The visual the recording is for.</param>
         internal DrawingRecorder(DrawingVisual visual)
         {
             this.visual = visual;
@@ -246,10 +229,6 @@ namespace OxyPlot.Wpf
             this.Close();
         }
 
-        /// <summary>
-        /// Records a command.
-        /// </summary>
-        /// <param name="command">The command.</param>
         private void Add(Action<DrawingContext, Stack<DrawingContext.PushedState>> command)
         {
             if (this.closed)
